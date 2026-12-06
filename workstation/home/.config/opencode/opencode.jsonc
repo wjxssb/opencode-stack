@@ -955,7 +955,7 @@
           "/home/frank/.local/opt/opencode-resource-boundary/releases/desktop-c7572bbb7b6ba6eb/launch_desktop.py",
           "/usr/bin/python3",
           "-B",
-          "/home/frank/.local/share/opencode-visual-sandbox/releases/1.8.14-insight-e6c487224ea907d2/server.py"
+          "/home/frank/.local/share/opencode-visual-sandbox/releases/1.8.15-hold-sight-89bae984169909e0/server.py"
         ],
         "timeout": {
           "startup": 30000,
@@ -1010,9 +1010,9 @@
           "--",
           "/usr/bin/python3",
           "-I",
-          "/home/frank/.local/share/opencode-browser-agent/releases/0.4.66-card-voices-22843561ceaccef7/server.py"
+          "/home/frank/.local/share/opencode-browser-agent/releases/0.4.67-hold-sight-4a73d3eee65d832c/server.py"
         ],
-        "cwd": "/home/frank/.local/share/opencode-browser-agent/releases/0.4.66-card-voices-22843561ceaccef7",
+        "cwd": "/home/frank/.local/share/opencode-browser-agent/releases/0.4.67-hold-sight-4a73d3eee65d832c",
         "environment": {
           "BROWSER_AGENT_TOOL_PREFIX": "web",
           "BROWSER_AGENT_MAX_LEASES": "8",

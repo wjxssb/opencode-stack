@@ -1,0 +1,16 @@
+[Unit]
+Description=OpenCode sight warden: no agent command runs a program nobody can see (headless browsers, screens of its own)
+Documentation=file:///home/frank/opencode/work/2026-12-06-hold-sight/deliverables/REPORT.md
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I -B /home/frank/.local/share/opencode-sight-warden/releases/0.1.1-05dceeede41293f6/warden.py
+Restart=always
+RestartSec=2
+MemoryMax=128M
+CPUQuota=20%
+Nice=-1
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

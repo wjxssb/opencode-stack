@@ -162,6 +162,17 @@ class Waiting(unittest.TestCase):
         self.assertEqual((body["status"], body["performed"]), ("USER_STILL_HAS_THE_SANDBOX", False))
         self.assertIs(m.user_still_holds(box)["isError"], False)
 
+    def test_the_wait_is_bounded_and_the_answer_says_go_on(self):
+        # 2026-12-06: a hold never makes the session stand still: a short bounded wait, then work goes on.
+        self.assertLessEqual(float(os.environ.get("OPENCODE_VISUAL_SANDBOX_CONTROL_WAIT", "90")), 120)
+        self.assertLessEqual(m.CONTROL_WAIT, 120)
+        box = held(mode="paused", by="human-bar")
+        with patch.object(m, "CONTROL_WAIT", 0.3):
+            self.assertIsNone(m.wait_for_agent(box, lambda *a: None))
+            body = json.loads(m.user_still_holds(box)["content"][0]["text"])
+        self.assertIn("within 0 seconds", body["next"])
+        self.assertIn("go on with the work that does not need it", body["next"])
+
     def test_the_digest_says_where_the_screen_changed_since_the_agents_last_view(self):
         from PIL import Image, ImageDraw
         box = Box()

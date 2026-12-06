@@ -178,7 +178,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urldefrag, urljoin, urlsplit, urlunsplit
 
-VERSION = "0.4.66-card-voices"
+VERSION = "0.4.67-hold-sight"
 REQUIRED_EXTENSION_VERSION = "0.3.3+opencode.silent.5"
 CALL_CONTEXT = threading.local()
 # The lease an input of this call acts on (acting(), follow): bsk marks its page changed when an input is actually sent.
@@ -1787,7 +1787,7 @@ def park_leases():
                 diagnostic({'event':'lease_park_unavailable','refused':'LEASE_PARK_FAILED'})
 
 
-def lease_write(lease_id, entry=None, *, _park_owner=None, _nonblocking=False, **changes):
+def lease_write(lease_id, entry=None, *, _park_owner=None, _claim_from=None, _nonblocking=False, **changes):
     validate_lease_id(lease_id)
     def safe_urls(record, updated):
         record = dict(record)
@@ -1811,6 +1811,11 @@ def lease_write(lease_id, entry=None, *, _park_owner=None, _nonblocking=False, *
             current=data.get(lease_id) or {};owner=current.get('owner') or {}
             if (current.get('control')!='agent' or owner.get('pid')!=_park_owner.get('pid')
                     or owner.get('start')!=_park_owner.get('start')):
+                return None
+        if _claim_from is not None:
+            # claim_orphan: taken only from the dead owner it saw (another live adapter may have claimed it meanwhile)
+            current=data.get(lease_id) or {};owner=current.get('owner') or {}
+            if not current or owner.get('pid')!=_claim_from.get('pid') or owner.get('start')!=_claim_from.get('start'):
                 return None
         if entry is None and changes:
             if lease_id not in data:
@@ -9825,7 +9830,15 @@ def t_handoff(args, ctx):
 # Refs from a snapshot taken before the change are refused (OpenAI's computer-use demo: "References from an older
 # control phase cannot authorize an action").
 CONTROL = STATE / "control"
-CONTROL_WAIT = float(os.environ.get("BROWSER_AGENT_CONTROL_WAIT", "1800"))   # one call waits this long for a hand-back
+# One call waits this long for a hand-back (2026-12-06, the user: "明明没有画面没有操作，但是就是一个状态误卡住全部，根治"):
+# a web_reload waited 21 minutes on a page the user had taken at 23:36 and left, whose adapter had restarted since (so
+# its buttons were followed by nobody) and whose card no panel showed. A hold is the user's, never a reason for the
+# session to stand still: the call waits this long, then answers USER_STILL_HAS_THE_PAGE (nothing sent, no error) and the
+# agent goes on with what does not need the page; the hand-back's changes come with its next call on it.
+CONTROL_WAIT = float(os.environ.get("BROWSER_AGENT_CONTROL_WAIT", "90"))
+# While a call waits, the held page is looked for this often: a page that is gone (its Chrome ended, its tab or its
+# session closed) ends the hold at once (PAGE_GONE), whoever held it.
+HOLD_CHECK = float(os.environ.get("BROWSER_AGENT_HOLD_CHECK", "5"))
 CONTROL_TICK = 0.4
 CONTROL_PROGRESS = 20.0
 PARK_SECONDS = float(os.environ.get("BROWSER_AGENT_PARK_SECONDS", "900"))   # a page kept open after its turn ended
@@ -10474,11 +10487,154 @@ def screen_news(lease_id):
             and entry["seq"] > seen and entry.get("who") != f"lease:{lease_id}"]
 
 
+# ---- holds nobody follows, pages that are gone (2026-12-06) ----------------------------------------------------------
+def orphan_helps(sid):
+    """BrowserSkill help panels (request-help) on this session that no live call of this adapter started: one a stopped
+    adapter left running (its 480 m timeout outlives it). While one runs the session takes no other command."""
+    if not sid:
+        return []
+    mine = {live["proc"].pid for live in HELPS.values()}
+    found = []
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit() or int(entry.name) in mine:
+            continue
+        try:
+            words = (entry / "cmdline").read_bytes().split(b"\0")
+            if entry.stat().st_uid != os.getuid():
+                continue
+        except OSError:
+            continue
+        if b"request-help" in words and sid.encode() in words and words[0].endswith(b"bsk"):
+            found.append(int(entry.name))
+    return found
+
+
+def stop_orphan_helps(sid):
+    """End the panels a stopped adapter left on this session (SIGINT to each one's group, as stop_help does; SIGKILL
+    if it is still there after 5 s)."""
+    for pid in orphan_helps(sid):
+        for sig in (signal.SIGINT, signal.SIGKILL):
+            try:
+                os.killpg(pid, sig)
+            except OSError:
+                try:
+                    os.kill(pid, sig)
+                except OSError:
+                    break
+            for _ in range(50):
+                if not Path("/proc", str(pid)).exists():
+                    break
+                time.sleep(0.1)
+            else:
+                continue
+            break
+
+
+def claim_orphan(lease_id, entry):
+    """A page the user holds on the agent screen whose adapter is gone (an update restarted it, it crashed) is this
+    adapter's from now on: only the adapter that owns a lease follows its card's buttons (control_pass), and park_leases
+    parks only the agent's own leases, so such a hold could otherwise never be handed back. The claim is a compare and
+    set against the dead owner (two live adapters may see it at once); the help panel the dead one left is ended first,
+    so that the session takes commands again and the control loop starts this adapter's own. Leases the agent held go
+    through adopt() as before (ADOPT_WINDOW)."""
+    owner = (entry or {}).get("owner") or {}
+    if not entry or entry.get("control") != "user" or owner.get("pid") == os.getpid() or not has_card(lease_id) \
+            or not owner_gone(owner):
+        return entry
+    claimed = lease_write(lease_id, _claim_from=owner, owner=SELF, parked=None)
+    if not claimed:
+        return lease_get_raw(lease_id) or entry
+    if claimed.get("session"):
+        stop_orphan_helps(claimed["session"])
+        try:
+            own(claimed["session"])
+        except Refused:
+            pass
+    CONTROL_SEEN.pop(lease_id, None)
+    HELP_FAILS.pop(lease_id, None)
+    telemetry("lease_adopted", lease=lease_id, role=claimed.get("role"), host=host_of(claimed.get("url")), held=True,
+              reason="owner gone")
+    return claimed
+
+
+def page_gone(lease_id, entry, ask_browser=True):
+    """Proof that a lease's page no longer exists: the agent's Chrome it was in is not running, or its BrowserSkill
+    session or its tab is gone. Silence, a busy session, a timeout prove nothing (False). While the takeover panel runs
+    on the session it takes no other command (see HELPS): then only Chrome itself is looked at."""
+    if not entry:
+        return True
+    if entry.get("role", "managed") == "managed" and not in_user_window(entry) and LAUNCH_MODE in ("direct", "scope") \
+            and not chrome_running():
+        return True
+    live = HELPS.get(lease_id)
+    if live and live["proc"].poll() is None:
+        return False
+    sid = entry.get("session")
+    if not sid or not ask_browser or orphan_helps(sid):
+        return False         # a panel a stopped adapter left holds the session: nothing is asked of it
+    try:
+        tabs = bsk("tab", "list", "--session", sid, "--scope", "agent", timeout=10)
+    except Refused as error:
+        return error.code in ("BSK_NOT_FOUND", "BSK_SESSION_NOT_FOUND") or "no active session" in str(error)
+    except Exception:  # noqa: BLE001 - nothing is concluded from a failure to ask
+        return False
+    # Only no page at all is proof: the user may have gone on in another tab of the window (a sign-in flow that opens
+    # one and closes the first), and the lease follows the tab it lands in (landed, agent_tab).
+    rows = [t for t in ((tabs or {}).get("tabs") or []) if isinstance(t, dict) and t.get("scope") == "agent"]
+    return not rows
+
+
+def drop_gone_page(lease_id, entry, why):
+    """The page is gone: so is its lease (card, refs, record). Nothing is stopped or closed: there is nothing left."""
+    with lease_lock(lease_id):
+        remove_lease_refs(lease_id)
+        stop_help(lease_id)
+        card_close(lease_id)
+        lease_write(lease_id)
+    KEPT_SEEN.pop(lease_id, None)
+    KEPT_CARD.discard(lease_id)
+    HANDBACKS.pop(lease_id, None)
+    telemetry("lease_closed", lease=lease_id, role=(entry or {}).get("role"), state=(entry or {}).get("state"),
+              reason=why)
+    with CONTROL_EVENT:
+        CONTROL_EVENT.notify_all()
+
+
+def page_gone_refusal(lease_id, entry):
+    title = ((entry or {}).get("title") or (entry or {}).get("url") or "the page")[:80]
+    return Refused("PAGE_GONE", f"The page this lease was ({title}) no longer exists: its browser or tab ended while "
+                   "the user held it, so there is nothing to wait for and nothing was sent. The lease is closed. If the "
+                   f"page is still needed, open it again with {TOOL_PREFIX}_open.", url=(entry or {}).get("url"))
+
+
+def sweep_held_pages():
+    """Every cleanup pass and at start: pages held by the user (a takeover, a page kept after its turn) whose adapter is
+    gone are taken over, and those whose page is gone are dropped (2026-12-06: two such leases, one from 2026-11-21,
+    sat USER_CONTROLLED with no browser behind them, and a call on one waited for a hand-back nobody could give)."""
+    dropped = []
+    for lease_id, entry in list(_leases().items()):
+        if entry.get("control") != "user" or (entry.get("human") or {}).get("kind") != "takeover":
+            continue
+        owner = entry.get("owner") or {}
+        if owner.get("pid") != os.getpid() and not owner_gone(owner):
+            continue          # another live adapter's page: it looks after its own
+        entry = claim_orphan(lease_id, entry) if has_card(lease_id) else entry
+        # one command at a time per session: while calls run, only Chrome itself is looked at (the next pass asks)
+        if page_gone(lease_id, entry, ask_browser=not INFLIGHT):
+            drop_gone_page(lease_id, entry, "page gone while the user held it")
+            dropped.append(lease_id)
+    return dropped
+
+
 # ---- the loop that follows the buttons ------------------------------------------------------------------------------
 def control_pass():
     for lease_id, entry in list(_leases().items()):
-        if entry.get("owner", {}).get("pid") != os.getpid() or not has_card(lease_id):
+        if not has_card(lease_id):
             continue
+        if entry.get("owner", {}).get("pid") != os.getpid():
+            entry = claim_orphan(lease_id, entry)   # a hold whose adapter is gone; anything else stays its owner's
+            if (entry.get("owner") or {}).get("pid") != os.getpid():
+                continue
         state = control_state(lease_id)
         key = (state.get("mode"), state.get("by"), state.get("ts"), state.get("epoch"))
         before = CONTROL_SEEN.get(lease_id)
@@ -10538,7 +10694,7 @@ def wait_for_handback(lease_id, ctx, name):
         KEPT_CARD.discard(lease_id)
         lease_write(lease_id, kept=None)
         stop_help(lease_id)
-    started, step, last = time.monotonic(), 0, 0.0
+    started, step, last, looked = time.monotonic(), 0, 0.0, -HOLD_CHECK
     title = (lease_get_raw(lease_id).get("title") or "这个页面")[:40]
     while True:
         if lease_id in HANDBACKS and lease_get_raw(lease_id).get("control") == "agent":
@@ -10546,6 +10702,14 @@ def wait_for_handback(lease_id, ctx, name):
         if not lease_get_raw(lease_id):
             raise Refused("LEASE_UNKNOWN", "The page was closed while the user had it; call open again if it is still "
                           "needed.")
+        if time.monotonic() - looked >= HOLD_CHECK:
+            # A hold is waited on only while there is one: an adapter follows its buttons (this one, from now on), and
+            # the page is still there.
+            looked = time.monotonic()
+            entry = claim_orphan(lease_id, lease_get_raw(lease_id))
+            if page_gone(lease_id, entry):
+                drop_gone_page(lease_id, entry, "page gone while the user held it")
+                raise page_gone_refusal(lease_id, entry)
         if cancel.is_set():
             raise Refused("CANCELLED_BY_CLIENT", "Interrupted while the user had the page; nothing was sent. The page "
                           "stays with them until they press 「交还 Agent」.")
@@ -10555,18 +10719,21 @@ def wait_for_handback(lease_id, ctx, name):
         if waited - last >= CONTROL_PROGRESS or step == 0:
             minutes = int(waited // 60)
             progress(token, step, f"你在操作「{title}」：做完点「交还 Agent」，Agent 接着做"
-                                  + (f"（已等 {minutes} 分钟）" if minutes else ""))
+                                  + (f"（已等 {minutes} 分钟）" if minutes else "")
+                                  + f"；{int(CONTROL_WAIT)} 秒内没交还，Agent 先做别的，不会卡住")
             step, last = step + 1, waited
         with CONTROL_EVENT:
             CONTROL_EVENT.wait(0.5)
 
 
 def user_still_holds(lease_id, name):
+    waited = f"{int(CONTROL_WAIT)} seconds" if CONTROL_WAIT < 120 else f"{int(CONTROL_WAIT // 60)} minutes"
     return {"lease": lease_id, "status": "USER_STILL_HAS_THE_PAGE", "performed": False,
-            "next": f"The user has been working on this page for {int(CONTROL_WAIT // 60)} minutes and has not handed "
-                    "it back; nothing was sent. Say in one line in the chat what you are waiting for and end your turn: "
-                    "when they press 「交还 Agent」 your next call here gets what they changed. Do not close or reopen "
-                    "the page."}
+            "next": f"The user holds this page (they took it with 「我来操作」) and did not hand it back within {waited}; "
+                    "nothing was sent, and nothing waits on it any more. Do not call this lease again in this turn and do "
+                    "not wait: go on with the work that does not need this page. If none is left, say in one line in the "
+                    "chat that the page is theirs until they press 「交还 Agent」 on its card, and end your turn; your "
+                    "next call here then gets what they changed. Do not close or reopen the page."}
 
 
 def not_performed(lease_id, name, args, digest):
@@ -10595,6 +10762,7 @@ def control_gate(name, args, ctx):
     entry = lease_get_raw(lease_id)
     if not entry or not has_card(lease_id):
         return None, None
+    entry = claim_orphan(lease_id, entry)      # a hold whose adapter is gone: its buttons are followed here from now on
     if entry.get("release_after") or entry.get("kept"):
         lease_write(lease_id, release_after=None, kept=None)   # the agent works on it again; its turn's end keeps it
     human = entry.get("human") or {}
@@ -13092,6 +13260,10 @@ def cleanup_loop(stop):
         except Exception:
             pass  # a later cycle retries
         try:
+            sweep_held_pages()
+        except Exception:
+            pass  # a later cycle retries
+        try:
             release_idle_browser()
         except Exception:
             pass  # a later cycle retries
@@ -13166,7 +13338,10 @@ def call_owned(name, args, ctx=None):
         if entry:
             if entry.get("role", "managed") == "managed" and LAUNCH_MODE in ("direct", "scope") and not chrome_running():
                 # Said plainly (2026-11-07: after the browser was ended under a lease, every call answered "audio
-                # boundary unavailable" and the model kept retrying the dead lease).
+                # boundary unavailable" and the model kept retrying the dead lease). And true (2026-12-06): the lease
+                # goes with it, a page the user held included, so no later call waits on it.
+                if has_card(args["lease"]) or entry.get("control") == "user":
+                    drop_gone_page(args["lease"], entry, "browser closed")
                 raise Refused("BROWSER_CLOSED", "The agent Chrome this lease was in has closed (it was ended, crashed, "
                               "or its window was closed): nothing was done and this lease is gone. Open the page again "
                               f"with {TOOL_PREFIX}_open; the profile keeps its sign-ins.", url=entry.get("url"))
@@ -13348,6 +13523,10 @@ def main():
         except Exception:  # noqa: BLE001 — cleanup is best effort; every call re-verifies identity
             pass
         scrub_kept_grants()  # kept grants from before the review of 2bf0cff may hold typed text
+        try:
+            sweep_held_pages()  # holds a stopped adapter left behind: taken over, or dropped when their page is gone
+        except Exception:  # noqa: BLE001 - best effort; the cleanup loop tries again
+            pass
         threading.Thread(target=cleanup_loop, args=(stop,), daemon=True).start()
         threading.Thread(target=control_loop, args=(stop,), daemon=True).start()
         for line in sys.stdin:

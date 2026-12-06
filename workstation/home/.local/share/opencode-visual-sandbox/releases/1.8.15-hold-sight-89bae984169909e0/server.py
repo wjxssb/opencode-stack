@@ -24,7 +24,7 @@ import glob
 import inside as launches
 import hands, motion, recording, watch
 
-VERSION = "1.8.14-insight"
+VERSION = "1.8.15-hold-sight"
 OPENCODE = os.path.expanduser("~/.local/bin/opencode")
 MAX_SANDBOXES = 4
 DISPLAY_BASE = 340
@@ -293,7 +293,19 @@ def require_agent(box, receipt=None, done=None):
 # over is gone (the agent screen shields a window the agent holds instead). A call on a sandbox the user holds waits
 # for their hand-back (MCP progress keeps it alive and says so in the session) and then answers with what changed and a
 # fresh screenshot. CONTROL_WAIT bounds one call's wait; the answer then says the user still has it (not an error).
-CONTROL_WAIT = float(os.environ.get("OPENCODE_VISUAL_SANDBOX_CONTROL_WAIT", "1800"))
+# 2026-12-06 (the user, after a call waited 21 minutes on a page held by nobody: "一个状态误卡住全部，根治"): a hold is the
+# user's, never a reason for the session to stand still. One call waits this long, then answers (no error, nothing sent)
+# and the agent goes on with what does not need the sandbox; the hand-back's changes come with its next call here.
+CONTROL_WAIT = float(os.environ.get("OPENCODE_VISUAL_SANDBOX_CONTROL_WAIT", "90"))
+
+
+def waited_words():
+    return f"{int(CONTROL_WAIT)} seconds" if CONTROL_WAIT < 120 else f"{int(CONTROL_WAIT // 60)} minutes"
+
+
+GO_ON = ("nothing waits on it any more. Do not call this sandbox again in this turn and do not wait: go on with the work "
+         "that does not need it. If none is left, say in one line in the chat that it is theirs until they press "
+         "「交还 Agent」 on its card, and end your turn; your next call here then gets what they changed.")
 CONTROL_PROGRESS = 20.0
 WAIT_EXEMPT = {"sandbox_open", "sandbox_list", "sandbox_control", "sandbox_history", "sandbox_close", "desktop_windows",
                "window_capture"}
@@ -337,7 +349,8 @@ def wait_for_agent(box, progress):
             return None
         if waited - last >= CONTROL_PROGRESS:
             minutes = int(waited // 60)
-            progress(step, f"你在操作「{getattr(box, 'title', box.id)}」：做完点「交还 Agent」，我接着做" + (f"（已等 {minutes} 分钟）" if minutes else ""))
+            progress(step, f"你在操作「{getattr(box, 'title', box.id)}」：做完点「交还 Agent」，我接着做" + (f"（已等 {minutes} 分钟）" if minutes else "")
+                     + f"；{int(CONTROL_WAIT)} 秒内没交还，我先做别的，不会卡住")
             step, last = step + 1, waited
         time.sleep(0.3)
 
@@ -3210,9 +3223,7 @@ def watch_handback(box, progress):
     state = wait_for_agent(box, progress or (lambda step, message: None))
     if state is None:
         return {"schema": "user-control/2", "hold": {"by": "user", "still_holding": True},
-                "note": f"The user has had this sandbox for {int(CONTROL_WAIT // 60)} minutes and has not handed it back. "
-                        "Say in one line in the chat what you are waiting for and end your turn: after their "
-                        "「交还 Agent」 your next call here gets what they changed."}
+                "note": f"The user holds this sandbox and did not hand it back within {waited_words()}; " + GO_ON}
     told(box, state)
     return sandbox_digest(box, state)
 
@@ -4927,9 +4938,8 @@ def unsent(name, why):
 def user_still_holds(box, receipt=None):
     body = {"sandbox_id": box.id, "status": "USER_STILL_HAS_THE_SANDBOX", "performed": False,
             **({"action_receipt": receipt} if receipt else {}),
-            "next": f"The user has had this sandbox for {int(CONTROL_WAIT // 60)} minutes and has not handed it back; "
-                    "nothing was sent. Say in one line in the chat what you are waiting for and end your turn: after "
-                    "their 「交还 Agent」 your next call here gets what they changed."}
+            "next": f"The user holds this sandbox and did not hand it back within {waited_words()}; nothing was sent, "
+                    "and " + GO_ON}
     return {"content": [{"type": "text", "text": json.dumps(body, ensure_ascii=False)}], "isError": False}
 
 

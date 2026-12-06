@@ -1,0 +1,10 @@
+{
+ "version": "0.1.1",
+ "commit": "537e712f75051788a34bcbb6f003bffaecf310ae",
+ "files": {
+  "run_tests.sh": "e5f3fce4d5739dd799b0a9d73e67f6787d9cda043b51b852318d07b5d06a2ae5",
+  "test_warden.py": "ef151db4a4e4246a3fe8eff92d88eab2a27385679ef680db6d43e458dc0289f4",
+  "warden.py": "80f3eacb9cab9971807aedbbde4bbdf150a0f62c229207e55ef4b835ea29ef21"
+ },
+ "manifest_sha256": "05dceeede41293f6f903d4c927c14a420edcbec0d4e0ae549f0edba2664292e1"
+}

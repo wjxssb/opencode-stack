@@ -11,8 +11,8 @@
   "deploy/prepare-audio-runtime.py": "d43e344b3fe67f454b4736b4a58a0349bed349fbe8721aa81454fd8bf9444822",
   "policy/browser_policy.py": "d452036c1d8f303504bb82eea9618cc900036488fb783eb944398b2a13d8c2f7",
   "policy/spec/policy.json": "bb8eaaaeb1ed042a1adde4b4be039662aa9d4ab58cfe451fa9378991a96c2ca5",
-  "server.py": "a3432489600521b43c31e3da7c7d5f8a07fb85faa2b70a69d326ac29745a2e23",
+  "server.py": "4e445ca952e9e30a88bc3040860fac0270d343b443910cc1197b341600036150",
   "watch_page.js": "cd2c0dae54ac77155b265d34303e134380ccf0125e5ea6ddb4676fa13a447b20"
  },
- "manifest_sha256": "22843561ceaccef7fc71521816dc107317513015356797e8d31ed962657ca4a6"
+ "manifest_sha256": "4a73d3eee65d832c9bdfc9da35da9afe1ca2bfde9039072f9a6b574d1b987f52"
 }
