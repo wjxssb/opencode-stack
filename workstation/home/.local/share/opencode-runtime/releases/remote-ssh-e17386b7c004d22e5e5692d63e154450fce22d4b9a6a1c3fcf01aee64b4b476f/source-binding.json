@@ -1,0 +1,21 @@
+{
+  "schema": "opencode.ssh.native-build/v2",
+  "status": "CANDIDATE_STAGE_SOURCE_AND_ELF_RECORDED",
+  "sourceDigest": "24af9228307d2eb9d25e0a4aa469c7beade6b5f6acd31a6fc6bd35913348e844",
+  "sourceInventory": "/home/frank/opencode/work/2026-12-06-perception-qa/evidence/source-inventory-5.119.json",
+  "core": {
+    "binary_sha256": "e742b85382e34d90593909a5e28cebd7203d5775ab318b998a237e36b47ba65b",
+    "source_commit": "77d7adad7027684333d91ec36c0740f673d003ee",
+    "version": "2.0.48+local.perceptionqa.20261206.5.119",
+    "compiled_channel": "latest"
+  },
+  "recipePath": "/home/frank/opencode/work/2026-12-06-perception-qa/ops/native-recipe-5119.ts",
+  "recipeSHA256": "e68595eacf82b24f4ce49705b0b3ba2ac86f0e97c4cc7d80e7a2bbe581738827",
+  "activation": "NOT_PERFORMED",
+  "behavioralQualification": "SEE_EVIDENCE_SUITES_AND_REAL_SCREENS",
+  "previous": {
+    "release": "/home/frank/.local/share/opencode-runtime/releases/remote-ssh-45264937fdfee14871e75b8d5bcabdca3b057557a23103f7120e4bfd24de09f5",
+    "path": "source-binding.json",
+    "sha256": "9270e13b6a8599e57d7d39f93bebf2bc9f18081cad9f94f7c85eab8ddad46255"
+  }
+}

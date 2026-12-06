@@ -1,9 +1,9 @@
 {
   "schema": "opencode.visual-sandbox/v1",
-  "version": "1.8.15-hold-sight",
-  "sourceCommit": "a7e3e0842dc3558caa9a1da64c16daaa34b3b26f",
-  "sourceRoot": "/home/frank/opencode/work/2026-12-06-hold-sight/source/visual-sandbox",
-  "sourceDigest": "89bae984169909e0f4132503b2bd05ee901c3a8b350bd05e600d47653a734e97",
+  "version": "1.8.17-vision-check",
+  "sourceCommit": "df691cc56eec41560cef5272c132a79dbc7c8af1",
+  "sourceRoot": "/home/frank/opencode/work/2026-12-06-perception-qa/source/visual-sandbox",
+  "sourceDigest": "2996cd29e370f1a9152651ea35c5bbba583feb0230bba565755bac95828a5ae0",
   "sources": {
     "drive.py": "f0d0aef61d13aee7ce2e933b0dba6b3ad8308468f0addf079fdc835b209f66f9",
     "hands.py": "7e6e1711077ad4892780867f74f57749023842897f5d09c0e5b8d0cef47daced",
@@ -12,7 +12,7 @@
     "recording.py": "72dbbc345c5ef8bc476acd78a57c95fa1538154c21ad9fad4bf67f837bb3a0f4",
     "scope_exec.py": "62d0dc8cc7ac2a92624911746ec6d692614bb5258e853acf2834e365199bb3f9",
     "scroll_evidence.py": "e2188093ff58b5bc8866f0c56e11b05156a03e31feec28d1ef26d3374b69a69e",
-    "server.py": "09b36b6cf5f2eae2c2ac6abc2414ebb10124e58c2c8e42ce96c2c2955f4da5bb",
+    "server.py": "075ef1aaf96558c5f85dcdc75a2bff1ebf7a1bf0cc454fd412a7144ed4aa6ebb",
     "test_agent_screen_down.py": "5018154a900a5246ca5a7cfad01043d60777e181766ab6c4c5bed91d6816f25f",
     "test_agent_screen_host.py": "9616c40e7bf7b94e217539db37b79ce443bc20646858aaee501ae9c1d28dc54d",
     "test_answers.py": "e8a8e7e3a9914f2b0ac7f43248c8283045c5dd4b095c6b36dca8725dd4baa9b8",
@@ -39,10 +39,11 @@
     "test_steps.py": "ecd4cb35ef7d9685832ee14d7e15053425b6fd57a227efc499e511cd31f245f8",
     "test_steps_host.py": "7a23c8970741546dcba63497d8d80f5624b59a392d20cb3c3fb1c1b298ad9614",
     "test_target_view.py": "4ac8e6d53c2f65f9a97664f2f4102ac986830bd33bf29d0007fcd77b7dd82a04",
-    "test_view_contract.py": "601bdb9736f9f5ed822c352001ae8485602bf9551be87123ffb0ea0a712afd42",
+    "test_view_contract.py": "d1fbbc67695ac874c14596997eede5ca1f8873c8105c9429460dee6a376c473d",
     "test_view_contract_host.py": "2cb544135088364f899a444926e9dd90480d9b972260a306b70bd5d3f2845438",
     "test_watch.py": "92e5d8f2e2dcea8480204e1d0ea9a873ffbb266cf9a2dd7f0f7f80d86b5fa4cb",
     "test_watch_host.py": "651f8404de33c20453ec3a6d25aeaeef2213612af6205cf6ae8e4cce51fc3484",
+    "vision_gate.py": "2888fd8abefe1111bc2d519e3c376347f7d5482bcfd9e3d6abf8cab010344efa",
     "watch.py": "81aea7ddb17603d9aa84db6b9d488131ee3c905ce9d1272a9a84578d0168bca5"
   }
 }

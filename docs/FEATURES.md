@@ -3,7 +3,7 @@
 这份文档按「你会用到的东西」介绍整套环境：每样东西是什么、怎么用、背后是哪个组件、依赖什么、没有依赖时会怎样。
 安装见 [WORKSTATION.md](WORKSTATION.md)、[GPU-NODE.md](GPU-NODE.md)、[WATCH.md](WATCH.md)。
 
-> 版本以快照为准（2026-12-06）：Core `2.0.48+local.mcplife.20261205.5.117`，各插件的版本是目录名里的那一段（例如
+> 版本以快照为准（2026-12-06）：Core `2.0.48+local.perceptionqa.20261206.5.119`，各插件的版本是目录名里的那一段（例如
 > `opencode-memory/releases/2.5.4-…`）。完整的组件与文件清单在 `workstation/manifest/components.json` 和 `workstation/manifest/index/`。
 
 ---
@@ -24,6 +24,18 @@
 - 切换标签、重新打开终端都保持阅读位置；长输出不会把你拉回末尾。
 
 **工具层**（agent 能调用的）：
+- **自检与测量（qa MCP，2026-12-06）**：`scene_audit` 把任意网页动画（three.js/SVG/canvas/CSS）用假时钟停在固定时刻，从固定机位
+  渲染，并从 three.js 场景自身的网格算穿插（区分「滑动穿过」「只在部分时刻出现」「关节」「刚性重叠」）、SVG 元素重叠，自动拍近景；
+  `media_probe`/`media_motion`/`media_sheet` 看本地视频和 GIF 的每一帧（跳帧、闪烁、卡住、循环接缝、帧延迟陷阱，带时间戳）；
+  `audio_analyze`（电平、削波、静音、声音事件、whisper.cpp 转写）、`av_sync`（音画偏差）；`image_measure`（像素放大、取色、线宽、
+  亚像素边缘、笔画与目标路径的偏差、差异区域）。网页和 UI 设计：`scene_audit` 的 `viewports`（手机/平板/桌面）同时查文字压文字、
+  文字被截断、页面横向溢出、图片没加载、对比度不足、点击目标过小。任何工具返回的图片（桌面、网页、沙盒截图、渲染、画布导出）
+  都有 `media:` 句柄，qa 工具直接吃句柄，所以 computer use 的每一步都能「之前 vs 之后」逐像素比较。全部是测量，不调模型，
+  经 mcp-lazy 进 Code Mode。
+- **按名字瞄准**：agent 屏幕（appsandbox）每张截图带标签网格，点击说格子名，小目标先放大那一格；按下前回读指针真实位置。
+  原因是实测：本地 Qwen 给像素坐标时 36 次 0 中（它用自己的 0–1000 坐标或混用尺度），按格两级瞄准 18 个目标 11 中。
+- **清晰度自检（金丝雀，qa `vision_check`/`vision_verify`）**：在图片的一份临时测试副本（与 agent 看到的同尺寸同缩放，标为 ephemeral，Core 不存档）角上放一块白底黑字、逐级变小的随机四位数；数字只在 qa 进程内存里，agent 读完一次作答，主机核对后得出「此视图下能看清多少原图像素」。不够细就拒绝并给出需要的放大倍数；通过只对同一图片、缩放、裁剪、模型 10 分钟有效，任何变化都要重测。appsandbox 1.8.17 在缩小视图上的点击/悬停/拖动/滚动要求有效通过，且视力不粗于目标附近实测文字高度。
+- **任务账本**（goal 0.5.0）：不设 /goal 也能记验收里程碑、缺陷（修了又坏会计数并升级诊断）、失败方案、用户否定；子代理只读继承。
 - shell 在 bwrap 沙箱里运行，命令和 MCP 服务器的文件变更由 `trc-exec`（seccomp 通知，`/usr/local/lib/opencode-trc/trc-exec`，需要
   `cap_sys_ptrace`）记录；没有这个能力时 Core 会在状态里标注 UNPROTECTED。
 - 后台命令没有隐含超时，靠进程证据判断是否还活着；`supervisor_wait` 等待时你发消息会让它让出。

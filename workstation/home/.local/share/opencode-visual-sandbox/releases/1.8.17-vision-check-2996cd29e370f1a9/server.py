@@ -24,7 +24,7 @@ import glob
 import inside as launches
 import hands, motion, recording, watch
 
-VERSION = "1.8.15-hold-sight"
+VERSION = "1.8.17-vision-check"
 OPENCODE = os.path.expanduser("~/.local/bin/opencode")
 MAX_SANDBOXES = 4
 DISPLAY_BASE = 340
@@ -1037,7 +1037,7 @@ def landed_view(box, image, x, y):
     rw, rh = min(w, 2 * LANDED_AROUND[0]), min(h, 2 * LANDED_AROUND[1])
     left, top = min(max(0, x - rw // 2), w - rw), min(max(0, y - rh // 2), h - rh)
     part, view = image_view(image, {"region": {"x": left, "y": top, "width": rw, "height": rh},
-                                    "scale": LANDED_SCALE}, box)
+                                    "scale": LANDED_SCALE, "grid": False}, box)   # evidence of the spot: clean pixels
     shown = Image.open(io.BytesIO(base64.b64decode(part["data"]))).convert("RGB")
     cx, cy = (x - left + 0.5) * shown.width / rw, (y - top + 0.5) * shown.height / rh
     draw = ImageDraw.Draw(shown)
@@ -2074,6 +2074,67 @@ def never_issued(box, view_id):
     return view_id not in getattr(box, "issued", {}) and view_id not in (getattr(box, "views", None) or {})
 
 
+GRID_COLUMNS = 12
+
+
+def grid_shape(width, height, columns=GRID_COLUMNS):
+    """Columns × rows of the labelled grid on a returned picture: square-ish cells, 12 across."""
+    return columns, max(3, min(26, round(columns * height / max(1, width))))
+
+
+def cell_label(c, r):
+    return f"{chr(65 + c)}{r + 1}"
+
+
+def parse_cell(text, grid):
+    """'C4' → (column 2, row 3) on that picture's grid; letters are columns, numbers rows (both from the corner)."""
+    import re as _re
+    m = _re.fullmatch(r"\s*([A-Za-z])\s*([0-9]{1,2})\s*", str(text or ""))
+    if not m:
+        raise ToolError("INVALID_ARGUMENT", f"cell is a letter and a number from the picture's grid, like C4 (got {str(text)[:20]!r})")
+    c, r = ord(m.group(1).upper()) - 65, int(m.group(2)) - 1
+    if not (0 <= c < grid["columns"] and 0 <= r < grid["rows"]):
+        raise ToolError("OUT_OF_BOUNDS", f"{text} is not on that picture's grid (A–{chr(64 + grid['columns'])} × 1–{grid['rows']})")
+    return c, r
+
+
+def cell_centre(view, cell):
+    """The centre of a grid cell, in that view's image pixels."""
+    grid = view.get("grid")
+    if not grid:
+        raise ToolError("INVALID_ARGUMENT", "that picture has no grid: aim with x/y, or take a sandbox_screenshot with grid (the default)")
+    c, r = parse_cell(cell, grid)
+    return (c + 0.5) * view["width"] / grid["columns"], (r + 0.5) * view["height"] / grid["rows"]
+
+
+def draw_grid(image, grid):
+    """Thin labelled cell lines over the returned picture (never over the screen): the model names a cell instead of
+    reading pixel numbers off a picture it may see resized (2026-12-06: the production model answered pixel requests in
+    its own 0–1000 space or a mixture, 0/36 hits; by named cells, then a cell zoomed with its own grid, it hits)."""
+    from PIL import ImageDraw, ImageFont
+    im = image.convert("RGB") if image.mode != "RGB" else image.copy()
+    d = ImageDraw.Draw(im, "RGBA")
+    w, h = im.size
+    cols, rows = grid["columns"], grid["rows"]
+    size = max(10, min(18, int(min(w / cols, h / rows) / 4)))
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", size)
+    except OSError:
+        font = ImageFont.load_default()
+    for c in range(1, cols):
+        d.line([(c * w / cols, 0), (c * w / cols, h)], fill=(255, 0, 170, 120), width=1)
+    for r in range(1, rows):
+        d.line([(0, r * h / rows), (w, r * h / rows)], fill=(255, 0, 170, 120), width=1)
+    for c in range(cols):
+        for r in range(rows):
+            x0, y0 = c * w / cols + 2, r * h / rows + 1
+            label = cell_label(c, r)
+            box = d.textbbox((x0, y0), label, font=font)
+            d.rectangle([box[0] - 1, box[1] - 1, box[2] + 1, box[3] + 1], fill=(255, 255, 255, 150))
+            d.text((x0, y0), label, fill=(200, 0, 140, 255), font=font)
+    return im
+
+
 def image_view(image, args, box=None):
     """Bind an inspection crop to its source; resizing pixels is not app/page zoom."""
     from PIL import Image
@@ -2100,7 +2161,15 @@ def image_view(image, args, box=None):
     if type(max_side) is not int or not 200 <= max_side <= 4096:
         raise ToolError("INVALID_ARGUMENT", "max_side must be an integer between 200 and 4096")
     target_w, target_h = max(1, round(w * scale)), max(1, round(h * scale))
-    reduction = min(1, max_side / max(target_w, target_h), math.sqrt(12_000_000 / (target_w * target_h)))
+    # The calling model's own limits (Core sends them with the call): a picture sized to them is not shrunk again by
+    # the host, so this view's size, scale and readability are what the model really sees.
+    vision = args.get("_vision") or {}
+    max_pixels = 12_000_000
+    if isinstance(vision.get("maxSide"), (int, float)) and vision["maxSide"] >= 200:
+        max_side = min(max_side, int(vision["maxSide"]))
+    if isinstance(vision.get("maxPixels"), (int, float)) and vision["maxPixels"] >= 40_000:
+        max_pixels = min(max_pixels, int(vision["maxPixels"]))
+    reduction = min(1, max_side / max(target_w, target_h), math.sqrt(max_pixels / (target_w * target_h)))
     target = max(1, round(target_w * reduction)), max(1, round(target_h * reduction))
     context = image.info.get('window_context')
     image = image.crop((x, y, x + w, y + h))
@@ -2109,6 +2178,12 @@ def image_view(image, args, box=None):
     region_mode = image.mode
     if image.size != target:
         image = image.resize(target, Image.Resampling.LANCZOS)
+    # A labelled grid on gui pictures, unless grid: false (a clean picture to judge by eye)
+    grid = None
+    if box is not None and getattr(box, "gui", False) and args.get("grid", True) is not False:
+        cols, rows = grid_shape(*image.size)
+        grid = {"columns": cols, "rows": rows}
+        image = draw_grid(image, grid)
     part, size = png(image)
     while len(part['data']) > 5 * 1024 * 1024 and min(image.size) > 1:
         image = image.resize((max(1, round(image.width * .8)), max(1, round(image.height * .8))), Image.Resampling.LANCZOS)
@@ -2120,6 +2195,8 @@ def image_view(image, args, box=None):
             "region": {"x": x, "y": y, "width": w, "height": h},
             "source_pixels_per_image_pixel": {"x": w / size[0], "y": h / size[1]},
             "coordinate_space": "returned-image-pixels", "zoom_kind": "inspection-resize",
+            **({"grid": grid, "aim": "name a cell of the grid (cell: \"C4\" with this view_id), not pixel numbers; for a small "
+                "target first zoom that cell (sandbox_screenshot with this view_id and cell) and name the cell in the zoomed picture"} if grid else {}),
             "sha256": hashlib.sha256(base64.b64decode(part["data"])).hexdigest(), "captured_at": time.time()}
     if clipped:
         view["region_clipped"] = clipped
@@ -2339,6 +2416,20 @@ def observation(box, args, after=None, settle_region=None):
     return content
 
 
+def pointer_landed(box, x, y):
+    """Where the pointer really is right before a press, read back from the X server: {intended, pointer, error_px}.
+    None when it cannot be read (no xdotool answer); the press then goes on as before."""
+    if not getattr(box, "gui", False):
+        return None
+    try:
+        out = run(["xdotool", "getmouselocation", "--shell"], env=box.env, check=False)
+        vals = dict(line.split("=", 1) for line in str(out).split() if "=" in line)
+        px, py = int(vals["X"]), int(vals["Y"])
+    except Exception:
+        return None
+    return {"intended": [x, y], "pointer": [px, py], "error_px": round(math.hypot(px - x, py - y), 2)}
+
+
 def mouse_target(box):
     """Terminal sandboxes address the kitty window; a gui sandbox, the whole private screen."""
     return [] if box.gui else ["--window", str(box.window)]
@@ -2369,6 +2460,14 @@ def point(box, args, follow=False, exact=True):
         if not (0 <= r < rows and 0 <= c < cols):
             raise ToolError("OUT_OF_BOUNDS", f"cell ({r},{c}) is outside the {cols}x{rows} grid")
         return int((c + 0.5) * cw), int((r + 0.5) * ch)
+    if args.get("cell") is not None:
+        if not args.get("view_id"):
+            raise ToolError("INVALID_ARGUMENT", "cell needs the view_id of the picture whose grid it names")
+        view = getattr(box, "views", {}).get(args["view_id"])
+        if not view:
+            raise ToolError("STALE_VIEW", "that view is no longer kept", action="Take a fresh sandbox_screenshot and name a cell of its grid.")
+        cx, cy = cell_centre(view, args["cell"])
+        args["x"], args["y"] = cx - 0.5, cy - 0.5   # a continuous centre, as the pixel index view_point maps
     if "x" in args and "y" in args:
         x, y = args["x"], args["y"]
         if any(type(v) not in (int, float) or not math.isfinite(v) for v in (x, y)):
@@ -2459,7 +2558,9 @@ def view_point(box, args, x, y, exact=True):
     if not 0 <= x < view["width"] or not 0 <= y < view["height"]:
         raise ToolError("OUT_OF_BOUNDS", f"({x:g}, {y:g}) is outside the {view['width']}x{view['height']} image of that view")
     r = view["region"]
-    px, py = r["x"] + x * view["source_pixels_per_image_pixel"]["x"], r["y"] + y * view["source_pixels_per_image_pixel"]["y"]
+    # an image pixel x covers screen [x*s, (x+1)*s): its middle (x+0.5)*s, floored below to the screen pixel there
+    sx_, sy_ = view["source_pixels_per_image_pixel"]["x"], view["source_pixels_per_image_pixel"]["y"]
+    px, py = r["x"] + (x + 0.5) * sx_, r["y"] + (y + 0.5) * sy_
     capture = see(box)
     check = {"validation_scope": "window"}
     if args.get("_view_assumed"):
@@ -2664,6 +2765,19 @@ def t_open(args):
 def t_screenshot(args):
     box = get(args)
     zoom = None
+    if args.get("cell") is not None:
+        if not args.get("view_id") or args.get("region"):
+            raise ToolError("INVALID_ARGUMENT", "cell zooms a cell of the picture view_id names: pass view_id and cell, not region")
+        view = getattr(box, "views", {}).get(args["view_id"])
+        if view and view.get("grid"):
+            c, r = parse_cell(args["cell"], view["grid"])
+            cw, ch = view["width"] / view["grid"]["columns"], view["height"] / view["grid"]["rows"]
+            # the cell with a quarter cell around it, so a target on its edge is whole
+            x0, y0 = max(0, math.floor((c - 0.25) * cw)), max(0, math.floor((r - 0.25) * ch))
+            x1, y1 = min(view["width"], math.ceil((c + 1.25) * cw)), min(view["height"], math.ceil((r + 1.25) * ch))
+            args = dict(args, region={"x": x0, "y": y0, "width": x1 - x0, "height": y1 - y0}, scale=args.get("scale", 4))
+        elif view:
+            raise ToolError("INVALID_ARGUMENT", "that picture has no grid; zoom with region instead")
     if args.get("view_id"):
         try:
             args = dict(args, region=view_region(box, args["view_id"], args.get("region")))
@@ -3609,14 +3723,166 @@ def t_text(args):
     return [{"type": "text", "text": numbered(text, int(start), None if end is None else int(end))}]
 
 
+VISION_GATE = os.environ.get("OPENCODE_SANDBOX_VISION_GATE", "1") != "0"
+VISION_NEED_PX = float(os.environ.get("OPENCODE_SANDBOX_VISION_NEED_PX", "12"))   # ordinary UI text, in screen pixels
+
+
+def view_conditions(view, args):
+    """What a vision pass on this view is bound to: the screen size, the crop, the scale it is shown at, the model's limits.
+    A new screen size, zoom, crop or rescale (or another model) makes it a different condition: check again."""
+    import vision_gate
+    f = max(view["source_pixels_per_image_pixel"]["x"], view["source_pixels_per_image_pixel"]["y"])
+    r = view["region"]
+    return vision_gate.conditions("sandbox", (view["source_width"], view["source_height"]), [r["x"], r["y"], r["width"], r["height"]], f,
+                                  args.get("_vision") or {}), f
+
+
+def text_height_near(view, sx, sy):
+    """The height of the text drawn around a target, measured in screen pixels on the view's own capture: dark-on-light
+    or light-on-dark glyphs as connected components in a 360x90 crop around the point. None when there is no text
+    (an icon, a picture). What the agent must resolve to act there is this, not a constant (user review 2026-12-06)."""
+    from PIL import Image
+    r = view["region"]
+    if not view.get("region_pixels"):
+        return None
+    img = Image.frombytes(view.get("region_mode") or "RGB", (r["width"], r["height"]), view["region_pixels"]).convert("L")
+    lx, ly = int(sx - r["x"]), int(sy - r["y"])
+    box_ = (max(0, lx - 180), max(0, ly - 45), min(img.width, lx + 180), min(img.height, ly + 45))
+    if box_[2] - box_[0] < 8 or box_[3] - box_[1] < 8:
+        return None
+    crop = img.crop(box_)
+    w, h = crop.size
+    px = list(crop.getdata())
+    hist = [0] * 256
+    for v in px:
+        hist[v] += 1
+    total, sumall = len(px), sum(i * c for i, c in enumerate(hist))
+    best, thr, wb, sb = -1, 128, 0, 0
+    for t in range(256):            # Otsu
+        wb += hist[t]
+        if wb == 0 or wb == total:
+            continue
+        sb += t * hist[t]
+        mb, mf = sb / wb, (sumall - sb) / (total - wb)
+        between = wb * (total - wb) * (mb - mf) ** 2
+        if between > best:
+            best, thr = between, t
+    dark = sum(1 for v in px if v <= thr)
+    ink = [(v <= thr) == (dark < total / 2) for v in px]     # the minority side is the ink
+    seen = bytearray(w * h)
+    heights = []
+    for start in range(w * h):
+        if not ink[start] or seen[start]:
+            continue
+        stack, seen[start] = [start], 1
+        y0 = y1 = start // w; x0 = x1 = start % w; n = 0
+        while stack:
+            i = stack.pop(); n += 1
+            y, x = divmod(i, w)
+            y0, y1, x0, x1 = min(y0, y), max(y1, y), min(x0, x), max(x1, x)
+            for j in (i - 1 if x else -1, i + 1 if x < w - 1 else -1, i - w, i + w):
+                if 0 <= j < w * h and ink[j] and not seen[j]:
+                    seen[j] = 1; stack.append(j)
+            if n > 4000:
+                break
+        ch, cw = y1 - y0 + 1, x1 - x0 + 1
+        if 4 <= ch <= 48 and cw <= 2 * ch and n >= 6:
+            heights.append(ch)
+    if len(heights) < 3:
+        return None
+    heights.sort()
+    return heights[int(len(heights) * 0.8)]      # cap/ascender height of the text there
+
+
+def require_vision(box, args, target=None):
+    """Before acting on a REDUCED picture (shown smaller than the screen): a fresh canary check for these viewing
+    conditions must have shown that the agent reads ordinary UI text in it (user 2026-12-06: no acting on what it only
+    believes it saw). A view at full size or enlarged (a zoomed cell) needs none. Nothing is sent before this."""
+    if not VISION_GATE or not getattr(box, "gui", False) or not args.get("view_id"):
+        return None
+    view = getattr(box, "views", {}).get(args["view_id"])
+    if not view:
+        return None
+    cond, f = view_conditions(view, args)
+    if f <= 1.05:
+        return None            # full size or enlarged: nothing to prove
+    measured = text_height_near(view, *target) if target else None
+    need = measured if measured else VISION_NEED_PX
+    basis = f"the text around your target is {measured} screen px tall" if measured else f"no text found around the target: {VISION_NEED_PX:g} px (ordinary UI text)"
+    passes = box.__dict__.setdefault("vision_passes", {})
+    p = passes.get(cond)
+    if p and time.time() - p["at"] <= 600:
+        if p["acuity_source_px"] is not None and p["acuity_source_px"] <= need:
+            return {"vision": f"checked: you read {p['acuity_source_px']} screen-pixel detail at this scale; {basis}"}
+        raise ToolError("VIEW_NOT_CLEAR_ENOUGH", f"at this view ({f:.2f} screen pixels per picture pixel) you read only details of "
+                        f"{p['acuity_source_px']} screen pixels; {basis}, so acting there needs {need:g}. Nothing was sent.",
+                        action=f"Zoom: sandbox_screenshot with view_id {args['view_id']} and the cell of your target, then act on the enlarged picture.")
+    raise ToolError("VISION_CHECK_NEEDED", f"this picture is shown reduced ({f:.2f} screen pixels per picture pixel) and no fresh "
+                    "check shows you can read it at this scale. Nothing was sent.",
+                    action=f"Either sandbox_vision_check with view_id {args['view_id']} (read the digits, then sandbox_vision_verify), "
+                           f"or zoom first (sandbox_screenshot with view_id and the cell of your target: an enlarged picture needs no check).")
+
+
+def t_vision_check(args):
+    """A test copy of the view's picture, at the same size, with the canary box: the picture itself is not changed."""
+    import io as _io
+    import vision_gate
+    from PIL import Image
+    box = get(args)
+    view = getattr(box, "views", {}).get(args.get("view_id"))
+    if not view:
+        raise ToolError("STALE_VIEW", "that view is no longer kept", action="Take a fresh sandbox_screenshot and check its view_id.")
+    r = view["region"]
+    raw = Image.frombytes(view.get("region_mode") or "RGB", (r["width"], r["height"]), view["region_pixels"])
+    shown = raw.convert("RGB").resize((view["width"], view["height"]), Image.Resampling.LANCZOS)
+    cond, f = view_conditions(view, args)
+    codes = vision_gate.new_codes()
+    test = vision_gate.canary(shown, codes)
+    pid = "vc_" + vision_gate.secrets.token_hex(6)
+    vision_gate.prune()
+    vision_gate._PROBES[pid] = {"codes": codes, "at": time.time(), "f": f, "detail_px": VISION_NEED_PX, "tries": 0, "source": args["view_id"],
+                                "crop": [r["x"], r["y"], r["width"], r["height"]], "cond": cond, "box": box.id}
+    part, _ = png(test)
+    part["_meta"] = {"ai.opencode/role": "ephemeral"}     # Core shows it once and keeps no copy or handle
+    note = {"probe": pid, "view_id": args["view_id"], "screen_px_per_picture_px": round(f, 3), "ladder_picture_px": list(vision_gate.RUNGS),
+            "ladder_screen_px": [round(x * f, 1) for x in vision_gate.RUNGS], "needed_screen_px": VISION_NEED_PX,
+            "do": "A TEST COPY of that picture (yours is unchanged): read the digit group after each letter in the white box at its top-left "
+                  "(A largest, G smallest) with your own eyes, then sandbox_vision_verify once with probe and readings like \"A=1234 B=5678 …\"; "
+                  "? for a group you cannot read, never a guess. The pass holds 10 minutes for this screen size, crop and scale only; "
+                  "acting needs you to resolve the text around your target (measured on the screen)."}
+    return [{"type": "text", "text": json.dumps(note, ensure_ascii=False)}, part]
+
+
+def t_vision_verify(args):
+    import vision_gate
+    box = get(args)
+    p = vision_gate._PROBES.get(args.get("probe", ""))
+    if not p or p.get("box") != box.id:
+        raise ToolError("UNKNOWN_PROBE", "no such check for this sandbox (expired or the server restarted)", action="Run sandbox_vision_check again.")
+    cond = p["cond"]
+    if time.time() - p["at"] > vision_gate.TTL:
+        vision_gate._PROBES.pop(args["probe"], None)
+        raise ToolError("PROBE_EXPIRED", "that check is too old", action="Run sandbox_vision_check again.")
+    try:
+        res = vision_gate.verify(args["probe"], args.get("readings", ""))
+    except (KeyError, ValueError) as err:
+        raise ToolError("PROBE_USED", str(err), action="Run sandbox_vision_check again.")
+    res.pop("pass_token", None)
+    box.__dict__.setdefault("vision_passes", {})[cond] = {"at": time.time(), "acuity_source_px": res["acuity_source_px"]}
+    res["now"] = ("you may act on views at this scale and crop for 10 minutes" if res.get("pass") else
+                  "zoom (a cell of the picture) and act on the enlarged view; or check again later")
+    return [{"type": "text", "text": json.dumps(res, ensure_ascii=False)}]
+
+
 def t_click(args):
     box = get(args)
     require_agent(box)
     try:
         x, y = point(box, args)
+        seen = require_vision(box, args, (x, y))
     except ToolError as err:
         receipt = dict(phase='PRE_INPUT', input_dispatched=False, replay_safe=False)
-        err.receipt = dict(receipt, next_action=next_step(err, receipt))
+        err.receipt = dict(receipt, next_action=err.action or next_step(err, receipt))
         raise
     button = {"left": "1", "middle": "2", "right": "3"}.get(args.get("button", "left"))
     if not button:
@@ -3642,9 +3908,28 @@ def t_click(args):
         # A command timeout after launch is an uncertain effect, never a retry license.
         receipt.update(phase='POINTER_INPUT', input_dispatched='UNKNOWN')
         run(["xdotool", "mousemove", *mouse_target(box), str(x), str(y)], env=box.env)
+        landed = pointer_landed(box, x, y)
+        if landed and landed["error_px"] > 2:
+            # Not where it was aimed: move once more and read again. An app that keeps the pointer itself (pointer lock,
+            # a game warping the cursor) wins again; the click then goes where the app holds it and the answer says so
+            # (refusing would loop for ever on such apps: 2026-12-06 review).
+            first = landed["pointer"]
+            receipt.update(phase='POINTER_MOVED', input_dispatched='POINTER_ONLY')   # only the pointer moved so far
+            require_agent(box, dict(receipt))    # the user's own hand moves the pointer too: their take-over stops here
+            run(["xdotool", "mousemove", *mouse_target(box), str(x), str(y)], env=box.env)
+            landed = pointer_landed(box, x, y)
+            if landed and landed["error_px"] > 2:
+                if landed["pointer"] != first:
+                    # moving, not held in one place by the program: nothing is pressed (2026-12-06 review 2)
+                    receipt.update(phase='POINTER_MOVED', input_dispatched='POINTER_ONLY')
+                    raise ToolError("POINTER_NOT_AT_TARGET", f"the pointer moved on its own ({first} then {landed['pointer']}) instead of "
+                                    f"staying at ({x}, {y}): nothing was clicked", action="Take a fresh sandbox_screenshot and aim again.")
+                landed["note"] = ("the program keeps the pointer at one place itself (pointer lock or a warp): the click went where it "
+                                  "holds the pointer, not to the aim; look at the result")
         run(["xdotool", "click", "--repeat", str(count), "--delay", "80", button], env=box.env)
         receipt.update(phase='POST_INPUT', input_dispatched=True)
-        return {"clicked": {"x": x, "y": y, "button": args.get("button", "left"), "count": count, **read_as(box, args, x, y)},
+        return {"clicked": {"x": x, "y": y, "button": args.get("button", "left"), "count": count, **read_as(box, args, x, y), **(seen or {}),
+                            **({"cell": args["cell"]} if args.get("cell") else {}), **({"landed": landed} if landed else {})},
                 'action_receipt': dict(receipt, **checked)}
 
     settle_region = None
@@ -3664,7 +3949,10 @@ def t_click(args):
         if receipt['phase'] == 'PRE_INPUT':
             raise              # nothing was sent: the refusal as it is
         error = err if isinstance(err, ToolError) else ToolError('ACTION_OBSERVATION_FAILED', str(err))
-        error.receipt = dict(receipt, next_action=next_step(error, receipt))
+        if receipt.get('phase') == 'POINTER_MOVED' and getattr(error, 'receipt', None):
+            raise error from err      # its own receipt (take-over, pointer moving) says what to do: kept (review 3)
+        error.receipt = dict(receipt, next_action=(error.action if receipt.get('phase') == 'POINTER_MOVED' and getattr(error, 'action', None)
+                                                   else next_step(error, receipt)))
         raise error from err
 
 
@@ -3672,6 +3960,7 @@ def t_move(args):
     box = get(args)
     require_agent(box)
     x, y = point(box, args)
+    require_vision(box, args, (x, y))
     checked = validated(box)
     require_agent(box)
     note_activity(box, f"悬停 ({x}, {y})", begin_step(box, "sandbox_hover", args, [x, y])["id"])
@@ -3687,9 +3976,11 @@ def t_drag(args):
     require_agent(box)
     if not args.get("view_id"):
         raise ToolError("INVALID_ARGUMENT", "drag needs view_id from a fresh sandbox_screenshot")
-    start = point(box, {"x": args.get("x"), "y": args.get("y"), "view_id": args["view_id"]})
+    start = point(box, {"x": args.get("x"), "y": args.get("y"), "cell": args.get("cell"), "view_id": args["view_id"]})
     checked = {"from": validated(box)}
-    end = point(box, {"x": args.get("to_x"), "y": args.get("to_y"), "view_id": args["view_id"]})
+    end = point(box, {"x": args.get("to_x"), "y": args.get("to_y"), "cell": args.get("to_cell"), "view_id": args["view_id"]})
+    require_vision(box, args, start)
+    require_vision(box, args, end)
     checked["to"] = validated(box)
     duration = args.get("duration_ms", 600)
     if type(duration) is not int or not 100 <= duration <= 3000:
@@ -3879,6 +4170,7 @@ def t_scroll(args):
                             action='Pass the view_id of the image x/y were read from, or omit x/y to scroll at the screen center.')
         if args.get('view_id') or any(k in args for k in ('x', 'row')):
             x, y = point(box, args, follow=True, exact=False)
+            require_vision(box, args, (x, y))      # a scroll aimed off a reduced view is a pointer move too (review)
             receipt.update(validated(box) if args.get('view_id') else {'validation_scope': 'cells'})
             ticks.update(read_as(box, args, x, y))
         else:
@@ -3909,7 +4201,12 @@ def t_scroll(args):
             receipt.update(ticks_sent=sent)
         result = observation(box, dict(args, screenshot=True), {'scrolled': ticks})
         after = next(part for part in result if part.get('type') == 'image')
-        evidence = scroll_movement(before, after, direction)
+        if getattr(box, 'gui', False) and before_view.get('grid'):
+            # the returned pictures carry the labelled grid, a still pattern that biases the match: measure on clean
+            # copies of the same captures (2026-12-06 review)
+            evidence = scroll_movement(image_view(captured, args)[0], image_view(see(box), args)[0], direction)
+        else:
+            evidence = scroll_movement(before, after, direction)
         if run_of is not None:
             evidence = summed_evidence(evidence, direction, before_view, moved, stopped, run_of[3])
         elif evidence['coverage'] == 'UNKNOWN':
@@ -4547,6 +4844,7 @@ S = {"type": "string"}
 I = {"type": "integer"}
 ID = {"sandbox_id": {"type": "string", "description": "From sandbox_open. May be omitted when exactly one sandbox is open."}}
 SHOT = {"screenshot": {"type": "boolean", "default": True, "description": "Attach a screenshot of the result (default true)."},
+        "grid": {"type": "boolean", "default": True, "description": "Labelled cells over the result picture (default) to aim the next step by name."},
         "include_text": {"type": "boolean", "default": False, "description": "Also return the screen as numbered text rows."},
         "max_side": {"type": "integer", "minimum": 200, "maximum": 4096, "description": "Bound the returned image's longer side; default 2000."},
         "scale": {"type": "number", "minimum": 0.1, "maximum": 4, "description": "Inspection pixel resize; does not alter the app/browser rendering."},
@@ -4554,6 +4852,7 @@ SHOT = {"screenshot": {"type": "boolean", "default": True, "description": "Attac
 TARGET = {"x": {"type":"number", "description": "Pixel x in the returned image"}, "y": {"type":"number", "description": "Pixel y in the returned image"},
           "view_id": {"type":"string", "description":"image.view_id of the screenshot x/y were read from: binds its crop and scale. The input is sent when the same window is still under the point and the control at the point looks as it did; a video, animation, clock or progress bar elsewhere (image.motion.dynamic_regions) never matters. Otherwise nothing is sent and the answer carries a fresh screenshot to act on."},
           "image_scale": {"type": "number", "description": "Only without view_id: if x/y come from a downscaled screenshot, its scale (image width / source width). With view_id it is already known and may be omitted."},
+          "cell": {**S, "description": "Aim by the picture's labelled grid instead of pixels: the cell (like C4) of the picture view_id names; the click goes to its centre. For a small target, first sandbox_screenshot with that view_id and cell (an enlarged picture of the cell with its own grid), then name the cell there."},
           "row": {**I, "description": "Terminal row, 0-based (from include_text numbering)"},
           "column": {**I, "description": "Terminal column, 0-based"}}
 # Why the agent takes a step and what it expects: recorded with the step's frames, echoed in its result.
@@ -4668,13 +4967,16 @@ TOOLS = {
              "font_size": {"type": "number", "minimum": 6, "maximum": 32, "default": 13},
              "startup_seconds": {"type": "number", "minimum": 0, "maximum": 30, "default": 4},
              "title": S, **SHOT})),
-    "sandbox_screenshot": (t_screenshot, "Screenshot the sandbox window (real pixels). Optional region crop and scale; "
+    "sandbox_screenshot": (t_screenshot, "Screenshot the sandbox window (real pixels), with a labelled grid to aim by (grid: false for a clean picture); "
+        "view_id with cell zooms into one cell with its own grid. Optional region crop and scale; "
         "returns an exact view_id and crop/scale transform for click/hover/scroll coordinates. An image shrunk to fit says so in "
         "image.readability: to read small text, pass that view_id with region in that image's pixels and get the area at full "
         "resolution (scale up to 4 enlarges further). Inspection resizing changes "
         "the image, not browser zoom; use browser keyboard zoom to change page rendering. include_text reads exact terminal rows.",
         obj({**ID, "view_id": {**S, "description": "Zoom: region is then in this earlier image's pixels (default: that image's whole area), captured fresh at full resolution."},
              "region": SHOT["region"], "scale": SHOT["scale"],
+             "cell": {**S, "description": "With view_id: zoom into that cell of its grid (with a quarter cell around it), enlarged, with its own grid to aim in."},
+             "grid": {"type": "boolean", "default": True, "description": "Labelled cells over a gui picture (default) to aim by name; false for a clean picture."},
              "include_text": SHOT["include_text"], "max_side": SHOT["max_side"]})),
     "sandbox_watch": (t_watch, "Watch a GUI sandbox's screen over time, with its sound: a video that plays there, an "
         "animation, anything that takes seconds. Records the screen and the sound of the programs on it (inside the "
@@ -4743,7 +5045,7 @@ TOOLS = {
              "region":SHOT["region"],"scale":SHOT["scale"],"max_side":SHOT["max_side"]})),
     "sandbox_text": (t_text, "Read the sandbox screen as text, one numbered row per terminal line (no image). ansi=true keeps colors/styles as escape codes.",
         obj({**ID, "ansi": {"type": "boolean"}, "start_row": I, "end_row": I})),
-    "sandbox_click": (t_click, "Click once at observed screenshot pixels or terminal cells, then return the result image. A playing video, an animation or a progress bar on the screen does not get in the way: only the window under the point and the control at the point must be as the view showed (action_receipt.validation_scope says what was compared). If they are not, nothing is sent and the answer (status NOT_SENT_SCREEN_CHANGED, not an error) shows consecutive looks at the spot and a fresh screenshot: decide from it, and the same click on that fresh view is sent. A click that starts a video or a sound (a play button, a video message, a thumbnail): pass watch, and the screen is recorded from before the click, so the result holds the video from its first frame with its sound (watch: frames on a time-labelled sheet, the words said, the file), then the screen as it is afterwards. A click that changes nothing is answered with the spot enlarged (step.landed) and, when it landed on a plain surface, with what is drawn nearest to it and the click that hits each (step.landed.nearest): send that click, not yours again. POST_INPUT/UNKNOWN requires state inspection, never automatic replay.",
+    "sandbox_click": (t_click, "Click once, then return the result image. Aim by naming a cell of the picture's labelled grid (cell: \"C4\" with its view_id): names are read reliably, pixel numbers off a picture often are not. For a small target zoom that cell first (sandbox_screenshot with view_id and cell) and name the cell in the enlarged picture. x/y pixels and terminal row/column still work. The answer's clicked.landed is where the pointer really was when the button went down. A playing video, an animation or a progress bar on the screen does not get in the way: only the window under the point and the control at the point must be as the view showed (action_receipt.validation_scope says what was compared). If they are not, nothing is sent and the answer (status NOT_SENT_SCREEN_CHANGED, not an error) shows consecutive looks at the spot and a fresh screenshot: decide from it, and the same click on that fresh view is sent. A click that starts a video or a sound (a play button, a video message, a thumbnail): pass watch, and the screen is recorded from before the click, so the result holds the video from its first frame with its sound (watch: frames on a time-labelled sheet, the words said, the file), then the screen as it is afterwards. A click that changes nothing is answered with the spot enlarged (step.landed) and, when it landed on a plain surface, with what is drawn nearest to it and the click that hits each (step.landed.nearest): send that click, not yours again. POST_INPUT/UNKNOWN requires state inspection, never automatic replay.",
         obj({**ID, **TARGET, **INTENT, "button": {"enum": ["left", "middle", "right"], "default": "left"},
              "count": {**I, "minimum": 1, "maximum": 3, "default": 1},
              "watch": {"description": "Watch what this click starts, as sandbox_watch does, recorded from before the "
@@ -4758,6 +5060,10 @@ TOOLS = {
                            "quality": {"type": "string", "enum": ["standard", "accurate"]},
                            "include_audio": {"type": "boolean"}}}]},
              **SHOT})),
+    "sandbox_vision_check": (t_vision_check, "Before you act on a picture shown reduced: a TEST COPY of that view (same size, your picture is unchanged) with a white box of random digit groups, each smaller than the last. Read them and answer with sandbox_vision_verify: it measures what you really resolve at this scale. Clicks, hovers and drags on a reduced view are refused until a check for its scale and crop passed in the last 10 minutes; a zoomed cell shown at full size needs none.",
+        obj({**ID, "view_id": {**S, "description": "The view you want to act on"}}, ["view_id"])),
+    "sandbox_vision_verify": (t_vision_verify, "Answer a sandbox_vision_check with what you read after each letter (\"A=123 B=456 … G=?\"). ? for unreadable; a guess that is wrong counts as unreadable.",
+        obj({**ID, "probe": S, "readings": S}, ["probe", "readings"])),
     "sandbox_hover": (t_move, "Move the pointer to x/y or row/column without clicking (reveals hover states).",
         obj({**ID, **TARGET, **INTENT, **SHOT})),
     "sandbox_drag": (t_drag, "Drag once inside a private sandbox (files, sliders or canvas). Use x/y and to_x/to_y "
@@ -4766,9 +5072,10 @@ TOOLS = {
         "verify the drop before continuing; an uncertain gesture must not be replayed.",
         obj({**ID, "view_id": S, "x": {"type": "number"}, "y": {"type": "number"},
              "to_x": {"type": "number"}, "to_y": {"type": "number"},
+             "cell": {**S, "description": "Start by grid cell instead of x/y"}, "to_cell": {**S, "description": "End by grid cell instead of to_x/to_y"},
              "button": {"enum": ["left", "middle", "right"], "default": "left"},
              "duration_ms": {**I, "minimum": 100, "maximum": 3000, "default": 600}, **INTENT, **SHOT},
-            ["view_id", "x", "y", "to_x", "to_y"])),
+            ["view_id"])),
     "sandbox_scroll": (t_scroll, "Wheel ticks on the private display, returning the image after them (and the one before, unless it is the image your previous call returned), measured overlap or UNKNOWN, and an explicit recovery obligation. "
         "Aim with x/y and the view_id of the image they were read from, or omit all three to scroll at the screen center. "
         "For the next scroll pass the after image's view_id; a view your own previous scroll replaced is followed to that image automatically. "
@@ -4870,6 +5177,8 @@ def run_tool(name, args, box):
 
 def _run_tool(name, args, box):
     if name not in INPUT_TOOLS:
+        if name in ("sandbox_vision_check", "sandbox_vision_verify"):
+            return TOOLS[name][0](args)      # a test copy is not a look at the screen (take-over, scroll dedupe stay as they were)
         return remember_returned(box, TOOLS[name][0](args))
     try:
         content = TOOLS[name][0](args)
@@ -5287,6 +5596,10 @@ def main():
                 return emit({"jsonrpc": "2.0", "id": rid, "result": result_error(ToolError(
                     "INVALID_ARGUMENT", f"{name} does not take {', '.join(extra)}; it takes: {', '.join(sorted(allowed)) or 'no arguments'}"))})
             args, adjusted = within_budgets(name, args)
+            # the calling model's image limits, when the host sends them (Core 5.118+): pictures are sized to them
+            vision = ((params.get("_meta") or {}).get("ai.opencode/vision"))
+            if isinstance(vision, dict):
+                args = dict(args, _vision={k: vision[k] for k in ("maxSide", "maxPixels") if isinstance(vision.get(k), (int, float))})
 
             def reply(message):
                 """The answer, with what was brought into range said after it: the caller reads it, nothing failed."""

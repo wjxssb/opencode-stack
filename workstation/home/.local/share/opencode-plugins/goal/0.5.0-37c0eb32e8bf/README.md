@@ -54,3 +54,26 @@ next action. The result is always the whole list. Before 0.4.1 the list replaced
 A milestone's `status` may be left out in `goal_checkpoint` (0.3.9): pending for a new milestone, unchanged for one
 already recorded.
 
+
+## Task ledger, defects and escalation (0.5.0, 2026-12-06)
+
+The 2026-12-06 audit (pelican animation: the user found clipping and a wrong beak after "33/33 passed"; the same beak
+was tuned three times before the part was removed) showed what a long task loses: defects, what was tried, what the
+user rejected. 0.5.0 keeps them in the same record, with or without `/goal`:
+
+- `goal_checkpoint` is offered in every main session. Its first record without a goal starts a **task ledger**
+  (state `ledger`: the frame and the tool, no continuation, no budget, no sidebar entry). `/goal` later takes it over.
+  After a finished goal, a record carries the goal's checkpoint on as a ledger (defects found after delivery).
+- `defects[{id, symptom, status: open|fixed|verified|wontfix, where, found_by, evidence, refs}]`, merged by id. A fixed
+  or verified defect set open again counts as **came back** (`reopened`). `verified`/`wontfix` need evidence.
+- Milestones may be `failed` (a verification failed; `attempts` counts) and carry `refs`.
+- `tried[{approach, result, defect}]` (last 12 kept, 6 in the frame) and `rejected[{design, quote}]` (the user's own
+  rejections, 16 kept, all in the frame).
+- **Escalation** from the record alone: a defect back once, a milestone failed twice or two check failures in a row
+  → level 3 (measure instead of eyeballing, other views/times, is the acceptance right?); more → level 4/5 (stop
+  tuning, record the try, change tool/method/representation, ask if it is taste, independent check before "fixed").
+  It rides in the frame and in the goal's continuation message.
+- A goal is not `met` while a defect is open or only `fixed` (reason `open_defects`).
+- A **subagent** gets no tool and a read-only frame with the task as the user defined it: goal, acceptance titles,
+  the user's rejections and references. The caller's own findings (defects, tries, statuses) are not shown, so a check
+  it asks for stays independent; what it wants examined goes in its brief (one `session.get` per child session, cached).

@@ -160,6 +160,8 @@ export function workTurn(messages) {
  */
 export function decide(state, turn, now = Date.now(), defaults = DEFAULTS) {
   const reported = parseStatus(turn.text)
+  // A state without a budget (a ledger, or one written wrong) never runs on: fail closed (2026-12-06 review)
+  if (!Number.isFinite(state.maxTurns) || !Number.isFinite(state.maxMinutes)) return { action: "stop", reason: "no_budget", reported, stalls: 0 }
   const elapsed = elapsedMinutes(state, now)
   const stalls = turn.tools === 0 && !["met", "blocked", "waiting"].includes(reported?.status) ? (state.stalls ?? 0) + 1 : 0
   if (elapsed >= state.maxMinutes) return { action: "stop", reason: "time", reported, stalls }
@@ -167,6 +169,8 @@ export function decide(state, turn, now = Date.now(), defaults = DEFAULTS) {
     const checkpoints = state.checkpoint?.milestones ?? []
     if (checkpoints.some((item) => item.status !== "passed" || !item.evidence?.trim()))
       return { action: "continue", reason: "unfinished_milestones", reported, stalls }
+    if ((state.checkpoint?.defects ?? []).some((d) => d.status === "open" || d.status === "fixed"))
+      return { action: "continue", reason: "open_defects", reported, stalls }
     if (state.check) return { action: "verify", reported, stalls }
     if (!checkpoints.length) return { action: "continue", reason: "needs_evidence", reported, stalls }
     return { action: "review", verified: false, reported, stalls }
@@ -201,15 +205,24 @@ export function decide(state, turn, now = Date.now(), defaults = DEFAULTS) {
  * ("check that again"), and what that turn finds belongs in the checkpoint: withholding the tool then made every such
  * turn end in a refused call (2026-11-20, "Tool is not available for this request: goal_checkpoint").
  */
-const RECORDS = ["active", "paused", "stopped", "review"]
+const RECORDS = ["active", "paused", "stopped", "review", "ledger"]
 export const recordable = (state) => Boolean(state && RECORDS.includes(state.status))
 
 /** Why goal_checkpoint is not among a request's tools, for the refusal Core words when a model calls it anyway. */
-export const withheldReason = (state) =>
-  state?.status === "done" ? "this session's goal is finished" : "this session has no goal; /goal <finish line> sets one"
+export const withheldReason = (state, child = false) =>
+  child ? "a subagent reports to the session that called it; that session keeps the ledger"
+    : state?.status === "done" ? "this session's goal is finished" : "this session has no goal; /goal <finish line> sets one"
 
 export function rules(state) {
   if (!state || ["done", "cleared", "moved"].includes(state.status)) return null
+  if (state.status === "ledger")
+    return [
+      "# Task ledger",
+      "This session keeps a task ledger (goal_checkpoint, no /goal): acceptance milestones, defects, what was tried, what the",
+      "user rejected, the next action. It rides in every request's data frame and survives compaction. Keep it true:",
+      "a defect the user or a check reports is recorded open; a fix is `fixed` until re-measured, then `verified`; when the",
+      "user says a fixed defect is still wrong, set it open again. Follow the frame's `escalation` when it is there.",
+    ].join("\n")
   if (["stopped", "paused", "review"].includes(state.status)) {
     const word = { stopped: "stopped", paused: "paused", review: "awaiting the user's confirmation" }[state.status]
     return [
@@ -297,17 +310,58 @@ const referenceLine = (state) =>
       }
     : {}
 
+/** The ledger as the model sees it each request: open defects in full, closed ones by id, the latest tries, every rejection. */
+export function ledgerView(cp) {
+  if (!cp) return undefined
+  const defects = cp.defects ?? []
+  const open = defects.filter((d) => d.status === "open" || d.status === "fixed")
+  const closed = defects.filter((d) => !(d.status === "open" || d.status === "fixed"))
+  return {
+    ...(cp.milestones?.length ? { milestones: cp.milestones } : {}),
+    ...(open.length ? { defects_open: open.map((d) => (d.evidence && d.evidence.length > 400 ? { ...d, evidence: d.evidence.slice(0, 400) + "…" } : d)) } : {}),
+    ...(closed.length ? { defects_closed: closed.map((d) => `${d.id} (${d.status})`) } : {}),
+    ...(cp.tried?.length ? { tried: cp.tried.slice(-6) } : {}),
+    ...(cp.rejected?.length ? { rejected_by_user: cp.rejected } : {}),
+    ...(cp.compared ? { compared: cp.compared } : {}),
+    next: cp.next,
+  }
+}
+
+/**
+ * How far the diagnosis has to go, from the record alone (no model): a defect that came back after a fix, a milestone
+ * whose verification failed again, checks that keep failing. Level 3: the problem is probably not a parameter — check
+ * what you perceive and measure. Level 4-5: stop tuning; change the tool, the method or the representation, record what
+ * failed, and have an independent check. Null while nothing repeats.
+ */
+export function escalation(state) {
+  const cp = state?.checkpoint ?? {}
+  const back = (cp.defects ?? []).filter((d) => d.status === "open" && (d.reopened ?? 0) >= 1)
+  const failing = (cp.milestones ?? []).filter((m) => m.status === "failed" && (m.attempts ?? 0) >= 2)
+  const checks = state?.checkFails ?? 0
+  const worst = Math.max(0, ...back.map((d) => d.reopened ?? 0), ...failing.map((m) => (m.attempts ?? 0) - 1), checks >= 2 ? checks - 1 : 0)
+  if (!worst) return null
+  const which = [...back.map((d) => `defect ${d.id} came back ${d.reopened}×`), ...failing.map((m) => `milestone ${m.id} failed ${m.attempts}×`),
+                 ...(checks >= 2 ? [`the check failed ${checks}× in a row`] : [])].join("; ")
+  if (worst === 1)
+    return { level: 3, why: which, do: "Not a parameter problem until shown otherwise. Before the next fix: measure the defect instead of eyeballing it (qa tools: scene_audit, image_measure, media_motion; read with compare), look from the views/times you have not looked at, and say whether the acceptance condition itself is right. Record the failed attempt in tried." }
+  return { level: worst >= 3 ? 5 : 4, why: which, do: "Stop adjusting the same thing. Record in tried what failed and why, then change the approach: another tool or algorithm (an object API instead of the mouse, measured geometry instead of a look), another representation (remove or rebuild the part instead of adding to it), or another problem statement. If it hinges on taste, ask the user. Before reporting it fixed, have it checked independently (a subagent given only the goal, the acceptance condition and the artefact paths, not your reasoning)." }
+}
+
 /** What changes turn by turn, for the request-only data frame: never part of the cached prompt or of history. */
 export function runtime(state, now = Date.now()) {
+  const esc = escalation(state)
+  if (state?.status === "ledger")
+    return state.checkpoint ? { task_ledger: ledgerView(state.checkpoint), ...(esc ? { escalation: esc } : {}) } : null
   // Not being worked on, but still recordable: the milestones' ids and states, so an update can name them.
   if (recordable(state) && state.status !== "active")
-    return state.checkpoint || state.references?.length ? { state: state.status, ...(state.checkpoint ? { checkpoint: state.checkpoint } : {}), ...referenceLine(state) } : null
+    return state.checkpoint || state.references?.length ? { state: state.status, ...(state.checkpoint ? { checkpoint: ledgerView(state.checkpoint) } : {}), ...referenceLine(state), ...(esc ? { escalation: esc } : {}) } : null
   if (!state || state.status !== "active") return null
   return {
     turn: `${(state.turns ?? 0) + 1}/${state.maxTurns}`,
     minutes_left: Math.max(0, Math.round(state.maxMinutes - elapsedMinutes(state, now))),
     last_status: state.last ? `${state.last.status}${state.last.note ? ` — ${state.last.note}` : ""}` : "none yet",
-    checkpoint: state.checkpoint ?? "none recorded: define milestones with goal_checkpoint",
+    checkpoint: state.checkpoint ? ledgerView(state.checkpoint) : "none recorded: define milestones with goal_checkpoint",
+    ...(esc ? { escalation: esc } : {}),
     ...referenceLine(state),
     ...(state.checkChanged?.length ? { check_files_changed_since_set: state.checkChanged } : {}),
   }
@@ -327,6 +381,8 @@ export function continuation(state, decision, checkResult) {
     decision.reason === "nothing_running" ? "You reported waiting, but no background command or subagent of this session is running. Continue the work, or report blocked if only the user can go on." : "",
     decision.reason === "needs_evidence" ? "You reported completion without any recorded evidence. Use goal_checkpoint to record what was actually verified; do not repeat a completion claim." : "",
     decision.reason === "unfinished_milestones" ? "Some milestones are not passed with evidence. Finish them before claiming completion." : "",
+    decision.reason === "open_defects" ? "Defects are still open or fixed-but-not-re-measured. Re-measure each fixed one and mark it verified (with evidence), or keep working." : "",
+    (() => { const e = escalation(state); return e ? `Escalation level ${e.level} (${e.why}): ${e.do}` : "" })(),
     checkResult ? `The check \`${state.check}\` did not pass (exit ${checkResult.code}${checkResult.timedOut ? ", timed out" : ""}). Its output ends with:\n${checkResult.tail}` : "",
     decision.stalls ? `The last ${decision.stalls} turn(s) used no tool: make concrete progress with tools this turn.` : "",
     `Budget left: ${state.maxTurns - state.turns - 1} turns, ${left} minutes. End with a GOAL_STATUS line.`,
@@ -349,7 +405,8 @@ export function closing(state, outcome) {
     turns: [`◎ Goal stopped · ${state.maxTurns} turns used`, `[goal] Stopped: the budget of ${state.maxTurns} turns is used up${said}.`],
     time: [`◎ Goal stopped · ${state.maxMinutes} minutes used`, `[goal] Stopped: the time budget of ${state.maxMinutes} minutes is used up${said}.`],
     cleared: [`◎ Goal cleared`, `[goal] Cleared by the user.`],
-  }[outcome]
+    no_budget: [`◎ Goal stopped · no budget recorded`, `[goal] Stopped: this goal has no turn or time budget recorded, so it is not continued. /goal edit with a budget sets one.`],
+  }[outcome] ?? [`◎ Goal stopped`, `[goal] Stopped (${outcome}).`]
   // A goal that ended gets one short closing turn, so the user sees how it ended where they read (a note that does not
   // resume waits in the inbox, unseen, until their next message). Pauses need none: the user is there already.
   const wrapUp = ["verified", "claimed", "changed", "stalled", "turns", "time"].includes(outcome)
@@ -378,6 +435,11 @@ export function command(args) {
 
 /** One line of status for /goal with no arguments. */
 export function status(state, now = Date.now()) {
+  if (state?.status === "ledger") {
+    const cp = state.checkpoint ?? {}
+    const open = (cp.defects ?? []).filter((d) => d.status === "open").length
+    return { description: "◎ No goal set · task ledger kept", text: `[goal] No goal is set in this session. /goal <finish line> sets one (it takes over the task ledger: ${(cp.milestones ?? []).length} milestones, ${open} open defects).` }
+  }
   if (!state) return { description: "◎ No goal set", text: "[goal] No goal is set in this session. /goal <finish line> sets one." }
   const minutes = Math.round(elapsedMinutes(state, now))
   const waiting = state.status === "active" && state.waiting ? ` · waiting for ${state.waiting.on.join(", ")}` : ""
@@ -407,7 +469,7 @@ export function acceptable(state) {
 }
 
 export function sidebarView(state, now = Date.now()) {
-  if (!state || state.status === "cleared" || state.status === "moved") return null
+  if (!state || state.status === "cleared" || state.status === "moved" || state.status === "ledger") return null
   const waiting = state.status === "active" && Boolean(state.waiting && !state.waiting.wokeAt)
   // Evidence rides along for the dialog a click opens; the sidebar's own rows are the title and the mark.
   const milestones = (state.checkpoint?.milestones ?? []).map((item) => ({ id: item.id, title: item.title, status: item.status, ...(item.evidence ? { evidence: String(item.evidence).slice(0, 600) } : {}) }))
@@ -472,10 +534,58 @@ export function pareto(candidates, objectives) {
   return { frontier, dominated }
 }
 
+/**
+ * Defects merge by id like milestones. status: open → fixed (a fix was made, not yet re-measured) → verified (re-measured
+ * with evidence) | wontfix (with the reason as evidence). A fixed or verified defect set open again counts as came back
+ * (reopened), which is what escalation reads.
+ */
+export function mergeDefects(before, sent) {
+  if (sent === undefined) return before
+  if (!Array.isArray(sent)) throw new Error("defects is a list of {id, symptom, status, evidence}.")
+  const map = new Map(before.map((d) => [d.id, d]))
+  for (const item of sent) {
+    const id = typeof item?.id === "string" ? item.id.trim() : ""
+    if (!id) throw new Error("Each defect needs an id.")
+    const had = map.get(id)
+    for (const k of ["symptom", "evidence", "where"]) if (item[k] !== undefined && typeof item[k] !== "string") throw new Error(`Defect ${JSON.stringify(id)}: ${k} is text.`)
+    const symptom = item.symptom?.trim() ? String(item.symptom).slice(0, 500) : had?.symptom
+    if (!symptom) throw new Error(`Defect ${JSON.stringify(id)} is new, so it needs its symptom (what is wrong, where, seen how).`)
+    const status = item.status ?? had?.status ?? "open"
+    if (!["open", "fixed", "verified", "wontfix"].includes(status)) throw new Error(`Defect ${JSON.stringify(id)}: status is open, fixed, verified or wontfix.`)
+    const evidence = item.evidence?.trim() ? String(item.evidence).slice(0, 1500) : had && status === had.status ? had.evidence : undefined
+    if ((status === "verified" || status === "wontfix") && !evidence) throw new Error(`Defect ${JSON.stringify(id)} is ${status}, so it needs evidence: the measurement or look that shows it (or why it stays).`)
+    const reopened = (had?.reopened ?? 0) + (status === "open" && had && ["fixed", "verified"].includes(had.status) ? 1 : 0)
+    const refs = Array.isArray(item.refs) ? item.refs.slice(0, 8).map((r) => String(r).slice(0, 300)) : had?.refs
+    const where = item.where ? String(item.where).slice(0, 300) : had?.where
+    const by = item.found_by ?? had?.found_by
+    map.set(id, { id, symptom, status, ...(where ? { where } : {}), ...(by ? { found_by: by } : {}), ...(evidence ? { evidence } : {}), ...(reopened ? { reopened } : {}), ...(refs?.length ? { refs } : {}) })
+  }
+  const all = [...map.values()]
+  if (all.length > 24) {
+    // closed ones go first: an open defect is never dropped
+    const closed = all.filter((d) => d.status === "verified" || d.status === "wontfix")
+    const drop = new Set(closed.slice(0, all.length - 24).map((d) => d.id))
+    return all.filter((d) => !drop.has(d.id))
+  }
+  return all
+}
+
+/** A ledger for a session without /goal: the same record and frame, no continuation, no budget. */
+export function newLedger(sid, now = Date.now()) {
+  return { schema: "opencode.goal/v1", sessionID: sid, status: "ledger", condition: "", started: now, turns: 0, history: [] }
+}
+
 /** Agent-reported progress, never an independent acceptance signal. */
 export function checkpoint(state, input, now = Date.now()) {
   if (!recordable(state)) throw new Error(state?.status === "done" ? "This session's goal is finished: there is nothing left to record." : "No goal in this session. /goal <finish line> sets one.")
-  if (!input.next?.trim()) throw new Error("A concrete next action is required.")
+  if (typeof input.next !== "string" || !input.next.trim()) throw new Error("A concrete next action is required (text).")
+  if (input.milestones !== undefined && !Array.isArray(input.milestones)) throw new Error("milestones is a list of {id, title, status, evidence}.")
+  for (const item of input.milestones ?? []) {
+    if (!item || typeof item !== "object") throw new Error("Each milestone is an object {id, title, status, evidence}.")
+    for (const k of ["id", "title", "evidence", "status"]) if (item[k] !== undefined && typeof item[k] !== "string") throw new Error(`Milestone field ${k} is text.`)
+  }
+  for (const k of ["tried", "rejected", "defects"]) for (const item of Array.isArray(input[k]) ? input[k] : []) if (!item || typeof item !== "object") throw new Error(`Each ${k} entry is an object.`)
+  for (const c of Array.isArray(input.candidates) ? input.candidates : []) if (!c || typeof c.id !== "string") throw new Error("Each candidate needs a text id and its measured metrics.")
   const sent = input.milestones ?? []
   if (!Array.isArray(sent)) throw new Error("milestones is a list of {id, title, status, evidence}.")
   // The list is merged by id into what is recorded, in the recorded order with new ones after: a call says what changed and
@@ -495,10 +605,16 @@ export function checkpoint(state, input, now = Date.now()) {
     const title = item.title?.trim() ? item.title : had?.title
     if (!title) throw new Error(`Milestone ${JSON.stringify(id)} is new, so it needs a title: its acceptance condition in a few words.${before.size ? ` Recorded ids: ${[...before.keys()].join(", ")}.` : ""}`)
     const status = item.status ?? had?.status ?? "pending"
-    if (!["pending", "in_progress", "passed"].includes(status)) throw new Error(`Milestone ${JSON.stringify(id)}: status is pending, in_progress or passed.`)
+    if (!["pending", "in_progress", "passed", "failed"].includes(status)) throw new Error(`Milestone ${JSON.stringify(id)}: status is pending, in_progress, passed or failed.`)
     const evidence = item.evidence?.trim() ? item.evidence : had && status === had.status ? had.evidence : undefined
     if (status === "passed" && !evidence?.trim()) throw new Error(`Milestone ${JSON.stringify(id)} is passed, so it needs evidence: what was compared with its acceptance condition.`)
-    changed.set(id, { id, title, status, ...(evidence ? { evidence } : {}) })
+    // a verification that failed counts; one that fails again after another try counts again
+    // a failure counts when the milestone becomes failed, or is failed again with other evidence (a resend of the same
+    // record is not a new failure: 2026-12-06 review)
+    const newFailure = status === "failed" && (had?.status !== "failed" || (item.evidence?.trim() && item.evidence.trim() !== String(had.evidence ?? "").trim()))
+    const attempts = (had?.attempts ?? 0) + (newFailure ? 1 : 0)
+    const refs = Array.isArray(item.refs) ? item.refs.slice(0, 8).map((r) => String(r).slice(0, 300)) : had?.refs
+    changed.set(id, { id, title, status, ...(evidence ? { evidence } : {}), ...(attempts ? { attempts } : {}), ...(refs?.length ? { refs } : {}) })
   }
   const remove = new Set(Array.isArray(input.remove) ? input.remove : [])
   for (const id of remove) if (!before.has(id)) throw new Error(`Cannot remove ${JSON.stringify(id)}: no milestone has that id. Recorded ids: ${[...before.keys()].join(", ") || "none"}.`)
@@ -506,7 +622,13 @@ export function checkpoint(state, input, now = Date.now()) {
     ...[...before.values()].filter((item) => !remove.has(item.id)).map((item) => changed.get(item.id) ?? item),
     ...[...changed.values()].filter((item) => !before.has(item.id)),
   ]
-  if (!milestones.length) throw new Error("Record at least one observable milestone: {id, title}.")
+  for (const k of ["tried", "rejected"]) if (input[k] !== undefined && !Array.isArray(input[k])) throw new Error(`${k} is a list.`)
+  const defects = mergeDefects(state.checkpoint?.defects ?? [], input.defects)
+  const tried = [...(state.checkpoint?.tried ?? []), ...(input.tried ?? []).map((t) => ({ approach: String(t.approach ?? "").slice(0, 400), result: String(t.result ?? "").slice(0, 400), ...(t.defect ? { defect: String(t.defect) } : {}), at: now }))]
+    .filter((t) => t.approach).slice(-12)
+  const rejected = [...(state.checkpoint?.rejected ?? []), ...(input.rejected ?? []).map((r) => ({ design: String(r.design ?? "").slice(0, 400), ...(r.quote ? { quote: String(r.quote).slice(0, 300) } : {}), at: now }))]
+    .filter((r) => r.design).slice(-16)
+  if (!milestones.length && !defects.length && !tried.length && !rejected.length) throw new Error("Record at least one observable milestone ({id, title}) or a defect.")
   if (milestones.length > 12) throw new Error(`That makes ${milestones.length} milestones; keep at most 12. Drop finished detail with remove: [ids].`)
   let compared
   if (input.candidates !== undefined || input.objectives !== undefined) {
@@ -527,6 +649,7 @@ export function checkpoint(state, input, now = Date.now()) {
   }
   return { ...state, checkpoint: {
     milestones,
+    ...(defects.length ? { defects } : {}), ...(tried.length ? { tried } : {}), ...(rejected.length ? { rejected } : {}),
     next: input.next, at: now, source: "agent-reported",
     ...(compared ? { compared } : state.checkpoint?.compared ? { compared: state.checkpoint.compared } : {}),
   } }

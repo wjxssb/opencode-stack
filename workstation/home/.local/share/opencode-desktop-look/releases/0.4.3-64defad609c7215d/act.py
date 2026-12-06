@@ -321,12 +321,31 @@ class Actor:
         if args.get('at') not in (None, ''):
             aim = self.aim(s, scene, rules, args['at'], args.get('look'), args.get('sure') is True)
             if isinstance(aim, dict):
+                if action == 'drag' and args.get('to') not in (None, ''):
+                    # one look for both ends: the drop place is handed back as screen pixels (when it is resolved), so
+                    # naming the start in the zoomed picture cannot move it (2026-12-06 review 3)
+                    end = self.aim(s, scene, rules, args.get('to'), args.get('look'), args.get('sure') is True)
+                    keep = (f' Keep the drop place as to=[{end.x}, {end.y}] (screen pixels).' if not isinstance(end, dict)
+                            else ' Name the drop place again after the start: as screen pixels [x, y], or in a new look.')
+                    return {**aim, 'text': aim.get('text', '') + keep}
                 return aim
             step.aim = aim
         elif action in POINTING:
             raise bad('at says where: "p12" (a part of a look), "C2" (a cell of a look), or [x, y].')
         if action == 'drag':
-            step.end = self.aim(s, scene, rules, args.get('to'), args.get('look'), True)
+            # the drop place gets the same "cell too large to hit blindly" check as the start (2026-12-06 audit)
+            step.end = self.aim(s, scene, rules, args.get('to'), args.get('look'), args.get('sure') is True)
+            if isinstance(step.end, dict):
+                # The drop place is a large cell: it is shown larger first and nothing is done. A drag has one look for
+                # both ends, so the start (already resolved) is handed back as screen pixels, which need no look
+                # (2026-12-06 review 2: following the zoom's advice put the start inside the drop area).
+                text = step.end.get('text', '')
+                if step.aim:
+                    # for the drop place the zoom's own advice ("at=…") would name the wrong end: replaced (review 3)
+                    text = text.split('\nNothing was done yet:')[0] + (f'\nNothing was done yet: the drop place is too large to be hit blindly. '
+                        f'Keep the start as at=[{step.aim.x}, {step.aim.y}] (screen pixels) and name the drop place in this picture with '
+                        f'to="…" and look="{step.end.get("look", "")}".')
+                return {**step.end, 'text': text}
         if step.aim:
             step.owner = self.under(s, scene, step.aim)
             self.describe(scene, step.aim, step.owner, gnome)
@@ -438,6 +457,12 @@ class Actor:
         whole = s.size()
         if not (0 <= aim.x < whole[2] and 0 <= aim.y < whole[3]):
             raise bad(f'That place ([{aim.x}, {aim.y}]) is off the screen, which is {whole[2]}x{whole[3]}.')
+        # The X screen can be larger than its monitors together (2026-12-06: 3840x3240 with ~2 M pixels on no monitor):
+        # a point there is shown nowhere and the pointer may not stay there.
+        shown = s.monitors()
+        if not any(m['box'][0] <= aim.x < m['box'][0] + m['box'][2] and m['box'][1] <= aim.y < m['box'][1] + m['box'][3] for m in shown):
+            names = ', '.join(f"{m['name']} {m['box'][2]}x{m['box'][3]} at ({m['box'][0]}, {m['box'][1]})" for m in shown)
+            raise bad(f'That place ([{aim.x}, {aim.y}]) is on no monitor (the monitors: {names}).')
         return aim
 
     def at_cell(self, scene, item, box):

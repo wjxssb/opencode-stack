@@ -114,7 +114,7 @@
    "paths": [
     ".local/bin/opencode",
     ".local/share/opencode-runtime/current",
-    ".local/share/opencode-runtime/releases/remote-ssh-761b6a772d1a25fe463ff292921dddfff2b6f48691090ebdf31e8439b4244741",
+    ".local/share/opencode-runtime/releases/remote-ssh-e17386b7c004d22e5e5692d63e154450fce22d4b9a6a1c3fcf01aee64b4b476f",
     ".local/share/opencode-runtime/tools",
     ".local/share/opencode/tokenizers"
    ],
@@ -216,7 +216,7 @@
     ".local/share/opencode-mission/releases/0.4.0-90e5ee603b8698b6",
     ".local/share/opencode-plugins/agy-native/7e4d9434aabf7d5838001192f36f614d2e87eb32c8b173ced6520f625fba3463",
     ".local/share/opencode-plugins/figures/0.1.10-a8113c1f4008",
-    ".local/share/opencode-plugins/goal/0.4.4-3864b34039dd",
+    ".local/share/opencode-plugins/goal/0.5.0-37c0eb32e8bf",
     ".local/share/opencode-plugins/inline-reviewer/conversation-ledger-4280ee0516871e8b",
     ".local/share/opencode-plugins/inline-reviewer/model-authority-51ada28ee4c1",
     ".local/share/opencode-plugins/kernel/kernel-running-merge-9d7b782c57a8",
@@ -225,11 +225,12 @@
     ".local/share/opencode-plugins/trace/conversation-ledger-63ee2aa76ef2d852",
     ".local/share/opencode-remote-pack/releases/0.2.2-754a3587b26a",
     ".local/share/opencode-replay/releases",
-    ".local/share/opencode-visual-sandbox/releases/1.8.15-hold-sight-89bae984169909e0",
+    ".local/share/opencode-visual-sandbox/releases/1.8.17-vision-check-2996cd29e370f1a9",
     ".local/share/opencode-visual/deps",
     ".local/share/opencode-visual/releases/0.1.7-insight-b8581bcb0cfd",
     ".local/share/opencode-voice/releases/0.5.1-subtract-0524a8a5ae55fce1",
     ".local/share/opencode-excalidraw/releases/2.2.0-04d3f8218e9f534c",
+    ".local/share/opencode-qa/releases/0.3.0-1d1672b7b9c537a6",
     ".local/share/opencode-excalidraw/guard",
     ".local/share/opencode-sight-warden/releases/0.1.1-05dceeede41293f6"
    ],
@@ -255,7 +256,7 @@
     ".local/bin/opencode-agent-view",
     ".local/bin/vncviewer",
     ".local/share/opencode-agent-screens",
-    ".local/share/opencode-desktop-look/releases/0.4.2-136aa059d35c838f"
+    ".local/share/opencode-desktop-look/releases/0.4.3-64defad609c7215d"
    ],
    "exclude": [
     "**.log",

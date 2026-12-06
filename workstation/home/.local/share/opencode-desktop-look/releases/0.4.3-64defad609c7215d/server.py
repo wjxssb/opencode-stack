@@ -17,7 +17,7 @@ from look import Looker                     # noqa: E402
 from private import chinese                 # noqa: E402
 from screen import Refused                  # noqa: E402
 
-VERSION = '0.4.2'
+VERSION = '0.4.3'
 PROTOCOLS = ('2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05')
 SECONDS = 85                # a call that takes longer hangs (the host gives up at 90): it is answered, and the server ends; the next call starts a new one
 THINKING = 600              # how long a question to the user stays open (that time does not count)

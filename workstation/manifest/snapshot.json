@@ -1,7 +1,7 @@
 {
  "schema": "opencode-setup/snapshot-v1",
- "tag": "stack-20261206-2",
- "created_at": "2026-12-06T12:42:57+00:00",
+ "tag": "stack-20261206-3",
+ "created_at": "2026-12-06T23:18:47+00:00",
  "host": "reference-workstation",
  "repo": "wjxssb/opencode-stack",
  "home": "/home/frank",
@@ -11,9 +11,9 @@
  "group": "frank",
  "os": "Ubuntu 24.04.5 LTS",
  "core": {
-  "release": ".local/share/opencode-runtime/releases/remote-ssh-761b6a772d1a25fe463ff292921dddfff2b6f48691090ebdf31e8439b4244741",
-  "version": "2.0.48+local.mcplife.20261205.5.117",
-  "binary_sha256": "ea5b69dfebc6467fe9164ea30828cce683ef10241ffcafd1c443efe3503a4861"
+  "release": ".local/share/opencode-runtime/releases/remote-ssh-e17386b7c004d22e5e5692d63e154450fce22d4b9a6a1c3fcf01aee64b4b476f",
+  "version": "2.0.48+local.perceptionqa.20261206.5.119",
+  "binary_sha256": "e742b85382e34d90593909a5e28cebd7203d5775ab318b998a237e36b47ba65b"
  },
  "counts": {
   "browser": 410,
@@ -23,7 +23,7 @@
   "kernel": 75,
   "memory": 32010,
   "other": 2450,
-  "plugins": 12445,
+  "plugins": 12608,
   "screens": 1666,
   "services": 11026,
   "units": 47,
@@ -32,19 +32,20 @@
   "gpu-host-units": 26,
   "system": 24
  },
- "git_files": 26064,
- "git_bytes": 380809825,
- "blobs": 83957,
- "blob_bytes": 10832933696,
+ "git_files": 26077,
+ "git_bytes": 381052379,
+ "blobs": 84010,
+ "blob_bytes": 10845603912,
  "packs_needed": [
   "pack-00a612b08d366aa1.tar.zst",
   "pack-0824bb030793988e.tar.zst",
   "pack-0fd3750bc021d379.tar.zst",
+  "pack-4915b345c3bd9cb5.tar.zst",
   "pack-63c10ac11dc8e710.tar.zst",
   "pack-7eb437f35ded48a7.tar.zst",
   "pack-8ef057b01f8d6079.tar.zst",
   "pack-eaf05088a5bc28b7.tar.zst",
   "pack-fb722ec2d1ea31bf.tar.zst"
  ],
- "pack_bytes": 4763863271
+ "pack_bytes": 4880931901
 }

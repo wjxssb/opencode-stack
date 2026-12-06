@@ -1,13 +1,13 @@
 {
  "name": "desktop",
- "version": "0.4.2",
- "commit": "7e5219fd59e0f38bd888184481ab50d1425d349f",
- "tree": "136aa059d35c838fc42aae0ff13ad9393e9a790ee1b71266af23d49e493c4304",
+ "version": "0.4.3",
+ "commit": "a014208e064ac0c5ec42daa5a4c16a82354a101c",
+ "tree": "64defad609c7215dad49d1398165ae41a3a9fc090835b39eb8ca8bcbe90675fe",
  "files": {
-  "server.py": "b7f74a2a5630cd5b106ea37c0762131737960ec6f5d7a8a239e86bcb876e050e",
+  "server.py": "cc4167a03a5eb3b388869313ea4fe660d753dc883295490c0ce0968cd23412ed",
   "look.py": "8817d0dcdac5f7bbb464d5bd2d543fe6c0954f6a4ae0074a90f4bd5cf8587cec",
-  "act.py": "d8be79de554d7417e2216d2e0ed96e5f46ceadf8aee89b5a0439c439e7c63063",
-  "hands.py": "fafb5f15e7cdc81ee562ac2f1beb9fb8e95420868304d52358677a16bf5d2c1e",
+  "act.py": "c719bf50cd5b31b6a6043857f5f4ea02e381258f40b7f7f456b1671cf68dc0e8",
+  "hands.py": "d81758d5bacf66558b386b54cd697b8ea104a8a660bf5b1213c9414e634712bd",
   "apps.py": "8ecf34e7ac5f8d4008784f9bc3393fb307d139bb206f58351cea2713e7a178f5",
   "places.py": "8b3a6e77891b981b2492741befc8096c866f000bdeffa39152503569f89cb165",
   "screen.py": "454a941f6f192d85f534d9969f9fa1d1484ffd7a8686aea8d3a689cdf51b188d",
@@ -21,6 +21,6 @@
   "pad.py": "3b86646620455f02ff3801af3541e0272ac987202184f3bd387b292b370c938b",
   "README.md": "98421d164c4cfd6df7bf10e6081f0bb610e5837c256c1afce0c94a405d4a976f"
  },
- "builtAt": "2026-12-05T23:43:37-0800",
+ "builtAt": "2026-12-06T12:39:26-0800",
  "needs": "system Python 3 with Pillow, python-xlib, PyGObject (AT-SPI)"
 }

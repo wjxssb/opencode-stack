@@ -391,9 +391,22 @@ class Hands:
             if n:
                 self.pause(0.06)
             self.event(X.ButtonPress, button)
+            landed = self.landed()
             self.pause(0.04)
             self.event(X.ButtonRelease, button)
-            self.did.append(f'{"double-" if n else ""}clicked at [{self.at[0]}, {self.at[1]}]' if self.at else 'clicked')
+            self.did.append((f'{"double-" if n else ""}clicked at [{self.at[0]}, {self.at[1]}]' if self.at else 'clicked') + landed)
+
+    def landed(self):
+        """Where the pointer really was when the button went down, read back from the X server (2026-12-06): the
+        click's own receipt, not the aim. Empty when it cannot be read."""
+        if self.at is None:
+            return ''
+        try:
+            x, y, _, _ = self.s.pointer()
+        except Exception:
+            return ''
+        off = ((x - self.at[0]) ** 2 + (y - self.at[1]) ** 2) ** 0.5
+        return f' (pointer read back at [{x}, {y}], {off:.1f} px from the aim)'
 
     def scroll(self, down):
         self.did.append('scrolled nothing yet')

@@ -5,7 +5,8 @@
 // What the plugin does, and nothing else:
 //   /goal <finish line> | /goal | /goal pause | /goal resume [ses_…] | /goal edit | /goal confirm | /goal clear
 //   while a session has a goal: its rules in the system prompt (stable text), its progress in the request's data frame,
-//   and the goal_checkpoint tool (withheld from every session without an active goal)
+//   and the goal_checkpoint tool; 0.5.0: in every main session the same tool keeps a task ledger without /goal
+//   (defects, tries, rejections; escalation from the record), and a subagent sees its caller's ledger read-only
 //   after every finished turn of such a session: read the turn's GOAL_STATUS line, run the goal's check command when
 //   the agent reports met, then continue (a synthetic message that resumes the session), wait for background work,
 //   finish, pause or stop
@@ -16,7 +17,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { createHash, randomUUID } from "node:crypto"
-import { DEFAULTS, acceptable, attachments, checkpoint, referenceText, elapsedMinutes, closing, command, continuation, decide, parseGoal, recordable, referencesOf, rules, runtime, status, withheldReason, workTurn, sidebarView } from "./goal.mjs"
+import { DEFAULTS, acceptable, attachments, checkpoint, ledgerView, escalation, newLedger, referenceText, elapsedMinutes, closing, command, continuation, decide, parseGoal, recordable, referencesOf, rules, runtime, status, withheldReason, workTurn, sidebarView } from "./goal.mjs"
 
 const STATE = process.env.OPENCODE_GOAL_STATE || path.join(os.homedir(), ".local/state/opencode-goal")
 const SESSIONS = path.join(STATE, "sessions")
@@ -215,9 +216,22 @@ export const checkpointInput = { type: "object", properties: {
           milestones: { type: "array", maxItems: 12, description: "The milestones that are new or changed, merged by id into the recorded list. Others stay as they are.", items: { type: "object", properties: {
             id: { type: "string", minLength: 1, maxLength: 80 },
             title: { type: "string", minLength: 1, maxLength: 500, description: "The acceptance condition in a few words. Needed for a new id; left out, a recorded milestone keeps its title." },
-            status: { type: "string", enum: ["pending", "in_progress", "passed"], description: "Left out: pending for a new milestone, unchanged for one already recorded." },
+            status: { type: "string", enum: ["pending", "in_progress", "passed", "failed"], description: "Left out: pending for a new milestone, unchanged for one already recorded. failed: its verification failed (counted)." },
             evidence: { type: "string", maxLength: 2000, description: "Needed when status is passed: what was compared with the acceptance condition." },
+            refs: { type: "array", maxItems: 8, items: { type: "string" }, description: "Where the evidence is: file paths, media: handles, check output, Trace receipts." },
           }, required: ["id"], additionalProperties: false } },
+          defects: { type: "array", maxItems: 12, description: "Defects that are new or changed, merged by id. Record every defect the user, a check or a measurement reports.", items: { type: "object", properties: {
+            id: { type: "string", minLength: 1, maxLength: 80 },
+            symptom: { type: "string", maxLength: 500, description: "What is wrong, where, seen how. Needed for a new id." },
+            status: { type: "string", enum: ["open", "fixed", "verified", "wontfix"], description: "open → fixed (changed, not re-measured) → verified (re-measured, with evidence). Set open again when it is still wrong: that counts as came back." },
+            where: { type: "string", maxLength: 300, description: "File:line, object, region, timestamp." },
+            found_by: { type: "string", enum: ["user", "check", "measurement", "look", "subagent"] },
+            evidence: { type: "string", maxLength: 1500 }, refs: { type: "array", maxItems: 8, items: { type: "string" } },
+          }, required: ["id"], additionalProperties: false } },
+          tried: { type: "array", maxItems: 6, description: "Approaches that did not work, so they are not repeated after compaction.", items: { type: "object", properties: {
+            approach: { type: "string", maxLength: 400 }, result: { type: "string", maxLength: 400 }, defect: { type: "string", maxLength: 80 } }, required: ["approach", "result"], additionalProperties: false } },
+          rejected: { type: "array", maxItems: 6, description: "Designs or choices the user rejected (their words in quote): never bring them back.", items: { type: "object", properties: {
+            design: { type: "string", maxLength: 400 }, quote: { type: "string", maxLength: 300 } }, required: ["design"], additionalProperties: false } },
           remove: { type: "array", maxItems: 12, items: { type: "string" }, description: "IDs of recorded milestones to drop from the plan." },
           next: { type: "string", minLength: 1, maxLength: 1000 },
           candidates: { type: "array", minItems: 2, maxItems: 12, description: "Alternatives measured the same way, e.g. parallel attempts.", items: { type: "object", properties: {
@@ -369,6 +383,7 @@ async function handleTurn(ctx, sid, state, session, outcome, deps) {
     }
     checkResult = results.find((result) => result.code !== 0) ?? results.at(-1)
     state.checkResults = results
+    state.checkFails = checkResult.code === 0 ? 0 : (state.checkFails ?? 0) + 1
     remember(state, { event: "check", code: checkResult.code, timedOut: checkResult.timedOut })
     if (checkResult.code === 0) {
       const changed = changedCheckFiles(state)
@@ -517,12 +532,12 @@ async function onCommand(ctx, input) {
     return tell({ description: "◎ Goal accepted", text: "[goal] Accepted by the user. Completion is user-confirmed, not an independent command check." })
   }
   if (op.op === "edit") {
-    if (!state) return tell(status(state))
+    if (!state || state.status === "ledger") return tell(status(state))
     const goal = parseGoal(op.goal, { ...DEFAULTS, maxTurns: state.maxTurns, maxMinutes: state.maxMinutes })
     const directory = state.directory
     // Files attached to the edit replace the goal's references; an edit without attachments keeps them.
     const edited = referencesOf(attachments(input.prompt).files)
-    writeState(sid, remember({ ...state, ...goal, ...(edited.length ? { references: edited } : {}), checkpoint: undefined, checkResults: undefined, checkChanged: undefined, verified: false,
+    writeState(sid, remember({ ...state, ...goal, ...(edited.length ? { references: edited } : {}), checkpoint: undefined, checkResults: undefined, checkChanged: undefined, checkFails: undefined, verified: false,
       ...(directory ? { checkFiles: checkFiles(goal.checks ?? [], directory) } : {}) }, { event: "edited" }))
     // An active goal goes on with the revised objective: the edit is its next turn's start. An answer here would
     // end a turn that continues nothing (and a continuation the goal still owed for the old objective is void).
@@ -552,14 +567,14 @@ async function onCommand(ctx, input) {
     const mine = readState(sid)
     const source = taking ? otherState(op.from) : null
     if (taking) {
-      if (!source || ["done", "cleared", "moved"].includes(source.status))
+      if (!source || ["done", "cleared", "moved", "ledger"].includes(source.status))
         return tell({ description: "◎ No goal to take over", text: `[goal] Session ${op.from} has no unfinished goal${source?.status === "moved" ? ` any more (session ${source.movedTo} took it over)` : ""}.` })
       if (mine?.status === "active")
         return tell({ description: "◎ This session already has a goal", text: "[goal] This session has an active goal. /goal clear it first, then take the other one over." })
     }
     const from = source ?? mine
     if (!from || !(source ? true : ["paused", "stopped", "review"].includes(from.status))) return tell(status(mine))
-    if (from.turns >= from.maxTurns || elapsedMinutes(from) >= from.maxMinutes)
+    if (!Number.isFinite(from.maxTurns) || !Number.isFinite(from.maxMinutes) || from.turns >= from.maxTurns || elapsedMinutes(from) >= from.maxMinutes)
       return tell({ description: "◎ Goal budget exhausted", text: "[goal] Budget exhausted. /goal edit <objective and larger explicit budget> can extend it; resume does not reset usage." })
     const now = Date.now()
     const stoppedAt = from.pausedAt ?? from.waiting?.since ?? (source ? now : undefined)
@@ -582,7 +597,10 @@ async function onCommand(ctx, input) {
   // the agent can look at it again. Only the reference travels each turn, never the bytes.
   const attached = attachments(input.prompt)
   const references = referencesOf(attached.files)
-  writeState(sid, remember({ ...newState(sid, goal, Date.now(), directory), ...(references.length ? { references } : {}) }, { event: "set" }))
+  // A ledger kept before the goal was set (milestones, defects, tries, rejections) becomes the goal's checkpoint.
+  const ledger = readState(sid)
+  const carried = ledger?.status === "ledger" && ledger.checkpoint ? { checkpoint: ledger.checkpoint } : {}
+  writeState(sid, remember({ ...newState(sid, goal, Date.now(), directory), ...carried, ...(references.length ? { references } : {}) }, { event: "set" }))
   log("goal_set", { sessionID: sid, check: Boolean(goal.check), maxTurns: goal.maxTurns, maxMinutes: goal.maxMinutes, references: references.length })
   await ctx.session.prompt({
     sessionID: sid,
@@ -646,21 +664,58 @@ export default {
         execute: (input) => onCommand(ctx, input),
       })
     }))
-    await reg(() => ctx.session.hook("context", (event) => {
+    // Whether a session is a subagent's, asked once per session (a session's parent never changes).
+    const parents = new Map()
+    // undefined = could not be asked (not cached: asked again next time); null = a main session; else the parent's id
+    const parentOf = async (sid) => {
+      if (parents.has(sid)) return parents.get(sid)
+      const session = unwrap(await ctx.session.get({ sessionID: sid }).catch(() => null))
+      const parent = session ? (session.parentID ?? null) : undefined
+      if (parent !== undefined) parents.set(sid, parent)
+      if (parents.size > 2000) parents.delete(parents.keys().next().value)
+      return parent
+    }
+    await reg(() => ctx.session.hook("context", async (event) => {
       const state = readState(event.sessionID)
-      // The tool exists while the session has a goal whose progress can be recorded (worked on, paused, stopped or
-      // awaiting confirmation): without one it would be a schema nobody can use.
-      if (!recordable(state) && event.tools && typeof event.tools === "object" && "goal_checkpoint" in event.tools) {
+      const parent = await parentOf(event.sessionID)
+      // The tool is offered in every main session (a ledger starts with its first record) and while a goal can be
+      // recorded; a subagent reports to its caller instead. A session whose parent could not be asked is not offered it
+      // this time (a subagent taken for a main session would start a ledger of its own: 2026-12-06 review 2).
+      const offer = parent !== null ? false : state ? recordable(state) || ["done", "cleared"].includes(state.status) : true
+      if (!offer && event.tools && typeof event.tools === "object" && "goal_checkpoint" in event.tools) {
         delete event.tools.goal_checkpoint
-        if (event.withheld) event.withheld.goal_checkpoint = withheldReason(state)
+        if (event.withheld) event.withheld.goal_checkpoint = parent === undefined
+          ? "this session could not be checked this turn (subagent or not); it is offered again next turn"
+          : withheldReason(state, Boolean(parent))
       }
-      const text = rules(state)
+      // rules and frame only where the tool is: a main session that was checked (2026-12-06 review 3)
+      const text = parent === null ? rules(state) : null
       if (text && Array.isArray(event.system)) event.system.push({ type: "text", text })
       // Progress changes every turn; in the system prompt it would re-evaluate the whole prompt on each checkpoint.
       const frame = runtime(state)
-      if (frame && event.runtimeContext?.version === 1 && Array.isArray(event.runtimeContext.entries)) {
+      if (frame && parent === null && event.runtimeContext?.version === 1 && Array.isArray(event.runtimeContext.entries)) {
         event.runtimeContext.entries.push({ source: "opencode-goal", kind: "state", value: frame })
         if (!state.frame) writeState(event.sessionID, { ...readState(event.sessionID), frame: true })
+      }
+      // A subagent works for its caller's task: it sees the caller's goal and ledger read-only (acceptance, open defects,
+      // what failed, what the user rejected), so its report and the caller's record do not drift apart.
+      if (parent && event.runtimeContext?.version === 1 && Array.isArray(event.runtimeContext.entries)) {
+        const ps = readState(parent)
+        if (ps && ps.checkpoint && !["cleared", "moved"].includes(ps.status)) {
+          const view = ledgerView(ps.checkpoint)
+          // Core's runtime context takes kind "state" or "retrieved" only (2026-12-06: "caller-ledger" made every such
+          // subagent fail before it ran; found by the agent-level test). The caller's ledger is state, named inside.
+          event.runtimeContext.entries.push({ source: "opencode-goal", kind: "state", value: { caller_ledger: {
+            // The task as the user defined it, not the caller's own findings: a subagent asked to check the work must
+            // reach its own conclusions (2026-12-06 S12: shown the caller's suspected defects, the "independent" check
+            // used them as hints). What the caller wants examined goes in its brief.
+            note: "The task the session that called you works on, as the user defined it (read-only): its goal, acceptance conditions and what the user rejected. The caller's own findings are deliberately not shown. Report what you find with its evidence; the caller records it.",
+            ...(ps.condition ? { goal: ps.condition.slice(0, 1200) } : {}),
+            ...(view.milestones ? { acceptance: view.milestones.map((m) => `${m.id}: ${m.title}`) } : {}),
+            ...(view.rejected_by_user ? { rejected_by_user: view.rejected_by_user } : {}),
+            ...(ps.references?.length ? { references: ps.references.map(referenceText) } : {}),
+          } } })
+        }
       }
     }))
     const stop = new AbortController()
@@ -720,14 +775,26 @@ export default {
     await reg(() => ctx.tool.transform((editor) => {
       editor.add({
         name: "goal_checkpoint",
-        description: "Record the goal's observable milestones, the evidence for each passed one and the next action; kept across turns, compaction and a later session. Milestones merge by id: send only the ones that changed ({id, status, evidence} updates a recorded one), a new one with its title; the result is the whole list. Optionally compare measured candidates: returns the ones no other candidate beats on every objective. Cannot change the goal, its check or budgets, or accept the goal. Works while the goal is paused, stopped or awaiting confirmation too.",
+        description: "The task's ledger, with or without /goal: acceptance milestones (with evidence when passed, failed when a verification fails), defects (open → fixed → verified; reopened when still wrong), approaches tried that failed, designs the user rejected, and the next action. It rides in every request and survives compaction; subagents see the task (goal, acceptance, rejections) read-only. Merge by id: send only what changed. Record a defect as soon as the user, a check or a measurement reports one. Optionally compare measured candidates. Cannot change the goal, its check or budgets, or accept the goal.",
         input: checkpointInput,
         output: { type: "object", additionalProperties: true },
         options: { codemode: false, permission: "goal_checkpoint" },
         async execute(input, host) {
-          const state = checkpoint(readState(host.sessionID), input)
-          writeState(host.sessionID, remember(state, { event: "checkpoint", passed: state.checkpoint.milestones.filter((item) => item.status === "passed").length }))
-          return { title: "Goal checkpoint", output: state.checkpoint, content: JSON.stringify(state.checkpoint) }
+          const parent = await parentOf(host.sessionID)
+          if (parent === undefined) throw new Error("This session could not be checked just now; call goal_checkpoint again.")
+          if (parent !== null)
+            throw new Error("goal_checkpoint is for the session the user works in; a subagent reports what it found to its caller, which records it.")
+          const had = readState(host.sessionID)
+          // After a finished goal the work often goes on (the user finds what the check did not): its record carries on
+          // as a ledger. A cleared or moved goal leaves nothing to carry.
+          const base = had && !["done", "cleared", "moved"].includes(had.status) ? had
+            : { ...newLedger(host.sessionID), ...(had?.status === "done" && had.checkpoint ? { checkpoint: had.checkpoint, after: { goal: had.condition, verified: had.verified !== false } } : {}) }
+          const state = checkpoint(base, input)
+          writeState(host.sessionID, remember(state, { event: "checkpoint", passed: state.checkpoint.milestones.filter((item) => item.status === "passed").length,
+            open: (state.checkpoint.defects ?? []).filter((d) => d.status === "open").length }))
+          const esc = escalation(state)
+          const out = { ...ledgerView(state.checkpoint), ...(esc ? { escalation: esc } : {}) }
+          return { title: state.status === "ledger" ? "Task ledger" : "Goal checkpoint", output: out, content: JSON.stringify(out) }
         },
       })
     }))
