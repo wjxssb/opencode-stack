@@ -3,7 +3,7 @@
 这份文档按「你会用到的东西」介绍整套环境：每样东西是什么、怎么用、背后是哪个组件、依赖什么、没有依赖时会怎样。
 安装见 [WORKSTATION.md](WORKSTATION.md)、[GPU-NODE.md](GPU-NODE.md)、[WATCH.md](WATCH.md)。
 
-> 版本以快照为准（2026-12-05）：Core `2.0.48+local.research.20261205.5.115`，各插件的版本是目录名里的那一段（例如
+> 版本以快照为准（2026-12-05）：Core `2.0.48+local.previewflash.20261205.5.116`，各插件的版本是目录名里的那一段（例如
 > `opencode-memory/releases/2.5.4-…`）。完整的组件与文件清单在 `workstation/manifest/components.json` 和 `workstation/manifest/index/`。
 
 ---
