@@ -1,0 +1,17 @@
+{
+  "candidate": "/home/frank/nvidia-dense-runtime/production-dense-telemetry-20260922",
+  "manifest": "dabd5a12c55a3aca1437c0e45a46606475d138655d34b619172262e607f78571",
+  "cache_directory": "/home/frank/nvidia-dense-runtime/production-dense-telemetry-20260922/cache-blessed",
+  "files": {
+    "owned-stop.py": "1bcd9432cf476fd0ea1474f6e7fda9fa265c2485f9b5a8e4c5089c7e1af4a2ce",
+    "relay.mjs": "b5b7ba9dd10ee82e96e1449c60652f5eb62799f0c5fd37ae1af9669428a84b2a",
+    "relay-supervisor.mjs": "2751ea3b7b32b0f44a05f02fda2d38c0030840a162a7aecfcbf4c63f423f4de4",
+    "qwen27b.service.conf": "68b4608c555cd5c68aa2c2d08af465232546f3f8e676c275c50ec72e87bcb63d",
+    "qwen27b-relay.service.conf": "bb96dd5406bfe57d179618156a9d2a62d359787df3ab706a03b3e11ad574f085",
+    "local-gpu-recovery.service.conf": "4db227aa289f5b87858426b111d9b19796a46b49e0adc4b7f7c57719d927f202",
+    "p2p-gate.py": "acfe312f78cf38fbcc611f66177e2d25feb43352cd8d7ab225b4f2f2468a110a",
+    "recovery.py": "ac0232867ae8f77dc2c56ae5c9ea5e301ebc6872d6287db211008d4a015295e5",
+    "nvidia-launch.py": "4ac8c88958cbfddf1e0b9285c2bb52b32e352f29e9794169987088ab41a29be2"
+  },
+  "logic_changes": "none; only explicit root, release path, manifest digest, owned-stop path, and proven identical per-release cache bindings"
+}

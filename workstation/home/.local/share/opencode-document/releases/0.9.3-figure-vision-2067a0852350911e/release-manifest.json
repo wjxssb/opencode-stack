@@ -1,0 +1,562 @@
+{
+  "schema": "opencode.plugin.release/v1",
+  "module": "document",
+  "activated": false,
+  "release_id": "0.9.3-figure-vision-2067a0852350911e",
+  "source_commit": "591404435c4d3dc5369ae14218965087aea0fab2",
+  "source_tree": "2b80fd2b63951d0659d40e4d659d559a061c5019",
+  "git_sha": "591404435c4d3dc5369ae14218965087aea0fab2",
+  "tree_hash": "2b80fd2b63951d0659d40e4d659d559a061c5019",
+  "entry": "plugin/server.js",
+  "package_json_version": "0.9.3",
+  "tests_shipped": false,
+  "payload_sha256": "2067a0852350911ec8479978aabcfba4784246549ab4dd672338126f49ea793d",
+  "payload_digest_method": "SHA256_CANONICAL_SORTED_JSON_FILE_ROWS",
+  "created_at": "2026-11-23T07:01:38Z",
+  "files": [
+    {
+      "path": "backend/author/author-install.sh",
+      "sha256": "de1c366db7648a631248ce271a2c69fb3c126eabfb1b99c5e529145062e398b3",
+      "bytes": 5607
+    },
+    {
+      "path": "backend/author/lock.sh",
+      "sha256": "042c78486eb781079cfca1964221a74b2a74b111329efda2ed2c7ce64b5aecbd",
+      "bytes": 642
+    },
+    {
+      "path": "backend/author/requirements.in",
+      "sha256": "0109ceb7f2f45945cdb962a71a345c5b5129f1894455da85073b28d4dfc8e743",
+      "bytes": 459
+    },
+    {
+      "path": "backend/author/requirements.lock",
+      "sha256": "0d3732248c84c61b1f20997dc9db02ab129c73ec3eb6f91789300fc4d85c2ad6",
+      "bytes": 106061
+    },
+    {
+      "path": "backend/embed-install.sh",
+      "sha256": "7dbebf96b5b7b5fd78c3be48b50c82e4c5f965f5a8bdb3b4770265df1a265c60",
+      "bytes": 132
+    },
+    {
+      "path": "backend/install.sh",
+      "sha256": "977aa643e7e73c64a29e8aa42c3df4c491b79d0ed8b4c3afd5d0c3424742f2b7",
+      "bytes": 186
+    },
+    {
+      "path": "backend/requirements.in",
+      "sha256": "bb2647cf3db19b8c99e1611edd62ccbacfe61797315082910b19caf900d2e8c5",
+      "bytes": 109
+    },
+    {
+      "path": "backend/requirements.lock",
+      "sha256": "c02893b509aa473a1f0320d22870ab78b562f615d0d8f60ed077a46aec86cec2",
+      "bytes": 774
+    },
+    {
+      "path": "backend/sandbox-selftest.sh",
+      "sha256": "939913bf7bd8a34d01c65c665ccd561471130178dd87ce8470223a4519430591",
+      "bytes": 480
+    },
+    {
+      "path": "backend/tessdata-install.sh",
+      "sha256": "fe58be129073ac0a38a6c3eead9ef75ba6aaade148afc80e32804fbe01e68f32",
+      "bytes": 118
+    },
+    {
+      "path": "backend/verify-gpu-isolation.sh",
+      "sha256": "fedad0311a05be25277ed5faed81beb0b7fbceeb669a3499f56f2e94718cad35",
+      "bytes": 4651
+    },
+    {
+      "path": "plugin/.gitignore",
+      "sha256": "d5b2beb98b44ae9c1d79b56978f16246b66e033f5526a9b6dd4dccbfec92baaa",
+      "bytes": 237
+    },
+    {
+      "path": "plugin/package.json",
+      "sha256": "9e3524e8156a15e4c7dfaabc1ddaa30d778de40727d1e54aa02fa97ab200d0fb",
+      "bytes": 268
+    },
+    {
+      "path": "plugin/scripts/doc_qa.py",
+      "sha256": "dd58db3a15b9f980581842570022198c22929de2493404fcc845a99906760acb",
+      "bytes": 32647
+    },
+    {
+      "path": "plugin/scripts/e2e-hostroute.mjs",
+      "sha256": "ee39a5fdf1c45bc35959dcc7afb68d7ccd90bfe31882501aa8d13a589b90305f",
+      "bytes": 4462
+    },
+    {
+      "path": "plugin/scripts/embed.py",
+      "sha256": "9950ecab6145e3c430282788701193a9f15b33570d8411004b5a706e5bfe1286",
+      "bytes": 193
+    },
+    {
+      "path": "plugin/scripts/native_document.py",
+      "sha256": "197072c5de14c3eeac952073d2fd29f78d79f95d9d31cfeb70e7f59644d3be32",
+      "bytes": 1645
+    },
+    {
+      "path": "plugin/scripts/ooxml_facts.py",
+      "sha256": "162162d3ced4e4e0a93b4731f02c00a3028ff7130d457b2f87a92d3f87091c20",
+      "bytes": 32993
+    },
+    {
+      "path": "plugin/scripts/ooxml_outline.py",
+      "sha256": "c0449bb643c905bc2b3802f98c0bd6ee50e654aeec9a60136b731a0f1ef17656",
+      "bytes": 9108
+    },
+    {
+      "path": "plugin/scripts/page_whitespace_advisory.py",
+      "sha256": "5a570affb245ed9549959dd2a69b79eb135ab7d639d4ceb3376fd7fb9ba4427c",
+      "bytes": 11535
+    },
+    {
+      "path": "plugin/scripts/promote.sh",
+      "sha256": "028db48ad89975d77d16d63e54b1e58b349c4c4887cb07605bbfb789a7b0ac3d",
+      "bytes": 5287
+    },
+    {
+      "path": "plugin/scripts/register-plugin.mjs",
+      "sha256": "7df5576bd97054696cd68d73d6e9af4f4471721c39fd9db8ce00e7c7c9d0407f",
+      "bytes": 10234
+    },
+    {
+      "path": "plugin/scripts/release.sh",
+      "sha256": "8b12bc6a39b128cd4e064d9a573ccdc96857f42562ed303d35d2f5b804ccae15",
+      "bytes": 4221
+    },
+    {
+      "path": "plugin/scripts/rollback.sh",
+      "sha256": "d4aa25b75a2803eceac661361c5b89189854f398337cebc46a3f14e002caba03",
+      "bytes": 1442
+    },
+    {
+      "path": "plugin/scripts/verify-release.sh",
+      "sha256": "0ddefcab16a90c396d6c3715d97f4c7aa5538f090299c52f05f28f49a87f87b3",
+      "bytes": 3460
+    },
+    {
+      "path": "plugin/scripts/verify-standalone.mjs",
+      "sha256": "9ecb0ce196673b106d8c7373600a9ad130119f00aa7347bef4634b3e3b1ef455",
+      "bytes": 9414
+    },
+    {
+      "path": "plugin/scripts/verify_layout.py",
+      "sha256": "d94613d57ce137e9e96fb762fa7e99d8faec02f349379f149b0e091cb264775d",
+      "bytes": 8170
+    },
+    {
+      "path": "plugin/server.js",
+      "sha256": "f1768f3184f7ae60d4c0febeb97cd61b7d0b942c0925862757d033b0daa0a4d8",
+      "bytes": 119
+    },
+    {
+      "path": "plugin/skill/document-author-docx/SKILL.md",
+      "sha256": "1f5cab35c5a5baa5322071ce84535ec20c524fa7d021aa91ac4810cde1584472",
+      "bytes": 6896
+    },
+    {
+      "path": "plugin/skill/document-author-docx/references/common-tasks.md",
+      "sha256": "033d2f0d2591b6bcba33d64f819835650a076614575e747d3469fee6ef553053",
+      "bytes": 1480
+    },
+    {
+      "path": "plugin/skill/document-author-docx/references/edit-existing.md",
+      "sha256": "34cbf2e5e135b45b717d39e11670c8bacf0157ed0fe0aaf1b00a2736c1b004e1",
+      "bytes": 773
+    },
+    {
+      "path": "plugin/skill/document-author-docx/scripts/docx_helpers.py",
+      "sha256": "6c0ffe64a77c12e45628dd4c4b63e7400ce2ed82add42576b7df5c822ec309cd",
+      "bytes": 8288
+    },
+    {
+      "path": "plugin/skill/document-author-docx/scripts/docx_review.py",
+      "sha256": "0c7e2a71222f2e4ac23f169ba83d9c6e58b9ede9679338593e534fce6a0bb2e0",
+      "bytes": 13128
+    },
+    {
+      "path": "plugin/skill/document-author-pdf/SKILL.md",
+      "sha256": "e75b0ab11df36cb597f1ee3bba59ed951abde07bdfba126488871773231647cc",
+      "bytes": 5405
+    },
+    {
+      "path": "plugin/skill/document-author-pdf/references/edit-existing.md",
+      "sha256": "7df95b1af620a903044c7bcffddbab518fcb313a1f4742669dadbb284295d749",
+      "bytes": 920
+    },
+    {
+      "path": "plugin/skill/document-author-pdf/references/pdf-operations.md",
+      "sha256": "7dad63651091e316dbb5bf3ef5246ad41e37e2e477d4759c7fb29b90ed25c105",
+      "bytes": 3511
+    },
+    {
+      "path": "plugin/skill/document-author-pdf/references/typst-basics.md",
+      "sha256": "228ed48ac83679b76558781621be5b354a5e7750e94b274e84890d315b2248fe",
+      "bytes": 547
+    },
+    {
+      "path": "plugin/skill/document-author-pdf/references/typst-common-tasks.md",
+      "sha256": "77a0f7f3f94ede99757d593a1800ef2d7bbb5b6f298530e574d836dda5a2ee14",
+      "bytes": 1609
+    },
+    {
+      "path": "plugin/skill/document-author-pdf/scripts/pdf_tools.py",
+      "sha256": "7b12c8b09af96d47f366c7a9154d79779c7ef1c7d3282774ec18253db76b5c0f",
+      "bytes": 15310
+    },
+    {
+      "path": "plugin/skill/document-author-pdf/scripts/qa-template.typ",
+      "sha256": "00e48262dba60b4b99ec144e16ba32f0d93653f3c939390f99c2b438b13e3576",
+      "bytes": 447
+    },
+    {
+      "path": "plugin/skill/document-author-pdf/scripts/report-helpers.typ",
+      "sha256": "b883bd07da936822d9c9949d8a6e482a1226d62770c0fe6ba67da584118aab19",
+      "bytes": 1339
+    },
+    {
+      "path": "plugin/skill/document-author-pdf/scripts/study-notes.typ",
+      "sha256": "dac968608a50bd71f9ca995e2e3d6809d843414e54b88bea36f0262e46397843",
+      "bytes": 2836
+    },
+    {
+      "path": "plugin/skill/document-author-pptx/SKILL.md",
+      "sha256": "c9ed16cab5170a576bc2d08cc0d03841737b9fa7b1b7b81e86192acce30b009a",
+      "bytes": 5888
+    },
+    {
+      "path": "plugin/skill/document-author-pptx/references/design.md",
+      "sha256": "63d8e932f79d14d8b9ec04730ef0e093017149acb01a874a44b9a914dae29d3e",
+      "bytes": 2768
+    },
+    {
+      "path": "plugin/skill/document-author-pptx/references/edit-existing.md",
+      "sha256": "b5041ce1cda4adb9ff78ab467684543969dfe962cbef4f534c803e7070c7cd89",
+      "bytes": 1057
+    },
+    {
+      "path": "plugin/skill/document-author-pptx/references/layouts-and-content.md",
+      "sha256": "f6c15f774736753a76bef335033072578be9991a8cad7e979190d9c93ddfed93",
+      "bytes": 1403
+    },
+    {
+      "path": "plugin/skill/document-author-pptx/scripts/pptx_helpers.py",
+      "sha256": "39acf610a12fb703cf4b51ec9dce79fa54adca533f9156fadd5ed88a7d08b35f",
+      "bytes": 13775
+    },
+    {
+      "path": "plugin/skill/document-author-xlsx/SKILL.md",
+      "sha256": "8022687fe45ac15eb286971c98031fe6b5d74479769b7f58852ce65ab5b8e375",
+      "bytes": 5838
+    },
+    {
+      "path": "plugin/skill/document-author-xlsx/references/edit-existing.md",
+      "sha256": "c810b7bafb25a611ceae1eec3ea57f669d7bd973f72ef261f4f3d687499ea977",
+      "bytes": 1307
+    },
+    {
+      "path": "plugin/skill/document-author-xlsx/references/formulas-and-sheets.md",
+      "sha256": "150f404529552dee960d961a3562a10966bc9c6deb49e0fd12d06c8ffc0a1e21",
+      "bytes": 1568
+    },
+    {
+      "path": "plugin/skill/document-author-xlsx/scripts/xlsx_helpers.py",
+      "sha256": "0b244676002948e2a1c69f4f6fc45f7471d8aa88bea486bde7c77b05b8345fae",
+      "bytes": 5665
+    },
+    {
+      "path": "plugin/skill/document-router/SKILL.md",
+      "sha256": "6bef3b9e827826f5ba684c648d80e199ed79f5457dc66aaf8f605d1694e9f1c7",
+      "bytes": 20537
+    },
+    {
+      "path": "plugin/src/author.js",
+      "sha256": "7d25f0987747a8960953401dbdcf78d91c2e3f11f2db7c5a0e3624b31d91eedd",
+      "bytes": 26009
+    },
+    {
+      "path": "plugin/src/background.js",
+      "sha256": "c524a1083903108402347eaa61c9797282b939b2c8a1e7ea38680a5a86e315a4",
+      "bytes": 8268
+    },
+    {
+      "path": "plugin/src/budget.js",
+      "sha256": "a571abe1ff319f0c729e0b89b7c8cc3d276571e804f9cfd8a9d31f9f52b37ac3",
+      "bytes": 4415
+    },
+    {
+      "path": "plugin/src/cache.js",
+      "sha256": "a5a608166490ab5e9e4c63aea3bf2cbc9366628e838b2a154984243f4af9db59",
+      "bytes": 11270
+    },
+    {
+      "path": "plugin/src/cite.js",
+      "sha256": "4f91e56f7a557a9910cad1c40c28002200f4d6825f02cce47194f3f2e16c40ed",
+      "bytes": 5328
+    },
+    {
+      "path": "plugin/src/compare.js",
+      "sha256": "ef7e843366f8f46eb423b4448237272312c1cb244028aaf929aeac2d9867bb67",
+      "bytes": 6939
+    },
+    {
+      "path": "plugin/src/configstate.js",
+      "sha256": "0662d36b04c18bbf12332c7a742d691c3884ac2b23b066713d2df29ac352998d",
+      "bytes": 1729
+    },
+    {
+      "path": "plugin/src/container.js",
+      "sha256": "fc7271bd0435215a4de53380efb8819a59ea43c44c0749e372bd90b379cfa3e6",
+      "bytes": 13435
+    },
+    {
+      "path": "plugin/src/convert-tool.js",
+      "sha256": "512f7cc3d2347283e1e42414928a7da1d07e832eba739764d2816da14c9b0502",
+      "bytes": 13232
+    },
+    {
+      "path": "plugin/src/convert.js",
+      "sha256": "96c86183d5002719a47088f6708ae336e0f42ab40c699066d5a16b52202803da",
+      "bytes": 8881
+    },
+    {
+      "path": "plugin/src/coverage.js",
+      "sha256": "93eb79aa703548e6be5595f005a60e805168bda61d9f0f68750f7c58887816bf",
+      "bytes": 1816
+    },
+    {
+      "path": "plugin/src/create.js",
+      "sha256": "06e599207b0fbd4a0567e0443a632ed4d009c82f66caed9e4725a089e9324d2c",
+      "bytes": 14279
+    },
+    {
+      "path": "plugin/src/docview.js",
+      "sha256": "458e6947657932df816668707366b86891122d78d53a1b6f88baa8b441a4ca30",
+      "bytes": 2542
+    },
+    {
+      "path": "plugin/src/figureocr.js",
+      "sha256": "db929f0e50d40120e0b49eb1d43b9d939e9558cb0fcc60f86a3164fa687a624d",
+      "bytes": 700
+    },
+    {
+      "path": "plugin/src/format.js",
+      "sha256": "24c78ea01220e9ed490477612ee6b765a065403c8d02bd116b9752eed62ae686",
+      "bytes": 19186
+    },
+    {
+      "path": "plugin/src/formats.js",
+      "sha256": "ed3f3dfa0763559944a4ef0e49d7b01bae176d7d2a5a6a2a7bbf28f925a6c375",
+      "bytes": 16378
+    },
+    {
+      "path": "plugin/src/gate.js",
+      "sha256": "05fe5f3a23e75e5b72e20e790f42d213f6029ce10d29fd761419198f13d78284",
+      "bytes": 5268
+    },
+    {
+      "path": "plugin/src/hostroute.js",
+      "sha256": "e5ad57637871e44af44470dcc6b5ce7170bc5d0c6c3f046a036cd9bffac9926a",
+      "bytes": 31257
+    },
+    {
+      "path": "plugin/src/index.js",
+      "sha256": "2111c1f71cc0ef331f1363248aef09f3694682c0b2a08b7e394ea4f291931ea3",
+      "bytes": 5370
+    },
+    {
+      "path": "plugin/src/locate.js",
+      "sha256": "cd3c4b979232902f96ae3fe7b613a86d7921ad0e7022c41783dc04e44e99702d",
+      "bytes": 4213
+    },
+    {
+      "path": "plugin/src/modelcaps.js",
+      "sha256": "0a2c1d60078cbc57479b7883439ef6860d38de8e061b5e7c095b5f6826eb44f2",
+      "bytes": 6933
+    },
+    {
+      "path": "plugin/src/native-evidence.js",
+      "sha256": "4bab6a0e0f9dc93dc6deacf192034c799e25c2afd3308505ec93769a62f3cf48",
+      "bytes": 774
+    },
+    {
+      "path": "plugin/src/native-visual-review.js",
+      "sha256": "5cdf70594036f5495624bfb132ac52db742fe9c91adedafcffbdef3ba97cc5cf",
+      "bytes": 3587
+    },
+    {
+      "path": "plugin/src/normalize.js",
+      "sha256": "777b133e704fae3fa628eeb70b1601d987e35f219be293a5f2f99c46a12970de",
+      "bytes": 9942
+    },
+    {
+      "path": "plugin/src/notebook.js",
+      "sha256": "18afff05942921cefc4fd2a522a6ddd077bb840898607c73cab39c95cc1e9b54",
+      "bytes": 5563
+    },
+    {
+      "path": "plugin/src/office.js",
+      "sha256": "1823126d7c03001e11aa50a432c34a7d31f6cb936338df0a30484e195323c735",
+      "bytes": 4597
+    },
+    {
+      "path": "plugin/src/ooxml.js",
+      "sha256": "f010b0ca47114bb179cb540f12334e1f93832afccf75f022eacf79b19d9398c5",
+      "bytes": 23953
+    },
+    {
+      "path": "plugin/src/open.js",
+      "sha256": "43d738c97b6823ceacf7985389310539c51ad769edd86a17f0ea272fb1256e49",
+      "bytes": 5715
+    },
+    {
+      "path": "plugin/src/parse-index.js",
+      "sha256": "c13decbdcd47367b724851252184ffa0dd3b81f17c6d58a6382287fb52d004cf",
+      "bytes": 3989
+    },
+    {
+      "path": "plugin/src/paths.js",
+      "sha256": "3b4d98dd1f3493f819f7304a4aebe650f1c4d00030c6d5223ab89e539e8b4d2d",
+      "bytes": 3146
+    },
+    {
+      "path": "plugin/src/pdfstore.js",
+      "sha256": "57ee48e9e77fef0f6c142ae4325bdc9923b088e45b088c0c81957d26ddff5b4d",
+      "bytes": 15546
+    },
+    {
+      "path": "plugin/src/preserve.js",
+      "sha256": "4794498c20c0067ed9c408c8b40bf81b8b05226881d781d29a72b9396dc545ba",
+      "bytes": 2463
+    },
+    {
+      "path": "plugin/src/projection.js",
+      "sha256": "692a4f19f66f5b716cc9980812417359c167f3d2dd35e0714e93e5995023eeb8",
+      "bytes": 12037
+    },
+    {
+      "path": "plugin/src/quality.js",
+      "sha256": "99c246365e6cbdf7709dd303bf5f609b64db857e72765c3cb6b037ef7a9447aa",
+      "bytes": 16194
+    },
+    {
+      "path": "plugin/src/readstate.js",
+      "sha256": "001892edf7529d384e7037b0ea0a2be955181f118cec8ed727673a1527cfe04e",
+      "bytes": 3370
+    },
+    {
+      "path": "plugin/src/releases.js",
+      "sha256": "6868931371b3507d5be3016709c49714ca03da1e955d270a56d24fb2f1771340",
+      "bytes": 5053
+    },
+    {
+      "path": "plugin/src/remote.js",
+      "sha256": "d5804a0d7e50998ed985ca729d5ce0f906eec5bc6ba8db291efe8b640f9e6a09",
+      "bytes": 17999
+    },
+    {
+      "path": "plugin/src/render.js",
+      "sha256": "65b331cf76c6af5e14042fce4b670b22c03bd135341d4ae2439d461e09aa987f",
+      "bytes": 20355
+    },
+    {
+      "path": "plugin/src/router.js",
+      "sha256": "fa24faff45b77f3bcd2d87eb3674b725c59ce18c649e4832281889a7db6dc7fe",
+      "bytes": 36759
+    },
+    {
+      "path": "plugin/src/runner.js",
+      "sha256": "249779853bd585e5bceb111ad1f6a118518e20d841e366c426754b19a7882e3e",
+      "bytes": 25303
+    },
+    {
+      "path": "plugin/src/sandbox.js",
+      "sha256": "241035ffd83f7567fc5627bf40987940682afc27c480b04fc21598afa9002dca",
+      "bytes": 7069
+    },
+    {
+      "path": "plugin/src/scheduler.js",
+      "sha256": "1664786946a4b4ec533007ba7f2933c3d11b16d219f589b55722f5f17a437d3d",
+      "bytes": 6792
+    },
+    {
+      "path": "plugin/src/search.js",
+      "sha256": "ede58799e8604121d3a1627dddeaf320cb000754b8b8aa39d4e468517c82714c",
+      "bytes": 11945
+    },
+    {
+      "path": "plugin/src/semantic.js",
+      "sha256": "3880dfb64821aed0eb7914a19594e16c3e5bad99f1dbe654a18cb396d2c5d284",
+      "bytes": 8237
+    },
+    {
+      "path": "plugin/src/session.js",
+      "sha256": "843a5c1954a0eda1de31be0bfd0c5b056a8545ce37703b0bab3d1b0abe918c86",
+      "bytes": 3240
+    },
+    {
+      "path": "plugin/src/spill.js",
+      "sha256": "684c0a5f6893487bf21987541dd7d0a948b2a75db9677a4f6676f46f6093a4e8",
+      "bytes": 2758
+    },
+    {
+      "path": "plugin/src/status.js",
+      "sha256": "bd0a472e0ae599e0e7810fdd4e7e986298ffe596738ce11d31f1a087a845529c",
+      "bytes": 9228
+    },
+    {
+      "path": "plugin/src/store.js",
+      "sha256": "dc1a634d9c9def1bd48dbee8c75cbdb3366efd865c8a98eef4d5073dd457fb93",
+      "bytes": 1184
+    },
+    {
+      "path": "plugin/src/throughput.js",
+      "sha256": "b6b39de9dc9593aa3c557d9f9077fb83e78a3aa6233e503135b33f8eeef6cde8",
+      "bytes": 5129
+    },
+    {
+      "path": "plugin/src/tokenizer.js",
+      "sha256": "2b29ec4959f993328d7a693b0ff8b7fcc748bcf5d876b7748fe72c2f25d084f4",
+      "bytes": 11362
+    },
+    {
+      "path": "plugin/src/tools.js",
+      "sha256": "20f330d952812520cab38de6f3650115759e622c1cf5c58adc5260643869ddb9",
+      "bytes": 194296
+    },
+    {
+      "path": "plugin/src/util.js",
+      "sha256": "4517a345617a8e04bfdf93c97b7c077f83e633fa81cb530ba88e27d82b3502f2",
+      "bytes": 9901
+    },
+    {
+      "path": "plugin/src/views.js",
+      "sha256": "5217aa40f16c43e76d3ae749a5c17dd477718bcad50fa8db5069c94872e7ef47",
+      "bytes": 13633
+    },
+    {
+      "path": "plugin/src/visual-review.js",
+      "sha256": "66806b7bd9f95db019094f7eda6840df1d05551c03e06c524506617ccddff26c",
+      "bytes": 13609
+    },
+    {
+      "path": "plugin/src/visual.js",
+      "sha256": "58b8631f3a05917a25daba089850dd14f7ed82ab0923af778666b4f1a335a8b3",
+      "bytes": 12936
+    },
+    {
+      "path": "plugin/src/wordboxes.js",
+      "sha256": "715cf59813de74ebec299f6e054a300b502981648f83adaef4fccdbe4c7ed26c",
+      "bytes": 21277
+    }
+  ],
+  "removed_legacy_products": [
+    "backend/config.yaml.tmpl"
+  ],
+  "models": "Existing V100 layout/OCR only; vision reuses current/native model; no additional model"
+}

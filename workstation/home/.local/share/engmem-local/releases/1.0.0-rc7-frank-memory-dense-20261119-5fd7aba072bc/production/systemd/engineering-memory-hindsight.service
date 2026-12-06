@@ -1,0 +1,16 @@
+[Unit]
+Description=Engineering memory: Hindsight engine + Postgres (pinned fb11ddfe, docker compose)
+PartOf=engineering-memory.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=%h/.local/share/engineering-memory/hindsight
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 60); do docker info >/dev/null 2>&1 && exit 0; sleep 2; done; exit 1'
+ExecStart=/usr/bin/docker compose -f compose.yaml up -d --wait --wait-timeout 240
+ExecStop=/usr/bin/docker compose -f compose.yaml stop -t 30
+TimeoutStartSec=300
+TimeoutStopSec=90
+
+[Install]
+WantedBy=engineering-memory.target

@@ -1,0 +1,23 @@
+# opencode-rag on the CPU (2026-12-04, the user: 「V100 嵌入改用 CPU」): Qwen3-Embedding-0.6B (fp32, same weights and model id
+# as the V100 daemon) for Memory v2.5; reranks are passed to the V100 daemon (rag.sock). Source and measurements:
+# /home/frank/opencode/work/2026-12-04-four-track-architecture (source/rag-cpu, evidence/compare-*.json).
+# 0.2.0 (2026-12-04, Codex-clean on opencode-setup PR 82). Back to 0.1.0: ExecStart …/cpu_server.py, daemon-reload, restart.
+# Rollback: systemctl --user disable --now opencode-rag-cpu.service (Memory's ragSocket back to opencode-rag/rag.sock first).
+[Unit]
+Description=OpenCode RAG on CPU (Memory embeddings; reranks via the V100 daemon)
+After=default.target
+
+[Service]
+Type=simple
+Environment=HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1 CUDA_VISIBLE_DEVICES=
+ExecStart=/home/frank/.local/opt/opencode-rag-cpu-2.14.0/venv/bin/python -I -B /home/frank/.local/opt/opencode-rag-cpu-2.14.0/cpu_server-0.2.0.py --config /home/frank/.local/opt/opencode-rag-cpu-2.14.0/etc/config.json
+Restart=on-failure
+RestartSec=5
+Nice=10
+CPUWeight=50
+MemoryMax=6G
+LogRateLimitIntervalSec=30
+LogRateLimitBurst=200
+
+[Install]
+WantedBy=default.target

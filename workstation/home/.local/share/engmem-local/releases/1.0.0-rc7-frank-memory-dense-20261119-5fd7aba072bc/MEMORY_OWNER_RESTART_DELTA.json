@@ -1,0 +1,28 @@
+{
+  "schema": "engmem.memory-owner-restart-union/v1",
+  "base": {
+    "root": "/home/frank/.local/share/engineering-memory/releases/1.0.0-rc7-ssh-repair-noreplay-c157d9a98d456a1e",
+    "manifestSha256": "c7ec59a4887abe9cc8639fdb803d20bf48f0801079acfb74677fe3d7e613f767"
+  },
+  "runtimeModuleDelta": {
+    "engmem/coordinator.py": {
+      "before": "26e3c21d0178b9f1e2a15be22f791334fbaf4e1cc9251b5fcaedd27132f4984d",
+      "after": "f51c5ba03138b4f81c320fead372f6be63bef78fd0612e8d4b152180cbfc242e"
+    },
+    "engmem/sources/remote_owner.py": {
+      "before": "f769d7cb378879596be055f87c81d2deaf3949f734e71b07e9818628bc342eda",
+      "after": "5dd6a2f379192d4d1f3f30d2611fa0947391cbe91994571d4a7e2f60e54f2a63"
+    },
+    "engmem/capture.py": {
+      "before": "aaadaf6fd2fc201fb802fcf86b2e919eccefaf240c9bf31fb554d7a3dd2f49ea",
+      "after": "6b177bbd6f700661b7a21adeed4d7beb8eb324ffd286eb5cf627f0458f24fc80"
+    }
+  },
+  "memorySourceSha256": "ba4d5b9f1334dae4250f1375ab53eda121459324b99e545635b26cdc75939b43",
+  "behavior": [
+    "A bank follows a restart of its own armed SSH owner (same owner_id, host, database file and memory epoch) and refreshes its infrastructure registration; any other identity change is refused",
+    "Pre-T0 sessions of a remote owner (scope GAP) are settled for the epoch like local legacy sessions",
+    "An unreachable remote owner keeps prior admission; only an answering owner's scope denial withdraws"
+  ],
+  "immutableHistory": "Gate ledger, Store, ACK, T0 and every charged UNKNOWN are untouched"
+}

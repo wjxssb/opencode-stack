@@ -1,0 +1,55 @@
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "plugins": [
+    {
+      "package": "/home/frank/.local/share/opencode-brand/releases/1.0.3-startup-8469b538c31d5643/plugin",
+      "options": {
+        "installedAt": 1793021297292,
+        "splash": false
+      }
+    },
+    {
+      "package": "/home/frank/.local/share/opencode-voice/releases/0.5.1-subtract-0524a8a5ae55fce1/tui-plugin"
+    }
+  ],
+  "scroll": {
+    "speed": 3,
+    "acceleration": true
+  },
+  "attention": {
+    "enabled": true,
+    "notifications": true,
+    "sound": false,
+    "volume": 0.35
+  },
+  "diffs": {
+    "wrap": "word"
+  },
+  "session": {
+    "sidebar": "auto",
+    "scrollbar": true,
+    "thinking": "hide"
+  },
+  "animations": true,
+  "mouse": true,
+  "cursor": {
+    "style": "block",
+    "blinking": true
+  },
+  "debug": {
+    "timing": false,
+    "turn_tokens": false,
+    "devtools": true
+  },
+  "status": {
+    "hide": [
+      "ui",
+      "theme",
+      "tools"
+    ]
+  },
+  "theme": {
+    "name": "frost",
+    "mode": "dark"
+  }
+}

@@ -1,0 +1,18 @@
+[Unit]
+Description=OpenCode service (selected release via ~/.local/bin/opencode)
+Documentation=file:///home/frank/.config/opencode/service.json
+
+[Service]
+Type=exec
+ExecStart=/home/frank/.local/bin/opencode serve --service
+# Owner-evidence env previously injected per-spawn from service.json "env";
+# systemd starts the unit with a clean environment, so bake the same values in.
+Environment=OPENCODE_OWNER_EVIDENCE=0
+Environment=OPENCODE_OWNER_EVIDENCE_BINDINGS=/home/frank/.local/state/engmem-deb/frank-owner/bindings.json
+Environment=OPENCODE_OWNER_EVIDENCE_EPOCH=/home/frank/.local/state/engmem-deb/frank-owner/epoch.json
+Environment=OPENCODE_OWNER_EVIDENCE_VALIDATORS=/home/frank/.local/state/engmem-deb/frank-owner/validators.json
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

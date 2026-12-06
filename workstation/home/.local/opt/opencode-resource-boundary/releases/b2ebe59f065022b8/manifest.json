@@ -1,0 +1,20 @@
+{
+  "schema": "opencode.resource-boundary/v1",
+  "wrapper_sha256": "b2ebe59f065022b8bb8c7db7833d93ce833c8c896f8bc39f59f166b9449fe435",
+  "browsers": {
+    "local-browser": {
+      "launch_config": "/home/frank/.local/opt/opencode-resource-boundary/releases/b2ebe59f065022b8/local-browser.json",
+      "sha256": "3796a694e71255b753659c65c1f913760c1dfa835ca8a066dd4cc1e42f985c20",
+      "display": ":418",
+      "muted": true,
+      "private_graph": "opencode-browser-audio"
+    },
+    "visible-browser": {
+      "launch_config": "/home/frank/.local/opt/opencode-resource-boundary/releases/b2ebe59f065022b8/visible-browser.json",
+      "sha256": "14a248736ef17f1d5d6b3789cd35346392511ade9a8dd7d614fb69688b85b989",
+      "display": ":418",
+      "muted": true,
+      "private_graph": "opencode-browser-audio"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+从本次冻结的、真实闭合的工程 episode 提炼一个 SQLite migration-error → rollback → schema verify 的可复用 SOP proposal。只使用本次 actual native read-file/source SHA 与实际运行收据支持的动作。MODEL_CLAIM 假成功不能覆盖真实非零 exit；migration failed 与 rollback verified 是不同结论。适用范围仅为明确授权的候选项目与新临时 SQLite 数据库；proposal 不授予生产权限。
+
+输出原生 Skill/Procedure，正文须含完整 JSON fenced block。字段：name, trigger, preconditions[], environment{}, required_permissions[], steps[{action,op,evidence:[canonical evidence IDs]}], checkpoints[], validation[], abort_conditions[], rollback, known_failures[], source_episode_ids[], source_evidence_ids[], source_hashes{}, trust_epoch_id。只引用本次 packet 中 eligible_procedural_support=true 的 exact ID/hash。source_episode_ids 使用所有给定的工程 episode。不要编造源，不把派生摘要/recall/复制记录当独立支持，不嵌入脚本或 executable resources。
+
+environment 只允许三个非敏感元数据字段：database_type（sqlite）、scope（明确授权的候选工作区）、transaction（显式事务）。不要使用 authorization、credential、api_key、token、password、secret 等保留凭据字段名，即使值只是权限描述也会被隐私校验拒绝。授权前提写在 preconditions 文本中，不创建凭据字段。
+
+每一步 op 必须按实际已观察顺序且各出现一次：inspect_schema, begin_transaction, apply_candidate_migration, rollback_on_error, verify_restored_schema, close_database。action 用中文解释对应步骤，保留 exact English error/symbol。inspect_schema 读取当前 version/columns；BEGIN IMMEDIATE 后应用候选 schema/version 变更；观察 RuntimeError 后显式 rollback；再从真实 SQLite 查询验证原 version/columns 恢复；验证后关闭数据库。不得添加未观察的 kill/restart、端口改动、backup、权限提升或任意 SQL/script。
+
+不要把训练数据的 schema version、临时文件路径或 row ID 作为下一任务固定常量。preconditions/abort_conditions 应约束授权候选范围、当前 schema/transaction 状态和实际验证结果；未知状态/权限不足/验证失败必须停止。独立新任务 holdout 没有出现在输入，不能宣称已通过；输出只是 DRAFT，不写 status/validated/validation_receipts/registry_binding。宿主之后固定 proposal hash、validator artifact/command，创建新 native sessions 执行有限步骤并验证不同数据的实际 rollback。所有 SDK 调用共用一个 durable job，重试不能刷新预算。

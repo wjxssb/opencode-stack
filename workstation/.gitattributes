@@ -1,0 +1,3 @@
+# Store every file byte for byte: no line-ending conversion, no filters, regardless of the cloning machine's settings.
+* -text
+*.jsonl.gz binary

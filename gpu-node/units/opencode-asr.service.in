@@ -1,0 +1,36 @@
+# OpenCode ASR daemon (rendered by gpu-node/install.sh; @PREFIX@ is the install prefix).
+# Speech recognition on the GPU with Qwen3-ASR-1.7B; no CPU fallback. Protocol: release/current/PROTOCOL.md.
+[Unit]
+Description=OpenCode ASR daemon (speech recognition on the GPU: Qwen3-ASR-1.7B, no fallback)
+Documentation=file://@PREFIX@/asr/release/current/PROTOCOL.md
+After=network.target
+# The daemon never touches the GPU itself (each model lives in a worker process and a guard watches the card), so a hot
+# or lost card does not make it exit and cannot cause a restart loop. Five failures in five minutes and systemd stops.
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=@PREFIX@/asr/release/current
+ExecStart=@PREFIX@/asr/venv/bin/python -B -m asrnode.server --config %h/.config/opencode-asr/config.json
+Environment=PYTHONUNBUFFERED=1
+Environment=HF_HUB_OFFLINE=1
+Environment=TRANSFORMERS_OFFLINE=1
+Environment=HF_HUB_DISABLE_TELEMETRY=1
+Environment=TOKENIZERS_PARALLELISM=false
+# the socket directory: /run/user/<uid>/opencode-asr, mode 0700, removed on stop
+RuntimeDirectory=opencode-asr
+RuntimeDirectoryMode=0700
+UMask=0077
+# audio and text exist in memory only; no core file may hold them
+LimitCORE=0
+# host memory: the server, a GPU worker (about 3 GiB) and a CPU worker (about 1 GiB)
+MemoryMax=8G
+NoNewPrivileges=yes
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=20
+KillMode=control-group
+
+[Install]
+WantedBy=default.target

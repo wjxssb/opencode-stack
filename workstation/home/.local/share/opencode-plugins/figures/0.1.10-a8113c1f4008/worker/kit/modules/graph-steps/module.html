@@ -1,0 +1,389 @@
+<script>
+// A graph laid out for you, shown once or step by step: computation graphs (forward and backward pass), pipelines,
+// data flow, state machines, dependency graphs.
+// data: {
+//   nodes: [ { id, label, tone? } ],                   label: text in the box ("\n" for a second line)
+//   edges: [ { from, to, label?, dashed? } ],          label: text on the arrow
+//   direction?: "LR" | "TB",                           left to right (default when it fits) or top to bottom
+//   steps?: [ { tones?: { id: tone }, values?: { id: "text under the label" },
+//               edges?: { "from>to": tone }, labels?: { "from>to": "text on the arrow now" }, flow?: "back",
+//               caption: "title\nexplanation" } ],                flow "back": highlighted arrows point against their edge
+//   legend?: text
+// }
+// No steps: one frame of the whole graph. Each step says only what differs from the plain graph (tones, values shown
+// in the boxes, highlighted arrows, arrow labels). The layout comes from the whole graph, so nodes keep their places.
+// Several versions to switch between: data.variants instead of data.steps, { "<name>": { steps: [..] } }, with choice.
+// Tones: blue, green, amber, red, purple, ghost.
+const DATA = window.EXPLAINER_DATA || {}
+const NODES = Array.isArray(DATA.nodes) ? DATA.nodes : []
+const EDGES = Array.isArray(DATA.edges) ? DATA.edges : []
+const VARIANTS = Array.isArray(DATA.variants) ? DATA.variants.map((item, index) => ({ label: String(item.label ?? index + 1), steps: item.steps || [] }))
+  : DATA.variants && typeof DATA.variants === "object" ? Object.entries(DATA.variants).map(([label, item]) => ({ label, steps: (item && item.steps) || item || [] }))
+  : null
+const stepsOf = (values) => {
+  const list = VARIANTS ? (VARIANTS.find((item) => item.label === values.version) || VARIANTS[0]).steps : DATA.steps
+  return Array.isArray(list) && list.length ? list : [{ caption: DATA.caption || "" }]
+}
+// Data it cannot draw is refused by name, not drawn as an empty frame.
+if (!NODES.length) throw new Error(`graph-steps needs data.nodes (a list of { id, label }) and data.edges (a list of { from, to }); it got ${Array.isArray(DATA) ? "a list" : "an object with " + (Object.keys(DATA).join(", ") || "no keys")}`)
+const ids = new Set(NODES.map((node) => String(node.id)))
+const unknown = EDGES.flatMap((edge) => [edge.from, edge.to]).map(String).filter((id) => !ids.has(id))
+if (unknown.length) throw new Error(`graph-steps: an edge names ${[...new Set(unknown)].slice(0, 4).join(", ")}, which no node in data.nodes has as its id`)
+const TONES = new Set(["blue", "green", "amber", "red", "purple", "ghost"])
+// Node ids are the model's words: "constructor" or "__proto__" must be ids like any other, so every table keyed by an id
+// has no prototype, and the step's own data is read by own property only.
+const dict = (entries = []) => { const table = Object.create(null); for (const [k, v] of entries) table[k] = v; return table }
+const own = (table, id) => (table && typeof table === "object" && Object.prototype.hasOwnProperty.call(table, id) ? table[id] : undefined)
+
+// ---- layout, from the whole graph, once
+const PAD_X = 26, PAD_Y = 16, LINE = 36, VALUE = 30, GAP_ROW = 34, GAP_LAYER = 96, LABEL_PAD = 10, LABEL_H = 32, LOOP = 56
+const key = (edge) => `${edge.from}>${edge.to}`
+const measure = (() => {
+  const canvas = document.createElement("canvas").getContext("2d")
+  const family = getComputedStyle(document.body).fontFamily
+  return (text, size, weight = 500) => { canvas.font = `${weight} ${size}px ${family}`; return canvas.measureText(String(text)).width }
+})()
+function layout(direction) {
+  const nodes = NODES.map((node) => ({ id: String(node.id), label: String(node.label ?? node.id), tone: node.tone, hasValue: node.hasValue, valueWidth: node.valueWidth }))
+  const by = dict(nodes.map((node) => [node.id, node]))
+  // Each edge keeps its own id: two edges between the same boxes (job there, done back) must not share a slot on a side.
+  const edges = EDGES.map((edge, uid) => ({ uid, from: String(edge.from), to: String(edge.to), label: edge.label, dashed: !!edge.dashed }))
+  // Cycles: an edge back to a node already on the current path is laid out reversed (drawn the right way round).
+  const out = dict(nodes.map((node) => [node.id, []]))
+  edges.forEach((edge) => out[edge.from].push(edge))
+  const state = dict(), back = new Set()
+  const visit = (id) => { state[id] = 1; for (const edge of out[id]) { if (state[edge.to] === 1) back.add(edge); else if (!state[edge.to]) visit(edge.to) } state[id] = 2 }
+  nodes.forEach((node) => state[node.id] || visit(node.id))
+  // A transition from a state to itself is drawn as a loop on its box; it takes no part in the layering.
+  const loops = edges.filter((edge) => edge.from === edge.to)
+  const dag = edges.filter((edge) => edge.from !== edge.to).map((edge) => (back.has(edge) ? { ...edge, from: edge.to, to: edge.from, reversed: true } : edge))
+  // Layers: the longest path from a source, in topological order (the reversed back edges leave no cycle). Each node
+  // takes its layer once all its predecessors have theirs, whatever order data.nodes lists them in.
+  const layer = dict()
+  const into = dict(nodes.map((node) => [node.id, dag.filter((edge) => edge.to === node.id)]))
+  const waiting = dict(nodes.map((node) => [node.id, into[node.id].length]))
+  const ready = nodes.filter((node) => waiting[node.id] === 0).map((node) => node.id)
+  for (const id of ready) layer[id] = 0
+  while (ready.length) {
+    const id = ready.shift()
+    for (const edge of dag.filter((item) => item.from === id)) {
+      layer[edge.to] = Math.max(layer[edge.to] ?? 0, layer[id] + 1)
+      if (--waiting[edge.to] === 0) ready.push(edge.to)
+    }
+  }
+  // A source feeding only later layers (a weight, a bias, a target) sits one layer before its first use, not at layer 0.
+  for (let pass = 0; pass < 3; pass++)
+    for (const node of nodes) {
+      const uses = dag.filter((edge) => edge.from === node.id).map((edge) => layer[edge.to])
+      if (!into[node.id].length && uses.length) layer[node.id] = Math.max(0, Math.min(...uses) - 1)
+    }
+  // Long edges pass through one point per layer they cross, so they are routed between the boxes, not through them.
+  const points = [], links = []
+  for (const edge of dag) {
+    let from = edge.from
+    for (let l = layer[edge.from] + 1; l < layer[edge.to]; l++) {
+      const id = `·${edge.uid}·${l}`
+      points.push({ id, dummy: true }); layer[id] = l
+      links.push({ from, to: id, edge }); from = id
+    }
+    links.push({ from, to: edge.to, edge })
+  }
+  const all = [...nodes, ...points]
+  const count = Math.max(...all.map((item) => layer[item.id])) + 1
+  const rows = Array.from({ length: count }, (_, l) => all.filter((item) => layer[item.id] === l).map((item) => item.id))
+  // Order within a layer: the mean position of its neighbours, swept both ways.
+  const position = () => dict(rows.flatMap((row) => row.map((id, index) => [id, index])))
+  for (let sweep = 0; sweep < 12; sweep++) {
+    const pos = position()
+    const down = sweep % 2 === 0
+    for (let l = down ? 1 : count - 2; down ? l < count : l >= 0; l += down ? 1 : -1) {
+      const near = (id) => links.filter((link) => (down ? link.to === id : link.from === id)).map((link) => pos[down ? link.from : link.to])
+      rows[l] = rows[l].map((id, index) => { const n = near(id); return { id, at: n.length ? n.reduce((a, b) => a + b, 0) / n.length : index } })
+        .sort((a, b) => a.at - b.at).map((item) => item.id)
+      rows[l].forEach((id, index) => (pos[id] = index))
+    }
+  }
+  // Sizes from the text as drawn.
+  const size = (item) => {
+    if (item.dummy) return { w: 2, h: 2 }
+    const lines = item.label.split("\n")
+    const w = Math.max(...lines.map((line) => measure(line, 30)), item.valueWidth || 0) + 2 * PAD_X
+    return { w: Math.max(w, 90), h: lines.length * LINE + (item.hasValue ? VALUE : 0) + 2 * PAD_Y }
+  }
+  return { nodes, by, dag, loops, links, rows, count, layer, size, direction }
+}
+function coordinates(graph) {
+  const across = graph.direction === "TB" ? "w" : "h", along = graph.direction === "TB" ? "h" : "w"
+  const sizes = dict()
+  for (const row of graph.rows) for (const id of row) sizes[id] = graph.size(graph.by[id] || { dummy: true })
+  // Along the flow: each layer as deep as its largest box, centred in it.
+  const depth = graph.rows.map((row) => Math.max(...row.map((id) => sizes[id][along])))
+  // The gap after a layer holds the largest label on an arrow leaving it, beside its line: left to right the label's
+  // width, top to bottom its height.
+  const labelled = (l) => graph.dag.filter((edge) => graph.layer[edge.from] === l && edge.label !== undefined && edge.label !== null && String(edge.label) !== "")
+  const gapAfter = (l) => Math.max(GAP_LAYER, ...labelled(l).map((edge) => (graph.direction === "TB" ? LABEL_H : measure(edge.label, 22, 500) + 2 * LABEL_PAD) + 56))
+  const start = [], centre = dict()
+  let at = 0
+  graph.rows.forEach((row, l) => { start[l] = at; row.forEach((id) => (centre[id] = { a: at + depth[l] / 2, span: [at, at + depth[l]] })); at += depth[l] + gapAfter(l) })
+  // Across the flow: boxes packed with a gap, then pulled toward their neighbours' mean without overlapping. A loop
+  // stands out of its box across the flow (right of it top to bottom, above it left to right): the gap on that side
+  // holds it, so the next box does not cover it. A long edge's line keeps clear of its neighbours too.
+  const looped = new Set(graph.loops.map((edge) => edge.from))
+  const loopRoom = (prev, cur) => (graph.direction === "TB" ? (looped.has(prev) ? LOOP : 0) : looped.has(cur) ? LOOP : 0)
+  const space = (prev, cur) => (graph.by[prev] && graph.by[cur] ? GAP_ROW : 16) + loopRoom(prev, cur)
+  graph.rows.forEach((row) => { let c = 0; row.forEach((id, i) => { if (i) c += space(row[i - 1], id); centre[id].c = c + sizes[id][across] / 2; c += sizes[id][across] }) })
+  for (let pass = 0; pass < 16; pass++) {
+    const down = pass % 2 === 0
+    const order = down ? graph.rows : [...graph.rows].reverse()
+    for (const row of order) {
+      const want = row.map((id) => {
+        const n = graph.links.filter((link) => link.to === id || link.from === id).map((link) => centre[link.to === id ? link.from : link.to].c)
+        return n.length ? n.reduce((a, b) => a + b, 0) / n.length : centre[id].c
+      })
+      row.forEach((id, index) => (centre[id].c = want[index]))
+      // Keep the order and the gaps: push right, then pull back left where there is room.
+      for (let i = 1; i < row.length; i++) {
+        const min = centre[row[i - 1]].c + sizes[row[i - 1]][across] / 2 + space(row[i - 1], row[i]) + sizes[row[i]][across] / 2
+        if (centre[row[i]].c < min) centre[row[i]].c = min
+      }
+      for (let i = row.length - 2; i >= 0; i--) {
+        const max = centre[row[i + 1]].c - sizes[row[i + 1]][across] / 2 - space(row[i], row[i + 1]) - sizes[row[i]][across] / 2
+        if (centre[row[i]].c > max) centre[row[i]].c = max
+      }
+    }
+  }
+  const low = Math.min(...Object.entries(centre).map(([id, p]) => p.c - sizes[id][across] / 2))
+  // A loop over a box's top right corner needs room above the boxes and past the right edge.
+  const above = graph.loops.length ? LOOP + 8 : 4, right = graph.loops.length ? LOOP + 8 : 4
+  const place = dict()
+  for (const [id, p] of Object.entries(centre)) {
+    const c = p.c - low, a = p.a
+    const shift = graph.direction === "TB" ? above : 4
+    place[id] = { ...(graph.direction === "TB" ? { x: c + 4, y: a + above } : { x: a + 4, y: c + above }), ...sizes[id], span: p.span.map((v) => v + shift) }
+  }
+  const width = Math.max(...Object.values(place).map((p) => p.x + p.w / 2)) + right
+  const height = Math.max(...Object.values(place).map((p) => p.y + p.h / 2)) + 4
+  return { place, width, height }
+}
+// Left to right unless that would be much wider than the stage is tall-for-wide: then top to bottom.
+function choose() {
+  const wanted = String(DATA.direction || "").toUpperCase()
+  const make = (direction) => { const graph = layout(direction); return { graph, ...coordinates(graph) } }
+  const lr = make("LR"), tb = make("TB")
+  const scale = (g) => Math.min(836 / g.width, 640 / g.height)
+  // The direction asked for, unless it would have to be drawn at under half its size while the other fits much better
+  // (a chain of eight boxes asked top to bottom): then the other, and the page says so.
+  if (wanted === "LR" || wanted === "TB") {
+    const asked = wanted === "LR" ? lr : tb, other = wanted === "LR" ? tb : lr
+    if (scale(asked) >= 0.5 || scale(other) < scale(asked) * 1.6) return asked
+    console.warn(`graph-steps: laid out ${wanted === "LR" ? "top to bottom" : "left to right"}: ${wanted === "LR" ? "left to right" : "top to bottom"} as asked would have been drawn at ${Math.round(scale(asked) * 100)}% of its size`)
+    return other
+  }
+  return scale(lr) >= scale(tb) * 0.8 ? lr : tb
+}
+// Every value any step shows, by node: a box keeps room for its largest one, so nothing moves between steps.
+const VALUES_SEEN = (() => {
+  const all = []
+  for (const list of VARIANTS ? VARIANTS.map((item) => item.steps) : [DATA.steps || []]) for (const step of list || []) all.push(step)
+  return all
+})()
+let LAID = null
+// One step's drawing into `target`; returns the svg and the bounds its labels need.
+function draw(target, now, kit) {
+  const { graph, place, width, height } = LAID
+  const tones = now.tones, shown = now.values, edgeTones = now.edges, edgeLabels = now.labels
+  const svg = kit.s("svg", { class: "x-graph", viewBox: `0 0 ${width} ${height}`, role: "img" })
+  let bounds = { x1: 0, y1: 0, x2: width, y2: height }
+  // Never larger than its own units and no taller than 1,200 px: a narrow tall chain stretched to the stage's width was several
+  // screens tall (273 x 1464 units came out 4,491 px and was cut at the frame's end). The render sets it again for the whole view.
+  svg.style.maxWidth = `${Math.round(width * Math.min(1, 1200 / height))}px`
+  svg.style.marginInline = "auto"
+  target.append(svg)
+  const defs = kit.s("defs")
+  for (const tone of ["plain", ...TONES]) {
+    const colour = tone === "plain" ? "var(--edge)" : tone === "ghost" ? "var(--faint)" : `var(--${tone}-line)`
+    // A fixed size, whatever the line's width: a highlighted (thicker) line's head was twice as large.
+    defs.append(kit.s("marker", { id: `arrow-${tone}`, viewBox: "0 0 10 10", refX: 9, refY: 5, markerUnits: "userSpaceOnUse", markerWidth: 18, markerHeight: 18, orient: "auto-start-reverse" },
+      kit.s("path", { d: "M 0 0 L 10 5 L 0 10 z", style: { fill: colour } })))
+  }
+  svg.append(defs)
+  const TB = graph.direction === "TB"
+  // Where an arrow leaves and enters a box: the side facing the flow, spread along it in the order of the boxes at
+  // the other end, so arrows into one box (three into ŷ) neither meet in one point nor cross on the way in.
+  const across = (id) => (TB ? place[id].x : place[id].y)
+  const next = (edge, id) => graph.links.find((link) => link.edge === edge && link.from === id).to
+  const prev = (edge, id) => graph.links.find((link) => link.edge === edge && link.to === id).from
+  const ports = dict()
+  for (const node of graph.nodes) {
+    const outs = graph.dag.filter((edge) => edge.from === node.id).sort((a, b) => across(next(a, a.from)) - across(next(b, b.from)))
+    const ins = graph.dag.filter((edge) => edge.to === node.id).sort((a, b) => across(prev(a, a.to)) - across(prev(b, b.to)))
+    const side = (TB ? place[node.id].w : place[node.id].h) * 0.6
+    const spread = (list, kind) => list.forEach((edge, index) => (ports[`${kind}${edge.uid}`] = list.length > 1 ? -side / 2 + (side * index) / (list.length - 1) : 0))
+    spread(outs, "out:"), spread(ins, "in:")
+  }
+  const exit = (p, edge) => { const o = ports[`out:${edge.uid}`] || 0; return TB ? { x: p.x + o, y: p.y + p.h / 2 } : { x: p.x + p.w / 2, y: p.y + o } }
+  const entry = (p, edge) => { const o = ports[`in:${edge.uid}`] || 0; return TB ? { x: p.x + o, y: p.y - p.h / 2 - 6 } : { x: p.x - p.w / 2 - 6, y: p.y + o } }
+  const labels = []
+  for (const edge of graph.dag) {
+    const chain = [edge.from]
+    let id = edge.from
+    for (;;) { const link = graph.links.find((item) => item.edge === edge && item.from === id); if (!link) break; chain.push(link.to); id = link.to }
+    // Through a layer it only crosses, the line runs straight over the layer's whole depth, so it bends only in the gaps
+    // between layers and never into a wide box beside it.
+    const pts = chain.flatMap((id, index) => {
+      if (index === 0) return [exit(place[id], edge)]
+      if (index === chain.length - 1) return [entry(place[id], edge)]
+      const q = place[id]
+      return TB ? [{ x: q.x, y: q.span[0] }, { x: q.x, y: q.span[1] }] : [{ x: q.span[0], y: q.y }, { x: q.span[1], y: q.y }]
+    })
+    // Smooth through the points with tangents along the flow.
+    let d = `M ${pts[0].x} ${pts[0].y}`
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i]
+      const m = TB ? (b.y - a.y) / 2 : (b.x - a.x) / 2
+      d += TB ? ` C ${a.x} ${a.y + m} ${b.x} ${b.y - m} ${b.x} ${b.y}` : ` C ${a.x + m} ${a.y} ${b.x - m} ${b.y} ${b.x} ${b.y}`
+    }
+    const original = edge.reversed ? `${edge.to}>${edge.from}` : key(edge)
+    const tone = TONES.has(own(edgeTones, original)) ? own(edgeTones, original) : null
+    // flow: "back" (a backward pass): the highlighted arrows point the way the step goes, against the edge.
+    const against = !!tone && now.flow === "back"
+    const head = `url(#arrow-${tone || (edge.dashed ? "ghost" : "plain")})`
+    const drawn = svg.appendChild(kit.s("path", {
+      class: `x-edge${edge.dashed ? " x-dashed" : ""}`, d,
+      "marker-end": !!edge.reversed === against ? head : undefined,
+      "marker-start": !!edge.reversed !== against ? head : undefined,
+      style: tone ? { stroke: tone === "ghost" ? "var(--faint)" : `var(--${tone}-line)`, strokeWidth: 6 } : { strokeWidth: 3.5 },
+    }))
+    const text = own(edgeLabels, original) ?? edge.label
+    if (text !== undefined && text !== null && String(text) !== "") labels.push({ text: String(text), path: drawn, tone })
+  }
+  // A transition to the same state: a loop on the side of the box no arrow uses (the top when the flow runs left to
+  // right, the right side when it runs down), its label beside the loop.
+  for (const edge of graph.loops) {
+    const p = place[edge.from]
+    const d = TB
+      ? `M ${p.x + p.w / 2 + 2} ${p.y - 16} C ${p.x + p.w / 2 + LOOP} ${p.y - 30} ${p.x + p.w / 2 + LOOP} ${p.y + 30} ${p.x + p.w / 2 + 8} ${p.y + 16}`
+      : `M ${p.x - 16} ${p.y - p.h / 2 - 2} C ${p.x - 30} ${p.y - p.h / 2 - LOOP} ${p.x + 30} ${p.y - p.h / 2 - LOOP} ${p.x + 16} ${p.y - p.h / 2 - 8}`
+    const tone = TONES.has(own(edgeTones, key(edge))) ? own(edgeTones, key(edge)) : null
+    const drawn = svg.appendChild(kit.s("path", {
+      class: `x-edge${edge.dashed ? " x-dashed" : ""}`, d,
+      "marker-end": `url(#arrow-${tone || (edge.dashed ? "ghost" : "plain")})`,
+      style: tone ? { stroke: tone === "ghost" ? "var(--faint)" : `var(--${tone}-line)`, strokeWidth: 6 } : { strokeWidth: 3.5 },
+    }))
+    const text = own(edgeLabels, key(edge)) ?? edge.label
+    // The loop's own label sits just past the loop, on its box's side: placed beside the curve it could land by the
+    // next box and read as that box's.
+    const prefer = (w, h) => TB
+      ? [{ cx: p.x + p.w / 2 + w / 2 - 10, cy: p.y - p.h / 2 - h / 2 - 6 }, { cx: p.x + p.w / 2 + w / 2 - 10, cy: p.y + p.h / 2 + h / 2 + 6 }]
+      : [{ cx: p.x, cy: p.y - p.h / 2 - LOOP * 0.75 - h / 2 - 6 }, { cx: p.x + 30 + w / 2 + 8, cy: p.y - p.h / 2 - LOOP / 2 }]
+    if (text !== undefined && text !== null && String(text) !== "") labels.push({ text: String(text), path: drawn, tone, prefer })
+  }
+  // Each label goes where nothing is drawn: the first spot, around its arrow's first stretch and moving outward, whose
+  // box no line, box or earlier label touches. A label on a line has the line through its words.
+  const lines = []
+  for (const path of svg.querySelectorAll("path.x-edge")) {
+    const length = path.getTotalLength()
+    for (let at = 0; at <= length; at += 4) { const point = path.getPointAtLength(at); lines.push([point.x, point.y]) }
+  }
+  const taken = graph.nodes.map((node) => { const q = place[node.id]; return { x1: q.x - q.w / 2, y1: q.y - q.h / 2, x2: q.x + q.w / 2, y2: q.y + q.h / 2 } })
+  const clear = (box) => !lines.some(([x, y]) => x > box.x1 - 3 && x < box.x2 + 3 && y > box.y1 - 3 && y < box.y2 + 3)
+    && !taken.some((other) => box.x1 < other.x2 + 4 && box.x2 > other.x1 - 4 && box.y1 < other.y2 + 4 && box.y2 > other.y1 - 4)
+  // First inside the drawing; when nothing there is clear (a long label in a short graph), outside it, and the drawing
+  // grows to take it in: a label is never put over a box or a line.
+  const tags = []
+  for (const item of labels) {
+    const w = measure(item.text, 22, 500) + 2 * LABEL_PAD, h = LABEL_H
+    let spot = null
+    for (const { cx, cy } of item.prefer ? item.prefer(w, h) : []) {
+      const box = { x1: cx - w / 2, y1: cy - h / 2, x2: cx + w / 2, y2: cy + h / 2 }
+      if (!spot && clear(box)) spot = { cx, cy, box }
+    }
+    // Beside its own line, near the middle: off the line by half the label's extent across it, on either side.
+    const length = item.path.getTotalLength()
+    for (const t of spot ? [] : [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74]) {
+      if (spot) break
+      const at = item.path.getPointAtLength(length * t), ahead = item.path.getPointAtLength(Math.min(length, length * t + 2))
+      const behind = item.path.getPointAtLength(Math.max(0, length * t - 2))
+      const tx = ahead.x - behind.x, ty = ahead.y - behind.y, norm = Math.hypot(tx, ty) || 1
+      const nx = -ty / norm, ny = tx / norm
+      for (const extra of [8, 20, 36])
+        for (const side of [1, -1]) {
+          const reach = Math.abs(nx) * w / 2 + Math.abs(ny) * h / 2 + extra
+          const cx = at.x + side * nx * reach, cy = at.y + side * ny * reach
+          const box = { x1: cx - w / 2, y1: cy - h / 2, x2: cx + w / 2, y2: cy + h / 2 }
+          if (!spot && clear(box)) spot = { cx, cy, box }
+        }
+    }
+    item.x = item.path.getPointAtLength(length / 2).x; item.y = item.path.getPointAtLength(length / 2).y
+    for (const inside of spot ? [] : [true, false])
+      for (let reach = 0; reach <= (inside ? 160 : 600) && !spot; reach += 8)
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, -1], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]]) {
+          const cx = item.x + dx * (w / 2 + 6 + reach), cy = item.y + dy * (h / 2 + 6 + reach)
+          const box = { x1: cx - w / 2, y1: cy - h / 2, x2: cx + w / 2, y2: cy + h / 2 }
+          const within = box.x1 >= 0 && box.y1 >= 0 && box.x2 <= width && box.y2 <= height
+          if ((within || !inside) && clear(box)) { spot = { cx, cy, box }; break }
+        }
+    if (!spot) throw new Error(`graph-steps: no clear place for the label "${item.text}"`)
+    taken.push(spot.box)
+    bounds = { x1: Math.min(bounds.x1, spot.box.x1 - 4), y1: Math.min(bounds.y1, spot.box.y1 - 4), x2: Math.max(bounds.x2, spot.box.x2 + 4), y2: Math.max(bounds.y2, spot.box.y2 + 4) }
+    const g = kit.s("g", { class: "x-edge-tag" })
+    g.append(kit.s("rect", { x: spot.box.x1, y: spot.box.y1, width: w, height: h, rx: 8, style: { fill: "var(--card)", stroke: item.tone ? `var(--${item.tone}-line)` : "var(--line)", strokeWidth: 2 } }))
+    // The words in the text colour: a tone's own dark shade is unreadable on the card in the dark theme.
+    g.append(kit.s("text", { x: spot.cx, y: spot.cy + 1, text: item.text, style: { fontSize: "22px", fontWeight: 500, textAnchor: "middle", dominantBaseline: "central", fill: "var(--text)" } }))
+    tags.push(g)
+  }
+  for (const node of graph.nodes) {
+    const p = place[node.id]
+    const tone = TONES.has(own(tones, node.id)) ? own(tones, node.id) : TONES.has(node.tone) ? node.tone : "blue"
+    const group = kit.s("g", { class: "x-node", "data-tone": tone })
+    group.append(kit.s("rect", { x: p.x - p.w / 2, y: p.y - p.h / 2, width: p.w, height: p.h, rx: 14 }))
+    const lines = node.label.split("\n")
+    const top = p.y - p.h / 2 + PAD_Y + LINE / 2
+    lines.forEach((line, index) => group.append(kit.s("text", { x: p.x, y: top + index * LINE, text: line })))
+    const value = own(shown, node.id)
+    if (value !== undefined && value !== null && value !== "")
+      group.append(kit.s("text", { x: p.x, y: top + lines.length * LINE - 4, text: String(value), style: { fontSize: "24px", fontWeight: 400 } }))
+    svg.append(group)
+  }
+  // Labels last: nothing is painted over their words.
+  for (const g of tags) svg.append(g)
+  return { svg, bounds }
+}
+
+
+Explainer.define({
+  controls: VARIANTS ? [{ id: "version", label: DATA.choice || "版本", options: VARIANTS.map((item) => item.label) }] : [],
+  steps: (values) => stepsOf(values).length,
+  render(stage, { step, values, kit }) {
+    if (!LAID) {
+      // Measured on the first render, when the page has its font.
+      for (const node of NODES) {
+        const values = VALUES_SEEN.map((each) => own(each && each.values, String(node.id))).filter((value) => value !== undefined && value !== null && value !== "")
+        node.hasValue = values.length > 0
+        node.valueWidth = values.length ? Math.max(...values.map((value) => measure(value, 24, 400))) : 0
+      }
+      LAID = choose()
+      // Every step of every version drawn once, out of sight: the one viewBox holds all their labels, so the graph
+      // neither moves nor changes scale from step to step.
+      let view = { x1: 0, y1: 0, x2: LAID.width, y2: LAID.height }
+      for (const list of VARIANTS ? VARIANTS.map((item) => stepsOf({ version: item.label })) : [stepsOf({})])
+        for (const each of list) {
+          const hidden = kit.h("div", { style: { position: "absolute", visibility: "hidden", width: "836px" } })
+          stage.append(hidden)
+          const { bounds } = draw(hidden, each || {}, kit)
+          hidden.remove()
+          view = { x1: Math.min(view.x1, bounds.x1), y1: Math.min(view.y1, bounds.y1), x2: Math.max(view.x2, bounds.x2), y2: Math.max(view.y2, bounds.y2) }
+        }
+      LAID.view = view
+    }
+    const now = stepsOf(values)[step] || {}
+    const { svg } = draw(stage, now, kit)
+    const v = LAID.view
+    svg.setAttribute("viewBox", `${v.x1} ${v.y1} ${v.x2 - v.x1} ${v.y2 - v.y1}`)
+    // The size of the whole view, labels included: at most its own units, and no taller than 1,200 px.
+    svg.style.maxWidth = `${Math.round((v.x2 - v.x1) * Math.min(1, 1200 / (v.y2 - v.y1)))}px`
+    if (DATA.legend) kit.note(stage, String(DATA.legend))
+    return now.caption || ""
+  },
+})
+</script>

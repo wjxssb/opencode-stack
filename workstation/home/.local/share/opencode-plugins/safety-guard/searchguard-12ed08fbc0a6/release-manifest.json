@@ -1,0 +1,20 @@
+{
+ "id": "safety-guard",
+ "release": "searchguard-12ed08fbc0a6",
+ "source": "~/opencode-canonical/safety-guard 6c736f9 (bff6e79 backfills the live web-source prefixes web_, codesearch_, libdocs_)",
+ "derived_from": "searchguard-acf1b9fc9359",
+ "created": "2026-11-15",
+ "status": "CANDIDATE_NOT_ACTIVE",
+ "changes": [
+  "Database Guard (P0): production databases (opencode.db*, tasks.db* — derived from the data root, or protected_databases) are Core's to write. write/edit/patch/apply_patch targets and shell references to them (absolute, ~, $HOME, --flag=, relative-to-workdir, glob, symlink — the SearchGuard canonicalizer) are denied in enforce mode; database_guard: enforce|audit|off; reads stay open. Logical protection only: same-user runtime-built paths, in-process plugins and a password-holding HTTP client are outside it.",
+  "web-influence tests follow the live tool names (web_, codesearch_, libdocs_)."
+ ],
+ "files": {
+  "server.js": "12ed08fbc0a67a8e2bdac45fd75e07ca595978e0d39dcbc6658300a589f3d389",
+  "package.json": "d218e29ec01186542b0d85bdc6691d12514e4cdd0ba3b9cd81f253250c8d1e34",
+  "e2.test.mjs": "8a779cb0934ce49667cccdb4ef321ce7ccb44d8d2ffffd89b0f70c3adbd9c78f",
+  "setup.test.mjs": "fd01ec781e743eabc3154861826ce6b340b55d771cd98fb4bb96118fd44733c9",
+  "web-influence.test.mjs": "20a396e485e3aec3af51e3e7410dbb33f449a071e6a01ed7df0146ce5649badf",
+  "database-guard.test.mjs": "c7bc00fd9e0c177cdf0b90214b638aaf8c7330a5fc48b07f8f414971905f7b06"
+ }
+}

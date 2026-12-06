@@ -1,0 +1,19 @@
+# opencode-document production MinerU configuration (4.0.7, CPU-only).
+# Installed at: ~/.local/share/opencode-document/mineru/config.yaml
+#
+# Invariants:
+#  - model.source: local      -> verify only, never download (fail-closed)
+#  - small_backend: onnx      -> CPUExecutionProvider only (build has no CUDA)
+#  - vlm.server_url: ""       -> standard tier would need the local GGUF repo,
+#                                which is intentionally NOT present, and the
+#                                sandbox has no /dev/dri anyway (triple barrier).
+#  - No api_key / model / remote URL of any kind.
+model:
+  source: local
+  base_dir: /home/frank/ai/models/mineru-4.0.7-onnx
+  small_backend: onnx
+  vlm:
+    engine: llama-cpp
+    server_url: ""
+    api_key: ""
+    model: ""

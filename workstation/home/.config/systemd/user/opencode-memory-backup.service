@@ -1,0 +1,13 @@
+# 2026-12-05 memory audit: online backup of Memory v2.5 (the live memory had no backup after engmem's retirement on 12-04).
+# Script: ~/.local/share/opencode-memory-backup/backup.py. Rollback: systemctl --user disable --now opencode-memory-backup.timer
+[Unit]
+Description=Memory v2.5 online backup (SQLite memory.db + profile) to /mnt/storage
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/bin/python3 -I /home/frank/.local/share/opencode-memory-backup/backup.py --dest /mnt/storage/backups/opencode-memory --keep 14
+Nice=10
+IOSchedulingClass=idle
+MemoryMax=256M
+TimeoutStartSec=30min

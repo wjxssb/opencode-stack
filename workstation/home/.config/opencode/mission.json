@@ -1,0 +1,40 @@
+{
+ "blender": "/home/frank/.local/bin/blender",
+ "plugin": "/home/frank/.local/share/opencode-blender/releases/1.6.0-5221cb66fe502875/geometry",
+ "blender_state": "/home/frank/.local/state/opencode-runtime/blender",
+ "adapter_python": "/home/frank/.local/share/blender-4.5.14-linux-x64/4.5/python/bin/python3.11",
+ "comfy": "/home/frank/.local/share/opencode-comfy/releases/0.8.2-4d8df243fda54e51/comfy_mcp.py",
+ "comfy_args": [
+  "--url",
+  "http://127.0.0.1:18188",
+  "--home",
+  "/home/frank/.local/share/opencode-comfy",
+  "--model-host",
+  "deb",
+  "--model-remote-root",
+  "/srv/homelab-bulk/comfyui/ComfyUI/models",
+  "--model-remote-root",
+  "/srv/homelab-bulk/comfyui/flux3-staging",
+  "--device-uuid",
+  "GPU-23c92459-ae77-a061-ebba-6c1a5b82c8e3",
+  "--device-host",
+  "deb",
+  "--vram-budget-mib",
+  "15360"
+ ],
+ "video": "/home/frank/.local/share/opencode-video/releases/0.1.1-6ae03d21d33617eb/video_mcp.py",
+ "video_args": [
+  "--backends",
+  "/home/frank/.config/opencode/video-backends.json",
+  "--devices",
+  "/home/frank/.config/opencode/devices.json",
+  "--home",
+  "/home/frank/.local/share/opencode-video",
+  "--adapter",
+  "/home/frank/.local/share/opencode-blender/releases/1.6.0-5221cb66fe502875/addon/opencode_blender_bridge/control_adapter.py"
+ ],
+ "video_home": "/home/frank/.local/share/opencode-video",
+ "workers": "/home/frank/.config/opencode/workers.json",
+ "poll_s": 2,
+ "state_root": "/home/frank/.local/state/opencode-mission"
+}

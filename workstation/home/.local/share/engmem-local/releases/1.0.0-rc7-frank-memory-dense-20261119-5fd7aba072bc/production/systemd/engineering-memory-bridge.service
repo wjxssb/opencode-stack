@@ -1,0 +1,19 @@
+[Unit]
+Description=Engineering memory: recall/status bridge for the OpenCode adapter (loopback, fail-open)
+PartOf=engineering-memory.target
+
+[Service]
+ExecStart=%h/.local/share/engineering-memory/venv/bin/python -m engmem.cli bridge
+Environment=PYTHONPATH=%h/.local/share/engineering-memory/current
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+OOMScoreAdjust=500
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+MemoryMax=600M
+MemorySwapMax=0
+
+[Install]
+WantedBy=engineering-memory.target

@@ -1,0 +1,21 @@
+[Unit]
+Description=OpenCode isolated browser PulseAudio endpoint
+BindsTo=opencode-browser-audio-pipewire.service
+After=opencode-browser-audio-pipewire.service opencode-browser-audio-policy.service
+
+[Service]
+Type=simple
+Environment=XDG_RUNTIME_DIR=%t/opencode-browser-audio
+Environment=PIPEWIRE_RUNTIME_DIR=%t/opencode-browser-audio
+Environment=PIPEWIRE_REMOTE=pipewire-0
+Environment=PIPEWIRE_CONFIG_DIR=/usr/share/pipewire
+Environment=PULSE_RUNTIME_PATH=%t/opencode-browser-audio/pulse
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=%t/opencode-browser-audio/no-user-bus
+ExecStart=/usr/bin/pipewire-pulse -c /usr/share/pipewire/pipewire-pulse.conf
+Restart=on-failure
+RestartSec=2
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,16 @@
+{
+  "namespace": "GstVideo-1.0",
+  "file": "GstVideo-1.0.typelib",
+  "sha256": "976ffa4a5c07ea163648c249ae0a3ce1a8d5f61745afd6f037f393cd80dd00ac",
+  "size": 123264,
+  "package": {
+    "package": "gir1.2-gst-plugins-base-1.0",
+    "version": "1.24.2-1ubuntu0.4",
+    "file": "gir1.2-gst-plugins-base-1.0_1.24.2-1ubuntu0.4_amd64.deb",
+    "sha256": "a762cc1a2ed649a86b8a20a3a29779c882074d4a4f49e73831cc633ef0e5bfbd",
+    "matches_apt_repository_index": true,
+    "size": 114276
+  },
+  "license_file": "COPYRIGHT",
+  "installation": "Release-local GIRepository search path only. No system files changed. Matching runtime libgstvideo-1.0.so.0 is provided by installed libgstreamer-plugins-base1.0-0 1.24.2-1ubuntu0.4."
+}

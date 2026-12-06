@@ -1,0 +1,29 @@
+{
+ "component": "mission",
+ "version": "0.4.0",
+ "digest": "90e5ee603b8698b6fa9c7c29b33a826e091ea9fea51256023cdc60921cd11e4a",
+ "files": {
+  "mission.py": "37167a79ea8e8d45d0b5072ae37f0c41408bab72936265fea39170dd5da1df7b",
+  "mission_view.py": "f9c5cb1f8c6dc2b7f7c658d19b72f7e5bcc48cfc33ae0aec62b8740c348423d3",
+  "runtime/__init__.py": "c620d273e4cbf9bbd5e2b052361f22d39565edcc8e5814e322a199f4e2d6816c",
+  "runtime/adapters/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runtime/adapters/frame.py": "446a45c09cd3839a96804c9694ae421f74fde9106bb0f2637bb562bec1bd3d84",
+  "runtime/adapters/geometry_blender.py": "a86f18633938676ee43a09964fe71de9605d03be90b799970f57c5320033285e",
+  "runtime/adapters/image_comfy.py": "99921ffeb8d5cac4760aca166022e31855d87a7cedeaf46de4d870f3307fa96a",
+  "runtime/adapters/video.py": "cf7092b9bef552f0dea72e64745afbb83f7f4fe58e03b71841f0046e03d56aef",
+  "runtime/contract.py": "1132e9d8d2a1a39b37fe9a43b96cd4258723c2543416484395f1b831d22aee33",
+  "runtime/registry.py": "17344b3e10c3f23bf254ba92b8dbb7d1bb36ad8fd7153d9bdf68e02a94d4b944",
+  "runtime/video-interface.json": "242f33bc60afb0d9b415ad3b053721478ccd3b3061f40b4da4dc5849b7212327",
+  "runtime_mcp.py": "1a614de9c16117685ae3239ac5fe284a7f3a33bb39a4660118724b3775e65136",
+  "scene-spec.schema.json": "92fe6c0c3538810ba06ea2aeea36ebcee2db5ad8e0daee415c5792f871a206da",
+  "scene_look.py": "9c58f0687b19bc97c3939d85114c6c61ddc9676cbda51e232343e96ec8481b4d",
+  "scene_loop.py": "62fcc45415bea6751b58ed7312f5c7e34b28a77510688c2cda9459108d358d9e",
+  "scene_mcp.py": "889403875da6b66b0e16cb609c992c48aba69dba8c2d61d8e8b7a92cfb90a619",
+  "scene_slim.py": "9aee2a2dbf8fa61413401831298cc2d83727bee3e2aef8e8829ad63a614269f3",
+  "scene_spec.py": "b76cd69de95398c6bb1fef04b814539f18ad05f83fb100908ed483b1722bb707",
+  "visual_checks.py": "dfaefe918af38835b57eb3521f8126c53883ec4409cb726e9196bb15f850f022"
+ },
+ "links": {},
+ "source": "/home/frank/opencode/work/2026-11-12-blender-engine-b1-b4-5066f1/source/mission",
+ "source_commit": "84509bd7d84f9f26ef37c1336f912f768c2624ef"
+}

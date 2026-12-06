@@ -1,0 +1,91 @@
+#!/bin/bash
+# opencode-agent-view: the one window onto the agents' screen (:418: the agent Chrome and every other agent window).
+# Watch the agent work in it. One agent window is shown large; the side panel on the left has a small live picture of
+# every one: a click shows that window, × closes it. Each window has a bar on top saying who operates it: 「我来操作」 stops the
+# agent before its next input and the window is yours; 「交还 Agent」 gives it back. Only those buttons change who
+# operates a window: while the agent holds one, your clicks and keys there do not reach it. The agent Chrome has its
+# own 中断 bar on the page. The view is 1:1 (nothing scaled, nothing blurred): the agent screen is as large as this
+# window and follows it when you resize it; 「屏幕」 at the side panel's foot sets a fixed resolution and the interface scale.
+# The window only receives input while you click or type in it, like any other window, and the agent never touches
+# your own desktop.
+# Closing the window only stops the view; nothing on the agent screen closes with it. Running this again (or the
+# "Agent 屏幕" icon, or an agent asking for help) brings the same window back instead of opening a second one.
+# Loopback only, with a random password per stream kept in your private runtime directory. Typing keeps its case
+# (-xkb; your Caps Lock never toggles the agent screen).
+#   --background   open without taking the keyboard focus (used when an agent starts working on its screen)
+#   --status       print whether the window is open (exit 0) or not (exit 1); changes nothing
+set -euo pipefail
+FOCUS=1
+case "${1:-}" in
+  --background) FOCUS=0 ;;
+  --control|"") ;;                                    # --control: the old second icon; it is the same window now
+  --status) ;;
+  *) echo "usage: opencode-agent-view [--background|--status]" >&2; exit 2 ;;
+esac
+PRIVATE=${OPENCODE_AGENT_DISPLAY:-:418}
+PRIVATE_AUTH=${OPENCODE_AGENT_XAUTHORITY-$HOME/.local/state/opencode-browser-private-display/Xauthority}   # empty: no auth file
+RUN=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/opencode-agent-view${PRIVATE//:/-}
+TITLE=${OPENCODE_AGENT_VIEW_TITLE:-Agent 屏幕 · 每一步都在这里，随时「我来操作」}
+VIEWER=$(command -v vncviewer || echo "$HOME/.local/bin/vncviewer")
+say() { echo "$*" >&2; command -v notify-send >/dev/null && notify-send --app-name=OpenCode "Agent 屏幕" "$*" 2>/dev/null || true; }
+alive() { [ -f "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null; }
+
+# Open, or still starting (the stream is up and its window is on the way): either way, do not open another.
+if [ "${1:-}" = --status ]; then
+  { alive "$RUN/viewer.pid" || alive "$RUN/server.pid"; } && { echo open; exit 0; } || { echo closed; exit 1; }
+fi
+
+[ -x "$VIEWER" ] || { say "TigerVNC viewer not found"; exit 3; }
+command -v x11vnc >/dev/null || { say "x11vnc is not installed: sudo apt install x11vnc"; exit 3; }
+DISPLAY=$PRIVATE XAUTHORITY=$PRIVATE_AUTH xdpyinfo >/dev/null 2>&1 || { say "The agent screen ($PRIVATE) is not running."; exit 4; }
+mkdir -p "$RUN"; chmod 700 "$RUN"
+
+# Already open: bring it to the front (an explicit open), or leave it where it is (a background open).
+if alive "$RUN/viewer.pid"; then
+  if [ "$FOCUS" = 1 ]; then
+    for w in $(xdotool search --pid "$(cat "$RUN/viewer.pid")" 2>/dev/null); do
+      xdotool windowmap "$w" windowactivate "$w" 2>/dev/null && break
+    done
+  fi
+  exit 0
+fi
+
+exec 9>"$RUN/lock"; flock -n 9 || exit 0
+
+# 1:1 (2026-11-09): x11vnc drew the 4K agent screen at three quarters, small and blurred. The screen takes the
+# window's size instead: it opens at about three quarters of the user's monitor, agent_screens.py makes it follow the
+# window as the user resizes it (or keeps the resolution chosen in the side panel), and x11vnc -xrandr passes each new
+# size on to the viewer.
+HERE=$(dirname "$(readlink -f "$0")")
+size() { DISPLAY=$1 XAUTHORITY=${2:-${XAUTHORITY:-}} xdpyinfo 2>/dev/null | awk '/dimensions:/{print $2; exit}'; }
+mine=$(size "${DISPLAY:-:1}")
+resolution=$(python3 -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import screen_settings; print(screen_settings.read()["resolution"])' "$HERE" 2>/dev/null || echo follow)
+if [ "$resolution" = follow ] && [[ "$mine" =~ ^([0-9]+)x([0-9]+)$ ]]; then
+  DISPLAY=$PRIVATE XAUTHORITY=$PRIVATE_AUTH python3 -I -B "$HERE/screen_settings.py" --apply-size \
+    "$(( BASH_REMATCH[1] * 3 / 4 ))x$(( BASH_REMATCH[2] * 3 / 4 ))" >/dev/null 2>&1 || true
+fi
+pw=$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 8)
+x11vnc -storepasswd "$pw" "$RUN/passwd" >/dev/null 2>&1
+port=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])')
+auth=(); [ -n "$PRIVATE_AUTH" ] && auth=(-auth "$PRIVATE_AUTH")
+x11vnc -display "$PRIVATE" "${auth[@]}" -localhost -rfbport "$port" -rfbauth "$RUN/passwd" -xrandr resize \
+  -shared -forever -noxdamage -xkb -skip_lockkeys -quiet -desktop "$TITLE" >"$RUN/x11vnc.log" 2>&1 &
+server=$!
+echo $server > "$RUN/server.pid"; echo "$port" > "$RUN/port"
+trap 'kill $server 2>/dev/null || true; rm -f "$RUN/passwd" "$RUN/server.pid" "$RUN/viewer.pid" "$RUN/port" "$RUN/scale"' EXIT
+for _ in $(seq 50); do (exec 3<>/dev/tcp/127.0.0.1/$port) 2>/dev/null && break; sleep 0.1; done
+before=$(xdotool getactivewindow 2>/dev/null || true)
+"$VIEWER" -Shared -PasswordFile="$RUN/passwd" -RemoteResize=0 "127.0.0.1::$port" >"$RUN/viewer.log" 2>&1 &
+echo $! > "$RUN/viewer.pid"
+# A background open must not take the keyboard from whatever the user is typing in.
+if [ "$FOCUS" = 0 ] && [ -n "$before" ]; then
+  for _ in $(seq 30); do
+    w=$(xdotool search --pid "$(cat "$RUN/viewer.pid")" 2>/dev/null | head -1) && [ -n "$w" ] && break; sleep 0.1
+  done
+  xdotool windowactivate "$before" 2>/dev/null || true
+  # Say so where the user looks: the window may sit behind what they are working in.
+  command -v notify-send >/dev/null && notify-send --app-name=OpenCode -i video-display "Agent 正在它的屏幕上操作" \
+    "“Agent 屏幕”窗口已打开（在 Dock 里）：可以看它干活；它卡住时点进去直接帮忙。" 2>/dev/null || true
+fi
+# The stream lives as long as the window is open.
+while alive "$RUN/viewer.pid"; do sleep 1; done

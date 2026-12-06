@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenCode portable handoff input v1",
+  "type": "object",
+  "required": ["objective"],
+  "additionalProperties": false,
+  "properties": {
+    "objective": {"type": "string", "minLength": 1},
+    "completed": {"$ref": "#/$defs/strings"},
+    "next_actions": {"$ref": "#/$defs/strings"},
+    "constraints": {"$ref": "#/$defs/strings"},
+    "decisions": {"$ref": "#/$defs/strings"},
+    "depends_on": {"$ref": "#/$defs/strings"},
+    "memory_refs": {"$ref": "#/$defs/strings"},
+    "execution_refs": {"$ref": "#/$defs/strings"},
+    "checks": {"type": "array", "maxItems": 64, "items": {"type": "object", "additionalProperties": false,
+      "required": ["name", "result"], "properties": {
+        "name": {"type": "string"},
+        "result": {"enum": ["PASS", "PARTIAL", "FAIL", "NOT_PROVEN", "NOT_TESTED", "UNKNOWN"]},
+        "evidence": {"$ref": "#/$defs/strings"}
+      }}}
+  },
+  "$defs": {"strings": {"type": "array", "maxItems": 64, "items": {"type": "string", "maxLength": 4096}}}
+}

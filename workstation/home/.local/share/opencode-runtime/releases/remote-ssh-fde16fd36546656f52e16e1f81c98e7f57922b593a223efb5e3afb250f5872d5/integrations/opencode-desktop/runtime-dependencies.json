@@ -1,0 +1,40 @@
+{
+  "runtime_compilation": false,
+  "package_installation": false,
+  "base": [
+    "Python 3",
+    "PyGObject Gio/GLib/Atspi",
+    "Pillow",
+    "jsonschema"
+  ],
+  "x11": [
+    "python-xlib",
+    "libX11",
+    "libXcomposite",
+    "libXTest",
+    "libxdo"
+  ],
+  "wayland_sway_optional": [
+    "libwayland-client.so.0",
+    "libc",
+    "grim",
+    "wtype",
+    "Sway IPC and wlroots virtual pointer/keyboard protocols"
+  ],
+  "wayland_portal_optional": [
+    "GStreamer 1.0 Gst/GstVideo GI",
+    "pipewiresrc",
+    "appsink",
+    "videoconvert",
+    "PipeWire",
+    "desktop ScreenCast/RemoteDesktop portal"
+  ],
+  "bundled_optional_typelib": {
+    "namespace": "GstVideo-1.0",
+    "path": "typelibs/GstVideo-1.0.typelib",
+    "library": "Existing compatible libgstvideo-1.0.so.0; no replacement library or system install",
+    "scope": "Only local GIRepository search path inside Wayland readiness/capture process"
+  },
+  "private_test_dependencies": "Not bundled; isolated research/wayland-runtime packages are test-only",
+  "unavailable_backend_behavior": "Explicit unsupported/missing capability; no automatic package install or backend switch"
+}

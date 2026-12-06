@@ -1,0 +1,53 @@
+<script>
+// An array (or several rows) changing step by step: sorting, partitioning, searching, two pointers, sliding windows.
+// data: { steps: [ { values: [..] | [[..], [..]], tones: { "<index>": tone } | [tone, ..], pointers: { "<name>": index },
+//                    caption: "title\nexplanation" } ], labels: ["row name", ..] (optional), legend: "what the colours mean" }
+// A tone is blue (being read), green (just written / in place), amber (being compared), red (wrong / removed),
+// purple (pivot / special), ghost (out of the range), blue-dim, green-dim (earlier).
+// Several versions to switch between (two partition schemes, two insertion orders): data.variants instead of
+// data.steps, { "<name>": { steps: [..] }, .. } or [ { label, steps }, .. ]; data.choice names the switch.
+const DATA = window.EXPLAINER_DATA || {}
+const VARIANTS = Array.isArray(DATA.variants) ? DATA.variants.map((item, index) => ({ label: String(item.label ?? index + 1), steps: item.steps || [] }))
+  : DATA.variants && typeof DATA.variants === "object" ? Object.entries(DATA.variants).map(([label, item]) => ({ label, steps: (item && item.steps) || item || [] }))
+  : null
+const stepsOf = (values) => (VARIANTS ? (VARIANTS.find((item) => item.label === values.version) || VARIANTS[0]).steps : DATA.steps || [{}])
+// Data it cannot draw is refused by name, not drawn as one empty frame.
+if (!VARIANTS && !Array.isArray(DATA.steps))
+  throw new Error(`array-steps needs data.steps (a list of steps) or data.variants (versions, each with steps); it got ${Array.isArray(DATA) ? "a list" : typeof DATA === "object" ? "an object with " + (Object.keys(DATA).join(", ") || "no keys") : typeof DATA}`)
+Explainer.define({
+  controls: VARIANTS ? [{ id: "version", label: DATA.choice || "版本", options: VARIANTS.map((item) => item.label) }] : [],
+  steps: (values) => Math.max(1, stepsOf(values).length),
+  render(stage, { step, values, data, kit }) {
+    const all = stepsOf(values)
+    const now = all[step] || {}
+    const rows = Array.isArray((now.values || [])[0]) ? now.values : [now.values || []]
+    const columns = Math.max(1, ...rows.map((row) => row.length))
+    const gap = columns > 12 ? 6 : 10
+    const size = Math.max(28, Math.min(96, Math.floor((kit.width - 120 - gap * (columns - 1)) / columns)))
+    const toneOf = (r, c) => {
+      const tones = now.tones || {}
+      if (Array.isArray(tones)) return Array.isArray(tones[0]) ? (tones[r] || [])[c] : r === 0 ? tones[c] : undefined
+      return tones[rows.length > 1 ? `${r},${c}` : String(c)]
+    }
+    const box = kit.col(stage, { style: { gap: "10px", alignItems: "center" } })
+    rows.forEach((row, r) => {
+      const line = kit.row(box, { style: { gap: "16px", alignItems: "center", justifyContent: "center" } })
+      if (data.labels && data.labels[r]) line.append(kit.h("div", { class: "x-note", style: { width: "96px", textAlign: "right" }, text: data.labels[r] }))
+      kit.grid(line, { values: [row], size, gap, tone: (_, c) => toneOf(r, c) })
+    })
+    const pointers = Object.entries(now.pointers || {}).filter(([, index]) => Number.isInteger(index) && index >= -1 && index <= columns)
+    if (pointers.length) {
+      const offset = data.labels ? 112 : 0
+      const track = kit.h("div", { style: { position: "relative", height: `${28 + 22 * Math.max(0, ...pointers.map(([, i]) => pointers.filter(([, j]) => j === i).length - 1))}px`, width: `${columns * size + (columns - 1) * gap + offset}px` } })
+      const stack = {}
+      for (const [name, index] of pointers) {
+        const level = (stack[index] = (stack[index] ?? -1) + 1)
+        track.append(kit.h("div", { style: { position: "absolute", left: `${offset + index * (size + gap) + size / 2}px`, top: `${level * 22}px`, transform: "translateX(-50%)", color: "var(--text)", fontSize: "16px", whiteSpace: "nowrap" }, text: `↑ ${name}` }))
+      }
+      box.append(track)
+    }
+    if (data.legend) kit.note(box, data.legend)
+    return now.caption || ""
+  },
+})
+</script>

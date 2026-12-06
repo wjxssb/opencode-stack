@@ -1,0 +1,40 @@
+{
+ "socket": "/run/user/1000/opencode-rag-cpu/rag.sock",
+ "token_file": "/home/frank/.local/state/opencode-rag-cpu/client.token",
+ "ragnode": "/home/frank/.local/opt/opencode-rag-cpu-2.14.0/rag-node-272eb969727d",
+ "threads": 8,
+ "dtype": "float32",
+ "embedder": {
+  "id": "qwen3-embedding-0.6b",
+  "path": "/home/frank/.local/opt/opencode-rag-cpu-2.14.0/models/Qwen_Qwen3-Embedding-0.6B",
+  "profile": "qwen3-embedding",
+  "max_len": 512,
+  "budget": 4096
+ },
+ "reranker": {
+  "id": "qwen3-reranker-0.6b",
+  "path": "/home/frank/.local/opt/opencode-rag-cpu-2.14.0/models/Qwen_Qwen3-Reranker-0.6B",
+  "profile": "qwen3-reranker",
+  "max_len": 1024,
+  "budget": 4096,
+  "load": false
+ },
+ "tasks": {
+  "memory": {
+   "embed": "Given a developer's request or question, retrieve the notes of past engineering sessions that answer or concern it",
+   "rerank": "Judge whether the engineering-session note answers or concerns the developer's request"
+  },
+  "docs": {
+   "embed": "Given a question, retrieve passages from the user's documents that answer it",
+   "rerank": "Judge whether the document passage answers the question"
+  }
+ },
+ "expect": {
+  "embedder": "qwen3-embedding-0.6b#f82522fc5679",
+  "reranker": "qwen3-reranker-0.6b#bf2a2d8703eb"
+ },
+ "upstream": {
+  "socket": "/run/user/1000/opencode-rag/rag.sock",
+  "token_file": "/home/frank/.local/state/opencode-rag/client.token"
+ }
+}

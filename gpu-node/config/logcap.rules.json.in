@@ -1,0 +1,8 @@
+{
+  "host": "opencode-gpu-node",
+  "note": "Debian and Ubuntu already cap journald. Only the RAG daemon's thermal CSV grows without bound.",
+  "rules": [
+    {"name": "rag-thermal-service-csv", "kind": "file", "path": "@PREFIX@/rag/logs/thermal/service.csv",
+     "max_bytes": 33554432, "keep": 1, "mode": "copytruncate", "keep_header_lines": 1}
+  ]
+}

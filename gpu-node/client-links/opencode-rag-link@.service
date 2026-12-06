@@ -1,0 +1,30 @@
+# OpenCode RAG link (workstation side). Instance = the ssh host alias of the GPU node, e.g. opencode-rag-link@gpu.service.
+# Forwards the node's RAG Unix socket to %t/opencode-rag/rag.sock here; no TCP port is opened on either host
+# (the same recipe as opencode-asr-link@). REMOTE_RUNTIME_DIR comes from %h/.config/opencode-gpu-link/%i.env.
+# Run one instance at a time: every instance binds the same local socket path.
+[Unit]
+Description=OpenCode RAG link (SSH forward of the RAG socket from %I)
+After=network-online.target
+Wants=network-online.target
+Conflicts=opencode-rag-link.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/opencode-gpu-link/%i.env
+RuntimeDirectory=opencode-rag
+RuntimeDirectoryMode=0700
+ExecStartPre=/usr/bin/rm -f %t/opencode-rag/rag.sock
+ExecStart=/usr/bin/ssh -N -T \
+    -o BatchMode=yes -o ExitOnForwardFailure=yes -o ConnectTimeout=10 \
+    -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+    -o StreamLocalBindUnlink=yes -o StreamLocalBindMask=0177 \
+    -o ForwardAgent=no -o ForwardX11=no \
+    -L %t/opencode-rag/rag.sock:${REMOTE_RUNTIME_DIR}/opencode-rag/rag.sock %I
+Restart=always
+RestartSec=2
+RestartSteps=6
+RestartMaxDelaySec=60
+
+[Install]
+WantedBy=default.target

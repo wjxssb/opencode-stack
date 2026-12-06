@@ -1,0 +1,304 @@
+{
+  "version": 1,
+  "hooks": [],
+  "mcp": {
+    "libdocs": {
+      "output_byte_limit": 65536,
+      "read_only": true
+    },
+    "codesearch": {
+      "output_byte_limit": 65536,
+      "read_only": true
+    },
+    "github": {
+      "output_byte_limit": 65536,
+      "tools": {
+        "actions_get": {
+          "read_only": true
+        },
+        "actions_list": {
+          "read_only": true
+        },
+        "get_commit": {
+          "read_only": true
+        },
+        "get_file_contents": {
+          "read_only": true
+        },
+        "get_job_logs": {
+          "read_only": true
+        },
+        "get_label": {
+          "read_only": true
+        },
+        "get_latest_release": {
+          "read_only": true
+        },
+        "get_release_by_tag": {
+          "read_only": true
+        },
+        "get_tag": {
+          "read_only": true
+        },
+        "issue_read": {
+          "read_only": true
+        },
+        "list_branches": {
+          "read_only": true
+        },
+        "list_commits": {
+          "read_only": true
+        },
+        "list_issue_fields": {
+          "read_only": true
+        },
+        "list_issue_types": {
+          "read_only": true
+        },
+        "list_issues": {
+          "read_only": true
+        },
+        "list_pull_requests": {
+          "read_only": true
+        },
+        "list_releases": {
+          "read_only": true
+        },
+        "list_repository_collaborators": {
+          "read_only": true
+        },
+        "list_tags": {
+          "read_only": true
+        },
+        "pull_request_read": {
+          "read_only": true
+        },
+        "search_code": {
+          "read_only": true
+        },
+        "search_commits": {
+          "read_only": true
+        },
+        "search_issues": {
+          "read_only": true
+        },
+        "search_pull_requests": {
+          "read_only": true
+        },
+        "search_repositories": {
+          "read_only": true
+        }
+      }
+    },
+    "code-intelligence": {
+      "output_byte_limit": 65536,
+      "tools": {
+        "analyze_impact": {
+          "read_only": true
+        },
+        "code_overview": {
+          "read_only": true
+        },
+        "explain_architecture": {
+          "read_only": true
+        },
+        "find_references": {
+          "read_only": true
+        },
+        "find_symbol": {
+          "read_only": true
+        },
+        "get_code_context": {
+          "read_only": true
+        },
+        "search_code": {
+          "read_only": true
+        },
+        "trace_call_graph": {
+          "read_only": true
+        },
+        "find_files": {
+          "read_only": true
+        }
+      }
+    },
+    "open-computer-use": {
+      "tools": {
+        "desktop_act_sequence": {
+          "read_only": true
+        },
+        "desktop_action": {
+          "read_only": true
+        },
+        "desktop_doctor": {
+          "read_only": true
+        },
+        "desktop_export_snapshot": {
+          "read_only": true
+        },
+        "desktop_observe": {
+          "read_only": true
+        },
+        "desktop_release_snapshot": {
+          "read_only": true
+        },
+        "desktop_view": {
+          "read_only": true
+        },
+        "desktop_watch": {
+          "read_only": true
+        },
+        "desktop_windows": {
+          "read_only": true
+        }
+      }
+    },
+    "web": {
+      "tools": {
+        "back": {
+          "read_only": true
+        },
+        "click": {
+          "read_only": true
+        },
+        "close": {
+          "read_only": true
+        },
+        "extract": {
+          "read_only": true
+        },
+        "fetch": {
+          "read_only": true
+        },
+        "follow_link": {
+          "read_only": true
+        },
+        "forward": {
+          "read_only": true
+        },
+        "handoff": {
+          "read_only": true
+        },
+        "listen": {
+          "read_only": true
+        },
+        "navigate": {
+          "read_only": true
+        },
+        "open": {
+          "read_only": true
+        },
+        "press": {
+          "read_only": true
+        },
+        "read": {
+          "read_only": true
+        },
+        "reload": {
+          "read_only": true
+        },
+        "screenshot": {
+          "read_only": true
+        },
+        "scroll": {
+          "read_only": true
+        },
+        "select": {
+          "read_only": true
+        },
+        "snapshot": {
+          "read_only": true
+        },
+        "status": {
+          "read_only": true
+        },
+        "tabs": {
+          "read_only": true
+        },
+        "type": {
+          "read_only": true
+        },
+        "wait": {
+          "read_only": true
+        },
+        "watch": {
+          "read_only": true
+        }
+      }
+    },
+    "desktop": {
+      "tools": {
+        "look": {
+          "read_only": true
+        }
+      }
+    },
+    "appsandbox": {
+      "tools": {
+        "desktop_windows": {
+          "read_only": true
+        },
+        "sandbox_click": {
+          "read_only": true
+        },
+        "sandbox_clipboard": {
+          "read_only": true
+        },
+        "sandbox_close": {
+          "read_only": true
+        },
+        "sandbox_control": {
+          "read_only": true
+        },
+        "sandbox_drag": {
+          "read_only": true
+        },
+        "sandbox_frames": {
+          "read_only": true
+        },
+        "sandbox_history": {
+          "read_only": true
+        },
+        "sandbox_hover": {
+          "read_only": true
+        },
+        "sandbox_key": {
+          "read_only": true
+        },
+        "sandbox_list": {
+          "read_only": true
+        },
+        "sandbox_open": {
+          "read_only": true
+        },
+        "sandbox_read_coverage": {
+          "read_only": true
+        },
+        "sandbox_resize": {
+          "read_only": true
+        },
+        "sandbox_screenshot": {
+          "read_only": true
+        },
+        "sandbox_scroll": {
+          "read_only": true
+        },
+        "sandbox_text": {
+          "read_only": true
+        },
+        "sandbox_type": {
+          "read_only": true
+        },
+        "sandbox_wait": {
+          "read_only": true
+        },
+        "sandbox_watch": {
+          "read_only": true
+        },
+        "window_capture": {
+          "read_only": true
+        }
+      }
+    }
+  }
+}

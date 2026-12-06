@@ -1,0 +1,32 @@
+{
+ "schema": "opencode-gpu-node.locks/v1",
+ "checked": "2026-12-05, pip freeze --all of each live virtualenv on the reference node (Python 3.13.5) against these files",
+ "indexes": {
+  "index_url": "https://pypi.org/simple",
+  "extra_index_url": "https://download.pytorch.org/whl/cu126",
+  "why": "torch==2.14.0+cu126 and torchvision/torchaudio +cu126 builds exist only on the PyTorch CUDA 12.6 index; everything else, including torchaudio==2.11.1 in the ASR lock, comes from PyPI. The nvidia-*-cu12 runtime wheels pinned in constraints.txt ship CUDA 12.6 user-space libraries, so the node needs only the NVIDIA driver for Python inference (no system CUDA toolkit)."
+ },
+ "pip": "26.3 (installed first by install.sh; not listed in the locks)",
+ "asr": {
+  "lock": "asr/requirements.lock (identical to the live release's requirements.lock)",
+  "constraints": "asr/constraints.txt",
+  "differences_from_live_venv": ["pip==26.3 present in the venv, not in the lock (bootstrap tool, pinned by install.sh)"],
+  "result": "every other installed distribution is pinned at the live version"
+ },
+ "rag": {
+  "lock": "rag/requirements.lock (the release lock shared by all rag-node releases since 03adcba; the live release directory carries no copy)",
+  "constraints": "rag/constraints.txt",
+  "differences_from_live_venv": [
+   "pip==26.3 present in the venv, not in the lock (bootstrap tool, pinned by install.sh)",
+   "gguf 0.19.0 is an editable install from the llama.cpp checkout (tag b11988, commit abb76ab380c7f3f731e365a859fb4cc64e939bb8, gguf-py/). The lock line was replaced by a comment; install.sh installs gguf-py from its own pinned checkout with --no-deps. It is only used to convert GLM-OCR to GGUF."
+  ],
+  "result": "every other installed distribution is pinned at the live version"
+ },
+ "comfyui": {
+  "lock": "comfyui/requirements.lock (new: written from pip freeze of the live ComfyUI venv; ComfyUI's own requirements.txt is unpinned)",
+  "constraints": "comfyui/constraints.txt (same torch/CUDA pins as the other two venvs)",
+  "differences_from_live_venv": ["pip==26.3 (bootstrap tool, pinned by install.sh)"],
+  "result": "complete freeze of the live venv"
+ },
+ "wheel_availability": "tests/check_locks.py: every pin has a wheel for CPython 3.13 and 3.12 on manylinux x86_64 except pure-Python source-only packages (asr: antlr4-python3-runtime, crcmod, jieba, oss2, TextGrid, zhconv; rag: jieba), which pip builds locally. This checks each pin on its own, not the full resolution."
+}

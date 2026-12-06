@@ -1,0 +1,56 @@
+{
+  "baseline_git_sha": "003f53fe5896002670d8d64e49e74679c23d2e0a",
+  "build_tool": {
+    "path": "/home/frank/.local/bin/bun",
+    "version": "1.4.2"
+  },
+  "component": "kernel-driver",
+  "daemon_changed": false,
+  "files": {
+    "build-metafile.json": "eaec54e4021548d8b675356206591c032c8b5495a9470660460b22e699e02ca1",
+    "build.log": "5ee77fbe7b43d3690c0ba58e407232ff44cc5249ae2eababa4c175ec1263f3f3",
+    "kernel-client.js": "0d9cef8eea9d72149f8b1a894a29586d6cfece5b01552ba3b037b6a79facb288",
+    "package.json": "00c8fa690144ed1c2e8f4a071e4a312ffaeb29138b04765cbf25572a4b6350ea",
+    "server.js": "c47d013ba5aa7c493bb3b49a599627f669150358f5c44d0e268fa85d22ba0560",
+    "sidebar.ts": "5f20e7319d8038380c20258a513b0cb35731d971d3a0659edaa19555c897adb4",
+    "source-freeze.json": "baa34a5f69c9ccd6030af005a9b57f81da1464a03b47125310b9d76e4a235872",
+    "source/src/client.ts": "8bdb50cc521a90c17007a22932f10fee86eadba642fc5d0e067f6308c9d9dfca",
+    "source/src/driver-opencode/execution-wait.ts": "ef43bb6138521e5da6a60e9f6a9cf04279939a73df87bf3386c8d69b0c892880",
+    "source/src/driver-opencode/plugin.ts": "1b4a936ed83a1b1a58f4d5655899494a4b80519b5eb2958a78609506931541c2",
+    "source/src/driver-opencode/worktrees.ts": "e7fce8a3cdd52c7e23ad4cf64559dca9c32c543088685d85892f53b53c0e498b",
+    "source/src/driver-opencode/write-targets.ts": "e36a42031c049e220cce23dcde58151514b9a794e8ec03c9038c79fb130317e0",
+    "source/src/hierarchy.ts": "d1bcd8ddb12cbe662d5415da8e185b1174996b912d8f6454f1788d51378bb2ea",
+    "source/src/operation-key.ts": "6275a327c2fc1b2019a9b5a3cb92d2b9afe1b073af660cd1db005f0cf1e54bd1",
+    "source/src/protocol.ts": "77394d73d2376f195c6c5d1e27af78695773d1d9034cfaec8b91b0c16e72f244",
+    "source/src/tools.ts": "f6cca8a5ce558cacc6f38fdd698f14f2f0e86eeba4ab2e9449dbb60b54ec34db",
+    "tui.tsx": "e402015913a30b32919062ec57f7951e3b98703cda15ca254baedf052516e4e6"
+  },
+  "installed": false,
+  "model_calls": 0,
+  "production_actions": 0,
+  "runtime_delta": {
+    "kernel-client.js": {
+      "after_sha256": "0d9cef8eea9d72149f8b1a894a29586d6cfece5b01552ba3b037b6a79facb288",
+      "before_sha256": "0d9cef8eea9d72149f8b1a894a29586d6cfece5b01552ba3b037b6a79facb288"
+    },
+    "package.json": {
+      "after_sha256": "00c8fa690144ed1c2e8f4a071e4a312ffaeb29138b04765cbf25572a4b6350ea",
+      "before_sha256": "00c8fa690144ed1c2e8f4a071e4a312ffaeb29138b04765cbf25572a4b6350ea"
+    },
+    "server.js": {
+      "after_sha256": "c47d013ba5aa7c493bb3b49a599627f669150358f5c44d0e268fa85d22ba0560",
+      "before_sha256": "6cbf2abadae3806ffa57565fe1a3fdc339b63782410f278c58076c5e050282d9"
+    },
+    "sidebar.ts": {
+      "after_sha256": "5f20e7319d8038380c20258a513b0cb35731d971d3a0659edaa19555c897adb4",
+      "before_sha256": "5f20e7319d8038380c20258a513b0cb35731d971d3a0659edaa19555c897adb4"
+    },
+    "tui.tsx": {
+      "after_sha256": "e402015913a30b32919062ec57f7951e3b98703cda15ca254baedf052516e4e6",
+      "before_sha256": "e402015913a30b32919062ec57f7951e3b98703cda15ca254baedf052516e4e6"
+    }
+  },
+  "schema": "wait-lifecycle-isolated-candidate/v1",
+  "source_freeze_sha256": "baa34a5f69c9ccd6030af005a9b57f81da1464a03b47125310b9d76e4a235872",
+  "worktree_provenance": "FROZEN_MODIFIED_SOURCE_WITH_QUALIFIED_IMPORT_CLOSURE"
+}

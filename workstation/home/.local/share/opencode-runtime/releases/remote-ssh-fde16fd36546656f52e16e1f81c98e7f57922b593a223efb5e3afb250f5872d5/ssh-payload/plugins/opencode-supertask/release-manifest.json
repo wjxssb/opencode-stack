@@ -1,0 +1,136 @@
+{
+ "schema_version": 1,
+ "version": "0.1.41-wait-polish-bd584ecdb119",
+ "source": {
+  "repo": "supertask",
+  "head": "1573c9cd5d1525c81d1404bba3910b130d4732d2",
+  "qualified_delta": {
+   "plugin/local-integration.ts": "08783c6a3e070304e87d661c59798c6ee5fd0a3a8af95bd6ce0ca1f4bb18ad28",
+   "plugin/canonical-client.ts": "4413549936d067036b0c68af92eb0b529fb3f966a1263ee9eddb7b5875f68494",
+   "src/core/integration-state.ts": "384139e79c152e486bd29c07903295a2db17c75fb646e88b1109eab429fd512a",
+   "tests/local-integration.test.ts": "7dd25681a652f8e6b9b80a3c43510b4d8fdc822ab828f5b6e0cf5921e8ba1a7d",
+   "tests/local-integration-canonical.test.ts": "3d0cb1c3709818d1fc12413d74db52c72bd485fd393a9c6e31efb930b4849173",
+   "tests/integration-state.test.ts": "44db876411599e9307b45f65cdce59024bd5f39597f52bbe524996c337b6a92c"
+  }
+ },
+ "built_at": "2026-10-11T07:38:45.928166+00:00",
+ "bun_sha256": "a83d263767d839e4d2649ca8e35d07159c7afc99afdc96d731ced29e056dda0c",
+ "files": {
+  "dist/plugin/supertask.js": {
+   "sha256": "bd584ecdb1195017b201df88af76fb9d1f880411c78a30b2dcf935d14a51ba81",
+   "bytes": 1077744
+  },
+  "drizzle/0000_steep_micromax.sql": {
+   "sha256": "537ad6ca46d8fb6f89e1b38b39b4b14efb902584d50c854577ad2271e7a72341",
+   "bytes": 512
+  },
+  "drizzle/0001_tranquil_baron_strucker.sql": {
+   "sha256": "0cc4c52c24d9a0296b6fd01a6b9ecb1e0ae224180399f70338b6d4a37dfdf2ab",
+   "bytes": 35
+  },
+  "drizzle/0002_round_william_stryker.sql": {
+   "sha256": "f44bea586d4cdb8d14817804f49f081d03207bcd54d9ae2a3687addbd2c6a141",
+   "bytes": 328
+  },
+  "drizzle/0003_giant_polaris.sql": {
+   "sha256": "e604fe621d25cf1fbcbdf82157da7fcda347acc42ffbc211654109e200c2ff7b",
+   "bytes": 1285
+  },
+  "drizzle/0004_reliability_fields.sql": {
+   "sha256": "9c40dcc3fd20371cd40eb3402a43e395a0099c4918f1f36b08ddc0b98471b7ad",
+   "bytes": 1966
+  },
+  "drizzle/0005_natural_ma_gnuci.sql": {
+   "sha256": "33fb7c222b84a2bb980fdd88d95a28b4028e0b530900858935404997f77c49c7",
+   "bytes": 78
+  },
+  "drizzle/0006_worried_agent_zero.sql": {
+   "sha256": "91f8a6e688a9df404f673b03d3517c8a5c06792f6cf6ab395238e969f2654d7d",
+   "bytes": 150
+  },
+  "drizzle/0007_lean_titanium_man.sql": {
+   "sha256": "eaa24ddf5dc43e125182b52fc701cfcfcfcf0599db6cc11d3c529a5b88c5a964",
+   "bytes": 111
+  },
+  "drizzle/0008_good_smasher.sql": {
+   "sha256": "1a535200b968d888d27dd4af77acf2b2fb2b35afdd7688cc751bbdbd974b3173",
+   "bytes": 180
+  },
+  "drizzle/0009_married_virginia_dare.sql": {
+   "sha256": "4c88e42d047b00979746b8521ba34ab73b7444d19c3908925343313cf8e1135b",
+   "bytes": 128
+  },
+  "drizzle/0010_long_kree.sql": {
+   "sha256": "38baa2c130f6e9a707d2bcf1d02f5940826964216e098c4715dd45deda371d58",
+   "bytes": 239
+  },
+  "drizzle/0011_sudden_madame_masque.sql": {
+   "sha256": "c938edf30ffdc599b1e01118b6b96cccbe902bb4c970b43805c169e56e7ec7f5",
+   "bytes": 1311
+  },
+  "drizzle/meta/0000_snapshot.json": {
+   "sha256": "559127c1e0087f8ee05cf66cd47987772473f7ccfb80cc6f00adfdd6396e08f7",
+   "bytes": 3807
+  },
+  "drizzle/meta/0001_snapshot.json": {
+   "sha256": "a66b74b29957e658ebfb199974aa271f21fc7e1b98ae93a491e591efa3cd3a5c",
+   "bytes": 3978
+  },
+  "drizzle/meta/0002_snapshot.json": {
+   "sha256": "54d9678cc8df1f83627310fa4aeb22f95bbc211e8135a6e7ea738770581c6342",
+   "bytes": 6031
+  },
+  "drizzle/meta/0003_snapshot.json": {
+   "sha256": "de99f75f3b37e915c2a2878cbb85cb4f3244cba4823ae4de5e72a46850c30036",
+   "bytes": 12028
+  },
+  "drizzle/meta/0004_snapshot.json": {
+   "sha256": "fe83030cc38d35fc6574bf87cf22ad368717b9080b4e7d2971fd3466e99cf6ac",
+   "bytes": 14051
+  },
+  "drizzle/meta/0005_snapshot.json": {
+   "sha256": "ad7efced84bc0d25ef50d06b909d0f1f5d2d8009310124164117df429b7e751d",
+   "bytes": 14263
+  },
+  "drizzle/meta/0006_snapshot.json": {
+   "sha256": "8c71d7fc0a81dce6b1ea891ff4127eed3d3b2634f76e2abab782e0af118c9a43",
+   "bytes": 14669
+  },
+  "drizzle/meta/0007_snapshot.json": {
+   "sha256": "29e8e1c67a668cd328b77201dd45d9b8a56fb3c2d54c18af72d75fffe0310642",
+   "bytes": 14932
+  },
+  "drizzle/meta/0008_snapshot.json": {
+   "sha256": "afff2af70c4d72b89447927946da1a5f9d1fd06cae2e7169ab3a0443a53e9ff7",
+   "bytes": 15469
+  },
+  "drizzle/meta/0009_snapshot.json": {
+   "sha256": "f303cfa1065b2cb6e11ab491e7788092e2adf1ab1a55dd2bac21ecb49e1f205d",
+   "bytes": 15859
+  },
+  "drizzle/meta/0010_snapshot.json": {
+   "sha256": "c5b9074ca174ffe77cfeca0255105422c1ba54caf576cd400e1a228e17154a72",
+   "bytes": 17264
+  },
+  "drizzle/meta/0011_snapshot.json": {
+   "sha256": "0a753c3bfb113c29556c261b7ea1be82638052eeb604eefe635532b5a532dc33",
+   "bytes": 24064
+  },
+  "drizzle/meta/_journal.json": {
+   "sha256": "9aaa7beb1b9bd0b6ed8626ea82bbdd526c5e4db61a0efc35b03c0b5cf6bd87c0",
+   "bytes": 1802
+  },
+  "package.json": {
+   "sha256": "7b32c2f9f75aa9dfcbcb2b42d15afdbbf767893eb7dbb8b67382e9b3e0b4520c",
+   "bytes": 124
+  },
+  "server.js": {
+   "sha256": "499292a568fb455d52ee173a4d7dfbc99aa0c82fb24c8d5ac92615d0b38440f5",
+   "bytes": 54
+  }
+ },
+ "content_sha256": "2bb98aead28a888e4167545b334d17bab8bb78dec4fd99da67c00fe6cd08d7c2",
+ "mode": "canonical plugin: localIntegration + canonical {socket, bearerFile}; writes go to the kernel ingress",
+ "base_manifest_sha256": "8e256517c04c1880810890b3a1704b26b413ec68d11e757d4bbc84fee3bbf2b4",
+ "qualification_source_freeze_sha256": "adb41caac9674832211dc822f2e6f63df249a89fdeb5ee5764c175ee0cde22dc"
+}

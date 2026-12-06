@@ -1,0 +1,22 @@
+[Unit]
+Description=Engineering memory: idle-gated single-flight LLM gate (memory engine -> shared local Qwen)
+PartOf=engineering-memory.target
+After=engineering-memory-hindsight.service
+Requires=engineering-memory-hindsight.service
+
+[Service]
+ExecStart=%h/.local/share/engineering-memory/venv/bin/python -m engmem.cli gate
+Environment=PYTHONPATH=%h/.local/share/engineering-memory/current
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+OOMScoreAdjust=500
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+MemoryMax=160M
+MemorySwapMax=0
+Nice=5
+
+[Install]
+WantedBy=engineering-memory.target

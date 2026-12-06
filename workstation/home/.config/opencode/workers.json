@@ -1,0 +1,81 @@
+{
+ "schema": "opencode.workers/1",
+ "note": "Worker registry of the multimodal runtime, as installed: every capability is an adapter row here, each pointing at an immutable release; nothing in the runtime core names a model, a ComfyUI node or a device. Adding a model, a device or a tool: ONBOARDING.md of the work package 2026-11-09-multimodal-runtime. The video fixture backend is not part of an installed configuration.",
+ "devices": "/home/frank/.config/opencode/devices.json",
+ "state_root": "/home/frank/.local/state/opencode-runtime",
+ "verified": "/home/frank/.local/state/opencode-runtime/verified.json",
+ "allow_paid": false,
+ "adapters": [
+  {
+   "id": "image",
+   "module": "runtime.adapters.image_comfy",
+   "class": "ImageComfy",
+   "args": {
+    "python": "python3",
+    "tool": "/home/frank/.local/share/opencode-comfy/releases/0.8.2-4d8df243fda54e51/comfy_mcp.py",
+    "tool_args": [
+     "--url",
+     "http://127.0.0.1:18188",
+     "--home",
+     "/home/frank/.local/share/opencode-comfy",
+     "--model-host",
+     "deb",
+     "--model-remote-root",
+     "/srv/homelab-bulk/comfyui/ComfyUI/models",
+     "--model-remote-root",
+     "/srv/homelab-bulk/comfyui/flux3-staging",
+     "--device-uuid",
+     "GPU-23c92459-ae77-a061-ebba-6c1a5b82c8e3",
+     "--device-host",
+     "deb",
+     "--vram-budget-mib",
+     "15360"
+    ],
+    "jobs": "/home/frank/.local/state/opencode-runtime/image-jobs",
+    "device_uuid": "GPU-23c92459-ae77-a061-ebba-6c1a5b82c8e3",
+    "device_host": "deb",
+    "vram_peak_mib": 14133,
+    "vram_peak_note": "the highest peak measured in a real run (768x432, two candidates with a reference picture, mission wf_4 on 2026-11-10); 13005 before that run"
+   }
+  },
+  {
+   "id": "geometry",
+   "module": "runtime.adapters.geometry_blender",
+   "args": {
+    "plugin": "/home/frank/.local/share/opencode-blender/releases/1.8.0-8c68f40082054438/geometry",
+    "state": "/home/frank/.local/state/opencode-runtime/blender",
+    "blender": "/home/frank/.local/bin/blender"
+   }
+  },
+  {
+   "id": "frame",
+   "module": "runtime.adapters.frame",
+   "args": {
+    "frame": "/home/frank/.local/share/opencode-frame/releases/0.3.0-c68752a70553e36a",
+    "python": "/home/frank/.local/share/blender-4.5.14-linux-x64/4.5/python/bin/python3.11",
+    "work": "/home/frank/.local/state/opencode-runtime/frame",
+    "image": "image"
+   }
+  },
+  {
+   "id": "video",
+   "module": "runtime.adapters.video",
+   "class": "Video",
+   "args": {
+    "python": "python3",
+    "tool": "/home/frank/.local/share/opencode-video/releases/0.1.1-6ae03d21d33617eb/video_mcp.py",
+    "tool_args": [
+     "--backends",
+     "/home/frank/.config/opencode/video-backends.json",
+     "--devices",
+     "/home/frank/.config/opencode/devices.json",
+     "--home",
+     "/home/frank/.local/share/opencode-video",
+     "--adapter",
+     "/home/frank/.local/share/opencode-blender/releases/1.6.0-5221cb66fe502875/addon/opencode_blender_bridge/control_adapter.py"
+    ],
+    "jobs": "/home/frank/.local/state/opencode-runtime/video-jobs"
+   }
+  }
+ ]
+}

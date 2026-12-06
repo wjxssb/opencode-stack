@@ -1,0 +1,41 @@
+{
+  "schema": "opencode.ssh.supervisor-repair-source/v1",
+  "status": "FROZEN_COMPONENTS_VERIFIED",
+  "sourceRoot": "/home/frank/opencode-ssh-repair-20261012/ecosystem/supervisor",
+  "baseFullRelease": "20bcd31df0bd0380d5b8e81365ce2b323506d99de46847f5b31a57def430a8ab",
+  "delta": [
+    {
+      "path": "src/location-lease.js",
+      "beforeSha256": "df376e2b8896f2a06a4a2e56d14e014ba03a4e7726923598671a4ca4af8c1a73",
+      "afterSha256": "9525bdde96d170f079c3974e2662c10b9ca572efe7db419000e90c3c9ab67161",
+      "source": "/home/frank/opencode-ssh-repair-20261012/ecosystem/supervisor/src/location-lease.js"
+    },
+    {
+      "path": "src/native-shell-supervisor.js",
+      "beforeSha256": "73125f1e6060a82636ff5fcd3f469c887383ddf4c5c8d1208ac3dcd3bcb520cc",
+      "afterSha256": "7f0ec6f0040ff420443d53d9f3727a591d54fe02a8d6e5960149ef409bbebaa4",
+      "source": "/home/frank/opencode-ssh-repair-20261012/ecosystem/supervisor/src/native-shell-supervisor.js"
+    }
+  ],
+  "inputs": {
+    "/home/frank/opencode-ssh-repair-20261012/evidence/supervisor-retirement-component-v1.log": "3653c67a73752d2869bab39378209756defd7d509d703facad84e1855cd175bf",
+    "/home/frank/opencode-ssh-repair-20261012/evidence/supervisor-held-native9-v7/receipt.private.json": "99abb06dcd148dd399d08f081c1258721aad9a565afde4b7dadc8eba97583d08",
+    "/home/frank/opencode-ssh-repair-20261012/ops/supervisor_held_native_probe.py": "bb1e949d0f2d32d13be6ec1e4a6554a37da77a315343441eed950dffe36bdd5b"
+  },
+  "tests": {
+    "componentTests": 90,
+    "actualNativeHeldRpcChecks": 8,
+    "heldRpcSurvivesReload": false,
+    "nativeCancelledHeldRpcExplicitly": 400,
+    "staleGenerationWrites": 0,
+    "actualTuiOpenReload": "NOT_PROVEN",
+    "actualSupervisedNativeWork": "NOT_PROVEN"
+  },
+  "modelCalls": 0,
+  "productionActivation": "NOT_PERFORMED",
+  "baselineMetadataOnly": [
+    "manifest.json",
+    "installed-closure.json",
+    "source-freeze.json"
+  ]
+}

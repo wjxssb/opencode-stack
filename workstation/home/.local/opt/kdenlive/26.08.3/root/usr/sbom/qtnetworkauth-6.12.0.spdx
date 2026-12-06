@@ -1,0 +1,211 @@
+SPDXVersion: SPDX-2.3
+DataLicense: CC0-1.0
+SPDXID: SPDXRef-DOCUMENT
+DocumentName: qtnetworkauth-6.12.0
+DocumentNamespace: https://qt.io/spdxdocs/qtnetworkauth-6.12.0-host-linux-x86_64-target-linux-x86_64-d988f7f6-32db-5f72-9a10-7cefc3fc3803
+Creator: Organization: TheQtCompany
+Creator: Tool: Qt Build System
+CreatorComment: <text>This SPDX document was created from CMake 4.4.4, using the qt
+build system from https://code.qt.io/cgit/qt/qtbase.git/tree/cmake/QtPublicSbomHelpers.cmake</text>
+Created: 2026-10-22T02:37:02Z
+ExternalDocumentRef: DocumentRef-qtbase-d7b956eb2d87 https://qt.io/spdxdocs/qtbase-6.12.0-host-linux-x86_64-target-linux-x86_64-6b747557-aa47-5e0c-beb5-f03adbea3c6b SHA1: 15a56bc80587faf3a240626f4f342a23224356db
+
+PackageName: qtnetworkauth
+SPDXID: SPDXRef-Package-qtnetworkauth-fb6c8f53204f
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qtnetworkauth:6.12.0:*:*:*:*:*:*:*
+ExternalRef: PACKAGE-MANAGER purl pkg:generic/TheQtCompany/qtnetworkauth@6.12.0
+PackageVersion: 6.12.0
+ExternalRef: PACKAGE-MANAGER purl pkg:generic/TheQtCompany/qtnetworkauth@6.12.0
+PackageSupplier: Organization: TheQtCompany
+PackageDownloadLocation: git://code.qt.io/qt/qtnetworkauth.git
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: Copyright (C) The Qt Company Ltd. and other contributors.
+PackageHomePage: https://qt.io
+PackageComment: <text>Built by CMake 4.4.4 with RelWithDebInfo configuration for Linux (x86_64)</text>
+FilesAnalyzed: false
+BuiltDate: 2026-10-22T02:37:02Z
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-qtnetworkauth-fb6c8f53204f
+Relationship: SPDXRef-Package-qtnetworkauth-system-build-tool-CMake-fb6c8f53204f BUILD_DEPENDENCY_OF SPDXRef-Package-qtnetworkauth-fb6c8f53204f
+RelationshipComment: <text>SPDXRef-Package-qtnetworkauth-fb6c8f53204f is built using CMake version 4.4.4</text>
+Relationship: SPDXRef-Package-qtnetworkauth-system-build-tool-CMake-generator-Ninja-fb6c8f53204f BUILD_DEPENDENCY_OF SPDXRef-Package-qtnetworkauth-fb6c8f53204f
+RelationshipComment: <text>SPDXRef-Package-qtnetworkauth-fb6c8f53204f is built using generator CMAKE_GENERATOR: 'Ninja' and CMAKE_MAKE_PROGRAM: 'ninja' version '1.13.2'</text>
+Relationship: SPDXRef-Package-qtnetworkauth-system-build-tool-Compiler-GNU-fb6c8f53204f BUILD_DEPENDENCY_OF SPDXRef-Package-qtnetworkauth-fb6c8f53204f
+RelationshipComment: <text>SPDXRef-Package-qtnetworkauth-fb6c8f53204f is built by compiler: 'GNU' version: '14.2.1' frontend variant: 'GNU'</text>
+Relationship: SPDXRef-Package-qtnetworkauth-system-build-tool-Linker-GNU-fb6c8f53204f BUILD_DEPENDENCY_OF SPDXRef-Package-qtnetworkauth-fb6c8f53204f
+RelationshipComment: <text>SPDXRef-Package-qtnetworkauth-fb6c8f53204f is built by linker 'GNU' version '2.41' frontend variant: 'GNU'</text>
+
+PackageName: NetworkAuth
+SPDXID: SPDXRef-Package-qtnetworkauth-qt-module-NetworkAuth-fb6c8f53204f
+PackageDownloadLocation: git://code.qt.io/qt/qtnetworkauth.git
+PackageVersion: 6.12.0
+PackageSupplier: Organization: TheQtCompany
+PackageLicenseConcluded: LicenseRef-Qt-Commercial OR GPL-3.0-only
+PackageLicenseDeclared: LicenseRef-Qt-Commercial OR GPL-3.0-only
+ExternalRef: PACKAGE-MANAGER purl pkg:github/qt/qtnetworkauth?library_name=NetworkAuth#src/oauth
+ExternalRef: PACKAGE-MANAGER purl pkg:generic/TheQtCompany/qtnetworkauth-NetworkAuth?vcs_url=https://code.qt.io/qt/qtnetworkauth.git&library_name=NetworkAuth#src/oauth
+PackageCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+PrimaryPackagePurpose: LIBRARY
+PackageComment: <text>
+CMake target name: NetworkAuth
+CMake exported target name: Qt6::NetworkAuth
+Contained in CMake package: Qt6NetworkAuth
+</text>
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qt:6.12.0:*:*:*:*:*:*:*
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qtnetworkauth:6.12.0:*:*:*:*:*:*:*
+PackageVerificationCode: daa56b2f82c47895371607f7ff89d36e83aad46b
+FilesAnalyzed: true
+Relationship: SPDXRef-Package-qtnetworkauth-fb6c8f53204f CONTAINS SPDXRef-Package-qtnetworkauth-qt-module-NetworkAuth-fb6c8f53204f
+Relationship: SPDXRef-Package-qtnetworkauth-qt-module-NetworkAuth-fb6c8f53204f DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-Core-d7b956eb2d87
+Relationship: SPDXRef-Package-qtnetworkauth-qt-module-NetworkAuth-fb6c8f53204f DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-PlatformModuleInternal-d7b956eb2d87
+Relationship: SPDXRef-Package-qtnetworkauth-qt-module-NetworkAuth-fb6c8f53204f DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-Gui-d7b956eb2d87
+Relationship: SPDXRef-Package-qtnetworkauth-qt-module-NetworkAuth-fb6c8f53204f DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-Network-d7b956eb2d87
+
+FileName: ./lib/libQt6NetworkAuth.so.6.12.0
+SPDXID: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f
+FileType: BINARY
+FileChecksum: SHA1: 4add018f940320345190e44a8c5e48044b0add6b
+LicenseConcluded: LicenseRef-Qt-Commercial OR GPL-3.0-only
+FileCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+LicenseInfoInFile: NOASSERTION
+Relationship: SPDXRef-Package-qtnetworkauth-qt-module-NetworkAuth-fb6c8f53204f CONTAINS SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qabstractoauth.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qabstractoauth.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qabstractoauth_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qabstractoauth2.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qabstractoauth2.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qabstractoauth2_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qabstractoauthreplyhandler.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qabstractoauthreplyhandler.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qabstractoauthreplyhandler_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauth1.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauth1.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauth1_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauth1signature.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauth1signature.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauth1signature_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauth2authorizationcodeflow.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauth2authorizationcodeflow.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauth2authorizationcodeflow_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauth2deviceauthorizationflow.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauth2deviceauthorizationflow.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauth2deviceauthorizationflow_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauthglobal.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauthhttpserverreplyhandler.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauthhttpserverreplyhandler.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauthhttpserverreplyhandler_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauthoobreplyhandler.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauthoobreplyhandler.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauthoobreplyhandler_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /build_dir/qtnetworkauth/src/oauth/qtnetworkauth-config.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /build_dir/qtnetworkauth/src/oauth/qtnetworkauth-config_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauthurischemereplyhandler.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauthurischemereplyhandler.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/qoauthurischemereplyhandler_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-NetworkAuth-fb6c8f53204f GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtnetworkauth/src/oauth/doc/qtnetworkauth.qdocconf
+
+PackageName: CMake
+SPDXID: SPDXRef-Package-qtnetworkauth-system-build-tool-CMake-fb6c8f53204f
+PackageDownloadLocation: NOASSERTION
+PackageVersion: 4.4.4
+PackageSupplier: Person: Anonymous
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: OTHER
+PackageComment: <text>
+CMake target name: qtnetworkauthSbomBuildToolCMake
+</text>
+FilesAnalyzed: false
+
+
+PackageName: CMake generator Ninja
+SPDXID: SPDXRef-Package-qtnetworkauth-system-build-tool-CMake-generator-Ninja-fb6c8f53204f
+PackageDownloadLocation: NOASSERTION
+PackageVersion: 1.13.2
+PackageSupplier: Person: Anonymous
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: OTHER
+PackageComment: <text>
+CMake target name: qtnetworkauthSbomBuildToolCMakeGenerator
+</text>
+FilesAnalyzed: false
+
+
+PackageName: Compiler GNU
+SPDXID: SPDXRef-Package-qtnetworkauth-system-build-tool-Compiler-GNU-fb6c8f53204f
+PackageDownloadLocation: NOASSERTION
+PackageVersion: 14.2.1
+PackageSupplier: Person: Anonymous
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageSummary: <text>The compiler as identified by CMake, running on 'Linux' (x86_64)</text>
+PrimaryPackagePurpose: OTHER
+PackageComment: <text>
+CMake target name: qtnetworkauthSbomBuildToolCompiler
+</text>
+FilesAnalyzed: false
+
+
+PackageName: Linker GNU
+SPDXID: SPDXRef-Package-qtnetworkauth-system-build-tool-Linker-GNU-fb6c8f53204f
+PackageDownloadLocation: NOASSERTION
+PackageVersion: 2.41
+PackageSupplier: Person: Anonymous
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: OTHER
+PackageComment: <text>
+CMake target name: qtnetworkauthSbomBuildToolLinker
+</text>
+FilesAnalyzed: false
+
+
+LicenseID: LicenseRef-Qt-Commercial
+ExtractedText: <text>Licensees holding valid commercial Qt licenses may use this software in
+accordance with the the terms contained in a written agreement between
+you and The Qt Company. Alternatively, the terms and conditions that were
+accepted by the licensee when buying and/or downloading the
+software do apply.
+
+For the latest licensing terms and conditions, see https://www.qt.io/terms-conditions.
+For further information use the contact form at https://www.qt.io/contact-us.
+</text>

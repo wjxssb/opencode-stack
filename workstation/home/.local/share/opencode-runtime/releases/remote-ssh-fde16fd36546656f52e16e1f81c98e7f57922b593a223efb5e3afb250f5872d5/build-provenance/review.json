@@ -1,0 +1,99 @@
+{
+  "status": "PASS_REVIEWED_EXACT_SOURCE_DELTA",
+  "allowlist": [
+    "packages/client/src/effect/api/api.ts",
+    "packages/client/src/effect/generated/client.ts",
+    "packages/client/src/promise/generated/client.ts",
+    "packages/client/src/promise/generated/types.ts",
+    "packages/core/src/session/model-request.ts",
+    "packages/core/src/session/projector.ts",
+    "packages/core/src/session/tool-catalog.ts",
+    "packages/core/test/session-model-request-hooks.test.ts",
+    "packages/core/test/session-receipt-cleanup.test.ts",
+    "packages/core/test/session-tool-catalog.test.ts",
+    "packages/protocol/openapi.json",
+    "packages/protocol/src/groups/runtime-catalog.ts",
+    "packages/schema/src/tool-catalog.ts",
+    "packages/server/src/handlers/runtime-catalog.ts",
+    "packages/server/src/routes.ts",
+    "packages/server/src/runtime-catalog.ts",
+    "packages/server/test/runtime-catalog-session.test.ts",
+    "packages/server/test/runtime-catalog.test.ts"
+  ],
+  "files": {
+    "packages/client/src/effect/api/api.ts": {
+      "sha256": "d76ed2dcd542a1a25429bfa0b930506a4af03a3a0802cc8d4c8c315118680fea",
+      "mode": 436
+    },
+    "packages/client/src/effect/generated/client.ts": {
+      "sha256": "f7bbb9db4b6b822fedbf0a2de27d0ef695f3a53667c3e862280366fdbebd193e",
+      "mode": 436
+    },
+    "packages/client/src/promise/generated/client.ts": {
+      "sha256": "e71317b2aae74c9dd6c01e7e345eba7e53ec75efa12ede463bb4752ae2350450",
+      "mode": 436
+    },
+    "packages/client/src/promise/generated/types.ts": {
+      "sha256": "7f574e3d70832437f9684eb5cb961fac2486417eea4500a780cd5b186a804bf4",
+      "mode": 436
+    },
+    "packages/core/src/session/model-request.ts": {
+      "sha256": "db8abee2aa495e843f70cfa7a3dac3c1f09ac1b3150814c2c83a0209bd14c650",
+      "mode": 436
+    },
+    "packages/core/src/session/projector.ts": {
+      "sha256": "11b2cf5dd6b86246706d2dea2c73a4d65784467fd0219f1a0c422ad931a016b0",
+      "mode": 436
+    },
+    "packages/core/src/session/tool-catalog.ts": {
+      "sha256": "4bda75ca627da2620707c8bf8dbc8340f70d9e8ead25e8ed25ab1d865ecbbcca",
+      "mode": 436
+    },
+    "packages/core/test/session-model-request-hooks.test.ts": {
+      "sha256": "f8eb3c5da41ff46e37ae68ab487a563f560f9ce053bd654c0a3fc898855cd2a5",
+      "mode": 436
+    },
+    "packages/core/test/session-receipt-cleanup.test.ts": {
+      "sha256": "cce7212aecc07c196027b3787a449b265eadb95670b2acf91984d13c52f93d45",
+      "mode": 436
+    },
+    "packages/core/test/session-tool-catalog.test.ts": {
+      "sha256": "c999e27206d0374711ae1eec331037f1b86790f77cb3dfc0540c7b960f81565a",
+      "mode": 436
+    },
+    "packages/protocol/openapi.json": {
+      "sha256": "158bb2527e9b959b25e88bd222918cafd411a473a5e4b1e80521435f52e96c1f",
+      "mode": 436
+    },
+    "packages/protocol/src/groups/runtime-catalog.ts": {
+      "sha256": "21cf43687c236c33038f59d28a00af9644a849b8a0e44c46c9b5718782ec1f05",
+      "mode": 436
+    },
+    "packages/schema/src/tool-catalog.ts": {
+      "sha256": "664e6b749154410cc2dc96b933538efb4a51589c3f9078528f90e13617edf0a8",
+      "mode": 436
+    },
+    "packages/server/src/handlers/runtime-catalog.ts": {
+      "sha256": "72c1332b21f8fb9a471e4030c2c36c1c043172386a3de5bc0885539db5e7b7cb",
+      "mode": 436
+    },
+    "packages/server/src/routes.ts": {
+      "sha256": "2623b86c2afff303a55a3d0c5aac8d41e4ceaa68c0dc2fd34d775ea75c40626d",
+      "mode": 436
+    },
+    "packages/server/src/runtime-catalog.ts": {
+      "sha256": "a018e4eecb5b083e1e0ef4e3736676e48354241ff7a538c6c0aabd3da92029ef",
+      "mode": 436
+    },
+    "packages/server/test/runtime-catalog-session.test.ts": {
+      "sha256": "f106fa8765877992d5c3b88dd34fa017d3c4759d275deb7e876012571a8a7959",
+      "mode": 436
+    },
+    "packages/server/test/runtime-catalog.test.ts": {
+      "sha256": "0c858e23ef1c85e90ab4d6fce49668fba13bf228aa93f417f5ec663a65c383f8",
+      "mode": 436
+    }
+  },
+  "basis": "primary exact diff review plus readonly code-reviewer and security-auditor; generated client/OpenAPI by repository generators",
+  "legacyParentBuildClosure": "NOT_PROVEN_MISSING"
+}

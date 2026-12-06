@@ -1,0 +1,7 @@
+VID.STAB 1
+#      accuracy = 4
+#     shakiness = 4
+#      stepsize = 6
+#   mincontrast = 0.300000
+Frame 1 (List 0 [])
+Frame 2 (List 2 [(LM 7 0 32 -2 32 0.999608 6.177734),(LM 2 0 38 -2 32 0.999608 6.535156)])

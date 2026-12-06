@@ -1,0 +1,229 @@
+SPDXVersion: SPDX-2.3
+DataLicense: CC0-1.0
+SPDXID: SPDXRef-DOCUMENT
+DocumentName: qtlanguageserver-6.12.0
+DocumentNamespace: https://qt.io/spdxdocs/qtlanguageserver-6.12.0-host-linux-x86_64-target-linux-x86_64-d988f7f6-32db-5f72-9a10-7cefc3fc3803
+Creator: Organization: TheQtCompany
+Creator: Tool: Qt Build System
+CreatorComment: <text>This SPDX document was created from CMake 4.4.4, using the qt
+build system from https://code.qt.io/cgit/qt/qtbase.git/tree/cmake/QtPublicSbomHelpers.cmake</text>
+Created: 2026-10-22T00:55:12Z
+ExternalDocumentRef: DocumentRef-qtbase-d7b956eb2d87 https://qt.io/spdxdocs/qtbase-6.12.0-host-linux-x86_64-target-linux-x86_64-6b747557-aa47-5e0c-beb5-f03adbea3c6b SHA1: 15a56bc80587faf3a240626f4f342a23224356db
+
+PackageName: qtlanguageserver
+SPDXID: SPDXRef-Package-qtlanguageserver-ed97c22184be
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qtlanguageserver:6.12.0:*:*:*:*:*:*:*
+ExternalRef: PACKAGE-MANAGER purl pkg:generic/TheQtCompany/qtlanguageserver@6.12.0
+PackageVersion: 6.12.0
+ExternalRef: PACKAGE-MANAGER purl pkg:generic/TheQtCompany/qtlanguageserver@6.12.0
+PackageSupplier: Organization: TheQtCompany
+PackageDownloadLocation: git://code.qt.io/qt/qtlanguageserver.git
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: Copyright (C) The Qt Company Ltd. and other contributors.
+PackageHomePage: https://qt.io
+PackageComment: <text>Built by CMake 4.4.4 with RelWithDebInfo configuration for Linux (x86_64)</text>
+FilesAnalyzed: false
+BuiltDate: 2026-10-22T00:55:12Z
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-qtlanguageserver-ed97c22184be
+Relationship: SPDXRef-Package-qtlanguageserver-system-build-tool-CMake-ed97c22184be BUILD_DEPENDENCY_OF SPDXRef-Package-qtlanguageserver-ed97c22184be
+RelationshipComment: <text>SPDXRef-Package-qtlanguageserver-ed97c22184be is built using CMake version 4.4.4</text>
+Relationship: SPDXRef-Package-qtlanguageserver-system-build-tool-CMake-generator-Ninja-ed97c22184be BUILD_DEPENDENCY_OF SPDXRef-Package-qtlanguageserver-ed97c22184be
+RelationshipComment: <text>SPDXRef-Package-qtlanguageserver-ed97c22184be is built using generator CMAKE_GENERATOR: 'Ninja' and CMAKE_MAKE_PROGRAM: 'ninja' version '1.13.2'</text>
+Relationship: SPDXRef-Package-qtlanguageserver-system-build-tool-Compiler-GNU-ed97c22184be BUILD_DEPENDENCY_OF SPDXRef-Package-qtlanguageserver-ed97c22184be
+RelationshipComment: <text>SPDXRef-Package-qtlanguageserver-ed97c22184be is built by compiler: 'GNU' version: '14.2.1' frontend variant: 'GNU'</text>
+Relationship: SPDXRef-Package-qtlanguageserver-system-build-tool-Linker-GNU-ed97c22184be BUILD_DEPENDENCY_OF SPDXRef-Package-qtlanguageserver-ed97c22184be
+RelationshipComment: <text>SPDXRef-Package-qtlanguageserver-ed97c22184be is built by linker 'GNU' version '2.41' frontend variant: 'GNU'</text>
+
+PackageName: JsonRpcPrivate
+SPDXID: SPDXRef-Package-qtlanguageserver-qt-module-JsonRpcPrivate-ed97c22184be
+PackageDownloadLocation: git://code.qt.io/qt/qtlanguageserver.git
+PackageVersion: 6.12.0
+PackageSupplier: Organization: TheQtCompany
+PackageLicenseConcluded: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+PackageLicenseDeclared: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+ExternalRef: PACKAGE-MANAGER purl pkg:github/qt/qtlanguageserver?library_name=JsonRpcPrivate#src/jsonrpc
+ExternalRef: PACKAGE-MANAGER purl pkg:generic/TheQtCompany/qtlanguageserver-JsonRpcPrivate?vcs_url=https://code.qt.io/qt/qtlanguageserver.git&library_name=JsonRpcPrivate#src/jsonrpc
+PackageCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+PrimaryPackagePurpose: LIBRARY
+PackageComment: <text>
+CMake target name: JsonRpcPrivate
+CMake exported target name: Qt6::JsonRpc
+Contained in CMake package: Qt6JsonRpcPrivate
+</text>
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qt:6.12.0:*:*:*:*:*:*:*
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qtlanguageserver:6.12.0:*:*:*:*:*:*:*
+PackageVerificationCode: d76093209af8ca6d1ec69726d8cd6adc71b0daf5
+FilesAnalyzed: true
+Relationship: SPDXRef-Package-qtlanguageserver-ed97c22184be CONTAINS SPDXRef-Package-qtlanguageserver-qt-module-JsonRpcPrivate-ed97c22184be
+Relationship: SPDXRef-Package-qtlanguageserver-qt-module-JsonRpcPrivate-ed97c22184be DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-PlatformModuleInternal-d7b956eb2d87
+Relationship: SPDXRef-Package-qtlanguageserver-qt-module-JsonRpcPrivate-ed97c22184be DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-Core-d7b956eb2d87
+
+FileName: ./lib/libQt6JsonRpc.a
+SPDXID: SPDXRef-PackagedFile-qt-module-JsonRpcPrivate-ed97c22184be
+FileType: BINARY
+FileChecksum: SHA1: 267ee0ffd1d3186cac6164b252e6c5ef84e8faba
+LicenseConcluded: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+FileCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+LicenseInfoInFile: NOASSERTION
+Relationship: SPDXRef-Package-qtlanguageserver-qt-module-JsonRpcPrivate-ed97c22184be CONTAINS SPDXRef-PackagedFile-qt-module-JsonRpcPrivate-ed97c22184be
+Relationship: SPDXRef-PackagedFile-qt-module-JsonRpcPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/jsonrpc/qhttpmessagestreamparser_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-JsonRpcPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/jsonrpc/qhttpmessagestreamparser.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-JsonRpcPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/jsonrpc/qjsonrpcprotocol.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-JsonRpcPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/jsonrpc/qjsonrpcprotocol_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-JsonRpcPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/jsonrpc/qjsonrpcprotocol_p_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-JsonRpcPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/jsonrpc/qjsonrpctransport_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-JsonRpcPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/jsonrpc/qtjsonrpcglobal.h
+Relationship: SPDXRef-PackagedFile-qt-module-JsonRpcPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/jsonrpc/qjsontypedrpc_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-JsonRpcPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/jsonrpc/qjsontypedrpc.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-JsonRpcPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/jsonrpc/qtypedjson_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-JsonRpcPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/jsonrpc/qtypedjson.cpp
+
+PackageName: LanguageServerPrivate
+SPDXID: SPDXRef-Package-qtlanguageserver-qt-module-LanguageServerPrivate-ed97c22184be
+PackageDownloadLocation: git://code.qt.io/qt/qtlanguageserver.git
+PackageVersion: 6.12.0
+PackageSupplier: Organization: TheQtCompany
+PackageLicenseConcluded: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+PackageLicenseDeclared: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+ExternalRef: PACKAGE-MANAGER purl pkg:github/qt/qtlanguageserver?library_name=LanguageServerPrivate#src/languageserver
+ExternalRef: PACKAGE-MANAGER purl pkg:generic/TheQtCompany/qtlanguageserver-LanguageServerPrivate?vcs_url=https://code.qt.io/qt/qtlanguageserver.git&library_name=LanguageServerPrivate#src/languageserver
+PackageCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+PrimaryPackagePurpose: LIBRARY
+PackageComment: <text>
+CMake target name: LanguageServerPrivate
+CMake exported target name: Qt6::LanguageServer
+Contained in CMake package: Qt6LanguageServerPrivate
+</text>
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qt:6.12.0:*:*:*:*:*:*:*
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qtlanguageserver:6.12.0:*:*:*:*:*:*:*
+PackageVerificationCode: 2419655869b2fd7dc135d1acaf6d392e87042e66
+FilesAnalyzed: true
+Relationship: SPDXRef-Package-qtlanguageserver-ed97c22184be CONTAINS SPDXRef-Package-qtlanguageserver-qt-module-LanguageServerPrivate-ed97c22184be
+Relationship: SPDXRef-Package-qtlanguageserver-qt-module-LanguageServerPrivate-ed97c22184be DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-PlatformModuleInternal-d7b956eb2d87
+Relationship: SPDXRef-Package-qtlanguageserver-qt-module-LanguageServerPrivate-ed97c22184be DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-Core-d7b956eb2d87
+Relationship: SPDXRef-Package-qtlanguageserver-qt-module-LanguageServerPrivate-ed97c22184be DEPENDS_ON SPDXRef-Package-qtlanguageserver-qt-module-JsonRpcPrivate-ed97c22184be
+
+FileName: ./lib/libQt6LanguageServer.a
+SPDXID: SPDXRef-PackagedFile-qt-module-LanguageServerPrivate-ed97c22184be
+FileType: BINARY
+FileChecksum: SHA1: 3b429c5835655ba1770a7f816d6370f5dffe6090
+LicenseConcluded: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+FileCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+LicenseInfoInFile: NOASSERTION
+Relationship: SPDXRef-Package-qtlanguageserver-qt-module-LanguageServerPrivate-ed97c22184be CONTAINS SPDXRef-PackagedFile-qt-module-LanguageServerPrivate-ed97c22184be
+Relationship: SPDXRef-PackagedFile-qt-module-LanguageServerPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/languageserver/qlanguageserverprespectypes_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-LanguageServerPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/languageserver/qlanguageserverspec_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-LanguageServerPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/languageserver/qlanguageserverspectypes_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-LanguageServerPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/languageserver/qlanguageserverjsonrpctransport_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-LanguageServerPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/languageserver/qlanguageserverjsonrpctransport.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-LanguageServerPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/languageserver/qtlanguageserverglobal.h
+Relationship: SPDXRef-PackagedFile-qt-module-LanguageServerPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/languageserver/qlanguageserverbase_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-LanguageServerPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/languageserver/qlanguageserverbase_p_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-LanguageServerPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/languageserver/qlanguageserverbase.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-LanguageServerPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/languageserver/qlanguageservergen_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-LanguageServerPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/languageserver/qlanguageservergen_p_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-LanguageServerPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/languageserver/qlanguageservergen.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-LanguageServerPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/languageserver/qlanguageserverprotocol_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-LanguageServerPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/languageserver/qlanguageserverprotocol.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-LanguageServerPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/languageserver/qlspnotifysignals_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-LanguageServerPrivate-ed97c22184be GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtlanguageserver/src/languageserver/qlspnotifysignals.cpp
+
+PackageName: CMake
+SPDXID: SPDXRef-Package-qtlanguageserver-system-build-tool-CMake-ed97c22184be
+PackageDownloadLocation: NOASSERTION
+PackageVersion: 4.4.4
+PackageSupplier: Person: Anonymous
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: OTHER
+PackageComment: <text>
+CMake target name: qtlanguageserverSbomBuildToolCMake
+</text>
+FilesAnalyzed: false
+
+
+PackageName: CMake generator Ninja
+SPDXID: SPDXRef-Package-qtlanguageserver-system-build-tool-CMake-generator-Ninja-ed97c22184be
+PackageDownloadLocation: NOASSERTION
+PackageVersion: 1.13.2
+PackageSupplier: Person: Anonymous
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: OTHER
+PackageComment: <text>
+CMake target name: qtlanguageserverSbomBuildToolCMakeGenerator
+</text>
+FilesAnalyzed: false
+
+
+PackageName: Compiler GNU
+SPDXID: SPDXRef-Package-qtlanguageserver-system-build-tool-Compiler-GNU-ed97c22184be
+PackageDownloadLocation: NOASSERTION
+PackageVersion: 14.2.1
+PackageSupplier: Person: Anonymous
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageSummary: <text>The compiler as identified by CMake, running on 'Linux' (x86_64)</text>
+PrimaryPackagePurpose: OTHER
+PackageComment: <text>
+CMake target name: qtlanguageserverSbomBuildToolCompiler
+</text>
+FilesAnalyzed: false
+
+
+PackageName: Linker GNU
+SPDXID: SPDXRef-Package-qtlanguageserver-system-build-tool-Linker-GNU-ed97c22184be
+PackageDownloadLocation: NOASSERTION
+PackageVersion: 2.41
+PackageSupplier: Person: Anonymous
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: OTHER
+PackageComment: <text>
+CMake target name: qtlanguageserverSbomBuildToolLinker
+</text>
+FilesAnalyzed: false
+
+
+LicenseID: LicenseRef-Qt-Commercial
+ExtractedText: <text>Licensees holding valid commercial Qt licenses may use this software in
+accordance with the the terms contained in a written agreement between
+you and The Qt Company. Alternatively, the terms and conditions that were
+accepted by the licensee when buying and/or downloading the
+software do apply.
+
+For the latest licensing terms and conditions, see https://www.qt.io/terms-conditions.
+For further information use the contact form at https://www.qt.io/contact-us.
+</text>

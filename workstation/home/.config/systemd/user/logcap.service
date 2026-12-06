@@ -1,0 +1,10 @@
+[Unit]
+Description=logcap: hard size caps for logs their writers do not bound (rules in ~/.config/logcap/rules.json)
+Documentation=file:///home/frank/opencode/work/2026-11-14-log-caps/ops/logcap.py
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B -I /home/frank/.local/share/logcap/current/logcap.py --rules %h/.config/logcap/rules.json
+Nice=19
+IOSchedulingClass=idle
+UMask=0077

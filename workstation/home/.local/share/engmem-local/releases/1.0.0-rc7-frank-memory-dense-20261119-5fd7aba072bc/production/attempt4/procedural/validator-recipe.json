@@ -1,0 +1,26 @@
+{
+  "validator_path": "/home/frank/agent-memory-s-tier-20261007/production/attempt4/procedural/sop_validator.py",
+  "validator_sha256": "adbe70978ad9a5910cf0e418c23282f77ab9654e08794a8a198b1d251dcb971a",
+  "commands": [
+    {
+      "case": "alpha",
+      "command": "/usr/bin/python3 /home/frank/agent-memory-s-tier-20261007/production/attempt4/procedural/sop_validator.py --case alpha",
+      "command_sha256": "cd04cddba43ee478326da6153fc86b5f1e18994da4565a1b9cb0d8cce212c2a6",
+      "validator_id": "attempt4-sqlite-rollback/1/alpha"
+    },
+    {
+      "case": "beta",
+      "command": "/usr/bin/python3 /home/frank/agent-memory-s-tier-20261007/production/attempt4/procedural/sop_validator.py --case beta",
+      "command_sha256": "6e2ab1b1d76551080a6e105b9048f2c1d9b2fa316bae587b8a61be55bc9a5dca",
+      "validator_id": "attempt4-sqlite-rollback/1/beta"
+    }
+  ],
+  "runtime_directory": "fresh final corpus registered train project root",
+  "context_files": [
+    "sop-holdout-alpha.json",
+    "sop-holdout-beta.json"
+  ],
+  "model_calls": 0,
+  "execution_status": "NOT_TESTED_NATIVE_OWNER",
+  "authority": "PROPOSAL_ONLY_UNTIL_NATIVE_OBSERVER"
+}

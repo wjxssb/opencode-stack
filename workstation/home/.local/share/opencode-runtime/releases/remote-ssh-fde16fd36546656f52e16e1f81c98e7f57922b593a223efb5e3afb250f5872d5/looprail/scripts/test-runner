@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+import os,sys,subprocess,json,datetime
+from pathlib import Path
+p=Path('.looprail'); p.mkdir(exist_ok=True)
+command=os.environ.get('LR_TEST_CMD') or ((p/'test-command').read_text().strip() if (p/'test-command').is_file() else '')
+if not command:
+ print('Missing project test command: set LR_TEST_CMD or .looprail/test-command',file=sys.stderr);sys.exit(2)
+start=datetime.datetime.now(datetime.timezone.utc).isoformat()
+with (p/'test-results.txt').open('w') as log:
+ proc=subprocess.Popen(['/bin/bash','-o','pipefail','-c',command],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+ for line in proc.stdout:
+  sys.stdout.write(line);sys.stdout.flush();log.write(line);log.flush()
+ code=proc.wait()
+(p/'test-result.json').write_text(json.dumps({'command':command,'cwd':os.getcwd(),'started':start,'exit_code':code},indent=2)+'\n')
+sys.exit(code if code>=0 else 128-code)

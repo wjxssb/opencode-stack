@@ -1,0 +1,447 @@
+{
+ "schema": "opencode-gpu-node.sources/v1",
+ "about": "Exact source of each live release on the reference GPU node (Debian 13, Tesla V100-SXM2-16GB), copied from the immutable release directories on 2026-12-05. Virtualenvs, models, data, logs and evaluation output are not included. 'redactions' lists the only edits: private values (GPU UUID, home paths, a person's name, a local project path) replaced by placeholders in comments, docs, examples and evaluation scripts; no file the services import at runtime was changed. original_sha256 is the hash of the file as deployed.",
+ "components": {
+  "asr-node": {
+   "service": "opencode-asr.service",
+   "release": "asr-node-580533999022",
+   "origin": "<node>/models/opencode-asr/release/asr-node-580533999022 (release/current at copy time)",
+   "commit": "58053399902213b56f6d6348c569451c2cf6ae4a",
+   "commit_file": "COMMIT",
+   "upstream": {
+    "published": false,
+    "note": "Maintainer's local git repository (branch asr-gates); not published. The commit id is recorded so a later publication can be matched."
+   },
+   "redactions": {
+    "deploy/config.example.json": {
+     "original_sha256": "0bff0d6c4d94a352303e1ad478065827ccf79c7dce218dcec025b8d0197fc451",
+     "replacements": [
+      [
+       "GPU-<card uuid>",
+       "GPU-XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
+      ],
+      [
+       "/home/<node user>/",
+       "/home/USER/"
+      ]
+     ]
+    },
+    "eval/gpu.py": {
+     "original_sha256": "717859488eff164308c07ab64859c85c2836f2f8e75be254cb6441d52c9e7ea6",
+     "replacements": [
+      [
+       "GPU-<card uuid>",
+       "GPU-XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
+      ],
+      [
+       "<a local training project path>",
+       "/path/to/training-project"
+      ]
+     ]
+    },
+    "PROTOCOL.md": {
+     "original_sha256": "bc43f9d51612215ac8ba0a2353278a6b99f2f1a297761db846e21c651d108159",
+     "replacements": [
+      [
+       "GPU-<card uuid>",
+       "\"GPU-xxxxxxxx-…\""
+      ]
+     ]
+    },
+    "eval/candidates.py": {
+     "original_sha256": "83059a1a4e1cc04ab82ff730050d12ccd5d6676ebcd755c35a81f7957ddc1040",
+     "replacements": [
+      [
+       "<a model path under the node user's home directory>",
+       "/path/to/ggml-small-1be3a9b20638.bin"
+      ]
+     ]
+    },
+    "deploy/opencode-asr-link.service": {
+     "original_sha256": "ccb8f2a8c8ff0206be45c367d1dfce7fc33be510f74edb20679e026d392e0846",
+     "replacements": [
+      [
+       "for user `<workstation user name>` on the workstation",
+       "for the workstation user"
+      ]
+     ]
+    }
+   },
+   "files": {
+    ".gitignore": {
+     "sha256": "f2b6d3e6f4b7145b0187de9a27f5f13196b1eba1f4ff55a6c69a8743391591bc",
+     "bytes": 40
+    },
+    "COMMIT": {
+     "sha256": "d04f025d8383268075fdbcf9777c77d592a6887f76021969f5121df69bd1aba2",
+     "bytes": 41
+    },
+    "PROTOCOL.md": {
+     "sha256": "e1ecf3270ac936e01fa504ea8eb667db5b8a75f553c64f62ed440201c7895871",
+     "bytes": 35150
+    },
+    "asrnode/__init__.py": {
+     "sha256": "3cb952c7593d7eb09daa43cd1658a94bef82b5eab4a827375bf1a417065a4a12",
+     "bytes": 95
+    },
+    "asrnode/client.py": {
+     "sha256": "b63038d8f27676df6d76574cdd8ab9332ae01b1407a7c467d1cb3c5795ed2148",
+     "bytes": 8985
+    },
+    "asrnode/engines/__init__.py": {
+     "sha256": "c5ab650a636a21cf180ab73a07c9fef2df2f32bef82d8c65ff404063487cae94",
+     "bytes": 898
+    },
+    "asrnode/engines/base.py": {
+     "sha256": "796a929f4dde246d5b27b747cea687f96f83e190e25d4dccfc60b2f9f71b5410",
+     "bytes": 3843
+    },
+    "asrnode/engines/fake.py": {
+     "sha256": "97b9be1475de83355195bb7f160e36df9d67e3a75b7420ee92a9dea85ec539f0",
+     "bytes": 4039
+    },
+    "asrnode/engines/firered2.py": {
+     "sha256": "47040f7654e6e04f14aeb8ad8dc8037ee3959c1a0366551b7a050e335d71d72c",
+     "bytes": 3921
+    },
+    "asrnode/engines/qwen3.py": {
+     "sha256": "bcf05f4602454ab8e00e39cdb7a8f4d1064ef8ec257f3bfc77c39de33d74a674",
+     "bytes": 3261
+    },
+    "asrnode/engines/sherpa.py": {
+     "sha256": "e734c94c2b7d55d95367165143e8fada992f1ce0a804e828973274247e4f7d36",
+     "bytes": 4246
+    },
+    "asrnode/fake.py": {
+     "sha256": "90fc14f9f5d422e10034e399784f6f3f4dda1cc173a854585be2b10a0895ba05",
+     "bytes": 38809
+    },
+    "asrnode/guard.py": {
+     "sha256": "a58d3cbb894cefaf38e4730973f28794a55b4e65d336a215573d7c9ff479836b",
+     "bytes": 8789
+    },
+    "asrnode/identity.py": {
+     "sha256": "84858bc3b31044d8d614b59148330656d4e139146c2f5bd4cbfca827574a063c",
+     "bytes": 3323
+    },
+    "asrnode/protocol.py": {
+     "sha256": "0f7fbd15235a7562bcccc23b916c9deef83f65895f0264dd4c7491a5545efb8c",
+     "bytes": 17554
+    },
+    "asrnode/server.py": {
+     "sha256": "14e54530556926f8f55abc8e4b5ef5721011a11b686af5a9fd99af9a966e5464",
+     "bytes": 62452
+    },
+    "asrnode/vad.py": {
+     "sha256": "eb251f88c8bba0f81f3b6286236e69a8f3acbfa048673e11965c0caa71686372",
+     "bytes": 11544
+    },
+    "asrnode/worker.py": {
+     "sha256": "08b5d2721f4135de95ba453eec8e8a1ddc6f675470d497fc0193a3987d8959d3",
+     "bytes": 20756
+    },
+    "deploy/config.example.json": {
+     "sha256": "6474eb7f9bc1867fe0ab1bd8ef772adb27f63fc95e33c63b8968bc0d6cec6ee5",
+     "bytes": 1407
+    },
+    "deploy/opencode-asr-link.service": {
+     "sha256": "e903fa2e5b5d03b088071c1752ce5a6810a7b267a62b7f4c3d13f136b78b5a73",
+     "bytes": 1628
+    },
+    "deploy/opencode-asr.service": {
+     "sha256": "1cead96cc9bbb79d4fe6995a5e79ccd5ca8b5de3db535232da37646334aa4e7f",
+     "bytes": 1734
+    },
+    "eval/SOURCES.md": {
+     "sha256": "67c70a54d8c3554413e3896f9c6c7f693e0b92d83ad4253b59b3fd9249de65c6",
+     "bytes": 33206
+    },
+    "eval/__init__.py": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "bytes": 0
+    },
+    "eval/aligner_eval.py": {
+     "sha256": "c23ac1de3d5bb97f6c316d50e559cc80008f62b0faec6010ee11e2b7c1bce050",
+     "bytes": 12856
+    },
+    "eval/build_terms.py": {
+     "sha256": "67b3598e7b0e3a7eec67d5750ca97067c7c654e3017e22cf1f8dcd59752aa0e4",
+     "bytes": 3083
+    },
+    "eval/candidates.py": {
+     "sha256": "f01e8c722da825e569d94b94c9fceb945ca946d90ddce60689bb5c8f6fc2ff89",
+     "bytes": 10813
+    },
+    "eval/compare.py": {
+     "sha256": "18fac73929e1edfc80a1a37cc2265d81900766496bbbc60148933ed425a8e1da",
+     "bytes": 2974
+    },
+    "eval/fetch.py": {
+     "sha256": "403f4cf9d2aae624fe0f8ae3fb78558458b2ae00c4deaedabcddf30c0577f62b",
+     "bytes": 7788
+    },
+    "eval/glossary.txt": {
+     "sha256": "18da6316077f2951b234ce795f9d00805f1b82694dd6af09841ca8448513e13f",
+     "bytes": 632
+    },
+    "eval/gpu.py": {
+     "sha256": "f79aebbd0102f0248703ffe181ab5b8dbfdd271176bf5d544791f898763e97cd",
+     "bytes": 9440
+    },
+    "eval/gpu_daemon_test.py": {
+     "sha256": "4f59002df38d4d196fa0018263321b8bb1996ab76160bc88c41b0bb919ca1846",
+     "bytes": 12246
+    },
+    "eval/link_check.py": {
+     "sha256": "6143b62c93e93dace48e3bacaa9eaacbea2997882b06be7080d1912dd42e9215",
+     "bytes": 8885
+    },
+    "eval/make_sources.py": {
+     "sha256": "1501f2ef0fcc90cb663602238bacb7387fe9844a1251371954c8148dad040c05",
+     "bytes": 4868
+    },
+    "eval/metrics.py": {
+     "sha256": "4a7c50e1ecde1999597b2f8935cbe18c3053740723fbdd56bb3efa4119868510",
+     "bytes": 4949
+    },
+    "eval/normalize.py": {
+     "sha256": "11f8b2b9178d2dc56257e94ffde1fb6e97ef0c064ebe76c5b0fa1d7c28a262ea",
+     "bytes": 6845
+    },
+    "eval/onset_eval.py": {
+     "sha256": "a3ebc5451dea47f1766f9fe9b9d82801e4a485774daa598aec4776c29c7eccd0",
+     "bytes": 15991
+    },
+    "eval/prepare.py": {
+     "sha256": "ae57ee174badb52226003819e4b4466d148957eea3ce98bec898e2f9fc0271e6",
+     "bytes": 13175
+    },
+    "eval/queue.sh": {
+     "sha256": "d21ef7cdcbbb789ebe023d60327f86284492012e2d8d1d130a38c2ce74e8dcfd",
+     "bytes": 2652
+    },
+    "eval/report.py": {
+     "sha256": "1965f7914a111c86ca07014e08e6bdc11394aebc74184423af0419cdda89d452",
+     "bytes": 6439
+    },
+    "eval/requirements.lock": {
+     "sha256": "19630ed93538d638145816b5d8a57556d9fc5ad1b2db6b84dc2a8d17417f22fa",
+     "bytes": 2316
+    },
+    "eval/run_eval.py": {
+     "sha256": "932cecd532bb30f6aeaaa1e5d19e96c40b57ffff6a804bd13457316475f401d7",
+     "bytes": 19725
+    },
+    "eval/score.py": {
+     "sha256": "385e128218dfdea01004bf5bc895f934210aafe4cbdc53211b1f02250649ff35",
+     "bytes": 8853
+    },
+    "eval/score_private.py": {
+     "sha256": "a119a48c2208e505a6716c76f135ed658f842831f1c9e895d26b83f428eb6275",
+     "bytes": 4531
+    },
+    "eval/thermal_trial.py": {
+     "sha256": "e465fc4bbb01e73996d3f7644532bc69ff0122e211eec232ee59aa3de4cd2f13",
+     "bytes": 4461
+    },
+    "requirements.lock": {
+     "sha256": "19630ed93538d638145816b5d8a57556d9fc5ad1b2db6b84dc2a8d17417f22fa",
+     "bytes": 2316
+    },
+    "tests/__init__.py": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "bytes": 0
+    },
+    "tests/run.sh": {
+     "sha256": "5c26dbb9803859cfae206f4ee0840132cf99041d0f8c5c9329a34dc23486c55f",
+     "bytes": 327
+    },
+    "tests/test_fake.py": {
+     "sha256": "1029136142684c43e2254ece48ace591410aa264729a7754a5d06eaa04271902",
+     "bytes": 27085
+    },
+    "tests/test_gpu_guard.py": {
+     "sha256": "d0324ee24af0c1b65c55f959749d6053315f3112eb2b8d4150936e8c02bd58d2",
+     "bytes": 3559
+    },
+    "tests/test_guard.py": {
+     "sha256": "170147194e65c022cb73c5ff3367b4f3b305c3b43dcbad3a39840806192a9ebb",
+     "bytes": 5600
+    },
+    "tests/test_identity.py": {
+     "sha256": "6014688796d4d353c5d663c0a48ac8cecbd6a123f25a4cecac4485acaab7db34",
+     "bytes": 4425
+    },
+    "tests/test_normalize.py": {
+     "sha256": "476a97c938d3f5293f794e88773f78f6dcf7ed8974d773c037076d39268275cc",
+     "bytes": 7099
+    },
+    "tests/test_protocol.py": {
+     "sha256": "8a2a3cedb4f3f2544cf0b1ec3e4be625cb704062a0f382a0bfef648f7ad4f72b",
+     "bytes": 5315
+    },
+    "tests/test_score_private.py": {
+     "sha256": "cb4a2ecc14de7ae4a7f585e0654b44978dc4fda0c21aa6c53822989198b0d15d",
+     "bytes": 2241
+    },
+    "tests/test_server.py": {
+     "sha256": "479f5fe12a8bda8b8f9fcf1d14cbfa45e7325fd83ff946e6c584a2a88812b362",
+     "bytes": 47103
+    },
+    "tests/test_vad.py": {
+     "sha256": "596d98a19456b44d17f3f9c232f88088516dbdb3f6f0e8b8d95d29b56dc32756",
+     "bytes": 9615
+    },
+    "tests/test_worker.py": {
+     "sha256": "e725c1590ac0faff134c5d79d3c2f43777f56cc5c8f9d734abe71ec1090e8a2e",
+     "bytes": 10868
+    }
+   }
+  },
+  "rag-node": {
+   "service": "opencode-rag.service",
+   "release": "rag-node-272eb969727d-full",
+   "origin": "<node>/models/opencode-rag/release/rag-node-272eb969727d-full (release/current at copy time)",
+   "commit": "272eb969727d78ebba2c3217f916440e59515990",
+   "commit_file": "manifest.json (source_commit; tree de604531c09b01b9a4322538f9ca95988d3eb89a)",
+   "upstream": {
+    "published": false,
+    "note": "Maintainer's local git repository (branch doc-vision-full); not published. The release carries only the runtime package and its protocol docs; the repository's tests/, eval/ and deploy/ are not part of the live release. manifest.json still lists the pre-redaction hash of API-1.2.md."
+   },
+   "redactions": {
+    "API-1.2.md": {
+     "original_sha256": "88210fdb6dcc8fcee50325150e8e749cfec70208cbfb50da434cc65a2b0e3015",
+     "replacements": [
+      [
+       "<workstation owner's name> needs no OCR model weights",
+       "The workstation needs no OCR model weights"
+      ]
+     ]
+    }
+   },
+   "files": {
+    "API-1.2.md": {
+     "sha256": "6f5d84d939287fe9591669218aed0d5b17adb823159218ec43b8ff888507a6b9",
+     "bytes": 6337
+    },
+    "PROTOCOL.md": {
+     "sha256": "7ff3fc50d5582e1cc5fc3790617b6fa1146e5665c7b54df5373417847beeaa20",
+     "bytes": 9033
+    },
+    "manifest.json": {
+     "sha256": "f13cef0988cb9a3123df2987c7e8dd06c8d132fecfc6877cced1755148704c09",
+     "bytes": 3298
+    },
+    "ragnode/__init__.py": {
+     "sha256": "976d60c5e4357d5cf122ed72581c4f5745614fa1e978627d10f92a93cfb2e6d4",
+     "bytes": 111
+    },
+    "ragnode/alignment.py": {
+     "sha256": "663bfae58e3f08c38d2c119aa3f9eb980ae879ca5ebb9e32d1c2d61a982762d5",
+     "bytes": 1780
+    },
+    "ragnode/arbiter.py": {
+     "sha256": "e296a995382fbfbec4dc7c09872c1adf942523d5a7750cdefa7a4d71513da257",
+     "bytes": 7333
+    },
+    "ragnode/client.py": {
+     "sha256": "6c09f9149338f44093a583381199bbb860779a1be6ea44b99a194669a7408f36",
+     "bytes": 8026
+    },
+    "ragnode/fake.py": {
+     "sha256": "462b068376005928b07bdfcb85e31a09efb57561e751c56f28157cbaa3721c5d",
+     "bytes": 2629
+    },
+    "ragnode/geometry.py": {
+     "sha256": "4620104bbe11f9dea2d84f9dfea5dfb32d744cc5f376163b8e5e8d7b96cb642f",
+     "bytes": 1499
+    },
+    "ragnode/guard.py": {
+     "sha256": "a58d3cbb894cefaf38e4730973f28794a55b4e65d336a215573d7c9ff479836b",
+     "bytes": 8789
+    },
+    "ragnode/models.py": {
+     "sha256": "e2e8e3f56bfd6c61a823718c3feffd459a57f876795920b88865f744aae756d2",
+     "bytes": 14391
+    },
+    "ragnode/native.py": {
+     "sha256": "c1c495a8781ce5994a51226ce80838af5089d84b261a5127efce2369ef96949c",
+     "bytes": 3995
+    },
+    "ragnode/parse.py": {
+     "sha256": "3e5801522474a01eb440ebba91e0afefe3661e6d5a0a1db6eac4e3166854b1d5",
+     "bytes": 21606
+    },
+    "ragnode/protocol.py": {
+     "sha256": "817e8edee7c737486219861883961ad7ae473f43059168d9ba331a678ea0cc97",
+     "bytes": 8926
+    },
+    "ragnode/search.py": {
+     "sha256": "e1f86193378590ac4b6c9123de83634b7b34ca9fe374a92de8b0d42027689a09",
+     "bytes": 5291
+    },
+    "ragnode/server.py": {
+     "sha256": "9a56f9e3de3dfbcb17d57dc5f74aada71f811e432751d4672a0eb69827873152",
+     "bytes": 57415
+    },
+    "ragnode/speech.py": {
+     "sha256": "7e0339bfefa6b64745946e778f812bdce722d54e03c8d8bb6f62e393764b68ea",
+     "bytes": 3107
+    },
+    "ragnode/thermal.py": {
+     "sha256": "782cdc0a739391ae59c07040d0dc130e7d3240f6e58f6e3f8e50a2e59728b5bc",
+     "bytes": 10066
+    },
+    "ragnode/vector_cache.py": {
+     "sha256": "b054915413682f97ce421b1db9497861dfe0fa1623706a7b51ef908ed4d9a6c2",
+     "bytes": 5007
+    },
+    "ragnode/word_geometry.py": {
+     "sha256": "ae6d16d967ce0cedca96d8b1b0dedf9ac0e4dd58df15a434266bf57ce16c5e54",
+     "bytes": 495
+    },
+    "ragnode/worker.py": {
+     "sha256": "11c9309a398d9e3e77a468a3d46206b34e7beb155cb7f323fbfefbd12fc0463d",
+     "bytes": 8282
+    }
+   }
+  },
+  "figures": {
+   "service": "opencode-figures-comfy.service (started on demand by figgen.py)",
+   "release": "opencode-figures 0.1.10-a8113c1f4008",
+   "origin": "<node>/comfyui/opencode-figures/releases/0.1.10-a8113c1f4008/figgen.py",
+   "commit": "f588bfd3c40fd0c3d74f3d6802f1ffdc080cd8d0",
+   "upstream": {
+    "published": false,
+    "note": "remote/figgen.py of the OpenCode figures plugin 0.1.10 (workstation side). install.sh rewrites one line at install time, COMFY = Path(...), to the install prefix; the copy here is the deployed file."
+   },
+   "redactions": {},
+   "files": {
+    "figgen.py": {
+     "sha256": "da25d3d66859d81e99e3d18d3168ecf61a4bb829967af19c608ee41eb0628bb4",
+     "bytes": 17315
+    }
+   }
+  },
+  "logcap": {
+   "service": "logcap.service + logcap.timer",
+   "release": "logcap-c2b47b7f76f8 (VERSION 1.0.0)",
+   "origin": "~/.local/share/logcap/releases/logcap-c2b47b7f76f8/logcap.py",
+   "commit": null,
+   "upstream": {
+    "published": false,
+    "note": "Single-file tool; the release id is the first 12 hex of its content tree hash at deploy time."
+   },
+   "redactions": {},
+   "files": {
+    "logcap.py": {
+     "sha256": "c2b47b7f76f8956f3ec59225a452a3e68738599ea221cd5c9102e13d63e1e0b9",
+     "bytes": 8297
+    }
+   }
+  }
+ },
+ "known_placeholders": {
+  "asr-node/asrnode/fake.py": "FAKE_GPU_UUID (all zeros, ending in fa4e) is the fake daemon's built-in test card, not a real device"
+ }
+}

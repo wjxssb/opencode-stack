@@ -1,0 +1,15 @@
+{
+ "version": "0.2.2",
+ "commit": "df2ec2b23375fe9c7980dbd78a1ac08b840e0ceb",
+ "tree_sha256": "754a3587b26a7807aa6c7e275389985a5c9ee4956084c9bc68a4ad5c03b944b5",
+ "tree_formula": "sha256 of \"name sha256\\n\" lines, sorted",
+ "files": {
+  "README.md": "b5ded17fb3228d55e8977e78325fdacfb7a940975e2558950274fcf4efd2b1f3",
+  "full.py": "162f92aad38628ace2c8054ec9b52402d495cdcc8292d15a28238d78ecf738da",
+  "host.py": "79f83c6bd56ea654db0d0243d251632cdccf01194c009fff1ac2fbcb32724fd6",
+  "pack.py": "d57baad24e5171e97a1322725bbfbdcfb78666c589f7fb70919a507295f92ee7",
+  "test_pack.py": "f9fc3ea26ac3941aa29f6472ae14f24d2e99694d8c63d16b58d3c31fb76cf1c2"
+ },
+ "source": "/home/frank/opencode/work/2026-11-14-modes-windows-remote-dd3cf7/source/remote-pack",
+ "built": 1794735010.9922147
+}

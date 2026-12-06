@@ -1,0 +1,22 @@
+{
+  "schema": "opencode.agent-screen/v1",
+  "version": "0.5.0-buttons",
+  "sourceCommit": "a02bd2a68c7b4fe6203215e211d24730972e5742",
+  "sourceRoot": "/home/frank/opencode/work/2026-11-09-agent-control-9af7a9/source/agent-screen",
+  "sourceDigest": "ccab8c78169c9c931e3573cd4c9287aa907b571a947fe3f54cf7cc684a2d19db",
+  "sources": {
+    "agent_recorder.py": "a08108e72e8fbc208a71909a3fc47eb85e3e64f1146bbf7e0f4ab45765b5284c",
+    "agent_screens.py": "886e72b21b322b5bca0dab6e44f455f7c34c70af85ac471e3d74fd8fa0679dbe",
+    "control_bar.py": "f833da80997e8bb70eed2eb913f88cc757a387df6080513b93dffe8989b08929",
+    "opencode-agent-screens.service": "df22dcd91beed0f77942bab5cc77bfdefe728c7ff94d5189137590f4d9351359",
+    "opencode-agent-view": "b6597fb3009ce720f26035ea20ac792c61cc47897b5c7a765ea560c5386871aa",
+    "opencode-agent-view.desktop": "7a584444a541e9d8e090280e08027c9d1a8d8ab4e9016ce36015a11f5eda2e0f",
+    "screen_journal.py": "7a9912b75a4bf7a0d218b8adf7aee1f99195274fc66af23d20b0a61e20af20eb",
+    "test_agent_screen.sh": "78c18ec28d905a47427a261bdbc77f9aab968319818c498edb895e5e02458d0d",
+    "test_agent_screens.py": "d6e80cf0231f11b8a3df6f1b8be11f96f8222c1592813b65e468b31a4f701295",
+    "test_card_host.py": "360be2fff1a83ab1f75eb5a4dfd4e6df1fb87c9601355bb522322d238e49c85a",
+    "test_recorder_host.py": "b50de2c75dbed03e053d569ba2f8b32ee6bd28de16db7d1a52a866b127601404",
+    "test_screen_journal.py": "2c8a02ee1803b40c2bc96acdec9da93657490200e478721354004313bee8c4f2",
+    "test_view_host.py": "9c43f0e8725adfa23158b3fb05d3de43f39fe5b22f431deb59662eb456b2a73d"
+  }
+}

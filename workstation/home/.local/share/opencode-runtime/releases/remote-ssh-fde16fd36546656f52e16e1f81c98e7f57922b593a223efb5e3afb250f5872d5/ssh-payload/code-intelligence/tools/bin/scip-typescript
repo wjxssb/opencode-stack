@@ -1,0 +1,188 @@
+#!/usr/bin/env node
+/*
+ * scip-typescript wrapper for the Code Intelligence Appliance.
+ *
+ * Purpose: CGC invokes `scip-typescript index [--infer-tsconfig] --output <abs> <project>`.
+ * For JS-only projects without tsconfig.json, upstream --infer-tsconfig produces an
+ * empty project ("no files got indexed"). This wrapper keeps the repo untouched and
+ * generates a sidecar jsconfig.json (allowJs defaults apply inside scip-typescript)
+ * under the appliance state dir, pointing at the project's absolute source globs.
+ *
+ * Passthrough (unchanged behavior) when:
+ *   - every requested project already has tsconfig.json / jsconfig.json, or
+ *   - workspace flags (--yarn-workspaces / --pnpm-workspaces) are used.
+ */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+
+const REAL_MAIN = path.resolve(__dirname, "../node/node_modules/@sourcegraph/scip-typescript/dist/src/main.js");
+const OVERLAY_ROOT = path.join(process.env.CGCI_STATE_DIR, "scip-overlay");
+
+// True when the project has a tsconfig/jsconfig that actually selects input files
+// (explicit files[], non-empty include[], or project references). A bare `{}`
+// tsconfig.json selects nothing and upstream exits "no files got indexed".
+function hasEffectiveInputs(projectAbs) {
+  for (const name of ["tsconfig.json", "jsconfig.json"]) {
+    const f = path.join(projectAbs, name);
+    if (!fs.existsSync(f)) { continue; }
+    let cfg = {};
+    try {
+      cfg = JSON.parse(fs.readFileSync(f, "utf8").replace(/\/\/.*$/gm, "").replace(/\/*[\s\S]*?\*\//g, ""));
+    } catch (e) {
+      return true; // unparsable: let upstream decide
+    }
+    const files = Array.isArray(cfg.files) ? cfg.files : [];
+    const include = Array.isArray(cfg.include) ? cfg.include : [];
+    const refs = Array.isArray(cfg.references) && cfg.references.length > 0;
+    if (files.length > 0 || include.length > 0 || refs) { return true; }
+  }
+  return false;
+}
+
+function main() {
+  const argv = process.argv.slice(2);
+  if (argv[0] !== "index") {
+    // Non-index commands: pass through untouched.
+    // NOTE: main.js only self-invokes when require.main === module, so call the
+    // exported main() explicitly — commander parses process.argv itself.
+    require(REAL_MAIN).main();
+    return;
+  }
+
+  const rest = argv.slice(1);
+  const opts = { projects: [], output: null, cwd: process.cwd(), infer: false, workspaces: false };
+  for (let i = 0; i < rest.length; i++) {
+    const a = rest[i];
+    if (a === "--output") { opts.output = rest[++i]; }
+    else if (a.startsWith("--output=")) { opts.output = a.split("=").slice(1).join("="); }
+    else if (a === "--cwd") { opts.cwd = rest[++i]; }
+    else if (a.startsWith("--cwd=")) { opts.cwd = a.split("=").slice(1).join("="); }
+    else if (a === "--infer-tsconfig") { opts.infer = true; }
+    else if (a === "--yarn-workspaces" || a === "--yarn-berry-workspaces" || a === "--pnpm-workspaces") { opts.workspaces = true; }
+    else if (!a.startsWith("--")) { opts.projects.push(a); }
+  }
+
+  // Workspace flags normally require the yarn/pnpm CLI (upstream shells out to
+  // it). When that CLI is absent (e.g. bun-workspaces repos like
+  // opencode-canonical/core), expand the declared workspace globs ourselves
+  // into explicit member project dirs and drop the flag.
+  if (opts.workspaces) {
+    const hasCli = ["yarn", "pnpm"].some((c) => {
+      try { require("child_process").execSync(`${c} --version`, { stdio: "ignore" }); return true; }
+      catch (e) { return false; }
+    });
+    if (hasCli) { require(REAL_MAIN).main(); return; }
+    const root = path.resolve(opts.cwd, opts.projects[0] || ".");
+    const pkgPath = path.join(root, "package.json");
+    let ws = [];
+    try {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+      ws = Array.isArray(pkg.workspaces) ? pkg.workspaces
+        : (pkg.workspaces && Array.isArray(pkg.workspaces.packages) ? pkg.workspaces.packages : []);
+    } catch (e) { ws = []; }
+    const members = [];
+    const seen = new Set();
+    for (const pattern of ws) {
+      const parts = String(pattern).split("/");
+      let bases = [root];
+      let ok = true;
+      for (const seg of parts) {
+        if (!seg.includes("*")) {
+          bases = bases.map((b) => path.join(b, seg)).filter((b) => fs.existsSync(b));
+          if (bases.length === 0) { ok = false; break; }
+        } else {
+          const next = [];
+          for (const b of bases) {
+            let entries = [];
+            try { entries = fs.readdirSync(b, { withFileTypes: true }); } catch (e) { continue; }
+            for (const ent of entries) {
+              if (ent.isDirectory() &&
+                  (seg === "*" || seg === "**" || (seg.startsWith("*") && ent.name.endsWith(seg.slice(1))))) {
+                next.push(path.join(b, ent.name));
+              }
+            }
+          }
+          bases = next;
+          if (bases.length === 0) { ok = false; break; }
+        }
+      }
+      if (!ok) continue;
+      for (const dir of bases) {
+        if (fs.existsSync(path.join(dir, "package.json")) && !seen.has(dir)) {
+          seen.add(dir);
+          members.push(dir);
+        }
+      }
+    }
+    if (members.length > 0) {
+      opts.projects = members.filter((m) => hasEffectiveInputs(m));
+      if (opts.projects.length === 0) opts.projects = members;
+      opts.projectsExplicit = true;
+      // fall through to the overlay/passthrough logic with explicit projects
+    } else {
+      require(REAL_MAIN).main();
+      return;
+    }
+  }
+  if (opts.projects.length === 0) { opts.projects = [opts.cwd]; }
+
+  const needOverlay = [];
+  for (const p of opts.projects) {
+    const abs = path.resolve(process.cwd(), p);
+    if (!hasEffectiveInputs(abs)) { needOverlay.push(abs); }
+  }
+  if (needOverlay.length === 0) {
+    if (opts.projectsExplicit) {
+      // Expanded workspace members: pass explicit dirs (original argv still
+      // carries the workspace flag, which requires the missing CLI).
+      const newArgv2 = ["index", "--cwd", opts.cwd];
+      if (opts.output) { newArgv2.push("--output", opts.output); }
+      for (const p of opts.projects) { newArgv2.push(p); }
+      process.argv = [process.argv[0], REAL_MAIN, ...newArgv2];
+    }
+    require(REAL_MAIN).main();
+    return;
+  }
+
+  const key = crypto.createHash("sha256").update(needOverlay.join("|")).digest("hex").slice(0, 16);
+  const dir = path.join(OVERLAY_ROOT, key);
+  fs.mkdirSync(dir, { recursive: true });
+
+  const IGNORE = ["node_modules", "dist", "build", "out", "coverage", ".git", "vendor", "bazel-out", "target", "__pycache__"];
+  const includes = [];
+  for (const abs of needOverlay) {
+    includes.push(path.join(abs, "**", "*"));
+  }
+  const jsconfig = {
+    compilerOptions: {
+      allowJs: true,
+      checkJs: false,
+      noEmit: true,
+      allowSyntheticDefaultImports: true,
+      skipLibCheck: true,
+      jsx: "react-jsx",
+      target: "ES2022",
+      module: "ESNext",
+      moduleResolution: "Bundler",
+      strict: false,
+      maxNodeModuleJsDepth: 2,
+    },
+    include: includes,
+    exclude: IGNORE.map((d) => path.join("**", d, "**", "*")),
+  };
+  // Must be named tsconfig.json: upstream only probes that exact name; with the
+  // file present it loads ours directly (our compilerOptions carry allowJs etc.).
+  fs.writeFileSync(path.join(dir, "tsconfig.json"), JSON.stringify(jsconfig, null, 2));
+
+  const newArgv = ["index", "--cwd", opts.cwd];
+  if (opts.output) { newArgv.push("--output", opts.output); }
+  newArgv.push(dir);
+  process.argv = [process.argv[0], REAL_MAIN, ...newArgv];
+  if (process.env.CGC_SCIP_WRAP_DEBUG) { console.error("[wrap] final argv:", JSON.stringify(process.argv)); }
+  require(REAL_MAIN).main();
+}
+
+main();

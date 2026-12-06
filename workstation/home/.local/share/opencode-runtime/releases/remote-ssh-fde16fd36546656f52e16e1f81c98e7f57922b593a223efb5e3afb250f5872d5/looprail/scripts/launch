@@ -1,0 +1,5 @@
+#!/usr/bin/env python3
+import os, sys
+from pathlib import Path
+args = sys.argv[2:] if len(sys.argv) > 1 and sys.argv[1] == 'default' else sys.argv[1:]
+os.execvp('node', ['node', str(Path(__file__).resolve().with_name('cli.mjs')), *args])

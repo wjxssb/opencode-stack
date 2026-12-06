@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "nullable": {"type": ["string", "null"]},
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_id", "kind", "class", "logical_name", "canonical_path", "state", "revision", "created_at", "updated_at", "content_hash", "observe_only", "required", "producer", "session_id", "task_id", "project_id", "work_package_id", "inputs", "supersedes", "superseded_by", "provenance", "details"],
+      "properties": {
+        "artifact_id": {"type": "string", "pattern": "^art_[a-f0-9]{32}$"},
+        "kind": {"type": "string", "minLength": 1, "maxLength": 80},
+        "class": {"enum": ["source", "artifact", "generated", "runtime", "scratch", "cache", "backup", "archive", "quarantine", "external"]},
+        "logical_name": {"type": "string", "minLength": 1, "maxLength": 256},
+        "canonical_path": {"type": "string", "minLength": 1},
+        "state": {"enum": ["managed", "archived", "quarantined", "tombstoned"]},
+        "revision": {"type": "integer", "minimum": 1},
+        "created_at": {"type": "string"}, "updated_at": {"type": "string"},
+        "content_hash": {"$ref": "#/$defs/nullable"},
+        "observe_only": {"type": "boolean"}, "required": {"type": "boolean"},
+        "producer": {"type": "string"}, "session_id": {"$ref": "#/$defs/nullable"},
+        "task_id": {"$ref": "#/$defs/nullable"}, "project_id": {"$ref": "#/$defs/nullable"},
+        "work_package_id": {"$ref": "#/$defs/nullable"},
+        "inputs": {"type": "array", "items": {"type": "string"}},
+        "supersedes": {"$ref": "#/$defs/nullable"}, "superseded_by": {"$ref": "#/$defs/nullable"},
+        "provenance": {"type": "object"}, "details": {"type": "object"}
+      }
+    },
+    "event": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "sequence", "event_id", "prev_event_id", "timestamp", "operation_id", "transaction_id", "phase", "action", "actor", "data", "checksum"],
+      "properties": {
+        "schema": {"const": "opencode.operation/v1"}, "sequence": {"type": "integer", "minimum": 1},
+        "event_id": {"type": "string"}, "prev_event_id": {"$ref": "#/$defs/nullable"},
+        "timestamp": {"type": "string"}, "operation_id": {"type": "string"},
+        "transaction_id": {"type": "string"},
+        "phase": {"enum": ["INIT", "PREPARE", "COMMIT", "ABORT", "REPAIR", "NOTE"]},
+        "action": {"type": "string"}, "actor": {"type": "object"},
+        "data": {"type": "object"}, "checksum": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "registry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "authority", "workspace", "source", "artifacts", "pending", "operations"],
+      "properties": {
+        "schema": {"const": "opencode.registry/v1"},
+        "authority": {"const": "derived-current-state; committed operation ledger owns workspace mutation facts"},
+        "workspace": {"type": "object"}, "source": {"type": "object"},
+        "artifacts": {"type": "object", "additionalProperties": {"$ref": "#/$defs/artifact"}},
+        "pending": {"type": "object"}, "operations": {"type": "object"}
+      }
+    }
+  }
+}

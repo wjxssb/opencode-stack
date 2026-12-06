@@ -1,0 +1,42 @@
+{
+ "listen": "127.0.0.1:18095",
+ "token_file": "~/.local/state/opencode-model-relay/token",
+ "credential_db": "~/.local/share/opencode/opencode.db",
+ "providers": {
+  "opencode": {
+   "hosts": [
+    "opencode.ai"
+   ],
+   "key": {
+    "credential": "opencode"
+   }
+  },
+  "zai-coding-plan": {
+   "hosts": [
+    "api.z.ai"
+   ],
+   "key": {
+    "credential": "zai-coding-plan"
+   }
+  },
+  "deepseek": {
+   "hosts": [
+    "api.deepseek.com"
+   ],
+   "key": {
+    "file": "~/.config/opencode/secrets/deepseek-api-key"
+   }
+  },
+  "local-qwen-auto": {
+   "hosts": [
+    "127.0.0.1:18080"
+   ]
+  },
+  "antigravity": {
+   "hosts": [
+    "127.0.0.1:18200"
+   ]
+  }
+ },
+ "not_offered": []
+}

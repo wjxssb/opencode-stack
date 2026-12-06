@@ -1,0 +1,354 @@
+{
+ "version": 1,
+ "public_provider": "local-qwen-auto",
+ "public_model": "qwen",
+ "public_name": "Qwen",
+ "legacy_disabled_models": [
+  "qwen-27b",
+  "27b-dense",
+  "flash-next",
+  "flash"
+ ],
+ "paths": {
+  "active_pointer": "/home/frank/local-inference-production/qwen-active.json",
+  "gateway_config": "/home/frank/local-inference-production/gateway/gateway/config.json",
+  "gateway_dropin_desc": "/home/frank/.config/systemd/user/local-model-switch.service.d/70-production.conf",
+  "opencode_config": "/home/frank/.config/opencode/opencode.jsonc",
+  "scene_loop_config": "/home/frank/.config/opencode/scene-loop.json",
+  "model_state": "/home/frank/.local/state/opencode/model.json",
+  "ssh_clients_dir": "/home/frank/.local/state/opencode/ssh-clients",
+  "memory_pin": "/home/frank/.config/opencode/memory/controls.json",
+  "memory_authority": "/home/frank/.config/opencode/memory/authority.json",
+  "memory_mirrors": [
+   "/home/frank/.local/share/engmem-local/engine/control/controls.json",
+   "/home/frank/.local/share/engmem-local/banks/frank/bank/config/controls.json"
+  ],
+  "engmem_gate_config": "/home/frank/.local/share/engmem-local/engine/gate-config.json",
+  "engmem_bank_config": "/home/frank/.local/share/engmem-local/banks/frank/bank/config/config.json"
+ },
+ "models": {
+  "qwen-flash": {
+   "description": "Swift 1.5 Qwen3.8 Flash-Next Abliterated IQ3_XXS (Strata, Vision, MTP, 512K, 2 parallel)",
+   "unit": "qwen-flash.service",
+   "units": [
+    "qwen-flash.service",
+    "qwen-flash-watchdog.service"
+   ],
+   "port": 18083,
+   "url": "http://127.0.0.1:18083",
+   "gateway_model": "qwen38-flash-next",
+   "backend_model": "qwen3.8-flash-next",
+   "engine": "llama.cpp",
+   "gpu_processes": [
+    "strata"
+   ],
+   "prepare_media": false,
+   "checkpoint": "SC117/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-abliterated-GGUF IQ3_XXS @2b89cf3f7f2d9cb84275439e2c0cda83db15d32f",
+   "dropin": "/home/frank/.config/systemd/user/qwen-flash.service.d/gpu-mode.conf",
+   "aliases": [
+    "qwen",
+    "flash",
+    "flash-next",
+    "qwen-27b",
+    "bonsai2-27b",
+    "27b-dense",
+    "qwen3.8-flash-next-iq3_xxs",
+    "swift-1.5-qwen3.8-flash-next-gsq-rco-abliterated-iq3_xxs"
+   ],
+   "selector_aliases": [
+    "flash",
+    "flash-next",
+    "125b",
+    "qwen3.8-flash"
+   ],
+   "engmem": {
+    "backend": "http://127.0.0.1:18083",
+    "gateway_model": "qwen38-flash-next",
+    "gateway_status": "http://127.0.0.1:18080/switch/status",
+    "model": "qwen3.8-flash-next",
+    "max_busy_lanes": 1,
+    "quiet_seconds": 0
+   },
+   "admission": {
+    "loadURL": false,
+    "activeSlots": 2,
+    "prefillSlots": 1,
+    "prefillThresholdTokens": 8192,
+    "kvBudgetTokens": 524288,
+    "stickyMs": 5000,
+    "agingMs": 120000
+   },
+   "opencode_model": {
+    "capabilities": {
+     "vision": {
+      "maxSide": 2048,
+      "maxPixels": 1048576,
+      "tokensPerMegapixel": 977
+     },
+     "tools": true,
+     "input": [
+      "text",
+      "image"
+     ],
+     "output": [
+      "text"
+     ]
+    },
+    "compatibility": {
+     "reasoningField": "reasoning_content"
+    },
+    "limit": {
+     "context": 524288,
+     "output": 24576
+    },
+    "variants": [
+     {
+      "id": "none",
+      "body": {
+       "chat_template_kwargs": {
+        "enable_thinking": false
+       }
+      }
+     },
+     {
+      "id": "low",
+      "body": {
+       "chat_template_kwargs": {
+        "enable_thinking": true,
+        "reasoning_effort": "low"
+       }
+      }
+     },
+     {
+      "id": "medium",
+      "body": {
+       "chat_template_kwargs": {
+        "enable_thinking": true,
+        "reasoning_effort": "medium"
+       }
+      }
+     },
+     {
+      "id": "high",
+      "body": {
+       "chat_template_kwargs": {
+        "enable_thinking": true,
+        "reasoning_effort": "xhigh"
+       }
+      }
+     },
+     {
+      "id": "xhigh",
+      "body": {
+       "chat_template_kwargs": {
+        "enable_thinking": true,
+        "reasoning_effort": "xhigh"
+       }
+      }
+     }
+    ]
+   },
+   "sealed": {
+    "at": "2026-12-03",
+    "note": "replaced by qwen4-strata; rollback: qwen-switch switch qwen-flash"
+   }
+  },
+  "bonsai": {
+   "description": "Ternary Bonsai 2.5 27B (llama.cpp, PTQ1_0 with MTP, vision, 262144 context per slot, 2 slots, q4_0 KV)",
+   "unit": "bonsai.service",
+   "units": [
+    "bonsai.service",
+    "bonsai-watchdog.service"
+   ],
+   "port": 18086,
+   "url": "http://127.0.0.1:18086",
+   "gateway_model": "bonsai2-27b",
+   "backend_model": "bonsai2-27b",
+   "engine": "llama.cpp",
+   "gpu_processes": [
+    "llama-server"
+   ],
+   "prepare_media": true,
+   "checkpoint": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf sha256 e0fc5f3d",
+   "dropin": "/home/frank/.config/systemd/user/bonsai.service.d/gpu-mode.conf",
+   "aliases": [
+    "qwen",
+    "flash",
+    "flash-next",
+    "qwen-27b",
+    "qwen38-flash-next",
+    "27b-dense"
+   ],
+   "selector_aliases": [
+    "27b",
+    "bonsai2-27b",
+    "qwen-27b"
+   ],
+   "engmem": {
+    "backend": "http://127.0.0.1:18086",
+    "gateway_model": "bonsai2-27b",
+    "gateway_status": "http://127.0.0.1:18080/switch/status",
+    "model": "bonsai2-27b",
+    "max_busy_lanes": 1,
+    "quiet_seconds": 0
+   },
+   "admission": {
+    "loadURL": false,
+    "activeSlots": 2,
+    "prefillSlots": 1,
+    "prefillThresholdTokens": 8192,
+    "kvBudgetTokens": 262144,
+    "stickyMs": 5000,
+    "agingMs": 120000
+   },
+   "opencode_model": {
+    "capabilities": {
+     "vision": {
+      "maxSide": 5120,
+      "maxPixels": 16000000,
+      "tokensPerMegapixel": 980,
+      "overviewSide": 2000
+     },
+     "tools": true,
+     "input": [
+      "text",
+      "image",
+      "video"
+     ],
+     "output": [
+      "text"
+     ]
+    },
+    "compatibility": {
+     "reasoningField": "reasoning_content"
+    },
+    "limit": {
+     "context": 262144,
+     "output": 24576,
+     "imagePixels": 33554432
+    },
+    "variants": [
+     {
+      "id": "low",
+      "body": {
+       "chat_template_kwargs": {
+        "enable_thinking": false
+       }
+      }
+     },
+     {
+      "id": "high",
+      "body": {
+       "thinking_budget": 16384
+      }
+     }
+    ]
+   }
+  },
+  "qwen4-strata": {
+   "description": "Qwen4-35B-A3B NVFP4 (RadixArk) on Strata q4_lite (Vision, MTP, 524288 context, 4 parallel)",
+   "unit": "qwen4-strata.service",
+   "units": [
+    "qwen4-strata.service",
+    "qwen4-strata-watchdog.service"
+   ],
+   "port": 8000,
+   "url": "http://127.0.0.1:8000",
+   "gateway_model": "qwen4-35b-a3b",
+   "backend_model": "qwen4-35b-a3b-nvfp4-strata",
+   "engine": "llama.cpp",
+   "gpu_processes": [
+    "strata"
+   ],
+   "prepare_media": false,
+   "checkpoint": "RadixArk/Qwen4-35B-A3B-NVFP4 @7d83fac3c8f038eebf69d6373e332853fb5001a7",
+   "dropin": "/home/frank/.config/systemd/user/qwen4-strata.service.d/gpu-mode.conf",
+   "aliases": [
+    "qwen",
+    "qwen4",
+    "qwen4-35b-a3b-nvfp4",
+    "flash",
+    "flash-next",
+    "qwen-27b",
+    "bonsai2-27b",
+    "27b-dense"
+   ],
+   "selector_aliases": [
+    "qwen4",
+    "qwen4-strata",
+    "35b",
+    "strata"
+   ],
+   "engmem": {
+    "backend": "http://127.0.0.1:8000",
+    "gateway_model": "qwen4-35b-a3b",
+    "gateway_status": "http://127.0.0.1:18080/switch/status",
+    "model": "qwen4-35b-a3b-nvfp4-strata",
+    "max_busy_lanes": 1,
+    "quiet_seconds": 0
+   },
+   "admission": {
+    "loadURL": false,
+    "activeSlots": 4,
+    "prefillSlots": 1,
+    "prefillThresholdTokens": 8192,
+    "kvBudgetTokens": 2097152,
+    "stickyMs": 5000,
+    "agingMs": 120000
+   },
+   "opencode_model": {
+    "capabilities": {
+     "vision": {
+      "maxSide": 2048,
+      "maxPixels": 1048576,
+      "tokensPerMegapixel": 977
+     },
+     "tools": true,
+     "input": [
+      "text",
+      "image"
+     ],
+     "output": [
+      "text"
+     ]
+    },
+    "compatibility": {
+     "reasoningField": "reasoning_content"
+    },
+    "limit": {
+     "context": 524288,
+     "output": 131072
+    },
+    "variants": [
+     {
+      "id": "low",
+      "body": {
+       "chat_template_kwargs": {
+        "enable_thinking": true,
+        "reasoning_effort": "low"
+       }
+      }
+     },
+     {
+      "id": "high",
+      "body": {
+       "chat_template_kwargs": {
+        "enable_thinking": true,
+        "reasoning_effort": "high"
+       }
+      }
+     },
+     {
+      "id": "xhigh",
+      "body": {
+       "chat_template_kwargs": {
+        "enable_thinking": true,
+        "reasoning_effort": "xhigh"
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

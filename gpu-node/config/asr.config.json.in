@@ -1,0 +1,47 @@
+{
+  "socket": "@RUNTIME_DIR@/opencode-asr/asr.sock",
+  "token_file": "@STATE_DIR@/opencode-asr/client.token",
+  "scheduler_token_file": "@STATE_DIR@/opencode-asr/scheduler.token",
+  "lock_file": "@PREFIX@/asr/release/current/requirements.lock",
+  "gpu_uuid": "@GPU_UUID@",
+  "guard": {
+    "limit_c": 86,
+    "resume_c": 80,
+    "memory_limit_c": 84,
+    "memory_resume_c": 78,
+    "interval_s": 10,
+    "fast_interval_s": 2,
+    "fast_above_c": 75
+  },
+  "vad": {
+    "model": "@PREFIX@/asr/models/silero-vad/silero_vad.onnx",
+    "pre_roll_ms": 400
+  },
+  "tiers": {
+    "gpu": {
+      "engine": "qwen3-asr",
+      "model_dir": "@PREFIX@/asr/models/qwen3-asr-1.7b",
+      "device": "cuda:0",
+      "dtype": "float16",
+      "memory_cap_mib": 5120,
+      "idle_unload_s": 0,
+      "options": {
+        "model_name": "Qwen3-ASR-1.7B"
+      },
+      "env": {
+        "CUDA_VISIBLE_DEVICES": "@GPU_UUID@",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "TOKENIZERS_PARALLELISM": "false"
+      }
+    }
+  },
+  "limits": {},
+  "fallback": false,
+  "gpu_wait_ms": 15000,
+  "partials": {
+    "source": "gpu",
+    "first_ms": 900,
+    "step_ms": 480
+  }
+}

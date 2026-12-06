@@ -1,0 +1,60 @@
+# Ubuntu 24.04 packages the stack calls at runtime (install.sh installs them with apt).
+# Found by scanning the installed trees for system-Python imports and executables, checked against this machine.
+# core tools
+git
+gh
+curl
+wget
+rsync
+zstd
+ripgrep
+jq
+unzip
+openssh-client
+bubblewrap
+apparmor
+# system Python modules used by the computer-use, visual sandbox and Tier 1 browser MCP servers
+python3
+python3-pil
+python3-xlib
+python3-gi
+python3-jsonschema
+python3-websockets
+python3-dbus
+gir1.2-gtk-3.0
+gir1.2-atspi-2.0
+at-spi2-core
+# desktop control, capture and media
+xdotool
+xclip
+x11-utils
+wmctrl
+xvfb
+imagemagick
+ffmpeg
+libnotify-bin
+pipewire
+# Tier 1 browser: the private no-hardware audio graph of its user units (pipewire-pulse, wireplumber) and
+# tools/pair-browser.py's Load unpacked step on a private display (openbox window manager, gdbus)
+pipewire-pulse
+wireplumber
+openbox
+libglib2.0-bin
+# documents
+poppler-utils
+tesseract-ocr
+libreoffice-core
+fonts-noto-cjk
+fonts-noto-color-emoji
+# Not in Ubuntu's archive, install from their vendors (install.sh checks and tells you):
+#   docker-ce (or Ubuntu's docker.io)  https://docs.docker.com/engine/install/ubuntu/
+#   google-chrome-stable               https://www.google.com/chrome/  (Tier 1 browser agent profile)
+# found by tools/gap_report.py (2026-11-10)
+libcap2-bin
+x11vnc
+x11-xserver-utils
+xserver-xephyr
+pipewire-bin
+# /bin/sh of ocsvc-beside.service (essential on Ubuntu; listed so the apt check knows it)
+dash
+python3-pip

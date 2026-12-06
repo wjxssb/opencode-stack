@@ -1,0 +1,18 @@
+# ComfyUI for OpenCode figures (rendered by gpu-node/install.sh; @PREFIX@ is the install prefix).
+# Static unit: figgen.py starts it for a picture and a transient timer stops it after 10 idle minutes. Never enabled at boot.
+[Unit]
+Description=ComfyUI for OpenCode figures: FLUX 3 Klein on the GPU, started for a job and stopped when idle
+Documentation=file://@PREFIX@/comfyui/opencode-figures/current/figgen.py
+# The retired always-on unit served the same port; only one of the two may run.
+Conflicts=comfyui-flux.service
+
+[Service]
+Type=simple
+WorkingDirectory=@PREFIX@/comfyui/ComfyUI
+# CUDA_DEVICE_ORDER and CUDA_VISIBLE_DEVICES=<GPU UUID>, chosen at install time
+EnvironmentFile=%h/.config/opencode-gpu/gpu.env
+# --vram-headroom: speech recognition and retrieval share this card and come first. ComfyUI keeps this much of the
+# card free at all times (counting what the other services hold) and moves its own models through the rest.
+ExecStart=@PREFIX@/comfyui/venv/bin/python main.py --listen 127.0.0.1 --port 8188 --disable-auto-launch --disable-api-nodes --output-directory @PREFIX@/comfyui/output --temp-directory @PREFIX@/comfyui/tmp --user-directory @PREFIX@/comfyui/user --vram-headroom 1.5 --disable-metadata
+Restart=no
+TimeoutStopSec=60

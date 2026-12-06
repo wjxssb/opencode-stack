@@ -1,0 +1,9 @@
+[Unit]
+Description=OpenCode stack self-recovery: start the stack's own user services that should be up and are not
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /home/frank/.local/share/opencode-stack-heal/0.3.0/stack_heal.py
+Nice=10
+MemoryMax=128M
+TimeoutStartSec=120

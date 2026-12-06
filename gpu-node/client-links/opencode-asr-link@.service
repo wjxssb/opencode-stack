@@ -1,0 +1,36 @@
+# OpenCode ASR link (workstation side). Instance = the ssh host alias of the GPU node, e.g. opencode-asr-link@gpu.service.
+# Forwards the node's ASR Unix socket to %t/opencode-asr/asr.sock here; no TCP port is opened on either host.
+# %h/.config/opencode-gpu-link/%i.env holds REMOTE_RUNTIME_DIR (the node user's /run/user/<uid>); pair-workstation.sh writes it.
+# Run one instance at a time: every instance binds the same local socket path.
+[Unit]
+Description=OpenCode ASR link (SSH forward of the ASR socket from %I)
+After=network-online.target
+Wants=network-online.target
+# the single-host unit of earlier installs binds the same socket
+Conflicts=opencode-asr-link.service
+# never give up: the link must come back after a node reboot or a network drop
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/opencode-gpu-link/%i.env
+# %t is /run/user/<uid>; the directory is created 0700 and removed when the unit stops
+RuntimeDirectory=opencode-asr
+RuntimeDirectoryMode=0700
+# a socket left behind by a killed ssh is removed before binding (and again by ssh itself)
+ExecStartPre=/usr/bin/rm -f %t/opencode-asr/asr.sock
+# The forward is opened per connection, so the link stays up while the daemon restarts.
+ExecStart=/usr/bin/ssh -N -T \
+    -o BatchMode=yes -o ExitOnForwardFailure=yes -o ConnectTimeout=10 \
+    -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+    -o StreamLocalBindUnlink=yes -o StreamLocalBindMask=0177 \
+    -o ForwardAgent=no -o ForwardX11=no \
+    -L %t/opencode-asr/asr.sock:${REMOTE_RUNTIME_DIR}/opencode-asr/asr.sock %I
+# reconnect with a growing delay: 2 s, doubling to at most 60 s
+Restart=always
+RestartSec=2
+RestartSteps=6
+RestartMaxDelaySec=60
+
+[Install]
+WantedBy=default.target

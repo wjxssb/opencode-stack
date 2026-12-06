@@ -1,0 +1,34 @@
+# OpenCode ASR link: user unit for the workstation user.
+# Forwards the daemon's Unix socket from Debian; no TCP port is opened on either host.
+#   install -D -m 0644 deploy/opencode-asr-link.service ~/.config/systemd/user/opencode-asr-link.service
+#   systemctl --user daemon-reload && systemctl --user enable --now opencode-asr-link.service
+# Rollback: systemctl --user disable --now opencode-asr-link.service; rm ~/.config/systemd/user/opencode-asr-link.service
+[Unit]
+Description=OpenCode ASR link (SSH forward of the ASR socket from deb)
+After=network-online.target
+Wants=network-online.target
+# never give up: the link must come back after a Debian reboot or a network drop
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+# %t is /run/user/<uid>; the directory is created 0700 and removed when the unit stops
+RuntimeDirectory=opencode-asr
+RuntimeDirectoryMode=0700
+# a socket left behind by a killed ssh is removed before binding (and again by ssh itself)
+ExecStartPre=/usr/bin/rm -f %t/opencode-asr/asr.sock
+# the remote path is the daemon's socket (user debian, uid 1000). The forward is opened
+# per connection, so the link stays up while the daemon restarts.
+ExecStart=/usr/bin/ssh -N -T \
+    -o BatchMode=yes -o ExitOnForwardFailure=yes -o ConnectTimeout=10 \
+    -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+    -o StreamLocalBindUnlink=yes -o StreamLocalBindMask=0177 \
+    -L %t/opencode-asr/asr.sock:/run/user/1000/opencode-asr/asr.sock deb
+# reconnect with a growing delay: 2 s, doubling to at most 60 s
+Restart=always
+RestartSec=2
+RestartSteps=6
+RestartMaxDelaySec=60
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,1077 @@
+#!/usr/bin/env python3
+"""A program the user already has open on their desktop, shown in OpenCode's side panel as it is (2026-11-28, the user:
+「如果只能开一个…就只开一个，就直接把已经打开的…在 OpenCode 侧栏操作，就相当于直接在已经打开的上面操作，而不是再单开一个」).
+
+A program that keeps one copy (WeChat, Claude, an Electron app, LibreOffice) cannot be opened a second time on a screen of
+its own: it would hand its window to the copy that runs, or start blank with a profile nobody signed in to. Its one window
+stays where it is. This host is a window of the agent screen, as a card's screen is, that shows that window's own pixels
+(whole also while something covers it: the desktop's compositor keeps them) and passes what reaches it on: a click or a
+scroll becomes the same on the desktop window, keys are typed into it. While that happens the window is brought to the front
+on the desktop and the pointer moves there; a moment after the last of it, the window that was in front before and the
+pointer are put back. Pointer movement alone is not passed on: it would pull the user's pointer away from where they are.
+
+Closing the card ends only this host: the program stays open on the desktop. The host ends when its window goes.
+
+  mirror_host.py --dir DIR --title T --host-display :418 --host-xauthority FILE --source-display :1
+                 [--source-xauthority FILE] --window WID --width W --height H
+
+DIR/host.json {"pid", "start", "windows", "mirror": {"display", "window"}} is written for card_open.py; DIR/app-exit.json
+when it ended.
+"""
+import argparse
+import fcntl
+import json
+import os
+import re
+import select
+import signal
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+
+FRAME = 1 / 15                  # pictures a second at most
+LOOK = 1.0                      # looked at this often also when the desktop says nothing changed
+LOOK_OPEN = 0.25                # ...and this often while a dialog or menu of the program is open (it is read, not watched)
+SETTLE = 0.9                    # after the last input this long, what was in front before is put back
+ACTIVATE_WAIT = 0.35            # how long the window may take to come to the front
+LEND_MOST = int(os.environ.get("OPENCODE_MIRROR_LEND_MOST") or 0) or None   # keys lent at once at most (tests make it small)
+HELD_MOST = 30.0                # a key or button held this long with no input at all is let go of (audit)
+NO_KEY_WAIT = 0.25              # no key free to lend: looked at again this much later, not at once (audit)
+# Keys that reach the desktop itself, not the program: never passed on (audit: Super opens the activities, Alt+F2 a
+# command line, Alt+Tab another window, Ctrl+Alt+... the system).
+DESKTOP_KEYS = {"Super_L", "Super_R", "Hyper_L", "Hyper_R", "Meta_L", "Meta_R", "Print", "Sys_Req", "Multi_key"}
+LEND_HOLD = 1.5                 # a key lent for a character keeps it this long after it is let go of: a slow program reads the
+                                # map when it handles the key, not when it was sent (card_input.Hands does the same)
+BACKDROP = 0x141821             # beside a picture that does not fill the card (agent_screens.BACKDROP)
+PUT_BYTES = 192 << 10           # bytes of one put_image request
+MODIFIERS = {"Shift_L", "Shift_R", "Control_L", "Control_R", "Alt_L", "Alt_R", "Super_L", "Super_R", "Meta_L", "Meta_R",
+             "ISO_Level3_Shift", "Mode_switch", "Hyper_L", "Hyper_R"}
+
+
+def write_json(path, record):
+    tmp = Path(path).with_name(f"{Path(path).name}.{os.getpid()}.tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(json.dumps(record, ensure_ascii=False))
+    os.replace(tmp, path)
+
+
+def connect(name, auth):
+    from Xlib import display
+    if auth:
+        os.environ["XAUTHORITY"] = auth
+    else:
+        os.environ.pop("XAUTHORITY", None)
+    return display.Display(name)
+
+
+_NAMES = {}
+
+
+def keysym_name(symbol):
+    """A keysym's name ("Shift_L", "Super_L", "a"): XK.keysym_to_string gives the character a key types, None for
+    the keys that type none, so a check by name never matched them (found in the audit)."""
+    if not _NAMES:
+        from Xlib import XK
+        for attr in dir(XK):
+            if attr.startswith("XK_"):
+                _NAMES.setdefault(getattr(XK, attr), attr[3:])
+    return _NAMES.get(symbol)
+
+
+class Book:
+    """Which spare keys of a desktop's keyboard are lent, and by whom: one book for every mirror on that desktop, read and
+    changed under a lock (two cards typing at once never take the same key, nor give back each other's; Codex on PR 58)."""
+
+    def __init__(self, display_name):
+        base = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}") / "opencode-agent-screens"
+        base.mkdir(parents=True, exist_ok=True, mode=0o700)
+        name = re.sub(r"[^A-Za-z0-9_.-]", "_", display_name)
+        self.lock, self.path = base / f"lent-{name}.lock", base / f"lent-{name}.json"
+        self.depth = 0
+
+    # Taken again inside itself (flush holds it around the whole of its input, lend and forget take it too): one lock,
+    # one order. The book is always taken before the desktop's X server is grabbed, never while it is grabbed; a host
+    # that grabbed the server and then waited for the book deadlocked with one that held the book and waited on the
+    # server (Codex on pull request 58).
+    def __enter__(self):
+        self.depth += 1
+        if self.depth > 1:
+            return self
+        self.fd = os.open(self.lock, os.O_RDWR | os.O_CREAT, 0o600)
+        fcntl.flock(self.fd, fcntl.LOCK_EX)
+        try:
+            self.rows = json.loads(self.path.read_text())
+        except (OSError, ValueError):
+            self.rows = {}
+        return self
+
+    def __exit__(self, *_):
+        self.depth -= 1
+        if self.depth:
+            return
+        try:
+            write_json(self.path, self.rows)
+        finally:
+            fcntl.flock(self.fd, fcntl.LOCK_UN)
+            os.close(self.fd)
+
+    def mine(self, code):
+        return self.rows.get(str(code), {}).get("pid") == os.getpid()
+
+    def strays(self):
+        """Keys lent by a mirror that has ended without giving them back: (code, symbol)."""
+        gone = []
+        for code, row in list(self.rows.items()):
+            pid = row.get("pid")
+            if pid == os.getpid():
+                continue
+            try:
+                os.kill(pid, 0)
+            except (OSError, TypeError):
+                gone.append((int(code), row.get("symbol")))
+                del self.rows[code]
+        return gone
+
+
+def fit(source, room):
+    """Where the source's picture goes in the card: (scale, x, y, width, height). Smaller when it does not fit, never larger
+    (a larger copy is a blurred one)."""
+    scale = min(1.0, room[0] / max(1, source[0]), room[1] / max(1, source[1]))
+    w, h = max(1, round(source[0] * scale)), max(1, round(source[1] * scale))
+    return scale, (room[0] - w) // 2, (room[1] - h) // 2, w, h
+
+
+def place(size, box, room):
+    """Where the canvas goes in the card: (scale, x, y, width, height). The canvas is BOX (x, y, width, height in the
+    window's own coordinates): the window and the program's dialogs and menus that reach beyond it (Codex on pull request
+    59: they were cut off at the window's edges). The window keeps the place it has alone while the card has room for the
+    rest beside it, and moves only as far as it must; what does not fit at all is made smaller as a whole."""
+    scale, ox, oy, _, _ = fit(size, room)
+    bx, by, bw, bh = box
+    if scale == 1.0 and bw <= room[0] and bh <= room[1]:
+        x = min(max(ox, -bx), room[0] - (bx + bw)) + bx
+        y = min(max(oy, -by), room[1] - (by + bh)) + by
+        return 1.0, x, y, bw, bh
+    return fit((bw, bh), room)
+
+
+def canvas_point(view, box, x, y):
+    """A place in the card as a place in the window's coordinates (kept on the canvas)."""
+    scale, ox, oy, _, _ = view
+    bx, by, bw, bh = box
+    return (min(bx + bw - 1, max(bx, bx + round((x - ox) / scale))),
+            min(by + bh - 1, max(by, by + round((y - oy) / scale))))
+
+
+def case_of(symbol):
+    """A keysym's small and capital letter (libX11's XConvertCase; the same symbol twice for what is no letter)."""
+    global _CONVERT
+    if _CONVERT is None:
+        try:
+            import ctypes
+            x11 = ctypes.CDLL("libX11.so.6")
+            x11.XConvertCase.argtypes = [ctypes.c_ulong, ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_ulong)]
+            x11.XConvertCase.restype = None
+
+            def convert(sym):
+                lower, upper = ctypes.c_ulong(), ctypes.c_ulong()
+                x11.XConvertCase(sym, ctypes.byref(lower), ctypes.byref(upper))
+                return lower.value, upper.value
+            _CONVERT = convert
+        except (OSError, AttributeError):
+            def convert(sym):                       # Latin-1 and Unicode keysyms only
+                if sym < 0x100 or sym & 0xFF000000 == 0x01000000:
+                    char, unicode = chr(sym & 0xFFFFFF), sym >= 0x100
+                    lo, up = char.lower(), char.upper()
+                    if len(lo) == 1 and len(up) == 1 and (unicode or (ord(lo) < 0x100 and ord(up) < 0x100)):
+                        wrap = (lambda c: ord(c) | 0x01000000) if unicode else ord
+                        return wrap(lo), wrap(up)
+                return sym, sym
+            _CONVERT = convert
+    return _CONVERT(symbol)
+
+
+_CONVERT = None
+
+
+def chosen(plain, shifted, state):
+    """The keysym a key of the agent screen types with STATE: Shift picks its second level, and Caps Lock turns a letter's
+    case as Shift does (with both, a small letter: XKB's ALPHABETIC). Caps Lock of the agent screen was not read (Codex on
+    pull request 59), while caps_off() turns the desktop's off for typing: letters came out in the wrong case."""
+    from Xlib import X
+    lower, upper = case_of(plain)
+    if not shifted:
+        shifted = upper if upper != lower else plain        # a key with one level: its capital (the core protocol's rule)
+    letter = lower != upper and plain == lower and shifted == upper
+    shift = bool(state & X.ShiftMask)
+    if letter and state & X.LockMask:
+        shift = not shift
+    return (shifted if shift else plain) or plain
+
+
+class Mirror:
+    def __init__(self, a):
+        from Xlib import X, Xatom
+        from Xlib.ext import damage
+        self.a, self.dir = a, Path(a.dir)
+        self.src = connect(a.source_display, a.source_xauthority)
+        self.dst = connect(a.host_display, a.host_xauthority)
+        self.atom = lambda d, name: d.intern_atom(name)
+        self.root = self.src.screen().root
+        self.target = self.src.create_resource_object("window", a.window)
+        # (FocusChange: a focus event in normal mode on it says no grab stands; read_desktop)
+        self.target.change_attributes(event_mask=X.StructureNotifyMask | X.PropertyChangeMask | X.FocusChangeMask)
+        # Its pixels kept whole while other windows cover it: a compositing desktop keeps them for its frame already, and
+        # a window of its own is asked for this one window only (automatic: nothing about how it is shown changes).
+        self.redirected = False
+        if self.src.has_extension("Composite"):
+            from Xlib.ext import composite
+            try:
+                self.target.composite_redirect_window(composite.RedirectAutomatic)
+                self.src.sync()
+                self.redirected = True
+            except Exception:  # noqa: BLE001 - asked already by someone: it is kept anyway
+                pass
+        self.damage = self.target.damage_create(damage.DamageReportNonEmpty) if self.src.has_extension("DAMAGE") else None
+        g = self.target.get_geometry()
+        self.size = (g.width, g.height)
+        self.box, self.rects = (0, 0, g.width, g.height), [(0, 0, g.width, g.height)]   # the canvas: capture() keeps them
+        screen = self.dst.screen()
+        width, height = a.width or g.width, a.height or g.height
+        self.host = screen.root.create_window(
+            0, 0, width, height, 0, screen.root_depth, X.InputOutput, X.CopyFromParent, background_pixel=BACKDROP,
+            event_mask=(X.ButtonPressMask | X.ButtonReleaseMask | X.PointerMotionMask | X.KeyPressMask | X.KeyReleaseMask |
+                        X.StructureNotifyMask | X.ExposureMask | X.FocusChangeMask))
+        title = a.title.encode()
+        self.host.change_property(self.atom(self.dst, "_NET_WM_NAME"), self.atom(self.dst, "UTF8_STRING"), 8, title)
+        self.host.change_property(Xatom.WM_NAME, Xatom.STRING, 8, title)       # read as UTF-8 as Xephyr's is
+        self.host.set_wm_class("opencode-mirror", "OpenCode-Mirror")
+        self.host.change_property(self.atom(self.dst, "_NET_WM_PID"), Xatom.CARDINAL, 32, [os.getpid()])
+        self.delete = self.atom(self.dst, "WM_DELETE_WINDOW")
+        self.host.set_wm_protocols([self.delete])
+        # The card's tags before it is shown: the tiler never takes it for an agent's window of its own (audit).
+        utf8 = self.atom(self.dst, "UTF8_STRING")
+        self.host.change_property(self.atom(self.dst, "_OPENCODE_CONTROL_DIR"), utf8, 8, str(self.dir).encode())
+        self.host.change_property(self.atom(self.dst, "_OPENCODE_CARD"), utf8, 8, self.dir.name.encode())
+        self.host.map()
+        self.gc = self.host.create_gc(foreground=BACKDROP)
+        self.room, self.picture, self.dirty, self.painted = (width, height), None, True, 0.0
+        self.buttons, self.keys, self.lent = set(), {}, {}
+        self.before, self.last_input, self.shift, self.injected, self.extras = None, 0.0, False, None, 0
+        self.released, self.caps = {}, False       # lent keys let go of (code -> when); Caps Lock turned off for typing
+        self.book = Book(a.source_display)
+        # Input read off the card, in order, each key already read as its character: it waits here while the window is
+        # brought to the front, and the card is read on meanwhile (a character typed by lending a key for a moment is read
+        # while the key still holds it).
+        self.queue, self.activating, self.pressed = [], None, set()
+        self.taken = None                           # another client's keyboard grab, as seen once per pass of input
+        self.owner = self.pid_of(a.window)          # the program's process: its dialogs and menus are its own windows
+        # Which of the program's popups holds the keyboard now, as the desktop's X server says it: a keyboard grab sends a
+        # FocusIn in grab mode to its window, and its end a FocusOut. Its popups (override-redirect windows of its process:
+        # menus, drop-downs) are watched from their creation, so it is known whose grab a failed probe met (Codex on pull
+        # request 60: a popup that is merely shown says nothing about who holds the grab).
+        self.watched, self.grabbing, self.ended = set(), set(), None
+        self.root.change_attributes(event_mask=X.SubstructureNotifyMask)
+        for child in self.root.query_tree().children:
+            try:
+                if child.get_attributes().override_redirect and self.owned(child.id):
+                    self.watch(child.id)
+            except Exception:  # noqa: BLE001 - gone
+                continue
+        self.dst.flush()
+        self.src.flush()
+
+    # ---- the desktop window ----------------------------------------------------------------------------------------
+    def active(self):
+        from Xlib import X
+        value = self.root.get_full_property(self.atom(self.src, "_NET_ACTIVE_WINDOW"), X.AnyPropertyType)
+        return int(value.value[0]) if value and len(value.value) else 0
+
+    def activate(self, wid):
+        from Xlib import X, protocol
+        message = protocol.event.ClientMessage(window=self.src.create_resource_object("window", wid),
+                                               client_type=self.atom(self.src, "_NET_ACTIVE_WINDOW"),
+                                               data=(32, [2, X.CurrentTime, 0, 0, 0]))
+        self.root.send_event(message, event_mask=X.SubstructureRedirectMask | X.SubstructureNotifyMask)
+        self.src.sync()
+
+    def pid_of(self, wid):
+        """The process that made a window, as the X server knows its client (XRes); else what the window says."""
+        from Xlib import X
+        try:
+            from Xlib.ext import res
+            ids = self.src.res_query_client_ids([{"client": wid, "mask": res.LocalClientPIDMask}]).ids
+            if ids and ids[0].value:
+                return int(ids[0].value[0])
+        except Exception:  # noqa: BLE001 - no XRes on this server, or the window is gone
+            pass
+        try:
+            value = self.src.create_resource_object("window", wid).get_full_property(self.atom(self.src, "_NET_WM_PID"), X.AnyPropertyType)
+            return int(value.value[0]) if value and len(value.value) else None
+        except Exception:  # noqa: BLE001
+            return None
+
+    def belongs(self, wid):
+        """The mirrored window, or a dialog of it (transient for it, directly or through another dialog). Another window of
+        the same program (a second document) is not (Codex on pull request 58)."""
+        for _ in range(5):
+            if not wid:
+                return False
+            if wid == self.a.window:
+                return True
+            try:
+                leader = self.src.create_resource_object("window", wid).get_wm_transient_for()
+            except Exception:  # noqa: BLE001 - gone
+                return False
+            wid = leader.id if leader else 0
+        return False
+
+    def program_has_front(self):
+        """Whether the window in front on the desktop is the mirrored one or a dialog of it (a modal one takes the focus)."""
+        return self.belongs(self.active())
+
+    def take(self, e):
+        """One input read off the card, queued as what it means: a key as its character, read now."""
+        from Xlib import X
+        stamp = self.control_stamp()
+        if e.type in (X.ButtonPress, X.ButtonRelease, X.MotionNotify):
+            if e.type == X.ButtonPress:
+                if not self.on_picture(e.event_x, e.event_y):
+                    return                  # the backdrop beside the picture: nothing of the program is there (Codex on PR 58)
+                self.pressed.add(e.detail)
+            elif e.type == X.ButtonRelease:
+                self.pressed.discard(e.detail)
+            elif not self.pressed:
+                return                      # a pointer passing over the card does not pull the user's pointer away
+            self.queue.append({"kind": "pointer", "type": e.type, "detail": getattr(e, "detail", 0), "x": e.event_x, "y": e.event_y,
+                               "stamp": stamp})
+        else:
+            plain = self.dst.keycode_to_keysym(e.detail, 0)
+            symbol = chosen(plain, self.dst.keycode_to_keysym(e.detail, 1), e.state)
+            self.queue.append({"kind": "key", "type": e.type, "detail": e.detail, "symbol": symbol, "base": plain, "stamp": stamp})
+        self.last_input = time.monotonic()
+
+    def let_go_of_all(self, why):
+        """Every key and button passed on and still down on the desktop, let go of: the card lost the keyboard (its
+        release goes elsewhere on the agent screen), or the input was dropped (audit: a held Ctrl on the desktop changes
+        every key the user types there)."""
+        from Xlib import X
+        from Xlib.ext import xtest
+        if not self.keys and not self.buttons:
+            return
+        for code in list(self.keys.values()):
+            xtest.fake_input(self.src, X.KeyRelease, code)
+            self.give_back(code)
+        for button in list(self.buttons):
+            xtest.fake_input(self.src, X.ButtonRelease, button)
+        print(json.dumps({"event": "let_go", "why": why, "keys": len(self.keys), "buttons": len(self.buttons)}), flush=True)
+        self.keys.clear()
+        self.buttons.clear()
+        self.pressed.clear()
+        self.shift = False
+        self.queue = [item for item in self.queue if item["type"] not in (3, 5)]
+        self.src.sync()
+
+    def control_stamp(self):
+        """Who holds the card now, as its control record says (card_open.write_control): input read under one holder is
+        not passed on under another (Codex on pull request 58)."""
+        try:
+            return (self.dir / "control.json").stat().st_mtime_ns
+        except OSError:
+            return None
+
+    def on_picture(self, x, y):
+        """Whether a place in the card shows the window or one of the program's dialogs or menus (not the backdrop beside
+        them, nor a corner of the canvas between them)."""
+        view = self.view()
+        scale, ox, oy, w, h = view
+        if not (ox <= x < ox + w and oy <= y < oy + h):
+            return False
+        px, py = canvas_point(view, self.box, x, y)
+        return any(rx <= px < rx + rw and ry <= py < ry + rh for rx, ry, rw, rh in self.rects)
+
+    def flush(self):
+        """What waits is passed on once the program's window (or its dialog) is in front on the desktop. When the desktop
+        does not bring it there in time, it is dropped (only the letting go of what was passed on still goes): it would
+        reach whatever program is in front instead (Codex on pull request 58)."""
+        if not self.queue:
+            return
+        # What waits goes in the order it was read. Only a release of what was passed on that is first in the queue goes
+        # at once, whoever is in front: nothing read after it is passed over, and a key is not left held down meanwhile
+        # (audit). A release behind a press waits its turn: letting go of every passed-on key first made a held Ctrl
+        # with "c down, c up, Ctrl up" a plain c, and a drag ended before its moves (Codex on pull request 59). When
+        # the input is dropped, let_go_of_all lets go of everything at once.
+        while self.queue and self.passed_release(self.queue[0]):
+            self.pass_on(self.queue.pop(0), release_only=True)
+        if not self.queue or time.monotonic() < getattr(self, "no_key_until", 0.0):
+            return
+        # Control changed hands since this input was read: presses of the old holder go, the letting go of what was
+        # already passed on still goes (a key or button is never left held down).
+        stamp = self.control_stamp()
+        stale = [item for item in self.queue if item.get("stamp") != stamp]
+        if stale:
+            print(json.dumps({"event": "control_changed", "dropped": len(stale)}), flush=True)
+            for item in stale:
+                if self.passed_release(item):
+                    self.pass_on(item, release_only=True)
+            self.queue = [item for item in self.queue if item.get("stamp") == stamp]
+            if not self.queue:
+                return
+        if self.before is None:
+            pointer = self.root.query_pointer()
+            self.before = {"active": self.active(), "pointer": (pointer.root_x, pointer.root_y)}
+        if not self.program_has_front():
+            now = time.monotonic()
+            if self.activating is None:
+                self.activate(self.a.window)
+                self.activating = now + ACTIVATE_WAIT
+                return
+            if now < self.activating:
+                return
+            print(json.dumps({"event": "not_in_front", "active": self.active(), "dropped": len(self.queue)}), flush=True)
+            self.queue, self.activating = [], None
+            self.let_go_of_all("not in front")
+            return
+        if self.activating is not None:
+            self.activating = None
+            time.sleep(0.04)                # raised: let it be drawn on top before the pointer lands
+        # Checked again and passed on with the desktop's X server held: nobody (the user, another mirror) can bring
+        # another window to the front between the check and the input (Codex on pull request 58; card_input.keys_to
+        # holds the agent screen the same way).
+        with self.book:                     # the book first, then the server (Book: one order)
+            self.inject()
+
+    def inject(self):
+        self.taken = None
+        self.src.grab_server()
+        try:
+            if not self.program_has_front():
+                self.tries = getattr(self, "tries", 0) + 1
+                if self.tries > 3:
+                    print(json.dumps({"event": "front_lost", "dropped": len(self.queue)}), flush=True)
+                    self.queue, self.tries = [], 0
+                    self.let_go_of_all("front lost")
+                return                      # brought forward again on the next pass
+            self.tries = 0
+            items, self.queue = self.queue, []
+            for at, item in enumerate(items):
+                if item["type"] == 4 and not self.buttons and self.root.query_pointer().mask & 0x1F00:
+                    # The user's own button is down on the desktop (their press in the panel, still held): the press
+                    # waits for it to come up, or it would be lost (audit); at most a few seconds.
+                    since = getattr(self, "button_wait", None) or time.monotonic()
+                    if time.monotonic() - since < 5.0:
+                        self.button_wait = since
+                        self.queue = items[at:] + self.queue
+                        return
+                self.button_wait = None
+                done = self.pass_on(item)
+                if done is False:
+                    # No key free to lend for a character: it and what comes after wait until a lent key is given back
+                    # (forget()), instead of being lost (Codex on pull request 58); looked at again a moment later.
+                    # A key lent for a character and held is let go of now when its release waits behind: that release
+                    # is what gives a key back, so waiting for it in order would wait for ever (Codex on pull request
+                    # 60). Only such keys: they type characters, so the order of their letting go changes nothing,
+                    # while a modifier's release keeps its place (pull request 59).
+                    # Read in order: a key pressed again behind keeps the release after that press (Codex on pull
+                    # request 60, second review: "q up, q down, q up" lost its second release).
+                    rest = items[at:] + self.queue
+                    held, freeing = {d for d, c in self.keys.items() if c in self.lent.values()}, []
+                    for later in rest[1:]:
+                        if later["kind"] != "key":
+                            continue
+                        if later["type"] == 3 and later["detail"] in held:
+                            freeing.append(later)
+                            held.discard(later["detail"])
+                        elif later["type"] == 2:
+                            held.discard(later["detail"])
+                    for later in freeing:
+                        self.pass_on(later, release_only=True)
+                    self.queue = [later for later in rest if all(later is not f for f in freeing)]
+                    self.no_key_until = time.monotonic() + NO_KEY_WAIT
+                    return
+                if done == "covered":
+                    # Something else lies over the program at that place (a notification, the dock): nothing more of
+                    # this run of input goes (audit).
+                    self.queue = []
+                    self.let_go_of_all("covered")
+                    return
+        finally:
+            self.src.ungrab_server()
+            self.src.sync()
+
+    def passed_release(self, item):
+        """Whether ITEM lets go of a key or button that was passed on (and so is down on the desktop now)."""
+        return item["kind"] == "key" and item["type"] == 3 and item["detail"] in self.keys or \
+            item["kind"] == "pointer" and item["type"] == 5 and item["detail"] in self.buttons
+
+    def pass_on(self, item, release_only=False):
+        """Passes one input on; False when it has to wait (a character for which no key is free to lend)."""
+        if item["kind"] == "pointer":
+            return self.pointer(item, release_only)
+        return self.key(item, release_only)
+
+    def put_back(self):
+        """What was in front before and where the pointer was, put back: only what the mirror still holds. A window the
+        user went to meanwhile, or a pointer they moved, stays as they left it (Codex on pull request 58)."""
+        from Xlib import X
+        from Xlib.ext import xtest
+        if self.before is None or self.buttons or self.keys:
+            return
+        pointer = self.root.query_pointer()
+        if self.injected is not None and (pointer.root_x, pointer.root_y) == self.injected:
+            x, y = self.before["pointer"]
+            xtest.fake_input(self.src, X.MotionNotify, x=x, y=y)
+        if self.before["active"] and self.before["active"] != self.a.window and self.program_has_front():
+            try:
+                self.activate(self.before["active"])
+            except Exception:  # noqa: BLE001 - that window has closed since
+                pass
+        self.caps_back()
+        self.src.sync()
+        self.before, self.injected = None, None
+
+    def ours_at(self):
+        """Whether what lies under the pointer on the desktop is the program's: its window's frame, a dialog of it, or
+        a menu of its process (audit: a notification or the dock over it took the click)."""
+        child = self.root.query_pointer().child
+        if not child:
+            return False
+        wid = child.id
+        if wid == self.top_level():
+            return True
+        for window, _ in self.programs_others():
+            top = window.id
+            try:
+                while True:
+                    parent = self.src.create_resource_object("window", top).query_tree().parent
+                    if not parent or parent.id == self.root.id:
+                        break
+                    top = parent.id
+            except Exception:  # noqa: BLE001
+                continue
+            if top == wid:
+                return True
+        return False
+
+    def at(self, x, y):
+        """A place in the card as a place on the desktop (on the window, or on a dialog or menu of the program beyond it)."""
+        sx, sy = canvas_point(self.view(), self.box, x, y)
+        origin = self.target.translate_coords(self.root, 0, 0)
+        return sx - origin.x, sy - origin.y
+
+    # ---- input -----------------------------------------------------------------------------------------------------
+    def pointer(self, item, release_only=False):
+        from Xlib import X
+        from Xlib.ext import xtest
+        kind, detail = item["type"], item["detail"]
+        if kind == X.MotionNotify and not self.buttons:
+            return
+        if kind == X.ButtonRelease and detail not in self.buttons:
+            return                          # its press was not passed on
+        if release_only and kind != X.ButtonRelease:
+            return
+        x, y = self.at(item["x"], item["y"])
+        xtest.fake_input(self.src, X.MotionNotify, x=x, y=y)
+        self.injected = (x, y)
+        if kind == X.ButtonPress and not self.ours_at():
+            return "covered"
+        if kind == X.ButtonPress:
+            self.buttons.add(detail)
+            xtest.fake_input(self.src, X.ButtonPress, detail)
+        elif kind == X.ButtonRelease:
+            self.buttons.discard(detail)
+            xtest.fake_input(self.src, X.ButtonRelease, detail)
+        self.src.sync()
+
+    def key(self, item, release_only=False):
+        from Xlib import X, XK
+        from Xlib.ext import xtest
+        if item["base"] in (XK.XK_Shift_L, XK.XK_Shift_R):
+            self.shift = item["type"] == X.KeyPress
+        if item["type"] == X.KeyRelease:
+            code = self.keys.pop(item["detail"], None)
+            if code is not None:
+                xtest.fake_input(self.src, X.KeyRelease, code)
+                self.src.sync()
+                self.give_back(code)
+            return
+        symbol = item["symbol"]
+        if not symbol or release_only:
+            return
+        name = keysym_name(symbol)
+        if name in ("Caps_Lock", "Shift_Lock"):
+            # The agent screen's Caps Lock is its own: what it does to letters is read off the card (chosen()), and the
+            # desktop's is turned off while typing (caps_off). Passed on, it would turn the desktop's on or off for good
+            # and the next letter would come out in the other case (Codex on pull request 59, the same finding).
+            print(json.dumps({"event": "caps_lock_kept"}), flush=True)
+            return
+        held = {self.src.keycode_to_keysym(c, 0) for c in self.keys.values()}
+        alt = held & {XK.XK_Alt_L, XK.XK_Alt_R, XK.XK_Meta_L, XK.XK_Meta_R}
+        ctrl = held & {XK.XK_Control_L, XK.XK_Control_R}
+        if name in DESKTOP_KEYS or 0x1008FF00 <= symbol <= 0x1008FFFF or \
+                alt and (XK.XK_F1 <= symbol <= XK.XK_F35 or symbol in (XK.XK_Tab, XK.XK_ISO_Left_Tab, XK.XK_Escape, XK.XK_space)) or \
+                alt and ctrl and name not in MODIFIERS:
+            print(json.dumps({"event": "desktop_key_kept", "keysym": symbol}), flush=True)
+            return
+        if name not in MODIFIERS and self.taken is None:
+            self.taken = self.keyboard_taken()      # once per pass of input: a grab tells the program's window of it
+        if name not in MODIFIERS and self.taken:
+            print(json.dumps({"event": "keyboard_grabbed_elsewhere"}), flush=True)
+            return
+        name = keysym_name(symbol)
+        code = self.src.keysym_to_keycode(symbol)
+        levels = (self.src.keycode_to_keysym(code, 0), self.src.keycode_to_keysym(code, 1)) if code else ()
+        shifted = bool(code) and levels[0] != symbol and levels[1] == symbol
+        if name not in MODIFIERS:
+            self.caps_off()
+        if code and code not in self.lent.values() and self.lent_by_another(code):
+            code = 0                        # another mirror's lent key: it may give it back while this one holds it (PR 58)
+        if code:
+            # A key lent for this character before, pressed again before it was to be given back: it stays lent while it
+            # is held (Codex on pull request 58).
+            self.released.pop(code, None)
+        if not code or symbol not in levels:
+            # Not on a key at all, or only at a level this does not press (AltGr, another group): a key is lent for it.
+            code = self.lend(symbol)
+            if not code and self.lent:
+                return False                # every free key holds a character now: this one waits for one given back
+        if not code:
+            print(json.dumps({"event": "no_key_for", "keysym": symbol}), flush=True)
+            return
+        # Shift as the desktop's keyboard needs it for this character, whatever the agent screen's needed (Codex on PR 58):
+        # added when the character is on its shifted level, let go of for a moment when it is on its plain one.
+        lent = code in self.lent.values()
+        wrap = shifted and not self.shift and name not in MODIFIERS
+        held = [c for c in self.keys.values() if self.src.keycode_to_keysym(c, 0) in (XK.XK_Shift_L, XK.XK_Shift_R)]
+        # Only a character's Shift is the keyboard's business: Shift with a key that types nothing (Shift+Left selects,
+        # Ctrl+Shift+Home) is the user's and stays held (Codex on pull request 58).
+        printable = 0x20 <= symbol <= 0x7E or 0xA0 <= symbol <= 0xFF or symbol & 0xFF000000 == 0x01000000
+        unwrap = held and printable and not shifted and not lent and name not in MODIFIERS
+        shift = self.src.keysym_to_keycode(XK.string_to_keysym("Shift_L"))
+        if wrap:
+            xtest.fake_input(self.src, X.KeyPress, shift)
+        for c in held if unwrap else ():
+            xtest.fake_input(self.src, X.KeyRelease, c)
+        xtest.fake_input(self.src, X.KeyPress, code)
+        if wrap or unwrap:
+            # Let go of at once, and Shift put back as it was.
+            xtest.fake_input(self.src, X.KeyRelease, code)
+            if wrap:
+                xtest.fake_input(self.src, X.KeyRelease, shift)
+            for c in held if unwrap else ():
+                xtest.fake_input(self.src, X.KeyPress, c)
+            self.give_back(code)
+        else:
+            self.keys[item["detail"]] = code
+        self.src.sync()
+
+    def keyboard_taken(self):
+        """Whether another client holds the desktop's keyboard (GNOME Shell's overview, a run dialog, another program's
+        menu): keys would reach it, not the program (audit). A menu of the program itself holds the keyboard too while it
+        is open (GTK, Qt and Chromium menus do): then the keys are the menu's, and they go (Codex on pull request 59:
+        Esc, Return and the arrows were kept from the program's own menus). Whose grab it is, is what the X server said
+        to the program's popups (FocusIn in grab mode, not yet ended): only one client holds the keyboard at a time, so
+        while that grab stands no other client's can. A grab nobody saw begin (a popup made and grabbed at once, before
+        it could be watched) is taken for another client's: the keys are kept, as before (Codex on pull request 60)."""
+        from Xlib import X
+        try:
+            status = self.root.grab_keyboard(False, X.GrabModeAsync, X.GrabModeAsync, X.CurrentTime)
+        except Exception:  # noqa: BLE001
+            return True
+        if status == X.GrabSuccess:
+            self.src.ungrab_keyboard(X.CurrentTime)
+            return False
+        self.read_desktop()                 # its reply came after every event before it: a grab that ended is known now
+        for wid in list(self.grabbing):
+            try:
+                shown = self.src.create_resource_object("window", wid).get_attributes().map_state == X.IsViewable
+            except Exception:  # noqa: BLE001 - gone
+                shown = False
+            if shown:
+                print(json.dumps({"event": "keyboard_held_by_the_programs_menu"}), flush=True)
+                return False
+            self.grabbing.discard(wid)
+        return True
+
+    def caps_off(self):
+        """Caps Lock of the desktop off while characters are typed into it (they are sent as the agent screen's keyboard
+        made them), and back on when the run of input ends (Codex on pull request 58)."""
+        from Xlib import X, XK
+        from Xlib.ext import xtest
+        if self.caps or not self.root.query_pointer().mask & X.LockMask:
+            return
+        code = self.src.keysym_to_keycode(XK.XK_Caps_Lock)
+        if code:
+            xtest.fake_input(self.src, X.KeyPress, code)
+            xtest.fake_input(self.src, X.KeyRelease, code)
+            self.src.sync()
+            self.caps = True
+
+    def caps_back(self):
+        from Xlib import X, XK
+        from Xlib.ext import xtest
+        if not self.caps:
+            return
+        code = self.src.keysym_to_keycode(XK.XK_Caps_Lock)
+        if code and not self.root.query_pointer().mask & X.LockMask:
+            xtest.fake_input(self.src, X.KeyPress, code)
+            xtest.fake_input(self.src, X.KeyRelease, code)
+            self.src.sync()
+        self.caps = False
+
+    def lent_by_another(self, code):
+        try:
+            rows = json.loads(self.book.path.read_text())
+        except (OSError, ValueError):
+            return False
+        row = rows.get(str(code))
+        return bool(row) and row.get("pid") != os.getpid()
+
+    def lend(self, symbol):
+        """A keycode of the desktop's keyboard that has nothing on it, given this one character for a moment (a character
+        no key has: Chinese text, a symbol). One lent for it already is used again."""
+        if symbol in self.lent:
+            self.released.pop(self.lent[symbol], None)
+            return self.lent[symbol]
+        if LEND_MOST is not None and len(self.lent) >= LEND_MOST:
+            return 0
+        low, high = self.src.display.info.min_keycode, self.src.display.info.max_keycode
+        with self.book as book:
+            for code, stray in book.strays():       # what an ended mirror left on the keyboard goes back to nothing
+                if self.src.keycode_to_keysym(code, 0) == stray:
+                    self.src.change_keyboard_mapping(code, [(0, 0)])
+            mapping = self.src.get_keyboard_mapping(low, high - low + 1)
+            for offset, row in enumerate(mapping):
+                code = low + offset
+                if not any(row) and str(code) not in book.rows and code not in self.lent.values():
+                    self.src.change_keyboard_mapping(code, [(symbol, symbol)])
+                    self.src.sync()
+                    book.rows[str(code)] = {"pid": os.getpid(), "symbol": symbol}
+                    self.src._update_keymap(code, 1)     # read at once: what comes next in this flush looks it up (Codex on PR 58)
+                    self.lent[symbol] = code
+                    break
+            else:
+                return 0
+        time.sleep(0.02)
+        return code
+
+    def give_back(self, code):
+        """A lent key let go of: its character stays on it for LEND_HOLD (forget() clears it then)."""
+        if code in self.lent.values():
+            self.released[code] = time.monotonic()
+
+    def forget(self, everything=False):
+        now = time.monotonic()
+        for symbol, code in list(self.lent.items()):
+            since = self.released.get(code)
+            if everything or (since is not None and now - since >= LEND_HOLD):
+                with self.book as book:
+                    if book.mine(code):             # never another mirror's key
+                        self.src.change_keyboard_mapping(code, [(0, 0)])
+                        self.src.sync()
+                        del book.rows[str(code)]
+                self.src._update_keymap(code, 1)
+                del self.lent[symbol]
+                self.released.pop(code, None)
+
+    # ---- the picture -----------------------------------------------------------------------------------------------
+    def capture(self):
+        """The window's own pixels, with the program's dialogs and menus where they lie (they are windows of their own on
+        the desktop; Codex on pull request 58), also where they reach beyond the window or are larger than it: the canvas
+        is the box round all of them, as far as they are on the desktop's screen (Codex on pull request 59)."""
+        from PIL import Image
+        from agent_screens import read_pixels
+        g = self.target.get_geometry()
+        size = (g.width, g.height)
+        window = Image.frombytes("RGB", size, read_pixels(self.target, 0, 0, g.width, g.height), "raw", "BGRX")
+        origin = self.target.translate_coords(self.root, 0, 0)
+        tx, ty = -origin.x, -origin.y
+        screen = self.root.get_geometry()
+        parts, rects = [], [(0, 0, g.width, g.height)]      # rects: in the window's coordinates
+        for other, (x, y, w, h) in self.programs_others():
+            x0, y0 = max(x, 0), max(y, 0)
+            x1, y1 = min(x + w, screen.width), min(y + h, screen.height)
+            if x1 <= x0 or y1 <= y0:
+                continue
+            try:
+                part = Image.frombytes("RGB", (x1 - x0, y1 - y0), read_pixels(other, x0 - x, y0 - y, x1 - x0, y1 - y0), "raw", "BGRX")
+            except Exception:  # noqa: BLE001 - it closed while it was read
+                continue
+            parts.append((part, (x0 - tx, y0 - ty)))
+            rects.append((x0 - tx, y0 - ty, x1 - x0, y1 - y0))
+        bx, by = min(r[0] for r in rects), min(r[1] for r in rects)
+        box = (bx, by, max(r[0] + r[2] for r in rects) - bx, max(r[1] + r[3] for r in rects) - by)
+        if box == (0, 0, *size):
+            image = window
+        else:
+            image = Image.new("RGB", box[2:], ((BACKDROP >> 16) & 0xFF, (BACKDROP >> 8) & 0xFF, BACKDROP & 0xFF))
+            image.paste(window, (-bx, -by))
+        for part, (x, y) in parts:
+            image.paste(part, (x - bx, y - by))
+        self.size, self.box, self.rects, self.extras = size, box, rects, len(parts)
+        return image
+
+    def view(self):
+        """Where the canvas lies in the card now: place()'s (scale, x, y, width, height)."""
+        return place(self.size, self.box, self.room)
+
+    def top_level(self):
+        """The window on the root that holds the mirrored one (its frame on a desktop with decorations)."""
+        wid = self.a.window
+        try:
+            while True:
+                parent = self.src.create_resource_object("window", wid).query_tree().parent
+                if not parent or parent.id == self.root.id:
+                    return wid
+                wid = parent.id
+        except Exception:  # noqa: BLE001
+            return self.a.window
+
+    def programs_others(self):
+        """The program's other windows that are shown, bottom to top: its dialogs (managed) and its menus and tooltips
+        (override-redirect, straight on the root window), as (window, (x, y, width, height)) on the desktop."""
+        from Xlib import X
+        if self.owner is None:
+            return []
+        found, seen = [], {self.a.window}
+        listed = self.root.get_full_property(self.atom(self.src, "_NET_CLIENT_LIST_STACKING"), X.AnyPropertyType)
+        managed = list(listed.value) if listed else []
+        # Only what lies above the window: one of the program's windows under it never covers it (Codex on pull request 58).
+        managed = managed[managed.index(self.a.window) + 1:] if self.a.window in managed else []
+        loose = [w.id for w in self.root.query_tree().children]
+        top = self.top_level()
+        loose = loose[loose.index(top) + 1:] if top in loose else []
+        for wid in [*managed, *loose]:
+            if wid in seen:
+                continue
+            seen.add(wid)
+            try:
+                window = self.src.create_resource_object("window", wid)
+                attributes = window.get_attributes()
+                listed_managed = wid in managed
+                # A window the window manager lists is judged as one of its dialogs, also where it is a child of the root
+                # (a desktop whose window manager does not reparent; Codex on pull request 58). Only what the root holds
+                # and nobody lists has to be override-redirect: a menu or tooltip of the process.
+                if attributes.map_state != X.IsViewable or (not listed_managed and not attributes.override_redirect):
+                    continue
+                if not (self.belongs(wid) if listed_managed else self.pid_of(wid) == self.owner):
+                    continue
+                g, at = window.get_geometry(), window.translate_coords(self.root, 0, 0)
+                found.append((window, (-at.x, -at.y, g.width, g.height)))
+            except Exception:  # noqa: BLE001 - it closed while it was read
+                continue
+        return found
+
+    def paint(self):
+        from Xlib import X
+        try:
+            image = self.capture()
+        except Exception:  # noqa: BLE001 - minimized or between sizes: the last picture stays
+            image = self.picture
+        if image is None:
+            # Nothing to show yet (still minimized): looked at again in LOOK, not at once and again (Codex on PR 58).
+            self.painted, self.dirty = time.monotonic(), False
+            return
+        self.picture = image
+        scale, ox, oy, w, h = self.view()
+        shown = image if scale == 1.0 else image.resize((w, h), 1)      # 1: Image.LANCZOS
+        data = shown.tobytes("raw", "BGRX")
+        rows = max(1, PUT_BYTES // (w * 4))
+        self.host.fill_rectangle(self.gc, 0, 0, self.room[0], oy)
+        self.host.fill_rectangle(self.gc, 0, oy + h, self.room[0], self.room[1] - oy - h)
+        self.host.fill_rectangle(self.gc, 0, oy, ox, h)
+        self.host.fill_rectangle(self.gc, ox + w, oy, self.room[0] - ox - w, h)
+        for top in range(0, h, rows):
+            n = min(rows, h - top)
+            self.host.put_image(self.gc, ox, oy + top, w, n, X.ZPixmap, self.dst.screen().root_depth, 0,
+                                data[top * w * 4:(top + n) * w * 4])
+        self.dst.flush()
+        self.painted, self.dirty = time.monotonic(), False
+
+    # ---- the loop --------------------------------------------------------------------------------------------------
+    def run(self, stop):
+        from Xlib import X
+        write_json(self.dir / "host.json", {"pid": os.getpid(), "start": start_of(os.getpid()), "windows": [self.host.id],
+                                             "mirror": {"display": self.a.source_display, "window": self.a.window}})
+        if self.active() != self.a.window and not self.viewable():
+            # Minimized: shown once, so that its pixels are there to take; what was in front comes back after SETTLE.
+            pointer = self.root.query_pointer()
+            self.before = {"active": self.active(), "pointer": (pointer.root_x, pointer.root_y)}
+            self.activate(self.a.window)
+            deadline = time.monotonic() + ACTIVATE_WAIT
+            while not self.viewable() and time.monotonic() < deadline:
+                time.sleep(0.02)
+            self.last_input = time.monotonic()
+        self.paint()
+        while not stop:
+            now = time.monotonic()
+            wait = max(0.0, (LOOK_OPEN if self.extras else LOOK) - (now - self.painted))
+            if self.dirty:
+                wait = max(0.0, FRAME - (now - self.painted))
+            if self.released:
+                wait = min(wait, LEND_HOLD / 3)
+            if self.queue:
+                wait = min(wait, 0.02)          # the window is on its way to the front
+            if self.before is not None and not self.buttons and not self.keys and not self.queue:
+                # Held input is put back only when let go of: no wake-up for it meanwhile (Codex on pull request 58).
+                wait = min(wait, max(0.0, SETTLE - (now - self.last_input)))
+            if self.src.pending_events() == 0 and self.dst.pending_events() == 0:
+                select.select([self.src.fileno(), self.dst.fileno()], [], [], wait)
+            self.read_desktop()
+            if self.ended:
+                return self.ended
+            while self.dst.pending_events():
+                e = self.dst.next_event()
+                if e.type in (X.ButtonPress, X.ButtonRelease, X.MotionNotify, X.KeyPress, X.KeyRelease):
+                    self.take(e)
+                elif e.type == X.ConfigureNotify and (e.width, e.height) != self.room:
+                    self.room, self.dirty = (e.width, e.height), True
+                elif e.type == X.Expose:
+                    self.dirty = True
+                elif e.type == X.FocusOut and e.mode == X.NotifyNormal and e.detail != X.NotifyInferior:
+                    self.let_go_of_all("the card lost the keyboard")
+                elif e.type == X.MappingNotify:
+                    # A character typed by lending a key for a moment (xdotool, card_input): read with the map it was sent with.
+                    self.dst.refresh_keyboard_mapping(e)
+                elif e.type == X.ClientMessage and e.data[1][0] == self.delete:
+                    return "closed"
+                elif e.type == X.DestroyNotify and e.window.id == self.host.id:
+                    return "closed"
+            if self.released:
+                self.forget()
+            if (self.keys or self.buttons) and time.monotonic() - self.last_input > HELD_MOST:
+                self.let_go_of_all("held too long")
+            self.flush()
+            now = time.monotonic()
+            if self.before is not None and not self.queue and now - self.last_input >= SETTLE:
+                self.put_back()
+            if self.dirty and now - self.painted >= FRAME or now - self.painted >= (LOOK_OPEN if self.extras else LOOK):
+                self.paint()
+        return "stopped"
+
+    def read_desktop(self):
+        """What the desktop's X server has said, read: also in the middle of a pass of input, before a failed keyboard
+        probe is judged (the end of the program's grab may wait there)."""
+        from Xlib import X
+        while self.src.pending_events():
+            e = self.src.next_event()
+            if self.damage is not None and e.type == self.src.extension_event.DamageNotify:
+                self.src.damage_subtract(self.damage)
+                self.dirty = True
+            elif e.type == X.DestroyNotify and e.window.id == self.a.window:
+                self.ended = "gone"
+            elif e.type == X.CreateNotify:
+                if e.override and self.owned(e.window.id):
+                    self.watch(e.window.id)
+            elif e.type in (X.FocusIn, X.FocusOut) and e.mode == X.NotifyNormal and \
+                    (e.window.id in self.watched or e.window.id == self.a.window):
+                # A focus change in normal mode happens only while nobody holds the keyboard: whatever grab was recorded
+                # has ended. A grab on the window that has the focus ends with no focus event at all (the X protocol
+                # makes the ungrab a move from the grab window to the focus, here the same), so this is how its end is
+                # known (Codex on pull request 60, third review).
+                self.grabbing.clear()
+            elif e.type == X.FocusIn and e.window.id in self.watched:
+                # Only a grab's own FocusIn, on its window: NotifyWhileGrabbed is a SetInputFocus while someone (anyone)
+                # holds the keyboard, and the virtual details are for ancestors of another window (Codex on pull request
+                # 60, second review). A grab moved to another of the program's windows is a NotifyGrab on that one.
+                if e.mode == X.NotifyGrab and e.detail in (X.NotifyAncestor, X.NotifyInferior, X.NotifyNonlinear):
+                    self.grabbing.add(e.window.id)
+            elif e.type == X.FocusOut and e.window.id in self.watched:
+                if e.mode in (X.NotifyGrab, X.NotifyUngrab) and e.detail != X.NotifyPointer:
+                    self.grabbing.discard(e.window.id)     # the grab ended, or moved to another window
+            elif e.type in (X.UnmapNotify, X.DestroyNotify) and e.window.id in self.watched:
+                self.grabbing.discard(e.window.id)     # a grab ends with its window shown no more
+                if e.type == X.DestroyNotify:
+                    self.watched.discard(e.window.id)
+            elif e.type == X.ConfigureNotify and e.window.id == self.a.window:
+                self.dirty = True
+            elif e.type == X.MappingNotify:
+                self.src.refresh_keyboard_mapping(e)
+
+    def owned(self, wid):
+        """Whether a window is the program's process's: never when that process is not known (both unknown is not the same;
+        Codex on pull request 60, second review), as programs_others() holds."""
+        return self.owner is not None and self.pid_of(wid) == self.owner
+
+    def watch(self, wid):
+        """A popup of the program: its focus events (a grab's beginning and end) and its going are read from now on."""
+        from Xlib import X, error
+        self.src.create_resource_object("window", wid).change_attributes(
+            event_mask=X.FocusChangeMask | X.StructureNotifyMask, onerror=error.CatchError(error.BadWindow))
+        self.watched.add(wid)
+
+    def viewable(self):
+        from Xlib import X
+        try:
+            return self.target.get_attributes().map_state == X.IsViewable
+        except Exception:  # noqa: BLE001
+            return False
+
+    def close(self):
+        try:
+            for code in list(self.keys.values()):
+                from Xlib import X
+                from Xlib.ext import xtest
+                xtest.fake_input(self.src, X.KeyRelease, code)
+            for button in list(self.buttons):
+                from Xlib import X
+                from Xlib.ext import xtest
+                xtest.fake_input(self.src, X.ButtonRelease, button)
+            self.keys.clear()
+            self.buttons.clear()
+            self.forget(everything=True)
+            self.put_back()
+            self.caps_back()
+            if self.redirected:
+                from Xlib.ext import composite
+                self.target.composite_unredirect_window(composite.RedirectAutomatic)
+                self.src.sync()
+        except Exception:  # noqa: BLE001 - the desktop may be gone
+            pass
+        for d in (self.src, self.dst):
+            try:
+                d.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+
+def start_of(pid):
+    try:
+        fields = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
+        return int(fields[19])
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--dir", required=True)
+    p.add_argument("--title", required=True)
+    p.add_argument("--host-display", required=True)
+    p.add_argument("--host-xauthority", default="")
+    p.add_argument("--source-display", required=True)
+    p.add_argument("--source-xauthority", default="")
+    p.add_argument("--window", required=True, type=lambda v: int(v, 0))
+    p.add_argument("--width", type=int, default=0)
+    p.add_argument("--height", type=int, default=0)
+    a = p.parse_args()
+    stop = []
+    signal.signal(signal.SIGTERM, lambda *_: stop.append(1))
+    signal.signal(signal.SIGINT, lambda *_: stop.append(1))
+    why, mirror = "failed", None
+    try:
+        mirror = Mirror(a)
+        why = mirror.run(stop)
+    finally:
+        if mirror is not None:
+            mirror.close()
+        write_json(Path(a.dir) / "app-exit.json", {"code": 0 if why != "failed" else 1, "shown": mirror is not None,
+                                                    "mirror": True, "why": why, "at": time.time()})
+        print(json.dumps({"event": "mirror_end", "why": why}), flush=True)
+
+
+if __name__ == "__main__":
+    main()

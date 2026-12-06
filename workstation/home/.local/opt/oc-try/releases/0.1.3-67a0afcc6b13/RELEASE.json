@@ -1,0 +1,10 @@
+{
+ "component": "oc-try",
+ "version": "0.1.3",
+ "source_commit": "a010c67b83a632ecbc68797ac8f63df52da93ab8",
+ "tree_sha256": "67a0afcc6b138fd6cce27d6ce463f8591b1c1d3a7b344f5a2838e94fa542c152",
+ "files": {
+  "oc_try.py": "5b8568c088eae7c2dd71bc8da65bc2366dfddeb23d0dcafb3982fe7e04a33ddb",
+  "README.md": "945738ea97fd7c01851f39e894085e248b48a7ecccdc7556f30d67060524a1e9"
+ }
+}

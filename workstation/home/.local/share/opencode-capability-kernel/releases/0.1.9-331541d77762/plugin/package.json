@@ -1,0 +1,9 @@
+{
+  "name": "opencode-capability-kernel",
+  "version": "0.1.9",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "exports": "./index.js",
+  "license": "MIT"
+}

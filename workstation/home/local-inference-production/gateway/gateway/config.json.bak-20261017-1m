@@ -1,0 +1,33 @@
+{
+  "host": "127.0.0.1",
+  "port": 18080,
+  "defaultModel": "qwen38-flash-next",
+  "drainTimeoutMs": 300000,
+  "startupTimeoutMs": 900000,
+  "stopTimeoutMs": 180000,
+  "releaseTimeoutMs": 90000,
+  "vramToleranceMiB": 512,
+  "models": {
+    "qwen38-flash-next": {
+      "name": "Qwen3.8 Flash-Next IQ3_XXS (Strata, NVFP4 KV, 1M)",
+      "service": "qwen-flash.service",
+      "port": 18083,
+      "alias": "qwen3.8-flash-next",
+      "engine": "llama.cpp",
+      "context": 1048576,
+      "input": [
+        "text",
+        "image"
+      ],
+      "checkpoint": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF IQ3_XXS"
+    }
+  },
+  "aliases": {
+    "flash": "qwen38-flash-next",
+    "qwen3.8-flash-next-iq3_xxs": "qwen38-flash-next"
+  },
+  "singleBackend": true,
+  "startupDefault": true,
+  "maxAutomaticRecoveries": 3,
+  "automaticRecoveryWindowMs": 300000
+}

@@ -1,0 +1,150 @@
+{
+ "schema_version": 1,
+ "version": "0.8.4-waiters-45a71479d0ab",
+ "dependencies": {
+  "kernel": {
+   "packages": 7,
+   "sha256": "9b1c2b5034d89ec2d6e9881edf50cc09fcf9dbccbf3fe18876731b432b4f56ef",
+   "lockfile_sha256": null
+  },
+  "trace": {
+   "packages": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "lockfile_sha256": null
+  },
+  "supertask": {
+   "packages": 200,
+   "sha256": "fde5e50fc898ae0f0c76a5ff2be4092541c67a5249b756e3f281076e6f24d487",
+   "lockfile_sha256": "c9980bc29ccbcfee517551341d6a5eab8a0eaa8f3d1557b78487312230ea8a9d"
+  },
+  "core": {
+   "packages": 22,
+   "sha256": "0b72fbd9525dc84b91f39cd9a58e20f68677dc00041ef3c0e3916d10a6fb2d46",
+   "lockfile_sha256": "778398f38f2200d7fe951d49e8261b4765f7b811129a298550dee8f1a8c964dd"
+  },
+  "reviewer": {
+   "packages": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "lockfile_sha256": null
+  }
+ },
+ "built_at": "2026-11-09T18:34:14Z",
+ "install_path": "/home/frank/.local/share/cwk/releases/0.8.4-waiters-45a71479d0ab",
+ "sources": {
+  "kernel": {
+   "head": "05adbd22cd28c60bd76b84ab8a8c6bff8ee8491c",
+   "clean": true
+  },
+  "supertask": {
+   "head": "1573c9cd5d1525c81d1404bba3910b130d4732d2",
+   "clean": true
+  },
+  "trace": {
+   "head": "816c356aa9810909b92a1903408c4ca01519db9a",
+   "clean": true
+  },
+  "reviewer": {
+   "head": "1c2e887b4d7d7104abeff57da04680348fbfa010",
+   "clean": true
+  },
+  "core": {
+   "head": "b36efb7331141268a6914c12d36d010ecd96a4ae",
+   "clean": true
+  }
+ },
+ "cwkd_build": "20261109T183417000000Z",
+ "core_build": "20261006T203605750684Z",
+ "apparmor_profile": "cwk-guardian-45a71479d0ab7712526e7ad95f67564b868faf1d764703c138caa8f15528f9df",
+ "bun_sha256": "a83d263767d839e4d2649ca8e35d07159c7afc99afdc96d731ced29e056dda0c",
+ "files": {
+  "README.md": {
+   "sha256": "8f14940485f3af8c94c2c6c431c0b32070210e66fa74b3b45703200cce8338a4",
+   "bytes": 457
+  },
+  "apparmor/cwk-guardian.profile": {
+   "sha256": "f17dc2817ccf70e81f8596a26fd9dabe07a249b52f7cf2a9b7f6d8c140eec08e",
+   "bytes": 232
+  },
+  "bundle.diff": {
+   "sha256": "01da57ce580b1368c4ec85d28769a56b3661a1623e7f61e5d96f813f08e16981",
+   "bytes": 1738
+  },
+  "cli.js": {
+   "sha256": "2f2a2a1dc44dfa9790ced0a2571e7ebce3edba21397de2dd8fb8a69d8af02c79",
+   "bytes": 14958
+  },
+  "cwkd": {
+   "sha256": "45a71479d0ab7712526e7ad95f67564b868faf1d764703c138caa8f15528f9df",
+   "bytes": 85226976
+  },
+  "daemon.js": {
+   "sha256": "c1ba94e45421133c796de080ae21887526d12b2f78e8ffda9d9119d76ffb4e89",
+   "bytes": 3934493
+  },
+  "dist/opencode-plugin/kernel-client.js": {
+   "sha256": "501e0298408900245a694b80a53c95b1e1ed4cb22957efc3cf4f5a9b62d63262",
+   "bytes": 8346
+  },
+  "dist/opencode-plugin/package.json": {
+   "sha256": "fcbe85f49099e10e5303314e1ffd12218594dbd91f0d85e145bf6bc29b996108",
+   "bytes": 107
+  },
+  "dist/opencode-plugin/server.js": {
+   "sha256": "f6dd51a1b50b866009785823512557fb4494cee8fd6002f51f9f30b81db24508",
+   "bytes": 134520
+  },
+  "dist/opencode-plugin/sidebar.ts": {
+   "sha256": "eafb1c884f2b68e9fd7f04625860be074b3f9add75c0d19207094da96230b466",
+   "bytes": 8715
+  },
+  "dist/opencode-plugin/tui.tsx": {
+   "sha256": "851d14293c1a3eeac962a16443d4ea7c87685b2a11ebc7ba32f66795196e4d56",
+   "bytes": 12154
+  },
+  "filter/filter.bpf": {
+   "sha256": "20b39b37c76f19eabc17a5b9b7d63fc71fbb5cc6df0e58ac48beed0c18d1c8ac",
+   "bytes": 136
+  },
+  "guardian-start-gate-linux-x64": {
+   "sha256": "52424d17fc053c675e4a4657fe9a04996f8b5b79adda6d7e2367795defa68b0e",
+   "bytes": 16424
+  },
+  "helpers/profile-volume.py": {
+   "sha256": "b05cbe68630af4e042db57056b0e592dc6bebf42418535cbf560f91d9e3dc1eb",
+   "bytes": 43260
+  },
+  "helpers/workspace-publication.py": {
+   "sha256": "ce377874a0dd3d864df64de2bcd50f9311d013ef6c30432ed868bc3cc35ea2e7",
+   "bytes": 16582
+  },
+  "helpers/workspace.py": {
+   "sha256": "ed619f32a1507b9e98c105f05377fa84b74dd785d69e5b49b4e611a7d788f22a",
+   "bytes": 32117
+  },
+  "native/opencode": {
+   "sha256": "a6b6c2d72bf1953a28e3dd92bbd9f534f050be03fafa48cefb474bf1af3db23a",
+   "bytes": 232269280
+  },
+  "reviewer/reviewer.js": {
+   "sha256": "233a91bf8195566450190324be98dfb0a8136d793bd344b4e04834f892b5087f",
+   "bytes": 36954
+  },
+  "src/cli/main.ts": {
+   "sha256": "09565fe492b22194c948167623bc4676d43cc8936f6d7686533ae2cbc6e6267c",
+   "bytes": 22
+  },
+  "src/daemon/main.ts": {
+   "sha256": "a2c8df8d8abcaa55a544d0f47476cd78dabdd25b7cded9ffe606efd5a010a893",
+   "bytes": 25
+  },
+  "trace/capture-worker.js": {
+   "sha256": "bf348bfb781565c6695e43a9400343e76967da4915012c4d32d45b77086d5fc0",
+   "bytes": 86699
+  },
+  "trace/index.js": {
+   "sha256": "b2dc9a9fe40a80497d09c25a30541223c7ca12cd22c23c8d30992dc352cb2ff9",
+   "bytes": 366797
+  }
+ },
+ "content_sha256": "51ae3154055bd2100180b7538baf80adff99700718a11372afbcfd7e55b35662"
+}

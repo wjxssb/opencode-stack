@@ -1,0 +1,18 @@
+{
+  "component": "lazy",
+  "version": "0.3.0",
+  "sha256": "b921beb1136c5bddebb54e66237ea36ee0d38fd2c07ca6087033e0630610fe18",
+  "binary": "/home/frank/.local/share/opencode-mcp-lazy/releases/0.3.0-b921beb1136c/mcp-lazy",
+  "source": {
+    "repository": "/home/frank/opencode/work/2026-11-10-mcp-services-hardening-c99489/source/mcp-lazy",
+    "commit": "c8a37a36f1051e5b642cf4df71c125192168d2ed",
+    "build": "git archive of the commit, cargo build --release --locked --offline"
+  },
+  "previous": {
+    "path": "/home/frank/.local/share/opencode-mcp-lazy/releases/0.2.0-5020c6207d53/mcp-lazy",
+    "sha256": "5020c6207d538af8fbabf672ff038396f10bdbc9bd540930a5e9d925e29918f8"
+  },
+  "cache_key": "unchanged from 0.2.0 (CACHE_KEY_VERSION), so existing cache entries stay valid",
+  "path": "/home/frank/.local/share/opencode-mcp-lazy/releases/0.3.0-b921beb1136c",
+  "status": "INSTALLED_NOT_SELECTED"
+}

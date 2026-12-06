@@ -1,0 +1,101 @@
+{
+  "socket": "@RUNTIME_DIR@/opencode-rag/rag.sock",
+  "tokens": {
+    "client": "@STATE_DIR@/opencode-rag/client.token"
+  },
+  "gpu_uuid": "@GPU_UUID@",
+  "guard": {
+    "limit_c": 86,
+    "resume_c": 80,
+    "memory_limit_c": 84,
+    "memory_resume_c": 78,
+    "interval_s": 10,
+    "fast_interval_s": 2,
+    "fast_above_c": 75
+  },
+  "pacing": {
+    "power_budget_w": 200,
+    "max_busy_s": 240,
+    "rest_to_c": 60,
+    "csv": "@PREFIX@/rag/logs/thermal/service.csv"
+  },
+  "margin_mib": 768,
+  "foreign_allowance_mib": 256,
+  "asr": {
+    "socket": "@RUNTIME_DIR@/opencode-asr/asr.sock",
+    "scheduler_token_file": "@STATE_DIR@/opencode-asr/scheduler.token",
+    "client_source": "@PREFIX@/asr/release/current",
+    "client_token_file": "@STATE_DIR@/opencode-asr/client.token"
+  },
+  "lease_policy": "never",
+  "retrieval": {
+    "cap_mib": 3072,
+    "yield_to_speech": {
+      "socket": "@RUNTIME_DIR@/opencode-asr/asr.sock",
+      "token_file": "@STATE_DIR@/opencode-asr/scheduler.token"
+    },
+    "embedder": {
+      "id": "qwen3-embedding-0.6b",
+      "path": "@PREFIX@/rag/models/Qwen_Qwen3-Embedding-0.6B",
+      "profile": "qwen3-embedding",
+      "max_len": 512,
+      "budget": 4096
+    },
+    "reranker": {
+      "id": "qwen3-reranker-0.6b",
+      "path": "@PREFIX@/rag/models/Qwen_Qwen3-Reranker-0.6B",
+      "profile": "qwen3-reranker",
+      "max_len": 1024,
+      "budget": 4096
+    }
+  },
+  "parse": {
+    "cap_mib": 7000,
+    "parser": {
+      "id": "pp-doclayoutv3+glm-ocr-f16",
+      "backend": "layout-vlm",
+      "vlm_kind": "glm-ocr",
+      "engine": "llama.cpp",
+      "layout_path": "@PREFIX@/rag/models/PaddlePaddle_PP-DocLayoutV3_safetensors",
+      "gguf": "@PREFIX@/rag/models/gguf/GLM-OCR/GLM-OCR-f16-local.gguf",
+      "mmproj": "@PREFIX@/rag/models/gguf/GLM-OCR/mmproj-GLM-OCR-f16-local.gguf",
+      "llama_server": "@PREFIX@/rag/build/llama.cpp-@LLAMA_TAG@/build/bin/llama-server",
+      "ld_library_path": "@PREFIX@/rag/build/llama.cpp-@LLAMA_TAG@/build/bin",
+      "cuda_visible_devices": "@GPU_UUID@",
+      "parallel": 2,
+      "ctx_per_slot": 12288,
+      "max_table_tokens": 8192,
+      "layout_threshold": 0.3,
+      "model_versions": "filled in by install.sh from the installed files"
+    },
+    "yield_to_speech": {
+      "socket": "@RUNTIME_DIR@/opencode-asr/asr.sock",
+      "token_file": "@STATE_DIR@/opencode-asr/scheduler.token"
+    },
+    "work_dir": "~/.local/state/opencode-rag/parse",
+    "idle_exit_s": 10,
+    "result_ttl_s": 3600,
+    "job_timeout_s": 3600,
+    "bulk_lease": false
+  },
+  "tasks": {
+    "memory": {
+      "embed": "Given a developer's request or question, retrieve the notes of past engineering sessions that answer or concern it",
+      "rerank": "Judge whether the engineering-session note answers or concerns the developer's request"
+    },
+    "docs": {
+      "embed": "Given a question, retrieve passages from the user's documents that answer it",
+      "rerank": "Judge whether the document passage answers the question"
+    }
+  },
+  "alignment": {
+    "id": "qwen3-forced-aligner-0.6b",
+    "path": "@PREFIX@/asr/models/qwen3-forced-aligner-0.6b",
+    "python": "@PREFIX@/asr/venv/bin/python",
+    "cap_mib": 3072,
+    "yield_to_speech": {
+      "socket": "@RUNTIME_DIR@/opencode-asr/asr.sock",
+      "token_file": "@STATE_DIR@/opencode-asr/scheduler.token"
+    }
+  }
+}

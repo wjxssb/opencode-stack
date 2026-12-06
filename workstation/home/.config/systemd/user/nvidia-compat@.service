@@ -1,0 +1,17 @@
+[Unit]
+Description=NVIDIA NVFP4 compatibility endpoint %i to authoritative Gateway
+After=local-model-switch.service
+PartOf=nvidia-inference.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/frank/nvidia-dense-runtime/relay
+Environment=QWEN_RELAY_PORT=%i
+Environment=QWEN_RELAY_UPSTREAM_PORT=18080
+ExecStart=/home/frank/.local/share/node-v22.16.0-linux-x64/bin/node /home/frank/nvidia-dense-runtime/relay/relay-supervisor.mjs
+Restart=on-failure
+RestartSec=3
+KillMode=process
+TimeoutStopSec=infinity
+SendSIGKILL=no
+UMask=0077

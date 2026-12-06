@@ -1,0 +1,47 @@
+{
+  "unit": "agy-native-provider.service",
+  "directory": "/home/frank/.local/share/opencode-plugins/agy-native/7e4d9434aabf7d5838001192f36f614d2e87eb32c8b173ced6520f625fba3463",
+  "tree": "7e4d9434aabf7d5838001192f36f614d2e87eb32c8b173ced6520f625fba3463",
+  "files": {
+    "agy-gateway.mjs": {
+      "sha256": "4a760a0efa027ce551da4e656cb8a25e75362d68d5988b475914a5d9c8ee527d",
+      "mode": "0o644",
+      "bytes": 10187
+    },
+    "server.js": {
+      "sha256": "fd1de7f50eea7f61fea964ba3ae775d7dd070eeae2d433316009620c8ba5548c",
+      "mode": "0o644",
+      "bytes": 56
+    },
+    "protocol.mjs": {
+      "sha256": "a190bacb8aa4c88c14714619194b4da1efa0180e993823711597733762f923f7",
+      "mode": "0o644",
+      "bytes": 19663
+    },
+    "package.json": {
+      "sha256": "8d2d96a25de724f177597e84bc065319ab2efe8033cdc7f6010d5786d95b5844",
+      "mode": "0o644",
+      "bytes": 165
+    },
+    "runtime.mjs": {
+      "sha256": "a642c91c355ad01e2aadc4f8b741a86e5f0b026213914ee7f158c54a4d445250",
+      "mode": "0o644",
+      "bytes": 23034
+    },
+    "native-provider-plugin.mjs": {
+      "sha256": "841f6f9c53f545f48e021175a73a9b02e30838b86dd831778ed0cab652f3ab76",
+      "mode": "0o644",
+      "bytes": 15773
+    }
+  },
+  "state": "/home/frank/.local/state/opencode-agy-native/34b0aa96d8f74489b178d13a07f7fb6b",
+  "binary": "/home/frank/.local/bin/agy",
+  "token": "/home/frank/.gemini/antigravity-cli/antigravity-oauth-token",
+  "nodeSHA256": "8142d37c6f2f372ef040419e7a111a6baf17df89f8078d02447d6c639ae20c1d",
+  "parentRunningGateway": {
+    "planPath": "/home/frank/vision-framework-continuation-20261014/evidence/agy-native-provider-adapter-v1/production-latest-v6-final-c81dcd8d9ebc4b699b5a1beb5cadde7c/plan.private.json",
+    "planSHA256": "ac54e3ca1ff821f025233217cc8e66520743aac509173b8fed314af935ebca71"
+  },
+  "ownerPolicy": "PER_INVOCATION_ID_O_EXCL_PRESERVE_PREVIOUS_EPOCHS",
+  "requestStatePolicy": "REUSE_EXISTING_QUARANTINE_AND_REQUEST_JOURNALS"
+}

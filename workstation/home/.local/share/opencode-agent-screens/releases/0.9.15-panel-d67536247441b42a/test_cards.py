@@ -1,0 +1,1113 @@
+"""Single windows of the agent screen (cards), without an X server: who holds one, what Chrome's own record says is open,
+places, pictures over pictures, what may be opened, what goes with a hand-over, the stage's requests from two writers."""
+import json, os, re, struct, sys, tempfile, threading, time, unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import agent_screens  # noqa: E402
+import card_about  # noqa: E402
+import card_input  # noqa: E402
+import card_open  # noqa: E402
+import card_view  # noqa: E402
+import cards  # noqa: E402
+import chrome_tabs  # noqa: E402
+import screen_feed  # noqa: E402
+import screen_settings  # noqa: E402
+import stage  # noqa: E402
+
+
+class UserScopes(unittest.TestCase):
+    """Whether hosts get scopes of their own (user_scopes.py; 2026-11-30: a manager still starting after a reboot)."""
+
+    def fake(self, state, systemd_run=True):
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: __import__("shutil").rmtree(folder, True))
+        (folder / "systemctl").write_text(f"#!/bin/sh\necho {state}\n")
+        (folder / "systemctl").chmod(0o755)
+        if systemd_run:
+            (folder / "systemd-run").write_text("#!/bin/sh\nexit 0\n")
+            (folder / "systemd-run").chmod(0o755)
+        return {"PATH": str(folder)}
+
+    def test_a_manager_running_degraded_or_starting_up_starts_scopes(self):
+        import user_scopes
+        for state, usable in (("running", True), ("degraded", True), ("starting", True), ("initializing", True),
+                              ("offline", False), ("stopping", False), ("", False)):
+            env = self.fake(state)
+            old = os.environ["PATH"]
+            os.environ["PATH"] = env["PATH"]
+            try:
+                self.assertEqual(user_scopes.usable(env), usable, state)
+            finally:
+                os.environ["PATH"] = old
+
+    def test_without_systemd_run_no_scopes(self):
+        import user_scopes
+        env = self.fake("running", systemd_run=False)
+        old = os.environ["PATH"]
+        os.environ["PATH"] = env["PATH"]
+        try:
+            self.assertFalse(user_scopes.usable(env))
+        finally:
+            os.environ["PATH"] = old
+
+    def test_the_opener_asks_again_after_a_no_and_keeps_a_yes(self):
+        import user_scopes
+        answers = iter([False, True])
+        asked = []
+        original = user_scopes.usable
+
+        def usable(env=None):
+            asked.append(1)
+            return next(answers)
+        user_scopes.usable = usable
+        try:
+            opener = card_open.Opener.__new__(card_open.Opener)
+            opener.scoped = None
+            self.assertFalse(opener.uses_scopes())
+            self.assertTrue(opener.uses_scopes())
+            self.assertTrue(opener.uses_scopes())
+            self.assertEqual(len(asked), 2, "a yes is kept, a no asked again")
+        finally:
+            user_scopes.usable = original
+
+
+class Watched(unittest.TestCase):
+    """Whether someone looks at a card (card_watch.py)."""
+
+    def test_marked_is_watched_for_a_while_and_then_not(self):
+        import card_watch
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertFalse(card_watch.watched(folder))
+            card_watch.mark(folder)
+            self.assertTrue(card_watch.watched(folder))
+            path = Path(folder) / card_watch.NAME
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            past = time.time() - card_watch.WATCHED_FOR - 1
+            os.utime(path, (past, past))
+            self.assertFalse(card_watch.watched(folder))
+            card_watch.mark(folder)
+            self.assertTrue(card_watch.watched(folder))
+
+    def test_marks_are_written_at_most_once_a_second(self):
+        import card_watch
+        with tempfile.TemporaryDirectory() as folder:
+            card_watch.mark(folder)
+            path = Path(folder) / card_watch.NAME
+            first = path.stat().st_mtime_ns
+            card_watch.mark(folder)
+            self.assertEqual(path.stat().st_mtime_ns, first)
+
+    def test_a_picture_waits_only_for_a_stale_one_and_for_the_hosts_next(self):
+        import card_watch
+        with tempfile.TemporaryDirectory() as folder:
+            card_watch.stamp_refresh(folder, time.time())
+            slept = []
+            self.assertTrue(card_watch.await_fresh(folder, time.time(), sleep=slept.append))
+            self.assertEqual(slept, [], "a fresh picture is given out at once")
+            path = Path(folder) / card_watch.REFRESHED
+            old = time.time() - card_watch.STALE - 5
+            os.utime(path, (old, old))
+            asked = time.time()
+
+            def host_draws(seconds):             # the host stamps its fresh picture during the wait
+                slept.append(seconds)
+                if len(slept) == 3:
+                    card_watch.stamp_refresh(folder, time.time())
+            self.assertTrue(card_watch.await_fresh(folder, asked, sleep=host_draws))
+            self.assertEqual(len(slept), 3)
+
+    def test_a_capture_begun_before_the_request_is_not_taken_for_fresh(self):
+        import card_watch
+        with tempfile.TemporaryDirectory() as folder:
+            asked = time.time()
+            # A capture begun before the request (its stamp written after): never taken for a fresh one; the request
+            # waits its whole FIRST_MAX for a capture begun after it.
+            card_watch.stamp_refresh(folder, asked - card_watch.STALE - 1)
+            started = time.monotonic()
+            self.assertFalse(card_watch.await_fresh(folder, asked))
+            self.assertGreaterEqual(time.monotonic() - started, card_watch.FIRST_MAX - 0.1)
+            card_watch.stamp_refresh(folder, asked + 0.01)                     # one begun after it
+            self.assertTrue(card_watch.await_fresh(folder, asked))
+
+    def test_strict_waits_for_a_capture_after_the_request_even_after_a_recent_one(self):
+        import card_watch
+        with tempfile.TemporaryDirectory() as folder:
+            asked = time.time()
+            card_watch.stamp_refresh(folder, asked - 1)                  # recent, but begun before the request
+            self.assertTrue(card_watch.await_fresh(folder, asked, sleep=lambda s: None))
+            drawn = []
+
+            def host(seconds):
+                drawn.append(seconds)
+                if len(drawn) == 2:
+                    card_watch.stamp_refresh(folder, asked + 0.1)
+            self.assertTrue(card_watch.await_fresh(folder, asked, sleep=host, strict=True))
+            self.assertEqual(len(drawn), 2, "strict waited for the capture begun after the request")
+
+    def test_a_host_that_never_draws_holds_a_picture_back_at_most_first_max(self):
+        import card_watch
+        with tempfile.TemporaryDirectory() as folder:
+            started = time.time()
+            self.assertFalse(card_watch.await_fresh(folder, started))
+            self.assertLess(time.time() - started, card_watch.FIRST_MAX + 0.5)
+
+    def test_a_folder_that_is_gone_is_neither_watched_nor_an_error(self):
+        import card_watch
+        card_watch.mark("/nonexistent/card")
+        self.assertFalse(card_watch.watched("/nonexistent/card"))
+
+
+class DesktopLaunch(unittest.TestCase):
+    """How a program the user opens is started on the desktop (card_open.desktop_launch / app_scope, 2026-11-29)."""
+
+    def entry(self, folder, name, extra=""):
+        path = Path(folder) / name
+        path.write_text(f"[Desktop Entry]\nType=Application\nName=X\nExec=/usr/bin/x %U\n{extra}")
+        return str(path)
+
+    def test_a_desktop_file_is_opened_by_gio_and_one_the_bus_starts_by_its_own_command(self):
+        import shutil as sh
+        import tempfile
+        import card_open
+        if not sh.which("gio"):
+            self.skipTest("no gio")
+        with tempfile.TemporaryDirectory() as folder:
+            plain = self.entry(folder, "plain.desktop")
+            self.assertEqual(card_open.desktop_launch(plain, ["/usr/bin/x", "a.txt"], ["a.txt"]), ["gio", "launch", plain, "a.txt"])
+            bus = self.entry(folder, "bus.desktop", "DBusActivatable=true\n")
+            self.assertEqual(card_open.desktop_launch(bus, ["/usr/bin/x", "a.txt"], ["a.txt"]), ["/usr/bin/x", "a.txt"])
+            self.assertEqual(card_open.desktop_launch(self.entry(folder, "bus2.desktop", "DBusActivatable = True \n"), ["/usr/bin/x"], []), ["/usr/bin/x"])
+            broken = Path(folder) / "broken.desktop"
+            broken.write_bytes(b"\xff\xfe not a desktop file")
+            self.assertEqual(card_open.desktop_launch(str(broken), ["/usr/bin/x"], []), ["/usr/bin/x"])
+        self.assertEqual(card_open.desktop_launch(None, ["/usr/bin/x", "b"], ["b"]), ["/usr/bin/x", "b"])
+
+    def test_its_scope_is_named_as_the_desktop_names_one_and_the_watch_finds_it(self):
+        import subprocess
+        import card_open
+        for app, argv, ident in (("wechat.desktop", ["/usr/bin/wechat"], "wechat"), (None, ["/opt/my-app/run"], "run"),
+                                 ("org.gnome.Nautilus.desktop", ["nautilus"], "org.gnome.Nautilus"), (None, ["/x/my-app"], "my-app")):
+            name = card_open.app_scope(app, argv)
+            escaped = subprocess.run(["systemd-escape", "--", ident], capture_output=True, text=True).stdout.strip()
+            self.assertRegex(name, r"^app-opencode-" + re.escape(escaped) + r"-[0-9]+\.scope$")
+
+
+class Home(unittest.TestCase):
+    """The screen settings (and what lies beside them) in a throwaway place."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(setattr, screen_settings, "PATH", screen_settings.PATH)
+        screen_settings.PATH = self.tmp / "screen.json"
+
+
+class Holder(unittest.TestCase):
+    def test_who_holds_a_card_and_since_when(self):
+        of = lambda state, info={}: cards.holder_of(state, info, False, 100.0)          # noqa: E731
+        self.assertEqual(of({"mode": "agent", "by": "start", "ts": 5.0, "epoch": 0}, {"session": "ses_1"}),
+                         {"who": "agent", "state": "agent", "since": 5.0, "by": "start", "epoch": 0, "session": "ses_1"})
+        self.assertEqual((of({"mode": "human", "by": "human-panel", "ts": 5.0})["who"],
+                          of({"mode": "human", "by": "human-panel", "ts": 5.0})["state"]), ("user", "user"))
+        waiting = of({"mode": "human", "by": "agent", "reason": "请扫码登录", "ts": 5.0})
+        self.assertEqual((waiting["who"], waiting["state"], waiting["reason"]), ("user", "waiting", "请扫码登录"))
+        self.assertEqual(of({"mode": "paused", "by": "x", "ts": 1})["state"], "paused")
+        self.assertEqual(of({})["state"], "free")                          # no hand-over there: anyone may act
+        self.assertEqual(of(None)["state"], "unknown")                     # unreadable: no one is said to hold it
+        self.assertEqual(of({"mode": "agent", "session": "ses_2"}, {"session": "ses_1"})["session"], "ses_2")
+
+
+class Record(unittest.TestCase):
+    """Chrome's own record of its windows (SNSS), as Chrome 158 writes it."""
+
+    def setUp(self):
+        self.profile = Path(tempfile.mkdtemp())
+        (self.profile / "Sessions").mkdir()
+        self.path = self.profile / "Sessions" / "Session_1"
+        self.path.write_bytes(b"SNSS" + struct.pack("<i", 3))
+
+    def put(self, command, body):
+        with open(self.path, "ab") as f:
+            f.write(struct.pack("<H", len(body) + 1) + bytes([command]) + body)
+
+    def page(self, tab, index, url, title):
+        raw = url.encode()
+        pad = lambda b: b + b"\0" * (-len(b) % 4)                             # noqa: E731
+        text = title.encode("utf-16-le")
+        body = struct.pack("<ii", tab, index) + struct.pack("<i", len(raw)) + pad(raw) + struct.pack("<i", len(text) // 2) + pad(text)
+        self.put(6, struct.pack("<i", len(body)) + body)
+
+    def window(self, window, tab, url, title, size=(1000, 800), place=0):
+        self.put(0, struct.pack("<ii", window, tab))
+        self.put(2, struct.pack("<ii", tab, place))
+        self.page(tab, 0, url, title)
+        self.put(7, struct.pack("<ii", tab, 0))
+        self.put(14, struct.pack("<iiiiii", window, 0, 0, *size, 1))
+
+    def test_windows_tabs_and_the_page_shown(self):
+        pages = chrome_tabs.Pages(self.profile)
+        self.window(1, 10, "http://a/", "甲")
+        self.window(1, 11, "http://b/", "乙", place=1)
+        self.put(8, struct.pack("<ii", 1, 1))
+        self.assertEqual([(t["url"], t["shown"]) for t in pages.windows()[0]["tabs"]], [("http://a/", False), ("http://b/", True)])
+        self.assertEqual(chrome_tabs.shown_page(pages.windows(), "乙")["url"], "http://b/")
+        self.assertIsNone(chrome_tabs.shown_page(pages.windows(), "甲"))      # not the page that window shows
+        # It goes on in the same file: another page in the tab, a step back, a tab and a window closed.
+        self.page(11, 1, "http://c/", "丙")
+        self.put(7, struct.pack("<ii", 11, 1))
+        self.assertEqual(chrome_tabs.shown_page(pages.windows(), "丙")["url"], "http://c/")
+        self.put(7, struct.pack("<ii", 11, 0))
+        self.assertEqual(chrome_tabs.shown_page(pages.windows(), "乙")["url"], "http://b/")
+        self.put(16, struct.pack("<i", 11))
+        self.assertEqual(len(pages.windows()[0]["tabs"]), 1)
+        self.put(17, struct.pack("<i", 1))
+        self.assertEqual(pages.windows(), [])
+
+    def test_which_of_two_windows_with_the_same_title_it_is(self):
+        pages = chrome_tabs.Pages(self.profile)
+        self.window(1, 10, "http://a/one", "Same", (1000, 800))
+        self.window(2, 20, "http://a/two", "Same", (640, 480))
+        windows = pages.windows()
+        self.assertEqual(chrome_tabs.shown_page(windows, "Same", (640, 480))["url"], "http://a/two")
+        self.assertIsNone(chrome_tabs.shown_page(windows, "Same", (1, 1)))     # it stays open which one: not guessed
+        self.assertEqual(chrome_tabs.shown_page(windows, "Same", (1, 1), asked="http://a/one")["url"], "http://a/one")
+
+    def test_of_two_windows_that_look_the_same_none_is_guessed(self):
+        # 2026-11-24, the review: two pages with the same title and size were taken for each other
+        pages = chrome_tabs.Pages(self.profile)
+        self.window(1, 10, "http://bank/", "Same", (900, 700))
+        self.window(2, 20, "http://harmless/", "Same", (900, 700))
+        windows, here, other = pages.windows(), (300, 0, 900, 700), [("Same", (300, 0, 900, 700))]
+        found = chrome_tabs.shown_page(windows, "Same", (900, 700), "http://harmless/", here, other)
+        self.assertEqual((found["url"], found["by"], found["only"]), ("http://harmless/", "title", True))
+        self.assertIsNone(chrome_tabs.shown_page(windows, "Same", (900, 700), None, here, other))
+        self.assertIsNone(chrome_tabs.shown_page(windows, "Same", (900, 700), "http://elsewhere/", here, other))
+        # Chrome has written down one window called so and there are two: it may be the other one's page
+        self.put(17, struct.pack("<i", 1))
+        self.assertIsNone(chrome_tabs.shown_page(pages.windows(), "Same", (900, 700), "http://bank/", here, other))
+        self.assertEqual(chrome_tabs.shown_page(pages.windows(), "Same", (900, 700), "http://harmless/", here, other)["url"],
+                         "http://harmless/")
+        self.assertEqual(chrome_tabs.shown_page(pages.windows(), "Same", (900, 700), None, here)["url"], "http://harmless/")
+
+    def test_a_record_half_written_or_of_another_kind_gives_what_it_can(self):
+        pages = chrome_tabs.Pages(self.profile)
+        self.window(1, 10, "http://a/", "甲")
+        whole = self.path.read_bytes()
+        self.path.write_bytes(whole[:-5])
+        self.assertEqual(len(pages.windows()), 1)
+        self.path.write_bytes(whole)
+        self.assertEqual(pages.windows()[0]["bounds"], (0, 0, 1000, 800))
+        self.put(6, b"\xff\xff\xff\x7f" * 3)
+        self.assertEqual(len(pages.windows()), 1)
+        self.path.write_bytes(b"nonsense")
+        self.assertEqual(chrome_tabs.Pages(self.profile).windows(), [])
+        self.assertEqual(chrome_tabs.Pages(self.profile / "nowhere").windows(), [])
+
+    def test_a_window_title_without_the_browsers_name(self):
+        self.assertEqual(chrome_tabs.page_title("甲 - Google Chrome"), "甲")
+        self.assertEqual(chrome_tabs.page_title("甲 - 乙"), "甲 - 乙")
+
+
+class Places(unittest.TestCase):
+    def test_a_window_larger_than_the_stage_moves_only_for_a_point_that_is_not_visible(self):
+        shifted = card_input.shifted                             # a window 1900 long, a room from 24 to 1080
+        self.assertEqual(shifted(24, 500, 1900, 24, 1080), 24)
+        self.assertEqual(shifted(24, 10, 1900, 24, 1080), 24)                     # at its own top edge
+        self.assertEqual(shifted(24, 1500, 1900, 24, 1080), 1080 - 1900)          # near its end: its end is shown
+        self.assertEqual(shifted(1080 - 1900, 1500, 1900, 24, 1080), 1080 - 1900)
+        self.assertEqual(shifted(1080 - 1900, 100, 1900, 24, 1080), 24)
+        long = shifted(24, 2500, 5000, 24, 1080)                                   # in the middle of a very long one
+        self.assertTrue(24 + 40 <= long + 2500 < 1080 - 40)
+        self.assertEqual(shifted(400, 10, 300, 24, 1080), 400)                     # it fits: it never moves
+
+    def test_where_the_tiler_puts_a_window_the_user_opened(self):
+        fill = agent_screens.fill
+        self.assertEqual(fill(0, 900, 288, 1632), 288 + 1632 - 900)        # shorter: at the far end, where menus turn
+        self.assertEqual(fill(-300, 2500, 288, 1632), -300)                 # longer: where it is...
+        self.assertEqual(fill(400, 2500, 288, 1632), 288)                   # ...as long as nothing of the room is empty
+        self.assertEqual(fill(-5000, 2500, 288, 1632), 288 + 1632 - 2500)
+
+    def test_a_panel_window_is_known_by_its_tag_its_startup_id_or_its_title(self):
+        win = lambda **k: agent_screens.Win(1, k.pop("title", "x"), 0, 0, 500, 500, (0, 0, 0, 0), **k)    # noqa: E731
+        self.assertEqual(agent_screens.panel_of(win(card="panel-0123abcd")), "panel-0123abcd")
+        self.assertEqual(agent_screens.panel_of(win(startup="opencode-panel-0123abcd_TIME5")), "panel-0123abcd")
+        self.assertEqual(agent_screens.panel_of(win(title="GIMP · panel-0123abcd")), "panel-0123abcd")
+        self.assertIsNone(agent_screens.panel_of(win(card="lease-0123abcd", title="panel talk")))
+        self.assertIsNone(agent_screens.panel_of(win(card="panel-0123abcd", title="控制 · GIMP")))         # its bar
+
+    def test_our_own_windows_are_known_by_what_they_are_and_a_dialog_by_the_window_it_belongs_to(self):
+        # 2026-11-24, the review: a page titled "控制 · …" counted as a control bar; the user's file dialogs were journaled
+        win = lambda wid, title, **k: agent_screens.Win(wid, title, 0, 0, 500, 500, (0, 0, 0, 0), **k)       # noqa: E731
+        page = win(1, "控制 · 我的银行", kind="Google-chrome", card="panel-0123abcd")
+        bar = win(2, "控制 · 我的银行", kind="OpenCodeControlBar", card="panel-0123abcd")
+        self.assertEqual([agent_screens.ours(w) for w in (page, bar, win(3, "控制 · x"), win(4, "控制 · x", kind="Control_bar.py"))],
+                         [False, True, True, True])
+        self.assertEqual(agent_screens.panel_of(page), "panel-0123abcd")
+        self.assertEqual(agent_screens.pair({1: page, 2: bar}), {1: 2})
+        for title in (agent_screens.PANEL_TITLE, agent_screens.CURTAIN_TITLE):
+            self.assertFalse(agent_screens.ours(win(5, title, kind="Google-chrome")))
+        self.assertTrue(agent_screens.ours(win(5, agent_screens.CURTAIN_TITLE, kind="OpenCodeCurtain")))
+        self.assertTrue(agent_screens.ours(win(5, agent_screens.PANEL_TITLE, kind="OpenCodeSidePanel")))
+        # a page may call itself as a program's own screen is called: that makes it nobody's
+        self.assertIsNone(agent_screens.panel_of(win(6, "x · panel-0123abcd", kind="Google-chrome")))
+        self.assertEqual(agent_screens.panel_of(win(6, "x · panel-0123abcd", kind="Xephyr")), "panel-0123abcd")
+        # a bar that is called after a window is not that of a window of the user's that is called the same
+        named = win(7, "控制 · GIMP", kind="OpenCodeControlBar")
+        self.assertEqual(agent_screens.pair({7: named, 8: win(8, "GIMP", startup="opencode-panel-0123abcd_T1"), 9: win(9, "GIMP")}), {9: 7})
+        # a dialog, and a dialog's dialog, belong to the card of the window they are transient for
+        windows = {1: page, 10: win(10, "打开文件", leader=1), 11: win(11, "新建文件夹", leader=10), 12: win(12, "打开文件", leader=99)}
+        self.assertEqual([agent_screens.panel_of(windows[n], windows) for n in (10, 11, 12)], ["panel-0123abcd", "panel-0123abcd", None])
+        self.assertIsNone(agent_screens.panel_of(windows[10]))
+
+    def test_keys_by_name(self):
+        self.assertEqual(card_input.keysym("Return"), 0xFF0D)
+        self.assertEqual(card_input.keysym("enter"), 0xFF0D)
+        self.assertEqual(card_input.keysym("a"), ord("a"))
+        self.assertEqual(card_input.keysym("你"), 0x01000000 + ord("你"))
+        self.assertEqual(card_input.keysym("f5"), card_input.keysym("F5"))
+        self.assertIsNone(card_input.keysym("no-such-key"))
+        self.assertEqual(card_input.char_keysym("\n"), 0xFF0D)
+        self.assertIsNone(card_input.char_keysym("\x01"))
+
+
+class Pictures(unittest.TestCase):
+    def test_a_menu_with_a_shadow_lets_the_window_under_it_through(self):
+        from PIL import Image
+        base = Image.new("RGB", (40, 30), (200, 100, 50))
+        menu = Image.new("RGBA", (10, 10), (0, 0, 0, 0))
+        menu.paste((10, 20, 30, 255), (2, 2, 8, 8))
+        menu.paste((0, 0, 0, 128), (0, 0, 1, 10))                              # premultiplied: half black
+        card_view.over(base, menu, (5, 5))
+        self.assertEqual(base.getpixel((8, 8)), (10, 20, 30))
+        self.assertEqual(base.getpixel((6, 6)), (200, 100, 50))
+        self.assertTrue(abs(base.getpixel((5, 8))[0] - 100) <= 2)
+        card_view.over(base, Image.new("RGBA", (10, 10), (1, 2, 3, 0)), (20, 10))        # draws no alpha: opaque
+        self.assertEqual(base.getpixel((25, 15)), (1, 2, 3))
+        card_view.over(base, menu, (35, 25))                                    # over the edge: cut off
+
+    def test_what_counts_as_something_else_at_a_place(self):
+        from PIL import Image, ImageDraw, ImageFont
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 15)
+
+        def page(label="Button 13", fill="#efefef", caret=False, ring=False):
+            image = Image.new("RGB", (400, 300), "white")
+            draw = ImageDraw.Draw(image)
+            if label is not None:
+                draw.rectangle((80, 90, 230, 150), fill=fill, outline="#767676")
+                draw.text((112, 111), label, fill="black", font=font)
+            if caret:
+                draw.line((150, 108, 150, 130), fill="black")
+            if ring:
+                draw.rectangle((77, 87, 233, 153), outline="#1a73e8", width=3)
+            return card_view.patch(image, 155, 120)
+        self.assertFalse(card_view.differs(page(), page()))
+        self.assertFalse(card_view.differs(page(), page(fill="#d0d0d0")))             # the pointer rests on it
+        self.assertFalse(card_view.differs(page(), page(caret=True)))
+        self.assertFalse(card_view.differs(page(), page(ring=True)))
+        self.assertTrue(card_view.differs(page(), page(label=None)))                    # it is gone
+        self.assertTrue(card_view.differs(page(), page("Delete it")))                   # another one is there
+        blank = lambda colour: card_view.patch(Image.new("RGB", (90, 90), colour), 45, 45)        # noqa: E731
+        self.assertFalse(card_view.differs(blank("#ffffff"), blank("#fafafa")))
+        self.assertTrue(card_view.differs(blank("#ffffff"), blank("#3366cc")))
+        self.assertTrue(card_view.differs(page(), None))
+        self.assertEqual(card_view.patch(Image.new("RGB", (400, 300)), 2, 2).size, (30, 30))
+
+    def test_a_still_is_found_by_its_id_only_for_its_card_and_old_ones_go(self):
+        from PIL import Image
+        stills = card_view.Stills()
+        card = cards.Card(id="a", wid=5, box=(0, 0, 10, 10))
+        kept = [stills.keep(card, Image.new("RGB", (4, 3), (n % 256, n // 256, 7))) for n in range(card_view.STILLS + 2)]
+        for n in (2, 100, card_view.STILLS + 1):                  # packed or not, every pixel is as it was
+            self.assertEqual(stills.find(kept[n].id, "a").image.getpixel((0, 0)), (n % 256, n // 256, 7))
+        self.assertEqual([s.pixels is not None for s in kept[-5:]], [False, False, True, True, True])
+        self.addCleanup(setattr, card_view, "STILL_BYTES", card_view.STILL_BYTES)
+        card_view.STILL_BYTES = 200_000                           # too much in all: the oldest go
+        noise = [stills.keep(card, Image.frombytes("RGB", (100, 100), os.urandom(30000))) for _ in range(12)]
+        self.assertLess(sum(len(s.png or b"") for s in stills.kept.values()), 200_000)
+        self.assertEqual(stills.find(noise[-1].id).size, (100, 100))
+        kept = noise
+        for ident, owner in ((kept[0].id, "a"), (kept[-1].id, "b"), ("still-no", "a")):
+            with self.assertRaises(cards.Refused) as refused:
+                stills.find(ident, owner)
+            self.assertEqual(refused.exception.code, "NO_STILL")
+
+    def test_what_is_on_a_frozen_page_counts_as_kept_and_only_the_latest_are_held_unpacked(self):
+        # 2026-11-24, the review: 4.2 MB of elements with every frozen page, counted nowhere: about a gigabyte for 240
+        from PIL import Image
+        stills = card_view.Stills()
+        card = cards.Card(id="a", wid=5, box=(0, 0, 10, 10))
+        self.addCleanup(setattr, card_view, "STILL_BYTES", card_view.STILL_BYTES)
+        card_view.STILL_BYTES = 2_000_000
+        page = lambda n: {"accessible": True, "words": [], "elements": [{"name": os.urandom(60).hex(), "n": n}        # noqa: E731
+                                                                         for _ in range(3000)]}
+        kept = [stills.keep(card, Image.new("RGB", (4, 3)), None, page(n)) for n in range(12)]
+        there = list(stills.kept.values())
+        self.assertLess(len(there), 12)
+        self.assertLessEqual(sum(s.bytes for s in there), 2_000_000)
+        self.assertLessEqual(sum(1 for s in there if s.told is not None), card_view.UNPACKED)
+        self.assertEqual([s.page["elements"][0]["n"] for s in there], list(range(12 - len(there), 12)))    # packed, and as it was
+        late = stills.keep(card, Image.new("RGB", (4, 3)))
+        self.assertIsNone(late.page)
+        stills.describe(late, page(99))                   # told later (a mark on a still that was taken without its page)
+        self.assertEqual(stills.find(late.id).page["elements"][0]["n"], 99)
+        self.assertLessEqual(sum(s.bytes for s in stills.kept.values()), 2_000_000)
+        # pictures of large windows: only as many unpacked as fit
+        self.addCleanup(setattr, card_view, "UNPACKED_BYTES", card_view.UNPACKED_BYTES)
+        card_view.UNPACKED_BYTES = 3 * 1000 * 1000 * 2
+        large = [stills.keep(card, Image.new("RGB", (1000, 1000))) for _ in range(3)]
+        self.assertEqual([s.pixels is not None for s in large], [False, True, True])
+
+    def test_a_window_larger_than_any_picture_is_refused_and_not_read(self):
+        # 2026-11-24, the review: the live picture of a window of 10000 x 10000 cost 869 MB, a still 1.3 GB
+        from types import SimpleNamespace
+        from Xlib import X
+        asked = []
+
+        class Window:
+            def get_attributes(self):
+                return SimpleNamespace(map_state=X.IsViewable)
+
+            def get_geometry(self):
+                return SimpleNamespace(width=10000, height=10000)
+
+            def get_image(self, *box):
+                asked.append(box)
+                raise AssertionError("read")
+        watch = card_view.Watch.__new__(card_view.Watch)
+        watch.view = SimpleNamespace(d=SimpleNamespace(damage_subtract=lambda damage: None))
+        watch.window, watch.damage, watch.image, watch.dirty, watch.alpha = Window(), None, None, None, False
+        with self.assertRaises(cards.Refused) as refused:
+            watch.picture()
+        self.assertEqual((refused.exception.code, refused.exception.facts["size"], asked), ("TOO_LARGE", [10000, 10000], []))
+
+    def test_pictures_that_differ_by_a_caret_are_the_same(self):
+        from PIL import Image
+        a = Image.new("RGB", (400, 300), (255, 255, 255))
+        caret, other = a.copy(), a.copy()
+        caret.paste((0, 0, 0), (100, 100, 101, 118))
+        other.paste((0, 0, 0), (0, 0, 400, 40))
+        self.assertEqual([card_view.alike(a, b) for b in (a.copy(), caret, other, a.crop((0, 0, 399, 300)))], [True, True, False, False])
+
+    def test_lossless_is_every_pixel(self):
+        import io
+        from PIL import Image
+        image = Image.frombytes("RGB", (64, 48), os.urandom(64 * 48 * 3))
+        self.assertEqual(Image.open(io.BytesIO(card_view.lossless(image))).convert("RGB").tobytes(), image.tobytes())
+        self.assertEqual(card_view.lossless(image, "raw"), image.tobytes())
+
+
+class Opening(Home):
+    def test_addresses(self):
+        for given, opened in (("example.com", "https://example.com"), ("localhost:3000/x", "http://localhost:3000/x"),
+                              ("http://a.b/c?d=e", "http://a.b/c?d=e"), ("file:///tmp/a.html", "file:///tmp/a.html"),
+                              ("about:blank", "about:blank"), ("127.0.0.1:80", "http://127.0.0.1:80")):
+            self.assertEqual(card_open.clean_url(given), opened)
+        for bad in ("javascript:alert(1)", "data:text/html,x", "chrome://settings", "", "http://", "x" * 9000, "a\nb"):
+            with self.assertRaises(cards.Refused, msg=bad) as refused:
+                card_open.clean_url(bad)
+            self.assertEqual(refused.exception.code, "BAD_URL")
+        with self.assertRaises(cards.Refused):
+            card_open.clean_url("file:///etc/passwd", ("http", "https"))       # an agent's: never a file
+
+    def test_the_browser_is_the_one_opencode_is_set_to_use(self):
+        config = self.tmp / "config"
+        config.mkdir()
+        (config / "opencode.jsonc").write_text('''{ // a comment "with words"
+          "mcp": { "servers": { "other": {"command": ["x"]},
+            "web": { "command": ["lazy", "--", "/usr/bin/python3", "-I", "/r/opencode-browser-agent/releases/1/server.py"],
+                     "environment": {"BROWSER_AGENT_PROFILE_DIR": "Default", "DISPLAY": ":418", "URL": "http://x//y",}, /* trailing */ },
+          } } }''')
+        self.addCleanup(os.environ.pop, "OPENCODE_CONFIG_DIR", None)
+        os.environ["OPENCODE_CONFIG_DIR"] = str(config)
+        os.environ.pop("OPENCODE_AGENT_WEB", None)
+        found = card_open.browser_settings()
+        self.assertEqual(found["server"], "/r/opencode-browser-agent/releases/1/server.py")
+        self.assertEqual(found["environment"]["URL"], "http://x//y")
+        (config / "opencode.jsonc").write_text('{"mcp": {"web": {"command": ["something", "else"]}}}')
+        with self.assertRaises(cards.Refused) as refused:
+            card_open.browser_settings()
+        self.assertEqual(refused.exception.code, "NO_BROWSER")
+
+    def test_a_program_by_its_desktop_id(self):
+        apps = self.tmp / "share" / "applications"
+        apps.mkdir(parents=True)
+        self.addCleanup(lambda was=os.environ.get("XDG_DATA_HOME"): os.environ.__setitem__("XDG_DATA_HOME", was) if was
+                        else os.environ.pop("XDG_DATA_HOME", None))
+        os.environ["XDG_DATA_HOME"] = str(self.tmp / "share")
+        write = lambda name, **k: (apps / name).write_text("[Desktop Entry]\n" + "\n".join(f"{a}={b}" for a, b in k.items()))   # noqa: E731
+        write("good.desktop", Type="Application", Name="Good", Exec='prog --new "a b" %U %i')
+        write("hidden.desktop", Type="Application", Name="H", Exec="x", Hidden="true")
+        write("term.desktop", Type="Application", Name="T", Exec="htop", Terminal="true")
+        entry = card_open.desktop_entry("good")
+        self.assertEqual((entry["id"], entry["name"]), ("good.desktop", "Good"))
+        self.assertEqual(card_open.command_of(entry["exec"], ["/tmp/x y"]), ["prog", "--new", "a b", "/tmp/x y"])
+        self.assertEqual(card_open.command_of("prog -f %f --p=100%%", ["/a", "/b"]), ["prog", "-f", "/a", "--p=100%"])
+        self.assertEqual(card_open.command_of("prog", ["/a"]), ["prog", "/a"])
+        for name, code in (("hidden.desktop", "NO_APP"), ("term.desktop", "TERMINAL_APP"), ("nope.desktop", "NO_APP"),
+                           ("../etc/passwd", "NO_APP")):
+            with self.assertRaises(cards.Refused) as refused:
+                card_open.desktop_entry(name)
+            self.assertEqual(refused.exception.code, code)
+
+    def test_a_program_that_runs_is_seen_by_its_file_its_name_or_its_own_directory(self):
+        import shutil, subprocess
+        own = self.tmp / "opt" / "thing"
+        own.mkdir(parents=True)
+        shutil.copy("/usr/bin/sleep", own / "thing-bin")
+        (own / "thing").write_text("#!/bin/sh\n")
+        (own / "thing").chmod(0o755)
+        self.assertEqual(card_open.running([str(own / "thing")]), [])
+        proc = subprocess.Popen([str(own / "thing-bin"), "30"])
+        self.addCleanup(proc.wait)
+        self.addCleanup(proc.kill)
+        time.sleep(0.2)
+        self.assertEqual(card_open.running([str(own / "thing")]), [proc.pid])          # another file of its directory
+        self.assertEqual(card_open.running(["nothing-of-the-sort"], ["thing-bin"]), [proc.pid])
+        self.assertEqual(card_open.running(["nothing-of-the-sort"]), [])
+
+    def test_a_program_that_is_a_script_is_seen_by_its_script_and_an_interpreter_alone_is_not_a_program(self):
+        import subprocess
+        script = self.tmp / "tool"
+        script.write_text("#!/usr/bin/python3\nimport time\ntime.sleep(30)\n")
+        script.chmod(0o755)
+        other = self.tmp / "other.py"
+        other.write_text("import time\ntime.sleep(30)\n")
+        self.assertEqual(card_open.running([str(script)]), [])
+        self.assertEqual(card_open.running(["python3", str(other)]), [])
+        proc = subprocess.Popen([str(script)])
+        self.addCleanup(proc.wait)
+        self.addCleanup(proc.kill)
+        time.sleep(0.3)
+        self.assertEqual(card_open.running([str(script)]), [proc.pid])
+        self.assertEqual(card_open.running(["/usr/bin/env", "A=b", "python3", "-u", str(script)]), [proc.pid])
+        self.assertEqual(card_open.running(["python3", str(other)]), [])
+        self.assertEqual(card_open.running(["python3", "-m", "http.server"]), [])
+        self.assertEqual(card_open.program_of(["env", "-u", "A=1", "B=2", "gedit", "x"]), ["gedit", "x"])
+
+    def test_a_program_of_one_copy_per_profile_gets_a_profile_of_the_cards_own(self):
+        # 2026-11-28: with Chrome open (the user's, or the agent's) the side panel refused Chrome: 「已经开着了，同一个程序不能
+        # 同时开两份」. Such a program now gets a profile of the card's own, the same each time, so the two copies never meet.
+        def program(name, *beside):
+            folder = self.tmp / "opt" / name
+            folder.mkdir(parents=True)
+            (folder / name).write_text("#!/bin/sh\n")
+            (folder / name).chmod(0o755)
+            for item in beside:
+                (folder / item).write_text("")
+            return str(folder / name)
+        profiles = screen_settings.PATH.with_name("profiles")
+        chrome = program("chrome", "chrome_100_percent.pak", "icudtl.dat")
+        argv, profile = card_open.own_profile([chrome, "/tmp/a.html"], "google-chrome.desktop")
+        self.assertEqual(profile, profiles / "google-chrome.desktop")
+        self.assertEqual(argv, [chrome, f"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check", "/tmp/a.html"])
+        self.assertTrue(profile.is_dir() and (profile.stat().st_mode & 0o777) == 0o700)
+        # Picked, it is held while its copy starts: an open at the same time gets the next one.
+        self.assertEqual(card_open.own_profile([chrome], "google-chrome.desktop")[1], profiles / "google-chrome.desktop-2")
+        card_open.release_profile(profiles / "google-chrome.desktop-2")
+        card_open.release_profile(profile)                                  # both opens ended
+        self.assertEqual(card_open.own_profile([chrome], "google-chrome.desktop")[1], profile)          # kept between opens
+        card_open.release_profile(profile)
+        # While a running copy holds it, the next card gets the next profile.
+        import subprocess
+        holder = subprocess.Popen(["sh", "-c", "sleep 30", "chrome", f"--user-data-dir={profile}"])      # names it on its command line
+        self.addCleanup(holder.wait)
+        self.addCleanup(holder.kill)
+        time.sleep(0.2)
+        self.assertEqual(card_open.own_profile([chrome], "google-chrome.desktop")[1], profiles / "google-chrome.desktop-2")
+        electron = program("code", "icudtl.dat", "resources.pak")
+        self.assertTrue(card_open.own_profile(["env", "A=1", electron, "x"], "code")[0][3].startswith("--user-data-dir="))
+        firefox = program("firefox", "omni.ja")
+        argv, profile = card_open.own_profile([firefox], "firefox")
+        self.assertEqual(argv, [firefox, "--no-remote", "--profile", str(profiles / "firefox")])
+        office = program("soffice", "soffice.bin")
+        self.assertEqual(card_open.own_profile([office, "--writer"], "libreoffice-writer.desktop")[0],
+                         [office, f"-env:UserInstallation={(profiles / 'libreoffice-writer.desktop').as_uri()}", "--writer"])
+        # A launcher in a bin folder of its own (/usr/share/code/bin/code) and one that execs the program elsewhere.
+        code_home = self.tmp / "share" / "code"
+        (code_home / "bin").mkdir(parents=True)
+        (code_home / "chrome_100_percent.pak").write_text("")
+        (code_home / "bin" / "code").write_text("#!/bin/sh\nexec electron-thing \"$@\"\n")
+        (code_home / "bin" / "code").chmod(0o755)
+        self.assertIsNotNone(card_open.own_profile([str(code_home / "bin" / "code")], "code.desktop")[1])
+        elsewhere = program("browser-real", "icudtl.dat")
+        wrapper = self.tmp / "wrap" / "browser"
+        wrapper.parent.mkdir()
+        wrapper.write_text(f"#!/bin/sh\nexport A=1\nexec -a browser {elsewhere} --flag \"$@\"\n")
+        wrapper.chmod(0o755)
+        self.assertIsNotNone(card_open.own_profile([str(wrapper), "x"], "browser")[1])
+        # Two opens at the same moment: two profiles, never one; a failed open gives its pick back.
+        import threading
+        picks, barrier = [], threading.Barrier(4)
+        def pick():
+            barrier.wait()
+            picks.append(card_open.own_profile([chrome], "racing")[1])
+        threads = [threading.Thread(target=pick) for _ in range(4)]
+        [t.start() for t in threads]
+        [t.join() for t in threads]
+        self.assertEqual(len(set(picks)), 4)
+        for p in picks:
+            card_open.release_profile(p)
+        self.assertEqual(card_open.own_profile([chrome], "racing")[1], profiles / "racing")
+        # A profile the command names already is replaced, not left after ours (the program takes the last one).
+        argv, profile = card_open.own_profile([chrome, "--user-data-dir=/home/x/.config/chrome", "--foo", "u"], "switched")
+        self.assertEqual(argv, [chrome, f"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check", "--foo", "u"])
+        card_open.release_profile(profile)
+        argv, profile = card_open.own_profile(["env", "A=1", firefox, "-P", "default", "--no-remote", "--profile=/p", "page"], "fx")
+        self.assertEqual(argv, ["env", "A=1", firefox, "--no-remote", "--profile", str(profile), "page"])
+        card_open.release_profile(profile)
+        argv, profile = card_open.own_profile([office, "-env:UserInstallation=file:///home/x/lo", "--calc"], "lo")
+        self.assertEqual(argv, [office, f"-env:UserInstallation={profile.as_uri()}", "--calc"])
+        card_open.release_profile(profile)
+        # Only that family's switches go: LibreOffice's -p prints the files after it, it picks no profile.
+        argv, profile = card_open.own_profile([office, "-p", "/tmp/report.odt"], "lo-print")
+        self.assertEqual(argv, [office, f"-env:UserInstallation={profile.as_uri()}", "-p", "/tmp/report.odt"])
+        card_open.release_profile(profile)
+        argv, profile = card_open.own_profile([chrome, "-P", "x", "--profile-directory=Default"], "chrome-p")
+        self.assertEqual(argv, [chrome, f"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check", "-P", "x", "--profile-directory=Default"])
+        # A running copy given its profile as a percent-encoded URI (a path with a space) holds it too.
+        spaced = screen_settings.PATH.with_name("profiles") / "with space"
+        holder2 = subprocess.Popen(["sh", "-c", "sleep 30", "soffice", f"-env:UserInstallation={spaced.as_uri()}"])
+        self.addCleanup(holder2.wait)
+        self.addCleanup(holder2.kill)
+        time.sleep(0.2)
+        self.assertIn(str(spaced), card_open.profiles_in_use())
+        # Anything else runs as asked: its own message bus keeps it apart.
+        plain = program("gedit")
+        self.assertEqual(card_open.own_profile([plain, "f"], "gedit"), ([plain, "f"], None))
+        self.assertEqual(card_open.own_profile(["sleep", "1"], "sleep"), (["sleep", "1"], None))
+
+    def test_sizes(self):
+        self.assertEqual(card_open.clamp_size(100, 9000), (320, 4096))
+        self.assertEqual(agent_screens.size_of(card_open.view_size((800, 600))), (800, 600))
+
+
+class Letting(unittest.TestCase):
+    """What a client holds down does not stay down for ever."""
+
+    class Hands:
+        def __init__(self):
+            self.lock, self.holder, self.up, self.d = threading.RLock(), None, [], self
+
+        def sync(self):
+            pass
+
+        def button(self, number, down):
+            self.up.append(("button", number, down))
+
+        def key(self, code, down):
+            self.up.append(("key", code, down))
+
+    def test_keys_come_up_after_a_while_and_buttons_once_their_owner_fell_silent(self):
+        held, hands, now = card_input.Held(), self.Hands(), time.monotonic()
+        held.buttons[hands], held.keys[hands], hands.holder = {1}, {97: (38, now), 98: (56, now - 4)}, held
+        held.tire()
+        self.assertEqual((hands.up, held.keys[hands]), ([("key", 56, False)], {97: (38, now)}))
+        held.heard = now - card_input.HELD_BUTTON - 1
+        held.tire()
+        self.assertEqual((hands.up[1:], held.buttons[hands], hands.holder), ([("button", 1, False)], set(), held))
+        held.let_go(symbol=97)
+        self.assertEqual((hands.up[2:], hands.holder), ([("key", 38, False)], None))
+
+
+class Menus(unittest.TestCase):
+    """Whose a menu is that says nothing about it (2026-11-24, the review: an agent's menu went to the user's page, and a
+    pointer that only moved over a page counted as acting in it)."""
+
+    def setUp(self):
+        self.deck = cards.Deck(":0", "")                 # (never started: nothing is asked of any screen)
+        self.deck.mask = 0x1FFFFF
+        self.user = cards.Card(id="panel-00000001", wid=0x200001, box=(300, 0, 900, 700), on_stage=True, control={"mode": "human"},
+                               acting=False)
+        self.agent = cards.Card(id="panel-00000002", wid=0x200002, box=(300, 0, 900, 700), on_stage=False,
+                                control={"mode": "agent"}, acting=False)
+        self.deck.cards = {c.id: c for c in (self.user, self.agent)}
+        self.client, self.now = 0x200000, time.monotonic()
+
+    def owner(self, box, after=0.1):
+        return self.deck.popup_owner(self.client, box, time.monotonic() + after)
+
+    def test_a_pointer_that_only_moves_over_a_window_owns_no_menu_and_adopts_no_window(self):
+        self.deck.acted(self.user, "user", moved=True)
+        self.assertEqual((self.deck.hands, self.deck.inputs, self.owner((400, 100, 200, 300))), ({}, {}, None))
+        # the agent presses in its page, the user's pointer moves over theirs: the menu is the agent's page's
+        self.deck.touch(self.agent, "agent", (500, 300))
+        self.deck.acted(self.user, "user", moved=True)
+        self.assertEqual(self.owner((500, 300, 200, 300)), self.agent.wid)
+        self.assertNotIn(self.user.id, self.deck.inputs)
+
+    def test_while_another_window_of_the_program_is_at_work_a_menu_is_theirs_only_where_they_pressed_a_moment_ago(self):
+        self.deck.touch(self.agent, "agent", (500, 300))                   # the agent acted in its page just now
+        self.deck.touch(self.user, "user", (700, 200))                     # the user presses in theirs
+        self.assertEqual(self.owner((705, 205, 200, 300)), self.user.wid)              # where they pressed
+        self.assertIsNone(self.owner((320, 400, 200, 300)))                            # elsewhere: it may be the agent's
+        self.assertIsNone(self.owner((705, 205, 200, 300), after=cards.POPUP_PRESS + 0.2))     # later: as well
+        self.deck.presses.clear()
+        self.deck.touch(self.user, "user")                                 # they only type: no press, and the agent is at work
+        self.assertIsNone(self.owner((705, 205, 200, 300)))
+        # nobody else is at work: what opens after they acted is theirs
+        self.deck.agents.clear()
+        self.assertEqual(self.owner((320, 400, 200, 300)), self.user.wid)
+        self.agent.acting = True                                           # (as its step says)
+        self.assertIsNone(self.owner((320, 400, 200, 300)))
+
+
+class Writing(unittest.TestCase):
+    def test_many_threads_write_one_file_and_every_reader_finds_a_whole_one(self):
+        # 2026-11-24, the review: the feed writes control.json and activity.json from many threads under one temporary
+        # name: 899 failed writes and 547 unreadable files in a run
+        from control_bar import read_json, write_json
+        path = Path(tempfile.mkdtemp()) / "control.json"
+        write_json(path, {"n": -1})
+        failed, bad, done = [], [], threading.Event()
+
+        def write(n):
+            for m in range(250):
+                try:
+                    write_json(path, {"n": n, "m": m, "pad": "x" * 3000})
+                except Exception as error:  # noqa: BLE001
+                    failed.append(error)
+
+        def read():
+            while not done.is_set():
+                if not read_json(path):
+                    bad.append(1)
+        readers = [threading.Thread(target=read) for _ in range(2)]
+        writers = [threading.Thread(target=write, args=(n,)) for n in range(8)]
+        for t in readers + writers:
+            t.start()
+        for t in writers:
+            t.join()
+        done.set()
+        for t in readers:
+            t.join()
+        self.assertEqual((failed[:2], len(bad)), ([], 0))
+        self.assertEqual([p.name for p in path.parent.iterdir()], ["control.json"])
+
+
+class Launcher(unittest.TestCase):
+    """A page's window is opened by the browser agent's own launcher (card_web.py)."""
+    AGENT = """
+import json, os
+CHROME_BIN, ROLES = "/usr/bin/google-chrome", {"managed": {"dir": "Profile 1"}}
+told = []
+class Refused(Exception):
+    code = "PROFILE_SIGNED_IN"
+class PairingLock:
+    def __enter__(self): told.append("lock")
+    def __exit__(self, *a): told.append("unlock")
+def require_audio_boundary(role): told.append(["audio", role])
+def profile_identity(role):
+    if os.environ.get("SIGNED_IN"): raise Refused("the profile is signed in")
+    told.append(["profile", role])
+def spawn_chrome(argv, role):
+    told.append([argv, role, json.loads(os.environ["BROWSER_AGENT_CHROME_ENV"])])
+    open(os.environ["TOLD"], "w").write(json.dumps(told))
+"""
+
+    def launch(self, **env):
+        import subprocess
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "server.py").write_text(self.AGENT)
+        task = {"server": str(tmp / "server.py"), "url": "https://example.org/?a=b", "startup": "opencode-panel-00000001_TIME0"}
+        done = subprocess.run([sys.executable, "-I", "-B", str(HERE / "card_web.py")], input=json.dumps(task).encode(), timeout=20,
+                              capture_output=True, env={"PATH": os.environ["PATH"], "TOLD": str(tmp / "told"),
+                                                        "BROWSER_AGENT_CHROME_ENV": '{"VK_ICD_FILENAMES": "x"}', **env})
+        return json.loads(done.stdout), json.loads((tmp / "told").read_text()) if (tmp / "told").exists() else None
+
+    def test_it_keeps_the_browser_agents_checks_and_marks_the_window(self):
+        answer, told = self.launch()
+        self.assertEqual(answer, {"ok": True})
+        self.assertEqual(told[:3], ["lock", ["audio", "managed"], ["profile", "managed"]])
+        argv, role, env = told[3]
+        self.assertEqual((argv[0], argv[-3:], role), ("/usr/bin/google-chrome", ["--new-window", "--", "https://example.org/?a=b"], "managed"))
+        self.assertEqual(env, {"VK_ICD_FILENAMES": "x", "DESKTOP_STARTUP_ID": "opencode-panel-00000001_TIME0"})
+
+    def test_what_it_refuses_is_said_in_its_words(self):
+        answer, told = self.launch(SIGNED_IN="1")
+        self.assertEqual((answer, told), ({"ok": False, "error": "PROFILE_SIGNED_IN: the profile is signed in"}, None))
+
+    def test_the_installed_browser_agent_has_what_it_uses(self):
+        import ast, pwd
+        releases = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".local/share/opencode-browser-agent/releases"
+        found = sorted(releases.glob("*/server.py"), key=lambda p: p.stat().st_mtime) if releases.is_dir() else []
+        if not found:
+            self.skipTest("no browser agent on this machine")
+        tree = ast.parse(found[-1].read_text())
+        defined = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
+        names = {t.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets if isinstance(t, ast.Name)}
+        self.assertLessEqual({"PairingLock", "require_audio_boundary", "profile_identity", "spawn_chrome"}, set(defined))
+        self.assertLessEqual({"CHROME_BIN", "ROLES", "CHROME_EXTRA_ENV"}, names)
+        self.assertEqual([a.arg for a in defined["spawn_chrome"].args.args], ["argv", "role"])
+
+
+class Stage(Home):
+    def test_the_user_keeps_the_stage_while_they_are_at_it(self):
+        hand = lambda **k: stage.write_json(stage.user_path(), k)                # noqa: E731
+        self.assertFalse(stage.at_it(7, 100.0))
+        hand(wid=7, ts=99.0, down=False)
+        self.assertEqual((stage.at_it(7, 100.0), stage.at_it(8, 100.0), stage.at_it(7, 101.0)), (True, False, False))
+        hand(wid=7, ts=99.0, down=True)
+        self.assertEqual((stage.at_it(7, 130.0), stage.at_it(7, 160.0)), (True, False))
+
+    def test_the_stage_is_asked_for_again_once_the_last_request_was_answered(self):
+        from types import SimpleNamespace as N
+        inputs = card_input.Inputs.__new__(card_input.Inputs)
+        inputs.staged = {}
+        asked = lambda: (stage.read_json(stage.requests_path()).get("seq") or 0)           # noqa: E731
+        card = N(wid=5)
+        inputs.ask_stage(card, "user", needed=True)
+        inputs.ask_stage(card, "user", needed=True)
+        self.assertEqual(asked(), 1)                                            # not answered yet
+        stage.write_json(stage.state_path(), {"selected": 9, "handled": 1})
+        inputs.staged[5] = (time.monotonic() - 0.2, 1)
+        inputs.ask_stage(card, "user")                                          # a wish waits its second
+        self.assertEqual(asked(), 1)
+        inputs.ask_stage(card, "agent", needed=True)                            # as an agent's does
+        self.assertEqual(asked(), 1)
+        inputs.ask_stage(card, "user", needed=True)                             # answered, and something else is there since
+        self.assertEqual(asked(), 2)
+
+
+class Spelling(unittest.TestCase):
+    def test_how_many_tabs_a_window_has_is_known_only_of_a_window_that_is_known(self):
+        tab = lambda url, title, shown, of: {"url": url, "title": title, "shown": shown, "of": of}           # noqa: E731
+        windows = [{"window": 1, "bounds": (0, 0, 9, 9), "tabs": [tab("u:a", "A", True, 2), tab("u:b", "B", False, 2)]},
+                   {"window": 2, "bounds": (0, 0, 9, 9), "tabs": [tab("u:c", "C", True, 1)]},
+                   {"window": 3, "bounds": (0, 0, 9, 9), "tabs": [tab("u:c", "C", True, 3)]}]
+        for n, part in enumerate(("A", "C")):
+            page = chrome_tabs.shown_page(windows, part)
+            self.assertEqual((page["url"], page["only"], page["of"] if page["only"] else None),
+                             ("u:" + part.lower(), n == 0, 2 if n == 0 else None))
+
+    def test_a_word_is_cut_where_a_script_without_blanks_begins_and_ends(self):
+        cut = lambda text: [text[a:z] for a, z in card_about.pieces(text)]             # noqa: E731
+        self.assertEqual(cut("word"), ["word"])
+        self.assertEqual(cut("第3.5版的说明书（草稿）v2"), ["第", "3.5", "版的说明", "书（草稿", "）", "v2"])
+
+    def test_the_line_and_the_word_under_a_point(self):
+        words = [{"text": t, "box": b, "line": n, **more} for t, b, n, more in (
+            ("Some", [10, 10, 40, 18], 0, {}), ("words", [55, 10, 45, 18], 0, {}), ("你好", [10, 40, 32, 18], 1, {}),
+            ("世界", [42, 40, 32, 18], 1, {"joined": True}), ("again", [80, 40, 40, 18], 1, {}))]
+        self.assertEqual(card_about.line_at(words, 60, 15), ("Some words", "words"))
+        self.assertEqual(card_about.line_at(words, 52, 15), ("Some words", "Some"))       # between the two
+        self.assertEqual(card_about.line_at(words, 50, 45), ("你好世界 again", "世界"))
+        self.assertEqual(card_about.line_at(words, 300, 15), (None, None))
+
+    def test_the_first_of_which_something_holds(self):
+        self.assertEqual([card_about.first_after(0, 10, lambda i: i >= n) for n in (0, 3, 9, 10, 50)], [0, 3, 9, 10, 10])
+
+
+class Words(unittest.TestCase):
+    ROWS = [{"role": "document", "name": "P", "box": [0, 80, 1000, 700], "depth": 1},
+            {"role": "paragraph", "name": "", "text": "Some words and the link", "box": [0, 100, 600, 20], "depth": 2},
+            {"role": "link", "name": "the link", "box": [300, 100, 80, 20], "depth": 3, "selector": "role=link"},
+            {"role": "text", "name": "the link", "text": "the link", "box": [300, 100, 80, 20], "depth": 4},
+            {"role": "textbox", "name": "Password", "password": True, "box": [0, 140, 200, 24], "depth": 2}]
+
+    def test_the_element_a_person_means_and_the_text_under_the_point(self):
+        element, text = card_about.element_at(self.ROWS, 320, 110)
+        self.assertEqual((element["role"], text), ("link", "the link"))
+        self.assertNotIn("depth", element)
+        element, text = card_about.element_at(self.ROWS, 100, 110)
+        self.assertEqual((element["role"], text), ("paragraph", "Some words and the link"))
+        element, text = card_about.element_at(self.ROWS, 100, 150)
+        self.assertEqual((element["password"], text), (True, None))
+        self.assertEqual(card_about.element_at(self.ROWS, 5000, 5), (None, None))
+
+    def test_boxes_as_fractions(self):
+        self.assertEqual(card_about.fraction([100, 50, 200, 100], (1000, 500)), [0.1, 0.1, 0.2, 0.2])
+
+
+class Deeds(unittest.TestCase):
+    def setUp(self):
+        self.deck = type("Deck", (), {"cards": {}})()
+        self.inputs = card_input.Inputs(self.deck, ":0", "", card_view.Stills())
+        self.card = cards.Card(id="panel-1", box=(0, 0, 1000, 800), kind="web", owner="user", url="http://x/", title="X",
+                               program={"name": "Google Chrome"}, control={})
+
+    def test_what_the_user_did_is_told_in_order_and_what_they_typed_is_only_counted(self):
+        did, typed = self.inputs.did, self.inputs.typed
+        did(self.card, "down", 100, 80, 1, {})
+        did(self.card, "move", 120, 80, 1, {})
+        typed(self.card, {"op": "text", "text": "geheim"})
+        typed(self.card, {"op": "key", "key": "a"})
+        typed(self.card, {"op": "key", "key": "Return"})
+        typed(self.card, {"op": "key", "key": "ctrl+v"})
+        typed(self.card, {"op": "key", "key": "shift"})
+        typed(self.card, {"op": "key", "key": "a", "action": "release"})
+        did(self.card, "scroll", 500, 400, 1, {"amount": 2})
+        did(self.card, "scroll", 500, 400, 1, {"amount": 3})
+        did(self.card, "scroll", 500, 400, 1, {"amount": -1, "dx": 2})
+        rows = self.inputs.deeds_of(self.card)
+        self.assertEqual([(r["what"], r.get("characters") or r.get("key") or r.get("ticks")) for r in rows],
+                         [("click", None), ("typed", 7), ("key", "Return"), ("shortcut", "ctrl+v"), ("scroll", 5),
+                          ("scroll", 1), ("scroll", 2)])
+        self.assertEqual((rows[0]["x"], rows[0]["y"], rows[0]["button"]), (0.1, 0.1, "left"))
+        self.assertNotIn("geheim", json.dumps(rows))
+
+    def test_a_character_typed_with_shift_or_from_the_number_pad_is_counted_and_never_named(self):
+        # 2026-11-24, the review: "shift+a" as a key was told by name to whoever got the window next
+        for key in ("shift+a", "shift+S", "altgr+q", "KP_5", "space", "shift+semicolon", "dead_acute", "é"):
+            self.inputs.typed(self.card, {"op": "key", "key": key})
+        self.inputs.typed(self.card, {"op": "key", "key": "shift+Tab"})
+        self.inputs.typed(self.card, {"op": "key", "key": "alt+a"})
+        rows = self.inputs.deeds_of(self.card)
+        self.assertEqual([(r["what"], r.get("characters") or r.get("key")) for r in rows],
+                         [("typed", 8), ("key", "shift+Tab"), ("shortcut", "alt+a")])
+
+    def test_only_the_last_deeds_are_kept(self):
+        for n in range(200):
+            self.inputs.did(self.card, "click", n, n, 1, {})
+        self.assertEqual(len(self.inputs.deeds_of(self.card)), card_input.MOST_DEEDS)
+
+    def test_a_hand_over_tells_what_was_done_since_the_user_had_it(self):
+        opener = card_open.Opener(self.deck, self.inputs, ":0", "")
+        self.inputs.did(self.card, "click", 100, 80, 1, {})
+        time.sleep(0.02)
+        taken = time.time()
+        time.sleep(0.02)
+        self.inputs.did(self.card, "click", 200, 160, 1, {})
+        self.inputs.typed(self.card, {"op": "text", "text": "geheim"})
+        self.inputs.deeds["panel-1"][-1]["field"] = {"role": "textbox", "name": "Password", "password": True, "selector": "#pw"}
+        told = opener.handover(self.card, {"mode": "human", "ts": taken, "taken_at": {"url": "http://before/", "title": "B"}},
+                               {"ts": taken + 5, "session": "ses_1", "note": "请登录"}, {"url": "http://x/", "title": "X"})
+        self.assertEqual((told["session"], told["note"], told["from"], told["held_seconds"]), ("ses_1", "请登录", "user", 5.0))
+        self.assertEqual(told["before"], {"url": "http://before/", "title": "B"})
+        self.assertEqual([(a["n"], a["what"], a.get("into")) for a in told["actions"]],
+                         [(1, "click", None), (2, "typed", "a password field")])
+        self.assertNotIn("geheim", json.dumps(told))
+
+
+class Control(Home):
+    def opener(self):
+        deck = type("Deck", (), {"cards": {}})()
+        inputs = card_input.Inputs(deck, ":0", "", card_view.Stills())
+        opener = card_open.Opener(deck, inputs, ":0", "")
+        self.directory = cards.make_card_dir("panel-0000000a", {"kind": "web", "title": "T"})
+        deck.find = lambda _id: cards.Card(id="panel-0000000a", box=(0, 0, 10, 10), kind="web", owner="user", dir=str(self.directory),
+                                           control=json.loads((self.directory / "control.json").read_text()), title="T",
+                                           holder={}, program={"name": "x"})
+        deck.fresh = lambda i, *a: type("C", (), {"public": lambda s: {"id": i}})()
+        return opener
+
+    def state(self):
+        return json.loads((self.directory / "control.json").read_text())
+
+    def test_the_user_hands_over_and_takes_back_as_the_bar_does(self):
+        opener = self.opener()
+        self.assertEqual((self.state()["mode"], self.state()["by"]), ("human", "human-panel"))
+        self.assertEqual(os.stat(self.directory).st_mode & 0o777, 0o700)
+        opener.hand_over({"card": "x", "session": "ses_1", "note": "请点登录"})
+        state = self.state()
+        self.assertEqual((state["mode"], state["by"], state["session"], state["note"], state["epoch"]),
+                         ("agent", "human-panel", "ses_1", "请点登录", 1))
+        self.assertTrue(Path(state["handover"]["file"]).is_file())
+        opener.take_over({"card": "x", "reason": "我来"})
+        state = self.state()
+        self.assertEqual((state["mode"], state["by"], state["reason"], state["epoch"], state["session"]),
+                         ("human", "human-panel", "我来", 2, "ses_1"))
+        self.assertEqual(state["taken_at"]["title"], "T")
+        with self.assertRaises(cards.Refused):
+            opener.hand_over({"card": "x"})                                  # to whom?
+
+    def test_an_agent_takes_nothing_it_was_not_given(self):
+        opener = self.opener()
+        with self.assertRaises(cards.Refused) as refused:
+            opener.control({"card": "x", "mode": "agent", "by": "agent"})
+        self.assertEqual(refused.exception.code, "USER_HOLDS")
+        opener.hand_over({"card": "x", "session": "ses_1"})
+        opener.control({"card": "x", "mode": "human", "by": "agent", "reason": "请扫码"})
+        self.assertEqual((self.state()["mode"], self.state()["by"], self.state()["reason"]), ("human", "agent", "请扫码"))
+        opener.control({"card": "x", "mode": "agent", "by": "agent"})             # what it gave away itself it may take back
+        self.assertEqual(self.state()["mode"], "agent")
+
+    def test_only_the_users_own_directory_counts_as_a_card_of_theirs(self):
+        self.opener()
+        self.assertTrue(cards.is_panel_dir(self.directory))
+        self.assertFalse(cards.is_panel_dir(self.tmp))
+        self.assertFalse(cards.is_panel_dir(self.directory.with_name("lease-1")))
+        self.assertIsNotNone(agent_screens.allowed_control_dir(str(self.directory)))
+
+
+class Requests(Home):
+    def test_two_writers_lose_nothing_of_each_other(self):
+        def ask(n):
+            for k in range(20):
+                stage.request("select", wid=n * 100 + k)
+        threads = [threading.Thread(target=ask, args=(n,)) for n in range(4)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        record = stage.read_json(stage.requests_path())
+        self.assertEqual(record["seq"], 80)
+        self.assertEqual([r["seq"] for r in record["requests"]], list(range(80 - stage.KEEP + 1, 81)))
+        self.assertEqual([p.name for p in self.tmp.iterdir() if p.name.endswith(".tmp")], [])
+
+
+    def test_two_writers_of_a_cards_record_lose_nothing_of_each_other(self):
+        # 2026-11-24, the review: the feed and a program's host both rewrite card.json when a program opens
+        directory = self.tmp / "panel-00000009"
+        directory.mkdir()
+        failed = []
+
+        def write(name):
+            for n in range(120):
+                try:
+                    cards.update_card(directory, **{f"{name}{n}": n})
+                except Exception as error:  # noqa: BLE001
+                    failed.append(error)
+        threads = [threading.Thread(target=write, args=(name,)) for name in "abc"]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual((failed[:1], len(json.loads((directory / "card.json").read_text()))), ([], 360))
+
+
+class Protocol(unittest.TestCase):
+    def test_a_wait_ends_when_the_client_asks_again_or_goes_away(self):
+        import socket
+        a, b = socket.socketpair()
+        self.addCleanup(a.close)
+        lines = screen_feed.Lines(a)
+        self.assertFalse(lines.interrupted())
+        b.sendall(b'{"op":"x"}\n{"op":"y"')
+        self.assertEqual(lines.line(), b'{"op":"x"}\n')
+        b.sendall(b'}\n')
+        self.assertEqual(lines.line(), b'{"op":"y"}\n')
+        b.sendall(b'{"op":"z"}\n')
+        self.assertTrue(lines.interrupted())
+        self.assertEqual(lines.line(), b'{"op":"z"}\n')
+        b.close()
+        self.assertFalse(lines.there())
+        with self.assertRaises(ConnectionError):
+            lines.interrupted()
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class DesktopSession(unittest.TestCase):
+    """Mirroring drives X11 windows: on a Wayland session it is not offered, and the card opens as before (Codex on PR 58)."""
+
+    def session(self, shown):
+        class Ran:
+            stdout = "\n".join(f"{k}={v}" for k, v in shown.items())
+        saved = (card_open.run, agent_screens.desktop_from_manager, os.environ.pop("OPENCODE_AGENT_DESKTOP", None))
+        card_open.run = lambda *a, **k: Ran()
+        agent_screens.desktop_from_manager = lambda: {"DISPLAY": shown.get("DISPLAY", "")} if shown.get("DISPLAY") else {}
+        try:
+            return card_open.desktop_session()
+        finally:
+            card_open.run, agent_screens.desktop_from_manager = saved[0], saved[1]
+            if saved[2] is not None:
+                os.environ["OPENCODE_AGENT_DESKTOP"] = saved[2]
+
+    def test_x11_is_mirrored_wayland_is_not(self):
+        self.assertEqual(self.session({"DISPLAY": ":1", "XDG_SESSION_TYPE": "x11"})["DISPLAY"], ":1")
+        self.assertEqual(self.session({"DISPLAY": ":0", "XDG_SESSION_TYPE": "wayland", "WAYLAND_DISPLAY": "wayland-0"}), {})
+        self.assertEqual(self.session({"DISPLAY": ":0", "WAYLAND_DISPLAY": "wayland-0"}), {})
+        self.assertEqual(self.session({"XDG_SESSION_TYPE": "x11"}), {})

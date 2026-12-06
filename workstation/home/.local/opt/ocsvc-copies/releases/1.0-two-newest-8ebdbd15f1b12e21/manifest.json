@@ -1,0 +1,8 @@
+{
+ "version": "1.0-two-newest",
+ "sourceRoot": "/home/frank/opencode/work/2026-11-23-session-db-copies-f88796/source/ocsvc-copies",
+ "db_copies.py": "8ebdbd15f1b12e21dbb34e4e9e868798b938d7973f4c2796d2b93f29086173df",
+ "wrapperBase": "2784d7e9389519462fb8e0375cb5064d39c4ee59ca2f57bbb053b8dd1ff43b0d",
+ "wrapper": "fd7f0e1a007c28dce913a399d8c041e0bcaa271073ac4c56a3f1d86b5abded02",
+ "what": "after an authorized `ocsvc update` that passed and made a database copy, only the two newest sound go-live copies stay"
+}

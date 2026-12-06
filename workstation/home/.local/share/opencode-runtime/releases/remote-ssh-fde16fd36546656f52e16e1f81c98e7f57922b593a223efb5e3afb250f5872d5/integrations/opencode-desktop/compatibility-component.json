@@ -1,0 +1,30 @@
+{
+  "name": "opencode-recorder",
+  "version": "0.1.0",
+  "binary": "libexec/desktop-recorder",
+  "binary_sha256": "fce06b836128395980ecab231f9945a6d0159ee7277a60a988ce3d11b10b320b",
+  "source_url": "https://github.com/opensymph/open-computer-use",
+  "upstream_commit": "5b433b98019c18201a15d11e8c3cb0010879a3d8",
+  "source_archive": "vendor/recorder-source.tar.gz",
+  "license": "MIT plus retained dependency licenses",
+  "manifest": "provenance/recorder-manifest.json",
+  "source_provenance": "provenance/recorder-source.json",
+  "allowed_commands": [
+    "record start",
+    "record stop",
+    "record discard",
+    "record status",
+    "record polish",
+    "record proxy",
+    "help",
+    "version"
+  ],
+  "external_programs": [
+    "ffmpeg",
+    "ffprobe"
+  ],
+  "scope": "Recorder/media processing only; old MCP and desktop-controller sources excluded at build",
+  "mcp_routing": "Only new Python server",
+  "manual_desktop_routing": "Only new Python Desktop implementation",
+  "legacy_controller_binary_retained": false
+}

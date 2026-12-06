@@ -1,0 +1,258 @@
+SPDXVersion: SPDX-2.3
+DataLicense: CC0-1.0
+SPDXID: SPDXRef-DOCUMENT
+DocumentName: qtwebsockets-6.12.0
+DocumentNamespace: https://qt.io/spdxdocs/qtwebsockets-6.12.0-host-linux-x86_64-target-linux-x86_64-d988f7f6-32db-5f72-9a10-7cefc3fc3803
+Creator: Organization: TheQtCompany
+Creator: Tool: Qt Build System
+CreatorComment: <text>This SPDX document was created from CMake 4.4.4, using the qt
+build system from https://code.qt.io/cgit/qt/qtbase.git/tree/cmake/QtPublicSbomHelpers.cmake</text>
+Created: 2026-10-22T02:38:03Z
+ExternalDocumentRef: DocumentRef-qtbase-d7b956eb2d87 https://qt.io/spdxdocs/qtbase-6.12.0-host-linux-x86_64-target-linux-x86_64-6b747557-aa47-5e0c-beb5-f03adbea3c6b SHA1: 15a56bc80587faf3a240626f4f342a23224356db
+ExternalDocumentRef: DocumentRef-qtdeclarative-3d7c824e6b9a https://qt.io/spdxdocs/qtdeclarative-6.12.0-host-linux-x86_64-target-linux-x86_64-d988f7f6-32db-5f72-9a10-7cefc3fc3803 SHA1: ee51a4bc0e745c3dfe9cf2268362a1f3a19ef3d3
+
+PackageName: qtwebsockets
+SPDXID: SPDXRef-Package-qtwebsockets-5ad7e48b93ae
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qtwebsockets:6.12.0:*:*:*:*:*:*:*
+ExternalRef: PACKAGE-MANAGER purl pkg:generic/TheQtCompany/qtwebsockets@6.12.0
+PackageVersion: 6.12.0
+ExternalRef: PACKAGE-MANAGER purl pkg:generic/TheQtCompany/qtwebsockets@6.12.0
+PackageSupplier: Organization: TheQtCompany
+PackageDownloadLocation: git://code.qt.io/qt/qtwebsockets.git
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: Copyright (C) The Qt Company Ltd. and other contributors.
+PackageHomePage: https://qt.io
+PackageComment: <text>Built by CMake 4.4.4 with RelWithDebInfo configuration for Linux (x86_64)</text>
+FilesAnalyzed: false
+BuiltDate: 2026-10-22T02:38:03Z
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-qtwebsockets-5ad7e48b93ae
+Relationship: SPDXRef-Package-qtwebsockets-system-build-tool-CMake-5ad7e48b93ae BUILD_DEPENDENCY_OF SPDXRef-Package-qtwebsockets-5ad7e48b93ae
+RelationshipComment: <text>SPDXRef-Package-qtwebsockets-5ad7e48b93ae is built using CMake version 4.4.4</text>
+Relationship: SPDXRef-Package-qtwebsockets-system-build-tool-CMake-generator-Ninja-5ad7e48b93ae BUILD_DEPENDENCY_OF SPDXRef-Package-qtwebsockets-5ad7e48b93ae
+RelationshipComment: <text>SPDXRef-Package-qtwebsockets-5ad7e48b93ae is built using generator CMAKE_GENERATOR: 'Ninja' and CMAKE_MAKE_PROGRAM: 'ninja' version '1.13.2'</text>
+Relationship: SPDXRef-Package-qtwebsockets-system-build-tool-Compiler-GNU-5ad7e48b93ae BUILD_DEPENDENCY_OF SPDXRef-Package-qtwebsockets-5ad7e48b93ae
+RelationshipComment: <text>SPDXRef-Package-qtwebsockets-5ad7e48b93ae is built by compiler: 'GNU' version: '14.2.1' frontend variant: 'GNU'</text>
+Relationship: SPDXRef-Package-qtwebsockets-system-build-tool-Linker-GNU-5ad7e48b93ae BUILD_DEPENDENCY_OF SPDXRef-Package-qtwebsockets-5ad7e48b93ae
+RelationshipComment: <text>SPDXRef-Package-qtwebsockets-5ad7e48b93ae is built by linker 'GNU' version '2.41' frontend variant: 'GNU'</text>
+
+PackageName: WebSockets
+SPDXID: SPDXRef-Package-qtwebsockets-qt-module-WebSockets-5ad7e48b93ae
+PackageDownloadLocation: git://code.qt.io/qt/qtwebsockets.git
+PackageVersion: 6.12.0
+PackageSupplier: Organization: TheQtCompany
+PackageLicenseConcluded: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+PackageLicenseDeclared: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+ExternalRef: PACKAGE-MANAGER purl pkg:github/qt/qtwebsockets?library_name=WebSockets#src/websockets
+ExternalRef: PACKAGE-MANAGER purl pkg:generic/TheQtCompany/qtwebsockets-WebSockets?vcs_url=https://code.qt.io/qt/qtwebsockets.git&library_name=WebSockets#src/websockets
+PackageCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+PrimaryPackagePurpose: LIBRARY
+PackageComment: <text>
+CMake target name: WebSockets
+CMake exported target name: Qt6::WebSockets
+Contained in CMake package: Qt6WebSockets
+</text>
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qt:6.12.0:*:*:*:*:*:*:*
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qtwebsockets:6.12.0:*:*:*:*:*:*:*
+PackageVerificationCode: c04fd6fc2e7c316b52b9f41dd39431ecbb2ac444
+FilesAnalyzed: true
+Relationship: SPDXRef-Package-qtwebsockets-5ad7e48b93ae CONTAINS SPDXRef-Package-qtwebsockets-qt-module-WebSockets-5ad7e48b93ae
+Relationship: SPDXRef-Package-qtwebsockets-qt-module-WebSockets-5ad7e48b93ae DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-Core-d7b956eb2d87
+Relationship: SPDXRef-Package-qtwebsockets-qt-module-WebSockets-5ad7e48b93ae DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-Network-d7b956eb2d87
+Relationship: SPDXRef-Package-qtwebsockets-qt-module-WebSockets-5ad7e48b93ae DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-PlatformModuleInternal-d7b956eb2d87
+
+FileName: ./lib/libQt6WebSockets.so.6.12.0
+SPDXID: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae
+FileType: BINARY
+FileChecksum: SHA1: 06ecac9ecee45bd91a80063465050498893308f7
+LicenseConcluded: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+FileCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+LicenseInfoInFile: NOASSERTION
+Relationship: SPDXRef-Package-qtwebsockets-qt-module-WebSockets-5ad7e48b93ae CONTAINS SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /build_dir/qtwebsockets/include/QtWebSockets/qtwebsocketsexports.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qdefaultmaskgenerator_p.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qdefaultmaskgenerator_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qmaskgenerator.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qmaskgenerator.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsocket.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsocket.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsocket_p.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsocket_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsocketcorsauthenticator.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsocketcorsauthenticator.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsocketcorsauthenticator_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsocketdataprocessor.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsocketdataprocessor_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsocketframe.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsocketframe_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsockethandshakeoptions.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsockethandshakeoptions.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsockethandshakeoptions_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsockethandshakerequest.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsockethandshakerequest_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsockethandshakeresponse.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsockethandshakeresponse_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsocketprotocol.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsocketprotocol.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsocketprotocol_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsockets_global.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsocketserver.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsocketserver.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsocketserver_p.cpp
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/qwebsocketserver_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /build_dir/qtwebsockets/src/websockets/qtwebsockets-config.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /build_dir/qtwebsockets/src/websockets/qtwebsockets-config_p.h
+Relationship: SPDXRef-PackagedFile-qt-module-WebSockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/websockets/doc/qtwebsockets.qdocconf
+
+PackageName: qmlwebsockets
+SPDXID: SPDXRef-Package-qtwebsockets-qt-plugin-qmlwebsockets-5ad7e48b93ae
+PackageDownloadLocation: git://code.qt.io/qt/qtwebsockets.git
+PackageVersion: 6.12.0
+PackageSupplier: Organization: TheQtCompany
+PackageLicenseConcluded: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+PackageLicenseDeclared: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+ExternalRef: PACKAGE-MANAGER purl pkg:github/qt/qtwebsockets?library_name=qmlwebsockets#src/imports/qmlwebsockets
+ExternalRef: PACKAGE-MANAGER purl pkg:generic/TheQtCompany/qtwebsockets-qmlwebsockets?vcs_url=https://code.qt.io/qt/qtwebsockets.git&library_name=qmlwebsockets#src/imports/qmlwebsockets
+PackageCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+PrimaryPackagePurpose: LIBRARY
+PackageComment: <text>
+CMake target name: qmlwebsockets
+</text>
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qt:6.12.0:*:*:*:*:*:*:*
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qtwebsockets:6.12.0:*:*:*:*:*:*:*
+PackageVerificationCode: bb15830de38a5e6a0d18a346470ad5eac5e2ce4b
+FilesAnalyzed: true
+Relationship: SPDXRef-Package-qtwebsockets-5ad7e48b93ae CONTAINS SPDXRef-Package-qtwebsockets-qt-plugin-qmlwebsockets-5ad7e48b93ae
+Relationship: SPDXRef-Package-qtwebsockets-qt-plugin-qmlwebsockets-5ad7e48b93ae DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-Core-d7b956eb2d87
+Relationship: SPDXRef-Package-qtwebsockets-qt-plugin-qmlwebsockets-5ad7e48b93ae DEPENDS_ON DocumentRef-qtdeclarative-3d7c824e6b9a:SPDXRef-Package-qtdeclarative-qt-module-Qml-3d7c824e6b9a
+Relationship: SPDXRef-Package-qtwebsockets-qt-plugin-qmlwebsockets-5ad7e48b93ae DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-d7b956eb2d87
+Relationship: SPDXRef-Package-qtwebsockets-qt-plugin-qmlwebsockets-5ad7e48b93ae DEPENDS_ON SPDXRef-Package-qtwebsockets-qt-module-WebSockets-5ad7e48b93ae
+
+FileName: ./qml/QtWebSockets/libqmlwebsocketsplugin.so
+SPDXID: SPDXRef-PackagedFile-qt-plugin-qmlwebsockets-5ad7e48b93ae
+FileType: BINARY
+FileChecksum: SHA1: 9fd8feee99279c67ea40180ba0429ee50e8b6ebf
+LicenseConcluded: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+FileCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+LicenseInfoInFile: NOASSERTION
+Relationship: SPDXRef-Package-qtwebsockets-qt-plugin-qmlwebsockets-5ad7e48b93ae CONTAINS SPDXRef-PackagedFile-qt-plugin-qmlwebsockets-5ad7e48b93ae
+Relationship: SPDXRef-PackagedFile-qt-plugin-qmlwebsockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/imports/qmlwebsockets/qqmlwebsocket.cpp
+Relationship: SPDXRef-PackagedFile-qt-plugin-qmlwebsockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/imports/qmlwebsockets/qqmlwebsocket.h
+Relationship: SPDXRef-PackagedFile-qt-plugin-qmlwebsockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/imports/qmlwebsockets/qqmlwebsocketserver.cpp
+Relationship: SPDXRef-PackagedFile-qt-plugin-qmlwebsockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtwebsockets/src/imports/qmlwebsockets/qqmlwebsocketserver.h
+Relationship: SPDXRef-PackagedFile-qt-plugin-qmlwebsockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /build_dir/qtwebsockets/src/imports/qmlwebsockets/qmlwebsockets_qmltyperegistrations.cpp
+Relationship: SPDXRef-PackagedFile-qt-plugin-qmlwebsockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /build_dir/qtwebsockets/src/imports/qmlwebsockets/.qt/rcc/qrc_qmake_QtWebSockets.cpp
+Relationship: SPDXRef-PackagedFile-qt-plugin-qmlwebsockets-5ad7e48b93ae GENERATED_FROM NOASSERTION
+RelationshipComment: /build_dir/qtwebsockets/src/imports/qmlwebsockets/qmlwebsockets_QtWebSocketsDeclarativeModule.cpp
+
+PackageName: CMake
+SPDXID: SPDXRef-Package-qtwebsockets-system-build-tool-CMake-5ad7e48b93ae
+PackageDownloadLocation: NOASSERTION
+PackageVersion: 4.4.4
+PackageSupplier: Person: Anonymous
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: OTHER
+PackageComment: <text>
+CMake target name: qtwebsocketsSbomBuildToolCMake
+</text>
+FilesAnalyzed: false
+
+
+PackageName: CMake generator Ninja
+SPDXID: SPDXRef-Package-qtwebsockets-system-build-tool-CMake-generator-Ninja-5ad7e48b93ae
+PackageDownloadLocation: NOASSERTION
+PackageVersion: 1.13.2
+PackageSupplier: Person: Anonymous
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: OTHER
+PackageComment: <text>
+CMake target name: qtwebsocketsSbomBuildToolCMakeGenerator
+</text>
+FilesAnalyzed: false
+
+
+PackageName: Compiler GNU
+SPDXID: SPDXRef-Package-qtwebsockets-system-build-tool-Compiler-GNU-5ad7e48b93ae
+PackageDownloadLocation: NOASSERTION
+PackageVersion: 14.2.1
+PackageSupplier: Person: Anonymous
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageSummary: <text>The compiler as identified by CMake, running on 'Linux' (x86_64)</text>
+PrimaryPackagePurpose: OTHER
+PackageComment: <text>
+CMake target name: qtwebsocketsSbomBuildToolCompiler
+</text>
+FilesAnalyzed: false
+
+
+PackageName: Linker GNU
+SPDXID: SPDXRef-Package-qtwebsockets-system-build-tool-Linker-GNU-5ad7e48b93ae
+PackageDownloadLocation: NOASSERTION
+PackageVersion: 2.41
+PackageSupplier: Person: Anonymous
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: OTHER
+PackageComment: <text>
+CMake target name: qtwebsocketsSbomBuildToolLinker
+</text>
+FilesAnalyzed: false
+
+
+LicenseID: LicenseRef-Qt-Commercial
+ExtractedText: <text>Licensees holding valid commercial Qt licenses may use this software in
+accordance with the the terms contained in a written agreement between
+you and The Qt Company. Alternatively, the terms and conditions that were
+accepted by the licensee when buying and/or downloading the
+software do apply.
+
+For the latest licensing terms and conditions, see https://www.qt.io/terms-conditions.
+For further information use the contact form at https://www.qt.io/contact-us.
+</text>

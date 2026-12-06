@@ -1,0 +1,41 @@
+<script>
+// A branch rebased onto main, in three steps. data: { base: string[], branch: string[], main: string, feature: string }
+// base: main's commits in order; the branch forks from base[fork]; branch: the branch's own commits.
+// Data with none of its fields is refused by name, not drawn as the example.
+const GIVEN = window.EXPLAINER_DATA
+if (GIVEN !== undefined && GIVEN !== null && (typeof GIVEN !== "object" || Array.isArray(GIVEN) || (Object.keys(GIVEN).length && !("base" in GIVEN) && !("branch" in GIVEN))))
+  throw new Error(`git-rebase reads data.base and data.branch (lists of commit names), data.fork, data.main, data.feature; it got ${Array.isArray(GIVEN) ? "a list" : typeof GIVEN === "object" ? Object.keys(GIVEN).join(", ") : typeof GIVEN}`)
+Explainer.define({
+  steps: () => 3,
+  render(stage, { step, data, kit }) {
+    const base = (data && data.base) || ["A", "B", "C"], branch = (data && data.branch) || ["D", "E"]
+    const fork = Math.min(base.length - 1, (data && data.fork) ?? base.length - 2)
+    const main = (data && data.main) || "main", feature = (data && data.feature) || "feature"
+    const gap = 170, left = 70, y = 120, low = 300
+    const nodes = base.map((id, index) => ({ id, x: left + index * gap, y, tone: "blue", tag: index === base.length - 1 ? main : undefined }))
+    const edges = base.slice(1).map((id, index) => [base[index], id])
+    const last = base[base.length - 1]
+    if (step < 2) {
+      // The original commits hang under the commit they forked from.
+      branch.forEach((id, index) => {
+        nodes.push({ id, x: left + (fork + 1 + index) * gap, y: low, tone: step === 0 ? "green" : "ghost",
+          tag: index === branch.length - 1 && step === 0 ? [feature, "HEAD"] : undefined, tagTone: "green" })
+        edges.push({ from: index ? branch[index - 1] : base[fork], to: id, dashed: step === 1 })
+      })
+    }
+    if (step > 0) {
+      branch.forEach((id, index) => {
+        nodes.push({ id: id + "′", x: left + (base.length + index) * gap, y, tone: "green",
+          tag: index === branch.length - 1 ? [feature, "HEAD"] : undefined, tagTone: "green" })
+        edges.push([index ? branch[index - 1] + "′" : last, id + "′"])
+      })
+    }
+    kit.graph(stage, { width: left * 2 + (base.length + branch.length - 1) * gap, height: step < 2 ? 420 : 260, nodes, edges })
+    return [
+      `Rebase 之前\n${feature} 从 ${base[fork]} 分叉出 ${branch.join("、")}，而 ${main} 已经前进到 ${last}。`,
+      `Rebase 进行中\nGit 把 ${branch.join("、")} 逐个重新应用到 ${last} 后面，得到 ${branch.map((id) => id + "′").join("、")}；原来的提交不再被分支引用。`,
+      `Rebase 之后\n原来从 ${base[fork]} 分叉的 ${branch.join("、")}，被重新应用在 ${last} 后面。${branch.map((id) => id + "′").join("、")} 是新提交，通常有新的 commit ID。`,
+    ][step]
+  },
+})
+</script>

@@ -1,0 +1,214 @@
+{
+ "schema": "opencode.capability/v1",
+ "id": "media-compare",
+ "version": "0.1.0",
+ "provenance": "first-party",
+ "description": "Measure a candidate against a reference — images (SSIM, Lab colour difference, edge F1, silhouette IoU, differing regions), video (time-aligned per-frame SSIM, missing/extra spans, scene cuts, duration, audio), audio (EBU R128 loudness, true peak, octave-band balance, tempo, offset, differing windows) and text (requirement coverage, heuristic) — and report each as an acceptance signal (protocol v1.1) with findings and diff pictures that Trace keeps as goals.",
+ "runtime": {
+  "command": [
+   "python3",
+   "-B",
+   "server.py"
+  ],
+  "language": "python"
+ },
+ "tools": [
+  {
+   "name": "compare_image",
+   "summary": "SSIM, ΔE, edge F1, silhouette IoU; differing regions; side-by-side + heatmap"
+  },
+  {
+   "name": "compare_video",
+   "summary": "time-aligned SSIM, differing spans, cuts, duration, audio; contact sheet"
+  },
+  {
+   "name": "compare_audio",
+   "summary": "LUFS, true peak, bands, tempo, offset, differing windows; spectrogram difference"
+  },
+  {
+   "name": "compare_text",
+   "summary": "requirement coverage of a spec/brief (heuristic), line diff of near copies"
+  }
+ ],
+ "permissions": {
+  "profile": "generated",
+  "roots": [],
+  "network": false,
+  "units": false,
+  "gui": false,
+  "gpu": false
+ },
+ "resources": {
+  "memory": "3G",
+  "cpu": "200%",
+  "max_runtime_s": 43200,
+  "tasks": 256,
+  "tool_timeout_ms": 1800000
+ },
+ "side_effects": [
+  "reads the files it is given (any absolute path the sandbox can see; its /tmp is private)",
+  "writes diff pictures and reports only under its state dir"
+ ],
+ "requires": {
+  "binaries": [
+   "/usr/bin/ffmpeg",
+   "/usr/bin/ffprobe"
+  ]
+ },
+ "compat": {
+  "opencode": ">=2.0.48",
+  "capkit": "1"
+ },
+ "trace": true,
+ "checkpoint": "none (read-only on its inputs)",
+ "rollback": "previous capability version via capability_control rollback",
+ "tests": {
+  "unit": [
+   "python3",
+   "-B",
+   "tests/test_compare.py"
+  ],
+  "fixtures": "the unit stage runs first and copies its synthetic media to {smoke}/fixtures, which the smoke cases compare",
+  "smoke": [
+   {
+    "name": "image-identical",
+    "tool": "compare_image",
+    "arguments": {
+     "reference": "{smoke}/fixtures/ref.png",
+     "candidate": "{smoke}/fixtures/ref.png",
+     "allow_reference_material": true
+    },
+    "expect": {
+     "isError": false,
+     "text_contains": [
+      "PASS"
+     ],
+     "structured": {
+      "pass": true,
+      "metrics.ssim": {
+       "min": 0.999
+      }
+     }
+    }
+   },
+   {
+    "name": "image-pasted",
+    "tool": "compare_image",
+    "arguments": {
+     "reference": "{smoke}/fixtures/ref.png",
+     "candidate": "{smoke}/fixtures/ref.png"
+    },
+    "expect": {
+     "isError": false,
+     "text_contains": [
+      "FAIL",
+      "pasted from the reference"
+     ],
+     "structured": {
+      "pass": false
+     }
+    }
+   },
+   {
+    "name": "image-darker",
+    "tool": "compare_image",
+    "arguments": {
+     "reference": "{smoke}/fixtures/ref.png",
+     "candidate": "{smoke}/fixtures/cand_dark_topright.png",
+     "key": "ref:smoke-{rand}",
+     "threshold": 0.95
+    },
+    "expect": {
+     "isError": false,
+     "text_contains": [
+      "FAIL",
+      "top-right",
+      "darker"
+     ],
+     "structured": {
+      "pass": false
+     }
+    }
+   },
+   {
+    "name": "video-same",
+    "tool": "compare_video",
+    "arguments": {
+     "reference": "{smoke}/fixtures/ref.mp4",
+     "candidate": "{smoke}/fixtures/cand_same.mp4"
+    },
+    "expect": {
+     "isError": false,
+     "structured": {
+      "pass": true,
+      "metrics.mean_aligned_ssim": {
+       "min": 0.9
+      }
+     }
+    },
+    "timeout_s": 180
+   },
+   {
+    "name": "audio-quieter",
+    "tool": "compare_audio",
+    "arguments": {
+     "reference": "{smoke}/fixtures/ref.wav",
+     "candidate": "{smoke}/fixtures/cand_quiet6.wav"
+    },
+    "expect": {
+     "isError": false,
+     "text_contains": [
+      "6.0 dB quieter"
+     ],
+     "structured": {
+      "pass": false,
+      "metrics.lufs_delta": {
+       "min": -6.3,
+       "max": -5.7
+      }
+     }
+    }
+   },
+   {
+    "name": "text-missing",
+    "tool": "compare_text",
+    "arguments": {
+     "reference": "- Export as PNG at 1920x1080.\n- Do not use red in the logo.\n- Include the venue address.",
+     "candidate": "Exported as PNG at 1920x1080. The logo is blue."
+    },
+    "expect": {
+     "isError": false,
+     "text_contains": [
+      "missing",
+      "heuristic"
+     ],
+     "structured": {
+      "pass": false
+     }
+    }
+   },
+   {
+    "name": "refuse-relative",
+    "tool": "compare_image",
+    "arguments": {
+     "reference": "ref.png",
+     "candidate": "{smoke}/fixtures/ref.png"
+    },
+    "expect": {
+     "isError": true,
+     "text_contains": [
+      "PATH_INVALID"
+     ]
+    }
+   }
+  ],
+  "timeout_s": 600
+ },
+ "health": {
+  "tool": "compare_text",
+  "arguments": {
+   "reference": "- the output must say hello",
+   "candidate": "hello"
+  }
+ }
+}

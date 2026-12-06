@@ -1,0 +1,87 @@
+{
+ "title": "二叉树逐步变化",
+ "about": "A binary tree growing or changing step by step (BST insert/search, heaps), laid out automatically. No code: data: { steps: [{ nodes: [{ id, label?, parent?, side: \"L\"|\"R\", tone? }], path?: [ids along the search], caption: \"title\\nexplanation\" }] } or variants: { \"<name>\": { steps: [..] } } with choice.",
+ "data": {
+  "steps": [
+   {
+    "nodes": [
+     {
+      "id": 50,
+      "tone": "green"
+     }
+    ],
+    "caption": "插入 50\n空树，50 成为根。"
+   },
+   {
+    "nodes": [
+     {
+      "id": 50
+     },
+     {
+      "id": 30,
+      "parent": 50,
+      "side": "L",
+      "tone": "green"
+     }
+    ],
+    "path": [
+     50,
+     30
+    ],
+    "caption": "插入 30\n30 < 50，往左，左边是空位，放下。"
+   },
+   {
+    "nodes": [
+     {
+      "id": 50
+     },
+     {
+      "id": 30,
+      "parent": 50,
+      "side": "L"
+     },
+     {
+      "id": 70,
+      "parent": 50,
+      "side": "R",
+      "tone": "green"
+     }
+    ],
+    "path": [
+     50,
+     70
+    ],
+    "caption": "插入 70\n70 > 50，往右，放下。"
+   },
+   {
+    "nodes": [
+     {
+      "id": 50
+     },
+     {
+      "id": 30,
+      "parent": 50,
+      "side": "L"
+     },
+     {
+      "id": 70,
+      "parent": 50,
+      "side": "R"
+     },
+     {
+      "id": 40,
+      "parent": 30,
+      "side": "R",
+      "tone": "green"
+     }
+    ],
+    "path": [
+     50,
+     30,
+     40
+    ],
+    "caption": "插入 40\n40 < 50 往左；40 > 30 往右，放下。"
+   }
+  ]
+ }
+}

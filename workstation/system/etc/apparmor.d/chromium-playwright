@@ -1,0 +1,15 @@
+# This profile allows everything and only exists to give the
+# application a name instead of having the label "unconfined"
+# Scope: Playwright-managed Chromium browsers in ~/.cache/ms-playwright
+# (needed on Ubuntu 24.04 where kernel.apparmor_restrict_unprivileged_userns=1
+# otherwise kills the Chromium sandbox with "No usable sandbox!")
+
+abi <abi/4.0>,
+include <tunables/global>
+
+profile chromium-playwright /home/frank/.cache/ms-playwright/**/chrome-linux64/chrome flags=(unconfined) {
+  userns,
+
+  # Site-specific additions and overrides. See local/README for details.
+  include if exists <local/chromium-playwright>
+}

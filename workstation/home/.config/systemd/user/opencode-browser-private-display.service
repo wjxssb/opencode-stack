@@ -1,0 +1,10 @@
+[Unit]
+Description=OpenCode private browser display (no physical desktop)
+[Service]
+Type=simple
+ExecStart=/usr/bin/Xvfb :418 -screen 0 3840x2160x24 -nolisten tcp -auth /home/frank/.local/state/opencode-browser-private-display/Xauthority -noreset
+Restart=on-failure
+RestartSec=2
+UMask=0077
+[Install]
+WantedBy=default.target

@@ -1,0 +1,23 @@
+[Unit]
+Description=Qwen4-35B-A3B NVFP4 on Strata q4_lite (4 sessions x 524288, vision, MTP) - production backend on 127.0.0.1:8000
+Documentation=file:///home/frank/strata-bench/Strata-qwen4/docs/QWEN4.md
+After=ai-gpu-baseline.service
+StartLimitIntervalSec=600
+StartLimitBurst=20
+
+[Service]
+Type=simple
+WorkingDirectory=/home/frank/strata-bench/Strata-qwen4/terminal
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/frank/strata-bench/qwen4/production/venv/bin/python -m serve.server --engine strata --config /home/frank/strata-bench/qwen4/production/qwen4-strata.json --host 127.0.0.1 --port 8000
+StandardOutput=append:/home/frank/strata-bench/qwen4/logs/server.log
+StandardError=append:/home/frank/strata-bench/qwen4/logs/server.log
+Restart=always
+RestartSec=10
+TimeoutStopSec=90
+KillMode=mixed
+MemoryMax=48G
+MemorySwapMax=0
+
+[Install]
+WantedBy=ai-stack.target

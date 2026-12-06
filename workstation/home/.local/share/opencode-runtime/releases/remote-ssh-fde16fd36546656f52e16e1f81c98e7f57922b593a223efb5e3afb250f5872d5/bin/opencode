@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+release_dir="$(dirname "$(dirname "$(readlink -f "$0")")")"
+export OPENCODE_RELEASE="$release_dir"
+export PATH="$release_dir/bin:$release_dir/toolchain/bin:$PATH"
+export OPENCODE_DB="${OPENCODE_DB:-${XDG_DATA_HOME:-$HOME/.local/share}/opencode/opencode.db}"
+export REAL_BIN="$release_dir/libexec/opencode"
+exec python3 "$release_dir/libexec/owner_environment.py" "$@"

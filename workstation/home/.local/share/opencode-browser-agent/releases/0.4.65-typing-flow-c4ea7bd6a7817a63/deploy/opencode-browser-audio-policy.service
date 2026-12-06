@@ -1,0 +1,22 @@
+[Unit]
+Description=OpenCode isolated browser audio policy (no device monitors)
+BindsTo=opencode-browser-audio-pipewire.service
+After=opencode-browser-audio-pipewire.service
+
+[Service]
+Type=simple
+Environment=XDG_RUNTIME_DIR=%t/opencode-browser-audio
+Environment=PIPEWIRE_RUNTIME_DIR=%t/opencode-browser-audio
+Environment=PIPEWIRE_REMOTE=pipewire-0
+Environment=WIREPLUMBER_CONFIG_DIR=/usr/share/wireplumber
+Environment=XDG_CONFIG_HOME=%t/opencode-browser-audio/config
+Environment=XDG_STATE_HOME=%t/opencode-browser-audio/state
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=%t/opencode-browser-audio/no-user-bus
+ExecStart=/usr/bin/wireplumber --config-file policy.conf
+Restart=on-failure
+RestartSec=2
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,40 @@
+{
+  "host": "127.0.0.1",
+  "port": 18080,
+  "drainTimeoutMs": 300000,
+  "startupTimeoutMs": 900000,
+  "stopTimeoutMs": 180000,
+  "releaseTimeoutMs": 90000,
+  "vramToleranceMiB": 512,
+  "singleBackend": true,
+  "startupDefault": true,
+  "maxAutomaticRecoveries": 3,
+  "automaticRecoveryWindowMs": 300000,
+  "defaultModel": "qwen4-35b-a3b",
+  "models": {
+    "qwen4-35b-a3b": {
+      "name": "Qwen4-35B-A3B NVFP4 (RadixArk) on Strata q4_lite (Vision, MTP, 524288 context, 4 parallel)",
+      "service": "qwen4-strata.service",
+      "port": 8000,
+      "alias": "qwen4-35b-a3b-nvfp4-strata",
+      "engine": "llama.cpp",
+      "context": 524288,
+      "input": [
+        "text",
+        "image"
+      ],
+      "prepareMedia": false,
+      "checkpoint": "RadixArk/Qwen4-35B-A3B-NVFP4 @7d83fac3c8f038eebf69d6373e332853fb5001a7"
+    }
+  },
+  "aliases": {
+    "qwen": "qwen4-35b-a3b",
+    "qwen4": "qwen4-35b-a3b",
+    "qwen4-35b-a3b-nvfp4": "qwen4-35b-a3b",
+    "flash": "qwen4-35b-a3b",
+    "flash-next": "qwen4-35b-a3b",
+    "qwen-27b": "qwen4-35b-a3b",
+    "bonsai2-27b": "qwen4-35b-a3b",
+    "27b-dense": "qwen4-35b-a3b"
+  }
+}

@@ -1,0 +1,3 @@
+# Qualification uses the distribution-provided package. Do not install globally.
+# Recreate the qualified worker in an isolated environment only if this changes.
+Pillow==10.2.0

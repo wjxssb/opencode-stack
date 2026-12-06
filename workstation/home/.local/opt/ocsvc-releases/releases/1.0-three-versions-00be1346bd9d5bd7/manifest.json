@@ -1,0 +1,9 @@
+{
+ "name": "1.0-three-versions-00be1346bd9d5bd7",
+ "built": "2026-11-24T05:06:17-0800",
+ "source": "/home/frank/opencode/work/2026-11-23-storage-cleanup-85975b/source/ocsvc-releases",
+ "old_releases.py": "00be1346bd9d5bd70d52ffd620d9dae3d7fee03564168af5b14a2228d3ac3c56",
+ "wrapper": "b7f4e00d408d25d51e294ddf7da456d1e8337c6299d541405b21e5ccf0f7ec06",
+ "wrapperBase": "fd7f0e1a007c28dce913a399d8c041e0bcaa271073ac4c56a3f1d86b5abded02",
+ "rule": "the OpenCode version in use and the two it can go back to stay"
+}

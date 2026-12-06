@@ -1,0 +1,23 @@
+[Unit]
+Description=Engineering memory: outbox -> Hindsight delivery (readback-verified ACK)
+PartOf=engineering-memory.target
+After=engineering-memory-hindsight.service engineering-memory-llm-gate.service
+Wants=engineering-memory-llm-gate.service
+
+[Service]
+ExecStart=%h/.local/share/engineering-memory/venv/bin/python -m engmem.cli deliver
+Environment=PYTHONPATH=%h/.local/share/engineering-memory/current
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+OOMScoreAdjust=500
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+MemoryMax=250M
+MemorySwapMax=0
+Nice=10
+CPUWeight=20
+
+[Install]
+WantedBy=engineering-memory.target

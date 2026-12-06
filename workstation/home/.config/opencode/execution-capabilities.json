@@ -1,0 +1,476 @@
+{
+  "tools": {
+    "review": {
+      "effect": "read_only"
+    },
+    "libdocs_*": {
+      "effect": "read_only"
+    },
+    "codesearch_*": {
+      "effect": "read_only"
+    },
+    "github_actions_get": {
+      "effect": "read_only"
+    },
+    "github_actions_list": {
+      "effect": "read_only"
+    },
+    "github_get_commit": {
+      "effect": "read_only"
+    },
+    "github_get_file_contents": {
+      "effect": "read_only"
+    },
+    "github_get_job_logs": {
+      "effect": "read_only"
+    },
+    "github_get_label": {
+      "effect": "read_only"
+    },
+    "github_get_latest_release": {
+      "effect": "read_only"
+    },
+    "github_get_release_by_tag": {
+      "effect": "read_only"
+    },
+    "github_get_tag": {
+      "effect": "read_only"
+    },
+    "github_list_branches": {
+      "effect": "read_only"
+    },
+    "github_list_commits": {
+      "effect": "read_only"
+    },
+    "github_list_issue_fields": {
+      "effect": "read_only"
+    },
+    "github_list_issue_types": {
+      "effect": "read_only"
+    },
+    "github_list_issues": {
+      "effect": "read_only"
+    },
+    "github_list_pull_requests": {
+      "effect": "read_only"
+    },
+    "github_list_releases": {
+      "effect": "read_only"
+    },
+    "github_list_repository_collaborators": {
+      "effect": "read_only"
+    },
+    "github_list_tags": {
+      "effect": "read_only"
+    },
+    "github_search_code": {
+      "effect": "read_only"
+    },
+    "github_search_commits": {
+      "effect": "read_only"
+    },
+    "github_search_issues": {
+      "effect": "read_only"
+    },
+    "github_search_pull_requests": {
+      "effect": "read_only"
+    },
+    "github_search_repositories": {
+      "effect": "read_only"
+    },
+    "imagegen_models": {
+      "effect": "read_only"
+    },
+    "imagegen_nodes": {
+      "effect": "read_only"
+    },
+    "imagegen_run_status": {
+      "effect": "read_only",
+      "measures": true
+    },
+    "imagegen_run_verify": {
+      "effect": "read_only",
+      "measures": true
+    },
+    "imagegen_graph_run": {
+      "effect": "non_idempotent",
+      "measures": true,
+      "idempotency": "key",
+      "gpu": {
+        "uuid": "GPU-23c92459-ae77-a061-ebba-6c1a5b82c8e3",
+        "probe": [
+          "ssh",
+          "-o",
+          "BatchMode=yes",
+          "deb",
+          "nvidia-smi",
+          "--query-gpu=uuid,memory.free",
+          "--format=csv,noheader,nounits"
+        ],
+        "timeout_ms": 4000
+      }
+    },
+    "imagegen_upload": {
+      "effect": "non_idempotent"
+    },
+    "imagegen_graph_show": {
+      "effect": "read_only"
+    },
+    "imagegen_graph_history": {
+      "effect": "read_only"
+    },
+    "imagegen_generate_image": {
+      "effect": "non_idempotent",
+      "measures": true,
+      "idempotency": "key",
+      "gpu": {
+        "uuid": "GPU-23c92459-ae77-a061-ebba-6c1a5b82c8e3",
+        "probe": [
+          "ssh",
+          "-o",
+          "BatchMode=yes",
+          "deb",
+          "nvidia-smi",
+          "--query-gpu=uuid,memory.free",
+          "--format=csv,noheader,nounits"
+        ],
+        "timeout_ms": 4000
+      }
+    },
+    "trace_status": {
+      "effect": "read_only"
+    },
+    "trace_find": {
+      "effect": "read_only"
+    },
+    "trace_expand": {
+      "effect": "read_only"
+    },
+    "document_read": {
+      "effect": "read_only"
+    },
+    "document_search": {
+      "effect": "read_only"
+    },
+    "document_inspect": {
+      "effect": "read_only"
+    },
+    "document_locate": {
+      "effect": "read_only"
+    },
+    "review_context_search": {
+      "effect": "read_only"
+    },
+    "review_context_expand": {
+      "effect": "read_only"
+    },
+    "blender_inspect": {
+      "effect": "read_only"
+    },
+    "model_inspect": {
+      "effect": "read_only"
+    },
+    "acp_status": {
+      "effect": "read_only"
+    },
+    "supervisor_wait": {
+      "effect": "read_only"
+    },
+    "local-browser_browser_snapshot": {
+      "effect": "read_only"
+    },
+    "visible-browser_browser_snapshot": {
+      "effect": "read_only"
+    },
+    "browser_browser_snapshot": {
+      "effect": "read_only"
+    },
+    "trace_note": {
+      "effect": "pure"
+    },
+    "document_author": {
+      "effect": "non_idempotent"
+    },
+    "model_edit": {
+      "effect": "non_idempotent"
+    },
+    "visual_measure": {
+      "measures": true,
+      "effect": "unknown"
+    },
+    "gimp_image_history": {
+      "effect": "read_only"
+    },
+    "gimp_image_inspect": {
+      "effect": "read_only"
+    },
+    "gimp_image_layers_list": {
+      "effect": "read_only"
+    },
+    "gimp_image_snapshot": {
+      "effect": "read_only"
+    },
+    "kdenlive_video_effect_list": {
+      "effect": "read_only"
+    },
+    "kdenlive_video_frame_snapshot": {
+      "effect": "read_only"
+    },
+    "kdenlive_video_history": {
+      "effect": "read_only"
+    },
+    "kdenlive_video_preview_render": {
+      "effect": "read_only"
+    },
+    "kdenlive_video_project_inspect": {
+      "effect": "read_only"
+    },
+    "kdenlive_video_timeline_inspect": {
+      "effect": "read_only"
+    },
+    "gimp_image_validate": {
+      "effect": "read_only",
+      "measures": true,
+      "measures_media": [
+        "image"
+      ]
+    },
+    "kdenlive_video_validate": {
+      "effect": "read_only",
+      "measures": true,
+      "measures_media": [
+        "video"
+      ]
+    },
+    "media-compare_compare_image": {
+      "effect": "read_only",
+      "measures": true,
+      "measures_media": [
+        "image"
+      ]
+    },
+    "media-compare_compare_video": {
+      "effect": "read_only",
+      "measures": true,
+      "measures_media": [
+        "video"
+      ]
+    },
+    "media-compare_compare_audio": {
+      "effect": "read_only",
+      "measures": true,
+      "measures_media": [
+        "audio"
+      ]
+    },
+    "media-compare_compare_text": {
+      "effect": "read_only",
+      "measures": true
+    },
+    "trace_reference": {
+      "effect": "pure"
+    },
+    "visual-sandbox_sandbox_read_coverage": {
+      "effect": "read_only",
+      "measures": true,
+      "measures_media": [
+        "image"
+      ]
+    },
+    "visual-sandbox_sandbox_history": {
+      "effect": "read_only"
+    },
+    "imagegen_keyframes": {
+      "effect": "non_idempotent",
+      "measures": true,
+      "idempotency": "key",
+      "gpu": {
+        "uuid": "GPU-23c92459-ae77-a061-ebba-6c1a5b82c8e3",
+        "probe": [
+          "ssh",
+          "-o",
+          "BatchMode=yes",
+          "deb",
+          "nvidia-smi",
+          "--query-gpu=uuid,memory.free",
+          "--format=csv,noheader,nounits"
+        ],
+        "timeout_ms": 4000
+      }
+    },
+    "imagegen_capabilities": {
+      "effect": "read_only"
+    },
+    "imagegen_run_cancel": {
+      "effect": "non_idempotent"
+    },
+    "imagegen_release_vram": {
+      "effect": "non_idempotent"
+    },
+    "videogen_capabilities": {
+      "effect": "read_only"
+    },
+    "videogen_plan": {
+      "effect": "read_only"
+    },
+    "videogen_status": {
+      "effect": "read_only",
+      "measures": true
+    },
+    "videogen_jobs": {
+      "effect": "read_only"
+    },
+    "videogen_submit": {
+      "effect": "non_idempotent",
+      "idempotency": "key"
+    },
+    "videogen_cancel": {
+      "effect": "non_idempotent"
+    },
+    "imagegen_edit_image": {
+      "effect": "non_idempotent",
+      "measures": true,
+      "idempotency": "key",
+      "gpu": {
+        "uuid": "GPU-23c92459-ae77-a061-ebba-6c1a5b82c8e3",
+        "probe": [
+          "ssh",
+          "-o",
+          "BatchMode=yes",
+          "deb",
+          "nvidia-smi",
+          "--query-gpu=uuid,memory.free",
+          "--format=csv,noheader,nounits"
+        ],
+        "timeout_ms": 4000
+      }
+    },
+    "workers_capabilities": {
+      "effect": "read_only"
+    },
+    "workers_route": {
+      "effect": "read_only"
+    },
+    "workers_estimate": {
+      "effect": "read_only"
+    },
+    "workers_status": {
+      "effect": "read_only",
+      "measures": true
+    },
+    "workers_result": {
+      "effect": "read_only",
+      "measures": true
+    },
+    "workers_recover": {
+      "effect": "read_only"
+    },
+    "workers_submit": {
+      "effect": "non_idempotent",
+      "idempotency": "key"
+    },
+    "workers_cancel": {
+      "effect": "non_idempotent"
+    },
+    "gimp_image_batch": {
+      "idempotency": "key"
+    },
+    "gimp_image_color_adjust": {
+      "idempotency": "key"
+    },
+    "gimp_image_export": {
+      "idempotency": "key"
+    },
+    "gimp_image_filter_apply": {
+      "idempotency": "key"
+    },
+    "gimp_image_layer_add": {
+      "idempotency": "key"
+    },
+    "gimp_image_layer_delete": {
+      "idempotency": "key"
+    },
+    "gimp_image_layer_transform": {
+      "idempotency": "key"
+    },
+    "gimp_image_mask_apply": {
+      "idempotency": "key"
+    },
+    "gimp_image_redo": {
+      "idempotency": "key"
+    },
+    "gimp_image_restore": {
+      "idempotency": "key"
+    },
+    "gimp_image_text_edit": {
+      "idempotency": "key"
+    },
+    "gimp_image_undo": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_audio_adjust": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_batch": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_clip_insert": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_clip_move": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_clip_remove": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_clip_split": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_clip_trim": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_effect_apply": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_keyframe_edit": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_media_import": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_project_save": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_redo": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_render": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_restore": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_subtitle_add": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_title_create": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_track_add": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_transition_apply": {
+      "idempotency": "key"
+    },
+    "kdenlive_video_undo": {
+      "idempotency": "key"
+    },
+    "scene_repair": {
+      "effect": "non_idempotent"
+    }
+  },
+  "reserved_gpus": [
+    "GPU-8897f327-ceb9-4fab-b84e-d34b24f0b584",
+    "GPU-0506b796-f8ea-b40c-616d-5e9d43a9e175"
+  ]
+}

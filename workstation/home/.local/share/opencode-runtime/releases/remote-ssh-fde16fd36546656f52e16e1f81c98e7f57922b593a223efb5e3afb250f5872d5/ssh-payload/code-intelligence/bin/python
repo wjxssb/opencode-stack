@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+release="${OPENCODE_RELEASE:?CIP requires an explicitly bound immutable release}"
+assets="$release/ssh-payload/document-visual-assets/native"
+exec "$assets/lib64/ld-linux-x86-64.so.2" --library-path "$assets/usr/lib/x86_64-linux-gnu" "$assets/usr/bin/python3.12" -I -B "$root/python_entry.py" "$@"

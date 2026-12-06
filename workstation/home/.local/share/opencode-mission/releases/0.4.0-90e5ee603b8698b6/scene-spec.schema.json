@@ -1,0 +1,703 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:opencode:scene-spec:1",
+ "title": "Scene Specification",
+ "description": "What a Blender scene should be, said before it is built or repaired: objects, camera, timeline, occlusion, constraints, output, and what is only assumed. Every quantity that is not the user's own word carries where it came from and how sure it is; an estimate is never a fact.",
+ "type": "object",
+ "required": [
+  "schema",
+  "scene",
+  "objects"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "schema": {
+   "const": "opencode.scene-spec/1"
+  },
+  "scene": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "^[A-Za-z0-9_.-]+$"
+  },
+  "goal": {
+   "type": "string"
+  },
+  "units": {
+   "enum": [
+    "m"
+   ]
+  },
+  "objects": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "#/$defs/object"
+   }
+  },
+  "counts": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "by_type": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "by_semantic": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "source": {
+     "type": "string",
+     "description": "who says so: \"user\" when the brief states the counts; otherwise they are your estimate (amendable)"
+    },
+    "confidence": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    }
+   }
+  },
+  "camera": {
+   "$ref": "#/$defs/camera"
+  },
+  "timeline": {
+   "$ref": "#/$defs/timeline"
+  },
+  "occlusion": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "front",
+     "behind"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "front": {
+      "$ref": "#/$defs/id"
+     },
+     "behind": {
+      "$ref": "#/$defs/id"
+     },
+     "confidence": {
+      "$ref": "#/$defs/confidence"
+     },
+     "source": {
+      "$ref": "#/$defs/source"
+     }
+    }
+   }
+  },
+  "constraints": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/constraint"
+   }
+  },
+  "output": {
+   "$ref": "#/$defs/output"
+  },
+  "assumptions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "text",
+     "to_verify_by"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "text": {
+      "type": "string",
+      "minLength": 1
+     },
+     "to_verify_by": {
+      "type": "string",
+      "minLength": 1
+     },
+     "about": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/id"
+      }
+     }
+    }
+   }
+  },
+  "thresholds": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "number"
+   }
+  },
+  "reference": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "image",
+    "size"
+   ],
+   "description": "The photo the scene must match (the user's input). Once every measured stage passes, the photo stage renders the scene through its camera at this size and a fresh model compares the render with the photo (scene_look.py: per object shape, size, place, turn; what is missing; the viewpoint). Pass marks are the loop's, never the specification's.",
+   "properties": {
+    "image": {
+     "type": "string"
+    },
+    "size": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 16
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "frame": {
+     "type": "integer"
+    }
+   }
+  }
+ },
+ "$defs": {
+  "id": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "^[A-Za-z0-9_.-]+$"
+  },
+  "xyz": {
+   "type": "array",
+   "minItems": 3,
+   "maxItems": 3,
+   "items": {
+    "type": "number"
+   }
+  },
+  "size": {
+   "type": "array",
+   "minItems": 3,
+   "maxItems": 3,
+   "items": {
+    "type": [
+     "number",
+     "null"
+    ],
+    "exclusiveMinimum": 0
+   }
+  },
+  "confidence": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "source": {
+   "enum": [
+    "user",
+    "model-vision",
+    "assumed"
+   ]
+  },
+  "relation": {
+   "type": "object",
+   "required": [
+    "to",
+    "kind"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "to": {
+     "$ref": "#/$defs/id"
+    },
+    "kind": {
+     "enum": [
+      "on",
+      "above",
+      "below",
+      "left_of",
+      "right_of",
+      "in_front_of",
+      "behind",
+      "near",
+      "apart",
+      "facing"
+     ]
+    },
+    "gap": {
+     "type": "number",
+     "minimum": 0
+    },
+    "tol": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   }
+  },
+  "object": {
+   "type": "object",
+   "required": [
+    "id",
+    "semantic_type",
+    "source"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "uid": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{32}$"
+    },
+    "semantic_type": {
+     "type": "string",
+     "minLength": 1
+    },
+    "type": {
+     "enum": [
+      "MESH",
+      "ARMATURE",
+      "CAMERA",
+      "EMPTY",
+      "LIGHT",
+      "CURVE",
+      "FONT",
+      "SURFACE",
+      "META",
+      "VOLUME",
+      "GPENCIL",
+      "GREASEPENCIL",
+      "LATTICE",
+      "SPEAKER",
+      "LIGHT_PROBE",
+      "POINTCLOUD",
+      "CURVES"
+     ]
+    },
+    "primitive": {
+     "type": "string"
+    },
+    "recipe": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "kind"
+       ],
+       "description": "How the object is made of its parts (scene tool op recipe), with the dimensions read from the photo (source model-vision, with a confidence): build it with recipe and these numbers.",
+       "properties": {
+        "kind": {
+         "type": "string",
+         "enum": [
+          "table",
+          "desk",
+          "bench",
+          "stool",
+          "chair"
+         ]
+        },
+        "top_height": {
+         "type": "number",
+         "minimum": 0
+        },
+        "seat_height": {
+         "type": "number",
+         "minimum": 0
+        },
+        "top": {
+         "type": "number",
+         "minimum": 0
+        },
+        "leg": {
+         "type": "number",
+         "minimum": 0
+        },
+        "inset": {
+         "type": "number",
+         "minimum": 0
+        },
+        "back": {
+         "type": "boolean"
+        },
+        "source": {
+         "type": "string"
+        },
+        "confidence": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        },
+        "uncertainty_m": {
+         "type": "object",
+         "additionalProperties": {
+          "type": "number"
+         }
+        },
+        "not_measured": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     ]
+    },
+    "size_m": {
+     "$ref": "#/$defs/size"
+    },
+    "position": {
+     "$ref": "#/$defs/xyz"
+    },
+    "relation": {
+     "$ref": "#/$defs/relation"
+    },
+    "relations": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/relation"
+     }
+    },
+    "parent": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/id"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "facing": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "toward": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/id"
+        },
+        {
+         "$ref": "#/$defs/xyz"
+        }
+       ]
+      },
+      "direction": {
+       "$ref": "#/$defs/xyz"
+      },
+      "max_angle_deg": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     }
+    },
+    "on_ground": {
+     "type": [
+      "boolean",
+      "number"
+     ]
+    },
+    "static": {
+     "type": "boolean"
+    },
+    "closed": {
+     "type": "boolean"
+    },
+    "confidence": {
+     "$ref": "#/$defs/confidence"
+    },
+    "source": {
+     "$ref": "#/$defs/source"
+    },
+    "to_verify_by": {
+     "type": "string"
+    }
+   }
+  },
+  "camera": {
+   "type": "object",
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "fov_deg": {
+     "anyOf": [
+      {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "maximum": 179
+      },
+      {
+       "type": "array",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 179
+       }
+      }
+     ]
+    },
+    "lens_mm": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     }
+    },
+    "pose": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "position": {
+       "$ref": "#/$defs/xyz"
+      },
+      "look_at": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/id"
+        },
+        {
+         "$ref": "#/$defs/xyz"
+        }
+       ]
+      }
+     }
+    },
+    "framing": {
+     "type": "object",
+     "required": [
+      "subjects"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "subjects": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "$ref": "#/$defs/id"
+       }
+      },
+      "min_in_frame": {
+       "$ref": "#/$defs/confidence"
+      },
+      "min_visible": {
+       "$ref": "#/$defs/confidence"
+      }
+     }
+    },
+    "aims_at": {
+     "$ref": "#/$defs/id"
+    },
+    "confidence": {
+     "$ref": "#/$defs/confidence"
+    },
+    "source": {
+     "$ref": "#/$defs/source"
+    }
+   }
+  },
+  "timeline": {
+   "type": "object",
+   "required": [
+    "fps",
+    "frames"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "fps": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "frames": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "integer"
+     }
+    },
+    "actions": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "actor",
+       "verb",
+       "from",
+       "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "actor": {
+        "$ref": "#/$defs/id"
+       },
+       "verb": {
+        "enum": [
+         "move",
+         "stay",
+         "turn",
+         "wave",
+         "follow_path",
+         "custom"
+        ]
+       },
+       "target": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/id"
+         },
+         {
+          "$ref": "#/$defs/xyz"
+         }
+        ]
+       },
+       "from": {
+        "type": "integer"
+       },
+       "to": {
+        "type": "integer"
+       },
+       "path": {
+        "type": "string",
+        "minLength": 1
+       },
+       "from_value": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       },
+       "to_value": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       },
+       "min_travel_m": {
+        "type": "number",
+        "minimum": 0
+       },
+       "confidence": {
+        "$ref": "#/$defs/confidence"
+       },
+       "source": {
+        "$ref": "#/$defs/source"
+       }
+      }
+     }
+    }
+   }
+  },
+  "constraint": {
+   "type": "object",
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "kind": {
+     "enum": [
+      "constraint",
+      "no_penetration"
+     ]
+    },
+    "object": {
+     "$ref": "#/$defs/id"
+    },
+    "type": {
+     "type": "string",
+     "pattern": "^[A-Z_]+$"
+    },
+    "target": {
+     "$ref": "#/$defs/id"
+    },
+    "a": {
+     "$ref": "#/$defs/id"
+    },
+    "b": {
+     "$ref": "#/$defs/id"
+    }
+   }
+  },
+  "output": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "resolution": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "integer",
+      "exclusiveMinimum": 0
+     }
+    },
+    "resolution_percentage": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    },
+    "fps": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "frames": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "integer"
+     }
+    },
+    "engine": {
+     "type": "string"
+    },
+    "file_format": {
+     "type": "string"
+    },
+    "color_depth": {
+     "type": "string"
+    },
+    "color_mode": {
+     "type": "string"
+    },
+    "passes": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "boolean"
+     }
+    },
+    "assets": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  }
+ }
+}

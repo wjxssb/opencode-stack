@@ -1,0 +1,23 @@
+[Unit]
+Description=OpenCode isolated browser audio graph (no hardware devices)
+Wants=opencode-browser-audio-policy.service opencode-browser-audio-pulse.service opencode-browser-isolated-bsk.service
+
+[Service]
+Type=simple
+RuntimeDirectory=opencode-browser-audio
+RuntimeDirectoryMode=0700
+Environment=XDG_RUNTIME_DIR=%t/opencode-browser-audio
+Environment=PIPEWIRE_RUNTIME_DIR=%t/opencode-browser-audio
+Environment=PIPEWIRE_REMOTE=pipewire-0
+Environment=PIPEWIRE_CONFIG_DIR=/usr/share/pipewire
+Environment=BROWSER_AGENT_STATE=%h/.local/state/opencode-browser-agent
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=%t/opencode-browser-audio/no-user-bus
+ExecStartPre=/home/frank/.local/share/opencode-browser-agent/releases/0.4.43-process-audio-isolation-82a3867040fa6c8c/deploy/prepare-audio-runtime.py
+ExecStart=/usr/bin/pipewire -c /usr/share/pipewire/pipewire.conf
+Restart=on-failure
+RestartSec=2
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

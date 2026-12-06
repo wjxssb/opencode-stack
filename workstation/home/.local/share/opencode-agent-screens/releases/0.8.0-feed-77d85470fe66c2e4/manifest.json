@@ -1,0 +1,33 @@
+{
+  "schema": "opencode.agent-screen/v1",
+  "version": "0.8.0-feed",
+  "sourceCommit": "38e9c17cdce0f5d3c5f3ecc3ce1dbf9e9cd8eaf6",
+  "sourceRoot": "/home/frank/opencode/work/2026-11-09-agent-screen-view-f11b65/source/agent-screen",
+  "sourceDigest": "77d85470fe66c2e422c09a5d9a18a47a26d045e823ef637fbdb7a02ead958113",
+  "sources": {
+    "agent_recorder.py": "7eca2c7ac158515f8717b892ca691248a390edf5b5efbb2bc349f3ff9b900a58",
+    "agent_screens.py": "f93f12d324af288b7f081c1edab80a5c12decc918ace083bc86e0422ba834b87",
+    "control_bar.py": "545f09fe6b39dc918fa0d58d17cf30fa16b465fc13b15f7e5d3e9cb72010d363",
+    "opencode-agent-screens.service": "df22dcd91beed0f77942bab5cc77bfdefe728c7ff94d5189137590f4d9351359",
+    "opencode-agent-view": "68ffb1f28a8e84091ab6aa6abab31577043b2b4f34699e0028fe5f25c308d19e",
+    "opencode-agent-view.desktop": "7a584444a541e9d8e090280e08027c9d1a8d8ab4e9016ce36015a11f5eda2e0f",
+    "screen_feed.py": "9eff7c6f00b746886dc8d0114e68a80de4eebd73b082c54fe02a17911b9345f1",
+    "screen_journal.py": "7a9912b75a4bf7a0d218b8adf7aee1f99195274fc66af23d20b0a61e20af20eb",
+    "screen_settings.py": "31a3dd9d3a081b7b24bd8b966ccdde4c409a01cbe9f86d12b6382ebdb3726b06",
+    "side_panel.py": "dab4a20041b7cd8fba8d13dd13af8579904e721e7aa63fc309f93237442e3b82",
+    "stage.py": "1101aa3e0c6e7d37d5f1e31841aeed1edd42572fc6597f0e5ce3042cb8f0c7b6",
+    "test_agent_screen.sh": "8a7519039bb2693ee698b560f2586d01c5d96887cea3f80773ca1e535149e7c9",
+    "test_agent_screens.py": "631426fc8e6b37d5d469a4c3614c3455f1a61eb19c5452ed7434b27f79370207",
+    "test_card_host.py": "07ff06398226b15ba2ecc760fb8d4e9733194fe253b960a34a63a58f5bcd2f25",
+    "test_feed_host.py": "9fe267f81fd5f338e42c7526e60ac3d51ad16b9d5c36620de6c588ffeb6cda83",
+    "test_recorder_host.py": "d16e41ec0aad6a4ec12a4be1b64f9bd34086b256fa6050346f1d15d39f2e9d71",
+    "test_screen_host.py": "a24362b225fb9565adcb357a258a50b4fad852e11a4d9c1a95f02c9e178de4b8",
+    "test_screen_journal.py": "2c8a02ee1803b40c2bc96acdec9da93657490200e478721354004313bee8c4f2",
+    "test_stage_host.py": "1762afc67e0db14de795eb86e09c4e52113df05aa4b811cd48344ce71ca6c34f",
+    "test_view_host.py": "0f3226091440286accf0c156fb28ce6fc05455a0dec67bc07d0ed2084c10637a",
+    "tui-plugin/logic.test.ts": "01cd3e41f2aa2d5b18830c6885f6993beb2c5d0b9e3f8a32dc3937c8abe5506e",
+    "tui-plugin/logic.ts": "4779032f7ff7ac6912316eb9b87c786aef2ef76d1fe91c820d24a3c186001ee6",
+    "tui-plugin/package.json": "813d0ebf25fdde2b3b8316c706847672219da42ba645e5bd73573b832da28881",
+    "tui-plugin/tui.tsx": "3b565f8fa0e429476e9c255f5e4920fbaa1dd05acebcbd84702b677cc80c44a6"
+  }
+}

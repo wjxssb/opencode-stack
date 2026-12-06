@@ -1,0 +1,7 @@
+[Unit]
+Description=AI Production Inference Stack (User Session) - Unified Local Qwen
+Wants=ai-gpu-baseline.service local-model-switch.service
+After=ai-gpu-baseline.service local-model-switch.service
+
+[Install]
+WantedBy=default.target

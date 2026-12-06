@@ -1,0 +1,12 @@
+prefix=${pcfiledir}/../../..
+exec_prefix=${prefix}
+libdir=${pcfiledir}/../../../lib
+includedir=${pcfiledir}/../../../include
+
+Name: libselinux
+Description: SELinux utility library
+Version: 3.8.1
+URL: http://userspace.selinuxproject.org/
+Requires.private: libsepol libpcre2-8
+Libs: -L${libdir} -lselinux
+Cflags: -I${includedir}

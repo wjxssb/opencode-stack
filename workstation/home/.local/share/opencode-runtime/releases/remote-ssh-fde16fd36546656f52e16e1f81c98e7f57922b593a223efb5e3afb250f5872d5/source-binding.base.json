@@ -1,0 +1,2458 @@
+{
+  "acpmedia_20261008": {
+    "activation_receipt": "/home/frank/opencode-acpmedia-20261008/deployment/final-runtime.json",
+    "binary_sha256": "f8faec3e932dd3886d6f93cf18cd1f6ae51a96e536879d30c0ba8bd0d9dfd7cf",
+    "build": "/home/frank/opencode-acpmedia-20261008/evidence/build.log",
+    "build_identity": "6e382aa9cb-acpmedia",
+    "previous": {
+      "binary": "/home/frank/opencode-acpmedia-20261008/deployment/before/binary",
+      "binary_sha256": "c382bb2770b279da6a9e57df3d688f1aabff703376c6af74fc61d6794f5585d6"
+    },
+    "production_activated": true,
+    "qualification": {
+      "acceptance_receipt": "/home/frank/opencode-acpmedia-20261008/evidence/accept-20261007-231351-91110/receipt.json",
+      "acceptance_receipt_sha256": "66df1fcdf4c298c16c01f87fb4583efc963a3aa4fc30a31474c4456ceb2ea357",
+      "control_receipt": "/home/frank/opencode-acpmedia-20261008/evidence/control-production-c382bb27-FAIL/receipt.json"
+    },
+    "report": "/home/frank/opencode-acpmedia-20261008/REPORT.md",
+    "restart_executed": true,
+    "runtime": {
+      "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+      "pid": 92725,
+      "sha256": "f8faec3e932dd3886d6f93cf18cd1f6ae51a96e536879d30c0ba8bd0d9dfd7cf",
+      "start_ticks": "680666"
+    },
+    "scope": "ACP maintenance judges a range at the size it offered it: pasted images count by their token estimate, not as base64 text, in the range cap, the summary budget and the compaction request guard.",
+    "source": {
+      "branch": "canonical",
+      "commit": "6e382aa9cb75601cbd3ecc0a4ee9d7bde038db86",
+      "repository": "/home/frank/opencode-canonical/core"
+    },
+    "status": "ACTIVE_HOST_VERIFIED",
+    "transaction": "/home/frank/opencode-acpmedia-20261008/deployment/transaction.json",
+    "version": "v2.0.22+local.acpmedia.20261008"
+  },
+  "background_wait_20261007": {
+    "plugin": "/home/frank/.local/share/opencode-supervisor/releases/background-wait-60fd55981a23",
+    "report": "/home/frank/opencode-background-wait-20261007/REPORT.md",
+    "status": "ACTIVE_HOST_AND_SUPERVISOR_VERIFIED",
+    "transaction": "/home/frank/opencode-background-wait-20261007/deployment/transaction-1791415106439930532/transaction.json"
+  },
+  "components": {
+    "core": {
+      "binary": "libexec/opencode",
+      "binary_sha256": "3cc9989e0acdd4dff548b7d49eb9b4a4409abb8c9c401ed7a7804828ea600184",
+      "build_identity": "f7c1b11bba-wait-lifecycle-f61c932bbd24",
+      "build_receipt": "/home/frank/opencode-wait-lifecycle-polish-20261010/final/evidence/core-build.json",
+      "build_receipt_sha256": "774065c3f040c71c0105a7706652a583586cb27c65f2e9f451c5bbf010c5508c",
+      "bun": "1.4.2",
+      "compiled_channel": "latest",
+      "maintained_source": "/home/frank/opencode-canonical/core",
+      "scope": "Native Job/execution/MCP lifecycle repairs and already qualified native TUI polishing",
+      "service_config_filename": "service.json",
+      "service_registration_filename": "service.json",
+      "source_commit": "f7c1b11bba2077e7a0343ebb8eb46b2745b2dd54",
+      "source_digest": "f61c932bbd2412c6eb6e4e02db030a126ec9ab8e5a62ce4a5b059ce667abe6e5",
+      "source_repository": "/home/frank/opencode-canonical/core",
+      "status": "QUALIFIED_CANDIDATE_NOT_ACTIVATED",
+      "upstream_release": "v2.0.22",
+      "version": "2.0.22+local.wait-lifecycle.20261011",
+      "web_ui": "FULL_BUILT_AND_COMPILED"
+    },
+    "reviewer": {
+      "content_sha256": "66b34f6ff1ba0965860e37b3602633e6ef91c19cfbc3a3ecf25b4c73444d783a",
+      "installed": "/home/frank/.local/share/opencode-plugins/inline-reviewer/config-review-66b34f6ff1ba",
+      "main_selected": true,
+      "manifest": "/home/frank/.local/share/opencode-plugins/inline-reviewer/config-review-66b34f6ff1ba/integration-manifest.json",
+      "rescue_component_unchanged": {
+        "archive": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/candidate17/reviewer.tar.gz",
+        "archive_sha256": "a15b60c941f6a20e890dd655abf5fe2d940a7bd8452e8af9de2d596b7c9e172e",
+        "base_commit": "e1a223c67b3e15fdab2eb0ced3149bbda59a94de",
+        "content_sha256": "7aab5d40f6a9aec0525f2e5f8cad9a212ff36a193abc8dfc2ae427cf3eb22006"
+      },
+      "source_root": "/home/frank/opencode-config-review-polish-20261004/review"
+    },
+    "trace": {
+      "content_sha256": "bbf9ea0dd191fd705f6ea955472ba486054e617da1c5e6b6686450625d714ed1",
+      "installed": "/home/frank/.local/share/opencode-plugins/trace/config-review-bbf9ea0dd191",
+      "main_selected": true,
+      "manifest": "/home/frank/.local/share/opencode-plugins/trace/config-review-bbf9ea0dd191/integration-manifest.json",
+      "rescue_component_unchanged": {
+        "archive": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/candidate17/trace.tar.gz",
+        "archive_sha256": "6ed4f6def3f4dcae6ad010381e61671564d744ed6f3a9ebdca6aaf259be92e63",
+        "base_commit": "3df4b3ddc8ebd089dc36d8ca6a3d1fd15ae62042",
+        "content_sha256": "581e62843e776315d47c6c7631e26df1684fdadbdf5a36b6a2ccc4e91ed1ebcb"
+      },
+      "source_root": "/home/frank/opencode-config-review-polish-20261004/trace-candidate"
+    }
+  },
+  "config_review_20261004": {
+    "activation_journal": "/home/frank/opencode-config-review-polish-20261004/deployment-v2/journal.json",
+    "backend_activated": true,
+    "explicit_activation_authorization": "/home/frank/opencode-config-review-polish-20261004/deployment-v2/authorized-direct.json",
+    "idle_gate_overridden": true,
+    "scope": "Durable native read receipts; permission-checked redacted configuration inspection/search and ordinary setting updates; invocation-scoped Review cancellation and delivered-input freshness; canonical Trace privacy. Preserves current UI, text-wrap, Kernel and SuperTask integration.",
+    "source_commit": "b07b4669e972b5f201ba3467cd22babb3e77d300",
+    "status": "ACTIVE_HOST_VERIFIED",
+    "tui_activated": false
+  },
+  "context_accounting_20261003": {
+    "activation": "PROMOTED_AND_VERIFIED",
+    "core": "3ed142e33814bc10f2fd806eb1f9e5f4d01cf83b",
+    "live_model_ab": "Limited; strict first-pass difference retained; no general quality/performance claim",
+    "preserved_home_patch_sha256": "6e79411f3b19e4956af76f626fd05d9b0ce3a91081fa6573146a360b81d9f83f",
+    "preserved_main_trace": "/home/frank/.local/share/opencode-trace/releases/0.1.4-task-scope-70906524113d",
+    "previous_binding_sha256": "7e1233963aa70aef4d415b603d775dbd68c46fd35cf50b1b3e89ef4cc3551357",
+    "previous_trace_archive": "/home/frank/backups/opencode-context-release-20261003/retired-trace/0.1.4-task-scope-70906524113d",
+    "trace": "1ff83a808fb3bed48085a410933e85cb87a8f47f",
+    "trace_files": {
+      "package.json": "426593fcf0c616734139fae8fabe17d5acb102fc65b654e7d0e89a732db89a52",
+      "src/admission.js": "2210b16060e80d74b72a90eaaf79d3b83bd1368ba960ea44d012c5eb4b0b74c0",
+      "src/canonical-envelope.js": "252a5d54912f0a8ba06ef6ecc96dd962332f6396cc862d1d93f416217d388f77",
+      "src/capture-worker.js": "53690836a4fd932383de2428bffcbfed00490526ab74ce889f59f28072bd72d4",
+      "src/capture.js": "154b52ed3e2f27fbf2cc3be36c2dcc207709ddfe17aa842aa8518c50a576860f",
+      "src/claims.js": "7df5e129155bd6c5da9adadac34198addb0b5c590460b579ade267ed50f44039",
+      "src/compact.js": "d78220610e5945a5cf183a5af54da60810e494f9a3d53a900925e9601f813bcb",
+      "src/context-delivery.js": "659b4d44d48b47ab0aeb0e828f61f08bf0e896856150a616736fad92e0fd1a0b",
+      "src/coverage.js": "c17ec398fe91483ead9cbe6f45598871c9295bae6b97a704416c0602f18c74bd",
+      "src/derived-index.js": "59382e85856410b72c935ec8a904f8b926c96339d7bb1e3afc33e269d6f8f8c1",
+      "src/evidence-gateway.js": "564294df352e04d092cfa29ee553322107c17b0d9f46f419e1a3086959fdfe7c",
+      "src/handles.js": "684ff8145b30c22aaeb4b5cd580f15bf2c4072142e25a668245d0f9dbcca3d04",
+      "src/index.js": "9890efc25e88d6adb73a30c9a4d2d8ab56df7313661e7addc6c2043c5a8950fe",
+      "src/normalization.js": "a12c773a8fef0dd496fb6c7699f5e2970a70d321aab07f3524328313958147cf",
+      "src/note-validation.js": "4407b11258a5a102b060b510656e4cf3fe9484672aeeb89e3224b9c13f519dda",
+      "src/present.js": "eef35a793a23a4eb80bc5fbb4b955180436638e37712085a54d6e6f3d525d75a",
+      "src/sequence.js": "f204a316299f3db14df44bcd2fb49f55bef756a846c6254eee5fb7c992419463",
+      "src/snapshot-identity.js": "60570934e5246dc904e0804d7ad21063b5dfb404a0bbd1947a1b40886066bead",
+      "src/store.js": "e392ffe12353901ce8351fd08fe12cea3c216b880f303cdef9c3beb9e2ec40fe",
+      "src/tokens.js": "25d9afdb52d75fd4f74c6e6cda696c411b8f1f82d7e262cf4fdd2ccfca902e72",
+      "src/tools.js": "adc6b8c6c71651ac2c8533a98271c338a1e4ac6cdfe15316c7161b7e54dba029",
+      "src/trace.js": "ea2500a84a99313f4644b4d38abed30a6a4290c6541b68f1592261d27a7fdcf4",
+      "src/util.js": "3f2ba27bd5367cd5f32dbb3a2fefeae30037900009729df78a156bfeb1d01ac2"
+    }
+  },
+  "context_buffer_20261004": {
+    "activation_journal": "/home/frank/opencode-context-buffer-fix-20261004/deployment/journal.json",
+    "api_build": {
+      "commit": "ceea140492-context-buffer",
+      "sha256": "75c7bd54a4ff4d95fa5290fcbd574ac24e12259eef910b450dc5e8d9ff0043fb"
+    },
+    "authorization_evidence": "/home/frank/opencode-context-buffer-fix-20261004/deployment/explicit-activation-authorization.json",
+    "authorization_sha256": "a09c2734ced4abb6e1107f7f4dc0daf03a75fd813842b568ce28a63855d514c7",
+    "idle_gate_overridden": true,
+    "qualification": {
+      "core_tests": "532_PASS",
+      "existing_user_tui_reopened": false,
+      "external_plugin_initialization": "7_OF_7_ACTIVE",
+      "installed_tui_context_dialog": "NOT_PROVEN",
+      "installed_tui_sidebar": "PASS",
+      "lint_typecheck": "36_OF_36_PASS",
+      "live_context_api": "PASS_READ_ONLY",
+      "live_identity": "PASS",
+      "production_model_requests_by_verifier": 0,
+      "report": "/home/frank/opencode-context-buffer-fix-20261004/REPORT.md",
+      "tui_tests": "15_PASS",
+      "verdict": "PASS_SCOPED_PRODUCTION_CHECKS"
+    },
+    "scope": "Remove the sidebar context-command hint and correct shared automatic-compaction buffer accounting.",
+    "source_commit": "ceea1404924352199fbfde45fa7b39ea31869157",
+    "status": "PRODUCTION_VERIFIED",
+    "tui_activated": false
+  },
+  "context_optimization_20261003": {
+    "activation_journal": "/home/frank/opencode-context-optimization-20261003/evidence/activation.json",
+    "core_commit": "10ac19d3cca769ad29543b6e68978ede3dd2f4f4",
+    "qualification": {
+      "catalog_tests": {
+        "fail": 0,
+        "pass": 31,
+        "path": "/home/frank/opencode-context-optimization-20261003/evidence/catalog-instructions-tests.log",
+        "sha256": "b9b174013e0fb13a3a4892b72c8a72e55d8bd9de73ec45552181dee36e9ffe74"
+      },
+      "context_tests": {
+        "fail": 0,
+        "pass": 15,
+        "path": "/home/frank/opencode-context-optimization-20261003/ui/context-tests.log",
+        "sha256": "b6f8ebdc2d833082fd2a825f5f6ba77343a69a4b7820fd1f8ab33813745c8e7e"
+      },
+      "core_commit": "10ac19d3cca769ad29543b6e68978ede3dd2f4f4",
+      "core_metrics": {
+        "path": "/home/frank/opencode-context-optimization-20261003/metrics/validation.json",
+        "sha256": "16d3dc88bab864b700fa2df771a8b98241b80bf3f8879f22ce3452317e06d507"
+      },
+      "full_check": {
+        "packages": 36,
+        "path": "/home/frank/opencode-context-optimization-20261003/evidence/check.log",
+        "sha256": "70585ba3b621f40d19da9ab9a2680821fe1075d74858f02e3bddc891a14e7cfd"
+      },
+      "independent_runtime": {
+        "path": "/home/frank/opencode-context-optimization-20261003/evidence/postactivation-independent.json",
+        "sha256": "430f42e8e9a8bf162e5761b3c5da1ebaa36ef438d5c837908a597ccee7016cdb"
+      },
+      "installed_live_smoke": {
+        "checks": {
+          "assistant_completed": true,
+          "breakdown_conserves_messages": true,
+          "hash_verified": true,
+          "model_retrieved_marker": true,
+          "new_trace_budget_receipt": true,
+          "provider_receipt_matches": true,
+          "request_breakdown_captured": true,
+          "request_tool_return_rank": true,
+          "single_lossless_text_encoding": true,
+          "trace_expand_completed": true,
+          "trace_note_completed": true
+        },
+        "path": "/home/frank/opencode-context-optimization-20261003/evidence/live-smoke.json",
+        "sessionID": "ses_efaccd8c1ffe2CZVAJToKBlp3T",
+        "sha256": "5749707475661d25bcd398da13771e801a842e41ae70d5449c71863a062dfe45"
+      },
+      "limits": "Small synthetic model extraction and installed tool smoke; not broad task-quality equivalence, provider billing savings or a production latency benchmark. Message partitions remain estimates.",
+      "live_context_render": {
+        "path": "/home/frank/opencode-context-optimization-20261003/ui/live-render-results.json",
+        "renders": 6,
+        "sha256": "d4ef002ead07f6eb474a7e220679275903221a588fab4bcec0fed87bf31a2a55"
+      },
+      "model_ab": {
+        "pass": 6,
+        "path": "/home/frank/opencode-context-optimization-20261003/trace/model-ab-results.json",
+        "requests": 6,
+        "sha256": "ef617e10dd407d594c6893cb0431a1e38d8f893a9cb5a8a3ea89930f825045cf"
+      },
+      "report": "/home/frank/opencode-context-optimization-20261003/REPORT.md",
+      "trace_commit": "0e9ee2db29c880502b5ed53917be6cdec918d706",
+      "trace_full_suite": {
+        "duration_ms": 73234.893139,
+        "fail": 0,
+        "log": "full-tests-final-source.log",
+        "pass": 451,
+        "skip": "Scenario 11: Historical compatibility - real historical trace store loads cleanly without errors",
+        "total": 452
+      },
+      "trace_qualification": {
+        "path": "/home/frank/opencode-context-optimization-20261003/trace/qualification.json",
+        "sha256": "831f61889aae1207a578986717572bcfe310b25402cceeb8b7746049fd6d2427"
+      },
+      "verdict": "PASS_BOUNDED_FUNCTIONAL_AND_RUNTIME_CHECKS"
+    },
+    "report": "/home/frank/opencode-context-optimization-20261003/REPORT.md",
+    "status": "PROMOTED_AND_VERIFIED",
+    "trace_commit": "0e9ee2db29c880502b5ed53917be6cdec918d706",
+    "trace_files": {
+      "src/present.js": "b16202ff57d1c5c8c8128f87977d71d4fe248dbabd2a021be1374448ef7bd92b",
+      "src/presentation-budget.js": "6f5a0dee76b2bba7045fc0bd9156e8a1fe8b47c716d3f07095128febd2c005d8",
+      "src/tools.js": "8aaf937a523c3d1a40de30509c644a4f902ce98ae280f76641d7014e56a7ad38"
+    }
+  },
+  "core": {
+    "binary": "libexec/opencode",
+    "binary_sha256": "3cc9989e0acdd4dff548b7d49eb9b4a4409abb8c9c401ed7a7804828ea600184",
+    "build_identity": "f7c1b11bba-wait-lifecycle-f61c932bbd24",
+    "build_receipt": "/home/frank/opencode-wait-lifecycle-polish-20261010/final/evidence/core-build.json",
+    "build_receipt_sha256": "774065c3f040c71c0105a7706652a583586cb27c65f2e9f451c5bbf010c5508c",
+    "bun": "1.4.2",
+    "compiled_channel": "latest",
+    "maintained_source": "/home/frank/opencode-canonical/core",
+    "scope": "Native Job/execution/MCP lifecycle repairs and already qualified native TUI polishing",
+    "service_config_filename": "service.json",
+    "service_registration_filename": "service.json",
+    "source_commit": "f7c1b11bba2077e7a0343ebb8eb46b2745b2dd54",
+    "source_digest": "f61c932bbd2412c6eb6e4e02db030a126ec9ab8e5a62ce4a5b059ce667abe6e5",
+    "source_repository": "/home/frank/opencode-canonical/core",
+    "status": "QUALIFIED_CANDIDATE_NOT_ACTIVATED",
+    "upstream_release": "v2.0.22",
+    "version": "2.0.22+local.wait-lifecycle.20261011",
+    "web_ui": "FULL_BUILT_AND_COMPILED"
+  },
+  "core_history": [
+    {
+      "component": {
+        "archive": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache22/core.tar.gz",
+        "archive_sha256": "9299c29f582d187a4b38630ca5f1145c85880910e0297df105c2677306d246ce",
+        "base_commit": "25c8891edc7c40d5b5f85ed784008f5da6877b99",
+        "content_sha256": "5331d6cc25e76b8f0ad23287d80b5fcf8520d8b4c17b967dfd897d7a870c043e"
+      },
+      "core": {
+        "binary": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/builds/cache22-final/cli-linux-x64/bin/opencode",
+        "binary_sha256": "cb4e1d9675f3bf6d36810dba579ffacafe76cd4ee3e517500b41d16a729ec63b",
+        "build_log_sha256": "3b11c025d635a20e70dfef24bb06e6f2ff526e64cead932c7d121ede7f7525f5",
+        "bun": "1.4.2",
+        "production_activated": false,
+        "scope": "Compile and artifact verification, not production qualification",
+        "source_manifest": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache22/manifest.json",
+        "source_manifest_sha256": "c3385af5d92f415d8e79f2ba3a11cf68689339c6304a43420c9c12975ce9bedf",
+        "status": "PASS",
+        "version": "2.0.7+cache.20260923.22"
+      },
+      "note": "Superseded 2026-09-24: this cache22 tarball (ACP pressure limit*0.75) was not the source of the deployed cache23-cache34 binaries; those were built from the uncommitted worktree core-cache22 (PRESSURE_RATIO 0.98). Deployed cache34 source frozen at sources/cache34-deployed."
+    },
+    {
+      "component": {
+        "archive": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache35-calibrated-reserve/core.tar.gz",
+        "archive_sha256": "18c152889ec62653e8f92171b1d25a089b1de8b0cb37c7ad446a0142407e0677",
+        "base_commit": "25c8891edc7c40d5b5f85ed784008f5da6877b99",
+        "content_sha256": "540767e54a0cc430fd3661fd996297137e7d65e5e5b733ab5f4139ca9ee4531f"
+      },
+      "core": {
+        "binary": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/builds/cache35-calibrated-reserve/cli-linux-x64/bin/opencode",
+        "binary_sha256": "6e2161d4e7dda1d0e1531f1fa3233174862eadfb6e7f7878092959f1040d7125",
+        "build_log_sha256": "5f374553af610b2316ce50b40ba743173065546cd0670e6fc65a583757f898d5",
+        "bun": "1.4.2",
+        "change": "ACP calibration: unmargined ratio for the pressure estimate; certification margin 0.95 and growth at 1.5 bytes/token (was 0.9 and 1:1). PRESSURE_RATIO 0.98 unchanged.",
+        "production_activated": true,
+        "scope": "Unit/type verification and live deployment, not production qualification",
+        "source_manifest": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache35-calibrated-reserve/manifest.json",
+        "source_manifest_sha256": "d45b7c7c9c2fcf895a21c00c6023f17c169e2dbb6a996a769b22e36279d45758",
+        "status": "PASS",
+        "version": "2.0.7+cache.20260924.35"
+      },
+      "note": "Superseded by cache36 (native fallback text budget)."
+    },
+    {
+      "component": {
+        "archive": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache36-fallback-budget/core.tar.gz",
+        "archive_sha256": "00c9c57fed4de80bf4a36f70bdde9777ff966025ec14a4ea5a098a4aa0c54fe5",
+        "base_commit": "25c8891edc7c40d5b5f85ed784008f5da6877b99",
+        "content_sha256": "db3b81fb450f8126c9700b00e5742b408a85a403b4e3a65528e4cbb8c421a847"
+      },
+      "core": {
+        "binary": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/builds/cache36-fallback-budget/cli-linux-x64/bin/opencode",
+        "binary_sha256": "fdacfda619fc2849451ef50b087cf19fc1c6d6d2a29bec8afbf664092db0156d",
+        "build_log_sha256": "0d03d85900aadb4d3a83bff0d49b3e35ab943119720678c2fd4d69a16ea3df12",
+        "bun": "1.4.2",
+        "change": "cache35 plus native-fallback text budget: 2.5 bytes/token default without a receipt (was 1) and the summary output reservation capped at 32000 like required() (was the model output limit).",
+        "production_activated": true,
+        "scope": "Unit/type verification and live deployment, not production qualification",
+        "source_manifest": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache36-fallback-budget/manifest.json",
+        "source_manifest_sha256": "dd43e947a93233023209b62f233844453a2f6229196122c1ce1675c18ecd78e5",
+        "status": "PASS",
+        "version": "2.0.7+cache.20260924.36"
+      },
+      "note": "Superseded by cache37 (offline tokenizers, token-space calibration, recursive map-reduce compaction)."
+    },
+    {
+      "component": {
+        "archive": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache37-tokenizer-mapreduce/core.tar.gz",
+        "archive_sha256": "5e26d409d9987df61983e195b4296240a8f6300675d16413dcebddd3ee836773",
+        "base_commit": "25c8891edc7c40d5b5f85ed784008f5da6877b99",
+        "content_sha256": "f076bedc4ec57f233d6fc203a206f831f4ffee37614409aedcaab1b1724ae7e9"
+      },
+      "core": {
+        "binary": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/builds/cache37-tokenizer-mapreduce/cli-linux-x64/bin/opencode",
+        "binary_sha256": "4b4cb6defdd9bb8988ef87175036836ea8c4930b146a9f67a0975e375c34a165",
+        "build_log_sha256": "3de6720e3f51587cdf118eb13250370a4dfca11a684307a55f51bcf7eaa0b08d",
+        "bun": "1.4.2",
+        "change": "Token budgets from model-family offline tokenizers (HF byte-level BPE, verified exact vs HF tokenizers on 15,185 texts) or a fitted language-class estimate; receipts correct per model with measured drift margin (replaces 0.95/1.5/2.5 constants). Native fallback compaction is recursive map-reduce when history exceeds one request.",
+        "production_activated": true,
+        "scope": "Unit/type verification and live deployment, not production qualification",
+        "source_manifest": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache37-tokenizer-mapreduce/manifest.json",
+        "source_manifest_sha256": "594de8f1c68513434081c298a6fb7cdcc083bb7245dc6681557c6a8d1665a0a2",
+        "status": "PASS",
+        "version": "2.0.7+cache.20260924.37"
+      },
+      "note": "Superseded by cache38 (ACP survives model/provider switches)."
+    },
+    {
+      "component": {
+        "archive": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache38-model-switch-binding/core.tar.gz",
+        "archive_sha256": "c1da9363120a4a2adf1d9428fe1eec2ccf4cd62fb5f765d59ae410b37de10c4c",
+        "base_commit": "25c8891edc7c40d5b5f85ed784008f5da6877b99",
+        "content_sha256": "6c7cc878b691f1b7298ff3b5cab4741b12c2f1f492501830f331ac8c83c4f9be"
+      },
+      "core": {
+        "binary": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/builds/cache38-model-switch-binding/cli-linux-x64/bin/opencode",
+        "binary_sha256": "a2c42f04d27f3b80f2044732c6807fbe6271e59f75de3b92bf97fd85c0388e54",
+        "build_log_sha256": "00d1a613977b1be97c326d663bf57857a7f5c80c43018f2dcf47fee715260442",
+        "bun": "1.4.2",
+        "change": "cache37 plus model-switch binding: model-independent source revisions (legacy exact digests still accepted and migrated after verification against archived originals); whole-message Chat blocks survive projection-policy changes; payload blocks stay fail-closed.",
+        "production_activated": true,
+        "scope": "Unit/type verification and live deployment, not production qualification",
+        "source_manifest": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache38-model-switch-binding/manifest.json",
+        "source_manifest_sha256": "78107e27fe97b5bff8d29ee4b31e72eeff304ca0535e42d197a3ea5103375367",
+        "status": "PASS",
+        "version": "2.0.7+cache.20260924.38"
+      },
+      "note": "Superseded by cache39 (system compression budgets)."
+    },
+    {
+      "component": {
+        "archive": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache39-compaction-budget/core.tar.gz",
+        "archive_sha256": "4391bb0ea88e440a4d248c617d4cbcf24d9c57f5ac6fc94664847cb6dc08cd15",
+        "base_commit": "25c8891edc7c40d5b5f85ed784008f5da6877b99",
+        "content_sha256": "d7cb5591c47da51df0f87485221ea95b41cfda21df0709452f05b7b15a5f594e"
+      },
+      "core": {
+        "binary": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/builds/cache39-compaction-budget/cli-linux-x64/bin/opencode",
+        "binary_sha256": "3141b54fa3ca56db2e95c48296f1d575b19ce82a03eff0a24e59525bce9e9039",
+        "build_log_sha256": "47ca906521511ce8ccfdcce1439c2fba4683c4ee0d5df5b2c833fbde5e2519c6",
+        "bun": "1.4.2",
+        "change": "cache38 plus CompactionBudget: per-call input cap (compaction.inputCap, default 131072, bounded by window) with map-reduce/tiered passes beyond it; summary token interval scaled by source size and output limit, stated to the model; soft limits need budget_reason, hard limits never exceeded; applied to ACP maintenance, agent compress calls and native summaries. Removed 20000-char, 32000-token, 128-entry and 70% constants.",
+        "production_activated": true,
+        "scope": "Unit/type verification and live deployment, not production qualification",
+        "source_manifest": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache39-compaction-budget/manifest.json",
+        "source_manifest_sha256": "d878f492417bcd0a93254bb39183b04e909bfc07ba5df0d68df40f02cad165f2",
+        "status": "PASS",
+        "version": "2.0.7+cache.20260924.39"
+      },
+      "note": "Superseded by cache40 (model-visible context usage)."
+    },
+    {
+      "component": {
+        "archive": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache40-context-usage/core.tar.gz",
+        "archive_sha256": "0a364478824592f95b31374d7b77617aeafb6fe12fed2c8189fcaa52b0cef526",
+        "base_commit": "25c8891edc7c40d5b5f85ed784008f5da6877b99",
+        "content_sha256": "b34fcbd97c9d2ddd9e41dfbd48f1bbe292a36794cdf17d866d6ce46c576d5bda"
+      },
+      "core": {
+        "binary": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/builds/cache40-context-usage/cli-linux-x64/bin/opencode",
+        "binary_sha256": "ed0b06b09261ca6b69db591e1afff9e80fc6d4b7fc06be1a576378be8829899a",
+        "build_log_sha256": "fded415d83c84da288b22ff69500ed6270afc97058dca3f91cdc61c317cac157",
+        "bun": "1.4.2",
+        "change": "cache39 plus model-visible context usage: the runner records each primary request's measured size and the active path's own maintenance trigger (ACP pressureAt or native compaction threshold); a core/context-usage conversation instruction reports it in 10% window bands, appended only when the band changes. Fixes models guessing context exhaustion from transcript length (GLM-5.3-Flash invented a \"frame budget 3115/3200\" at 57% usage).",
+        "production_activated": true,
+        "scope": "Unit/type verification and live deployment, not production qualification",
+        "source_manifest": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache40-context-usage/manifest.json",
+        "source_manifest_sha256": "a9bcd6d81082cf93bf8818339ded44d4f546e6416c57e481542f3e1dc682fb78",
+        "status": "PASS",
+        "version": "2.0.7+cache.20260924.40"
+      },
+      "note": "Superseded by cache41 (edit not-found hint)."
+    },
+    {
+      "component": {
+        "archive": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache41-edit-hint/core.tar.gz",
+        "archive_sha256": "dd451e6c026904b2ee1212494935423be7094aa71ced3bd41af1b166696bfdf8",
+        "base_commit": "25c8891edc7c40d5b5f85ed784008f5da6877b99",
+        "content_sha256": "d34f32e995e2973ae543ac79225efb349ff5056aa4ff425a3922c9cd3d929e67"
+      },
+      "core": {
+        "binary": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/builds/cache41-edit-hint/cli-linux-x64/bin/opencode",
+        "binary_sha256": "384d825a4e1e9060875435f22f0af6a491c601bf60a9e5cf1919825e6a08ec0d",
+        "build_log_sha256": "75faf466005ebdbcdfaa9c3fe9892f8574e9071431e4a1990456092e400d0826",
+        "bun": "1.4.2",
+        "change": "cache40 plus edit not-found hint: when oldString matches nowhere, the failure shows the most similar window of the current file (line-by-line bigram similarity, bounded scan and excerpt) with the first differing line, or says no similar text exists; nothing is auto-applied. Also fixes the stale natural-tiers test horizon (test only).",
+        "production_activated": true,
+        "scope": "Unit/type verification and live deployment, not production qualification",
+        "source_manifest": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache41-edit-hint/manifest.json",
+        "source_manifest_sha256": "b5a5fef97b6fc3d54ae5fa900e43fe7f78db0c20ea125dd2cefc51fc37f52300",
+        "status": "PASS",
+        "version": "2.0.7+cache.20260924.41"
+      },
+      "note": "Superseded by cache42 (edit hint context lines)."
+    },
+    {
+      "component": {
+        "archive": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache42-edit-hint-context/core.tar.gz",
+        "archive_sha256": "e4c7f42af7f8ec49e9feac931c81d6ae8ea976123a9bb6e93ec18e68a71068c5",
+        "base_commit": "25c8891edc7c40d5b5f85ed784008f5da6877b99",
+        "content_sha256": "a27dd99c55ced2b1944a976f0dbfed815e69ba7d02a6f59296360bba902db19b"
+      },
+      "core": {
+        "binary": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/builds/cache42-edit-hint-context/cli-linux-x64/bin/opencode",
+        "binary_sha256": "e43c1e976072407ec89ee741880dacd8802cc2cf885b4dee15960a52aaf119aa",
+        "build_log_sha256": "702e01606ecaa76fa2b2daf1b2d0d2f1374ab43d1a6f5f6bb91ef3c7b4ac5396",
+        "bun": "1.4.2",
+        "change": "cache41 plus up to 3 surrounding lines on each side of the edit not-found hint window, within the same excerpt budget (window first; no trailing context after a truncated window); a final newline no longer counts as an empty last line.",
+        "production_activated": true,
+        "scope": "Unit/type verification and live deployment, not production qualification",
+        "source_manifest": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache42-edit-hint-context/manifest.json",
+        "source_manifest_sha256": "72c85864ce3fb86583f84da50649307bb5597959c3d61a796d534e38ab885ea6",
+        "status": "PASS",
+        "version": "2.0.7+cache.20260924.42"
+      },
+      "note": "Superseded by cache43 (edit hint line map)."
+    },
+    {
+      "component": {
+        "archive": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache43-edit-line-map/core.tar.gz",
+        "archive_sha256": "19a2af555e6082514aa22fee973e1088e7abf1c0f559aa6adaae016012b91a5c",
+        "base_commit": "25c8891edc7c40d5b5f85ed784008f5da6877b99",
+        "content_sha256": "ba9e07fa476e3de88f105fe040c04d295c8032ac96ff0fdb2ef6f22bcd9fe949"
+      },
+      "core": {
+        "binary": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/builds/cache43-edit-line-map/cli-linux-x64/bin/opencode",
+        "binary_sha256": "bb3983906b4beaa0c9f6f4e401196b632beb75f0f28385e7793198d3985ba801",
+        "build_log_sha256": "db600e1ce9853ce9dc3ff90cbde65b68636c9c4fba4621c2d0b0605055e30908",
+        "bun": "1.4.2",
+        "change": "cache42 plus edit not-found hint line map: where each oldString line exists verbatim (maximal runs, longest first, quoted), flags oldStrings stitched from separate places or with absent lines, notes when a differing line exists elsewhere; the similar window collapses runs identical to oldString instead of echoing them.",
+        "production_activated": true,
+        "scope": "Unit/type verification and live deployment, not production qualification",
+        "source_manifest": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache43-edit-line-map/manifest.json",
+        "source_manifest_sha256": "3c27035d12e5095f18b05af0079411e451ba7e16cb0e89797dfa27cfeab8fcf8",
+        "status": "PASS",
+        "version": "2.0.7+cache.20260924.43"
+      },
+      "note": "Superseded by cache44 (edit hint wording)."
+    },
+    {
+      "component": {
+        "archive": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache44-edit-hint-wording/core.tar.gz",
+        "archive_sha256": "3fad21437a0ea70e065e1674fa777d9fef41d14fbd3d9eb84d852e8834b12ae3",
+        "base_commit": "25c8891edc7c40d5b5f85ed784008f5da6877b99",
+        "content_sha256": "8472aaa51340de7b23fc96048877cf1d30b42a6479b04c3704ae87e430dc967c"
+      },
+      "core": {
+        "binary": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/builds/cache44-edit-hint-wording/cli-linux-x64/bin/opencode",
+        "binary_sha256": "2fffdfe04a2558b73ad726ab7fa5df63bb5065db8db33e22d069aa7945dca715",
+        "build_log_sha256": "5108c23067d96c4104e58be46a72fee7d47ec9a9a701316fb3f8dcb566b57ca5",
+        "bun": "1.4.2",
+        "change": "cache43 plus edit hint wording: one sentence instead of a line map when no oldString line exists anywhere; single-line ranges read \"file line N\" and \"1 line\".",
+        "production_activated": true,
+        "scope": "Unit/type verification and live deployment, not production qualification",
+        "source_manifest": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache44-edit-hint-wording/manifest.json",
+        "source_manifest_sha256": "0455d04c28fe1851fb341f196010ec9c32cdb5ef5422237f073f1e16d4501bb4",
+        "status": "PASS",
+        "version": "2.0.7+cache.20260924.44"
+      },
+      "note": "Superseded by cache45 (ACP policy for chat wrappers)."
+    },
+    {
+      "component": {
+        "archive": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache45-acp-chat-wrappers/core.tar.gz",
+        "archive_sha256": "f79eb6148caacf0ba610426c23c272e6ac6e5c64ab2bed021241366fa6cb3506",
+        "base_commit": "25c8891edc7c40d5b5f85ed784008f5da6877b99",
+        "content_sha256": "140505bfdd6b2a8dafb93ea82d0a3283f7916a2fcba776ca9ddc87cc1f8c6162"
+      },
+      "core": {
+        "binary": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/builds/cache45-acp-chat-wrappers/cli-linux-x64/bin/opencode",
+        "binary_sha256": "1afe15ad447b1d3eab29909e8f03c3e01b9ce90939607cc9e4368e2d9bb3566c",
+        "build_log_sha256": "7b6311b09c6313dfae58aade2cebe35dcbb37795ee1b2970b91ce8609ce4938d",
+        "bun": "1.4.2",
+        "change": "cache44 plus: protocols declare historyLowering (openai-chat on OpenAI Chat, forwarded by zai-chat, alibaba-chat, minimax-chat); ACP derives the chat projection policy from it, so GLM tool turns become foldable (live session: protected units 1032 -> 54). Pressure maintenance refuses a pass when everything foldable could not free its target and hands the step to native fallback, instead of 0.1% commits that bust the provider cache every step.",
+        "production_activated": true,
+        "scope": "Unit/type verification and live deployment, not production qualification",
+        "source_manifest": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache45-acp-chat-wrappers/manifest.json",
+        "source_manifest_sha256": "0e7b6489aaa8facba849226f703a62867000573c49b0598c336552af030a5058",
+        "status": "PASS",
+        "version": "2.0.7+cache.20260924.45"
+      },
+      "note": "Superseded by cache46 (TUI tool error folding)."
+    },
+    {
+      "component": {
+        "archive": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache46-tool-error-fold/core.tar.gz",
+        "archive_sha256": "fc1a8567a924976f810cc10ee96457a2be1d2124a94ba2b415ef4025a31523a9",
+        "base_commit": "25c8891edc7c40d5b5f85ed784008f5da6877b99",
+        "content_sha256": "d82a943c19e63dbdbddbabfb1d65b2733e363e15a0d712ffe2228913ba54062b"
+      },
+      "core": {
+        "binary": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/builds/cache46-tool-error-fold/cli-linux-x64/bin/opencode",
+        "binary_sha256": "2c06bc2dcf3596174c1fb8f55af1f57465baca2e90aad4620e15180924476369",
+        "build_log_sha256": "6db964914087f6b1936e1f4e8e97307c6e660f2d83b51c02067a1a005dd12ab5",
+        "bun": "1.4.2",
+        "change": "cache45 plus TUI block-tool errors: first paragraph in the error color, the rest (edit hints, guidance) in the default text color folded to 8 lines with a click-to-expand count, like other tool output.",
+        "production_activated": true,
+        "scope": "Unit/type verification and live deployment, not production qualification",
+        "source_manifest": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache46-tool-error-fold/manifest.json",
+        "source_manifest_sha256": "cc9287ae73584cb71547fc5cef617e0c3e3e94b4872aa08b3ecfe70d11246a93",
+        "status": "PASS",
+        "version": "2.0.7+cache.20260924.46"
+      },
+      "note": "Superseded by cache47 (ACP rolling consolidation + drain target; usage as runtime context)."
+    },
+    {
+      "component": {
+        "archive": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache47-acp-rolling/core.tar.gz",
+        "archive_sha256": "e3cce5f4e74aef7112ee5671723546c88e32cc9d03d1e21e352a2219c4eed4f3",
+        "base_commit": "25c8891edc7c40d5b5f85ed784008f5da6877b99",
+        "content_sha256": "463842588314fffa38d1349ce255ffd0aa0dbba1c7ac4c6b9e2428de2f642664"
+      },
+      "core": {
+        "binary": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/builds/cache47-acp-rolling/cli-linux-x64/bin/opencode",
+        "binary_sha256": "82d36806138725ed5d55577c8e7a9f9bd8ce662612068d6fd7a3d4dd86ef5ea8",
+        "build_log_sha256": "81a96c69629aca31e8ad6372c89de5456ea88fe0feb0cf42ea367d4056c7a00f",
+        "bun": "1.4.2",
+        "change": "cache46 plus: ACP pressure maintenance drains to compaction.acp.target (default 0.5 of the window, user policy) within the step instead of 5% steps at the trigger; tier-1 selection is oldest-first and summary-led (block-boundary range folds the oldest summary with the history after it into the next tier), so derived state rolls forward instead of accumulating parallel summaries; summaries use a request ledger with done/superseded/open status. Context usage moved from a core/context-usage instruction (protected transcript messages that fragmented ACP ranges: 17 of 28 splits) to a request-only runtime-context state entry via the SessionContextGauge service.",
+        "production_activated": true,
+        "scope": "Unit/type verification and live deployment, not production qualification",
+        "source_manifest": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache47-acp-rolling/manifest.json",
+        "source_manifest_sha256": "402ef948d1bfa5b72472ad345f0f1c829c9f6c9e671e556ef8d309a8b0527258",
+        "status": "PASS",
+        "version": "2.0.7+cache.20260925.47"
+      },
+      "note": "Superseded by cache48 (silent runtime annotations)."
+    },
+    {
+      "core": {
+        "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "binary_sha256": "5ee76235d46d6d239d616d1908e93525762df6fb39e3a1d3a44e8d9a4036a0bc",
+        "build": "OPENCODE_CHANNEL=local OPENCODE_VERSION=2.0.22+cache.20261002.67 bun(1.4.2) packages/cli/script/build.ts --single --skip-install",
+        "bun": "1.4.2",
+        "change": "cache66 moved onto upstream OpenCode v2.0.22 (fork patch set applied 3-way, 31 conflicts resolved by intent; fork ACP compaction kept; upstream signal handling, shell wording, SessionAffinity, media assets, theme tokens adopted). One additive DB migration (project.time_active); cache66 verified to run on a migrated copy. Databases backed up in ~/backups/opencode-db-before-v2.0.22-20261002070155. Deployed with codewhale-kernel 67c7517 (theme tokens under both names).",
+        "previous": {
+          "backup": "/home/frank/.local/share/opencode-runtime/binary-backup-20261002070208-cache66/opencode",
+          "binary": "/home/frank/.local/share/opencode-runtime/binary-backup-20261002070208-cache66/opencode",
+          "binary_sha256": "4475423ded371cf5b7498b8602075c278cabe1eddcfae9d7522d4540dc4fa5c5",
+          "change": "cache65 plus: every plugin tool schema is validated (JSON Schema patterns apply; an unreadable schema is logged, not skipped) and a tool may repair known model input mistakes first through an optional coerce(input) -> {input, shapeClass, note?} (Claude Code's coerceInput), whose note is appended to the result; TUI generic tool rows cap each value to its first line, 80 characters. Deployed together with Trace 9b9f736 (trace_note coerce), reviewer e5fd9e4 (Chinese verification, host-observed history; source of record now ~/src/opencode-inline-reviewer main) and codewhale-kernel 878f419 (no wait line in the sidebar).",
+          "source_commit": "a65f2833",
+          "version": "2.0.7+cache.20261002.66"
+        },
+        "production_activated": true,
+        "scope": "Unit/type verification and live deployment, not production qualification",
+        "source_base_commit": "527f0b931d1f9b3ebd34e106c51b31ce5db5b075",
+        "source_branch": "feat/acp-subagent-scope (~/opencode-edit-diagnostics-wt), fast-forwarded to 709fa67376",
+        "source_commit": "709fa67376",
+        "source_manifest": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache48-silent-annotations/manifest.json",
+        "source_manifest_sha256": "22b69f64f1c6eb5f593ba35bd560aaeb9d48e979f373e6aba9f0e556abca53ea",
+        "status": "PASS",
+        "upstream_release": "v2.0.22",
+        "version": "2.0.22+cache.20261002.67"
+      }
+    },
+    {
+      "activation_evidence": "/home/frank/opencode-config-review-polish-20261004/deployment-v2/journal.json",
+      "activation_scope": "User-authorized immediate Host restart; active work recorded before exact-owner SIGTERM; TUI/model/Kernel daemon not signaled",
+      "active_backend": {
+        "boot_id": "52d94411-ae04-4630-8db1-6647856fe531",
+        "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "pid": 766401,
+        "sha256": "9d078e7f00b297ae5f53f7e5a51fdf6405cabe5d0c79a70a7cd533d89054ffc3",
+        "start_ticks": "10740118"
+      },
+      "backend_activated": true,
+      "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+      "binary_sha256": "9d078e7f00b297ae5f53f7e5a51fdf6405cabe5d0c79a70a7cd533d89054ffc3",
+      "build": "#!/bin/bash\nset -euo pipefail\ncd /home/frank/opencode-config-review-polish-20261004/core\nexport PATH=/home/frank/.local/share/cwk/toolchain/bun-1.4.2:$PATH\nexport OPENCODE_CHANNEL=local\nexport OPENCODE_VERSION=2.0.22+local.configreview.20261004\nexport OPENCODE_BUILD=b07b4669e9-config-b521bd4b87\nbun packages/cli/script/build.ts --single --skip-install --outdir=/home/frank/opencode-config-review-polish-20261004/build\n",
+      "build_identity": "b07b4669e9-config-b521bd4b87",
+      "build_snapshot": "/home/frank/opencode-config-review-polish-20261004/core",
+      "bun": "1.4.2",
+      "canonical_head_at_snapshot": "b07b4669e972b5f201ba3467cd22babb3e77d300",
+      "change": "Durable native read receipts; permission-checked redacted configuration inspection/search and ordinary setting updates; invocation-scoped Review cancellation and delivered-input freshness; canonical Trace privacy. Preserves current UI, text-wrap, Kernel and SuperTask integration.",
+      "explicit_activation_authorization": "/home/frank/opencode-config-review-polish-20261004/deployment-v2/authorized-direct.json",
+      "idle_gate_overridden": true,
+      "observed_tui": {
+        "ansi_output_observed": true,
+        "current_candidate_verified": false,
+        "exit_code": -15,
+        "historical": true,
+        "historical_status": "NATIVE_TUI_OBSERVED_THEN_PROBE_EXITED",
+        "no_desktop_focus_or_input": true,
+        "processes": [
+          {
+            "boot_id": "52d94411-ae04-4630-8db1-6647856fe531",
+            "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+            "pid": 276058,
+            "sha256": "bd753497ee5c4d2e2348cb09c450c49f90546a0ddbe3c488872726ffe2e57646",
+            "start_ticks": "2751369",
+            "tty_nr": "34818"
+          }
+        ],
+        "status": "HISTORICAL_PREVIOUS_BINARY_TUI_OBSERVATION",
+        "wrapper_pid": 276037
+      },
+      "previous": {
+        "binary": "/home/frank/opencode-config-review-polish-20261004/deployment-v2/before-images/0-opencode",
+        "binary_sha256": "3afd1e48e5b0f5a077526836654b0aa59cad9c8a77578ed1ab013421cef867cb",
+        "source_binding": "/home/frank/opencode-config-review-polish-20261004/deployment-v2/before-images/1-source-binding.json"
+      },
+      "previous_binding_sha256": "eb178a8c7d43f92ffca6d3f5343b3b10fcc7f3cbc540a5ac16635720c98366b9",
+      "production_activated": true,
+      "qualification": {
+        "activation_journal": "/home/frank/opencode-config-review-polish-20261004/deployment-v2/journal.json",
+        "tui_activation": "EXISTING_TUI_NOT_RESTARTED_UI_PATCHES_PRESERVED",
+        "verdict": "COMPILED_NATIVE_REVIEW_AND_RESTART_VERIFIED"
+      },
+      "scope": "Durable native read receipts; permission-checked redacted configuration inspection/search and ordinary setting updates; invocation-scoped Review cancellation and delivered-input freshness; canonical Trace privacy. Preserves current UI, text-wrap, Kernel and SuperTask integration.",
+      "source_base_commit": "b07b4669e972b5f201ba3467cd22babb3e77d300",
+      "source_branch": "",
+      "source_commit": "b07b4669e972b5f201ba3467cd22babb3e77d300",
+      "source_dirty": true,
+      "source_manifest": "/home/frank/opencode-config-review-polish-20261004/source-manifest.json",
+      "source_manifest_sha256": "43461a447b006be9b609eb218ef017e00f4b08dd2785e311c47360007548ec0c",
+      "source_notes": "Isolated dirty snapshot bound by full file hashes, base commit and patch; no commits made.",
+      "source_patch": "/home/frank/opencode-config-review-polish-20261004/source.patch",
+      "source_patch_sha256": "a55cf7bdc02876215075caabc00529cd773b968d72cb911fd019db3e065139ee",
+      "status": "ACTIVE_HOST_VERIFIED",
+      "tui_activated": false,
+      "upstream_release": "v2.0.22",
+      "version": "2.0.22+local.configreview.20261004",
+      "version_unchanged": false
+    },
+    {
+      "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+      "binary_sha256": "3435983c6142b101c46e3711a0c10a662f1967991f9bcf14bb3db81fce5031b9",
+      "build": "cd ~/opencode-canonical/core && PATH=~/.local/share/cwk/toolchain/bun-1.4.2:$PATH OPENCODE_CHANNEL=local OPENCODE_VERSION=2.0.22+local.obligations.20261007 OPENCODE_BUILD=<commit10>-obligations bun packages/cli/script/build.ts --single --skip-install --outdir=~/opencode-canonical/build/core",
+      "build_identity": "f9be00af18-obligations",
+      "bun": "1.4.2",
+      "previous": {
+        "binary": "/home/frank/opencode-canonical/deployment/before-images/binary",
+        "binary_sha256": "9d078e7f00b297ae5f53f7e5a51fdf6405cabe5d0c79a70a7cd533d89054ffc3",
+        "source_binding": "/home/frank/opencode-canonical/deployment/before-images/binding"
+      },
+      "production_activated": false,
+      "qualification": {
+        "report": "/home/frank/opencode-canonical/REPORT.md",
+        "verdict": "QUALIFIED (REPORT \u00a76-\u00a79)"
+      },
+      "scope": "Durable user obligations (steer keeps earlier requests open; explicit, durable resolution; unknown effects of interrupted tools); canonical sources of record. Everything else is the 2.0.22+local.configreview.20261004 source byte for byte (canonical 15c5d5cbb3).",
+      "source_base_commit": "15c5d5cbb3fbf69b233cf8ba2b2c196b25d3a67c",
+      "source_branch": "canonical",
+      "source_commit": "f9be00af18d68f3f8a3fa92f74fb52eaf4fe7f43",
+      "source_dirty": false,
+      "source_repository": "/home/frank/opencode-canonical/core",
+      "status": "INSTALLED_PENDING_HOST_VERIFICATION",
+      "upstream_release": "v2.0.22",
+      "version": "2.0.22+local.obligations.20261007"
+    },
+    {
+      "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+      "binary_sha256": "301e9ce69b07ff3cd8fa1580d359e01d6c4ac76f2f43ba9c99ac35dbdf544e22",
+      "build": "PATH=/home/frank/.local/share/cwk/toolchain/bun-1.4.2:$PATH OPENCODE_CHANNEL=local OPENCODE_VERSION=2.0.22+local.waitkernel.20261007 OPENCODE_BUILD=f9be00af18-waitkernel bun packages/cli/script/build.ts --single --skip-install --outdir=/home/frank/opencode-wait-kernel-fix-20261007/build",
+      "build_identity": "f9be00af18-waitkernel",
+      "bun": "1.4.2",
+      "maintained_source": "/home/frank/opencode-canonical/core",
+      "previous": {
+        "binary": "/home/frank/opencode-wait-kernel-fix-20261007/deployment/host-before/binary",
+        "binding": "/home/frank/opencode-wait-kernel-fix-20261007/deployment/host-before/binding"
+      },
+      "production_activated": true,
+      "qualification": {
+        "compiled_ui": "evidence/compiled-ui-20261007-154105/receipt.json",
+        "core_package_typecheck": "PASS",
+        "full_lint": "PASS_17576_BASELINE_WARNINGS",
+        "full_typecheck": "FAIL_BASELINE_CLIENT_EVENT_UNION",
+        "shell_jobs": {
+          "assertions": 736,
+          "fail": 0,
+          "pass": 107,
+          "skip": 42
+        }
+      },
+      "report": "/home/frank/opencode-wait-kernel-fix-20261007/REPORT.md",
+      "runtime_receipt": "/home/frank/opencode-wait-kernel-fix-20261007/deployment/host-runtime.json",
+      "scope": "Legal timed shell waits and stopped-shell cancellation/output retention; inherited obligations and all other production features",
+      "smoke_receipt": "/home/frank/opencode-wait-kernel-fix-20261007/deployment/host-smoke.json",
+      "source_changes": {
+        "packages/core/src/tool/plugin/shell.ts": "5f6a23f8973c583fd474348781a554f8592742080d51cc40c93f4003a22a0b46",
+        "packages/core/test/tool-shell.test.ts": "3739f7a2c2df162052c42654e332aa5f46e58d287ab3c72ac22f663de08330f3"
+      },
+      "source_commit": "f9be00af18d68f3f8a3fa92f74fb52eaf4fe7f43",
+      "source_dirty": true,
+      "source_repository": "/home/frank/opencode-wait-kernel-fix-20261007/core",
+      "status": "ACTIVE_HOST_VERIFIED",
+      "upstream_release": "v2.0.22",
+      "version": "2.0.22+local.waitkernel.20261007"
+    },
+    {
+      "activation_receipt": "/home/frank/opencode-shell-polish-20261007/deployment/prepared-20261007T225211.473299Z/activation.json",
+      "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+      "binary_sha256": "5d91c51b3f00048c673a10795753cf38f97987833366ec1b9e132500289a63c2",
+      "build": "/home/frank/opencode-shell-polish-20261007/evidence/build2.log",
+      "build_identity": "f9be00af18-shellpolish-v2",
+      "bun": "1.4.2",
+      "previous": {
+        "binary": "/home/frank/opencode-shell-polish-20261007/deployment/prepared-20261007T225211.473299Z/before-images/binary",
+        "binary_sha256": "301e9ce69b07ff3cd8fa1580d359e01d6c4ac76f2f43ba9c99ac35dbdf544e22",
+        "source_binding": "/home/frank/opencode-shell-polish-20261007/deployment/prepared-20261007T225211.473299Z/before-images/binding"
+      },
+      "production_activated": true,
+      "qualification": {
+        "compiled_receipt": "/home/frank/opencode-shell-polish-20261007/evidence/compiled-20261007-154717-127250/receipt.json",
+        "compiled_receipt_sha256": "58783f7fd0ea186dafed9577b63e277611ea3467b3e2a030f576d47bdd9247bb",
+        "compiled_receipt_status": "PASS",
+        "installed_host_verification": "PASS",
+        "report": "/home/frank/opencode-shell-polish-20261007/REPORT.md",
+        "report_sha256_at_activation": "78895fa3f46a0942d461ef3412483e2de4ed5dad0e77d5f4c07a1967ea22046e",
+        "report_sha256_at_preparation": "51e81b94f2defebeca14c01eb67b00b05c6feade5e0feb5f06c4e26e87952311",
+        "restart": "EXECUTED",
+        "status": "REPORT_PRESENT_REVIEW_BEFORE_INSTALL",
+        "supplemental_compiled_receipt": "/home/frank/opencode-shell-polish-20261007/evidence/compiled-20261007-155032-129562/receipt.json",
+        "supplemental_compiled_receipt_sha256": "fbc55c8c3dc73404ba04cfa43ef5427410b43b742d3cfb3b36dcc72689f509fb",
+        "supplemental_compiled_receipt_status": "PASS"
+      },
+      "restart_executed": true,
+      "runtime": {
+        "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "pid": 131401,
+        "sha256": "5d91c51b3f00048c673a10795753cf38f97987833366ec1b9e132500289a63c2",
+        "start_ticks": "1127257"
+      },
+      "scope": "Legal timed shell waits, stopped-shell cancellation and retained output; accurate background shell state, notification outcomes, native output viewing and retained transcript fallback.",
+      "source_base_commit": "f9be00af18d68f3f8a3fa92f74fb52eaf4fe7f43",
+      "source_branch": "canonical",
+      "source_changes": {
+        "packages/core/src/tool/plugin/shell.ts": "5f6a23f8973c583fd474348781a554f8592742080d51cc40c93f4003a22a0b46",
+        "packages/core/test/tool-shell.test.ts": "3739f7a2c2df162052c42654e332aa5f46e58d287ab3c72ac22f663de08330f3",
+        "packages/tui/src/component/dialog-shell-output.tsx": "08d0a9adb1ab4c43aa2a8f85e94ce63268a0b3b705ed5ca5562f279ae57d73c5",
+        "packages/tui/src/routes/session/index.tsx": "c2f341393676cdace5de7489b01cb17474006b05f4db0d893f60b81aff07ba76",
+        "packages/tui/src/util/shell-display.ts": "801800e217f109d4bc63a281f770f8a0a374a4760afedb4187c1da25a5d466c0",
+        "packages/tui/test/component/dialog-shell-output.test.tsx": "7f6ea93fbc78be36b7da4b18169273caa3e9c3dd16740670e636d6b15828fe1a",
+        "packages/tui/test/shell-lifecycle.test.tsx": "87abb3466f676c44dada606ffe240b5907507ef80eb96ded9c708e8665ef161e"
+      },
+      "source_commit": "f9be00af18d68f3f8a3fa92f74fb52eaf4fe7f43",
+      "source_dirty": true,
+      "source_manifest": "/home/frank/opencode-shell-polish-20261007/source-manifest.json",
+      "source_manifest_sha256": "b8486ab0d985376e5e192d1b0887a7931c22c6f1231831380098b5d58ea12f13",
+      "source_repository": "/home/frank/opencode-canonical/core",
+      "source_snapshot": "/home/frank/opencode-shell-polish-20261007/source-snapshot",
+      "status": "ACTIVE_HOST_VERIFIED",
+      "upstream_release": "v2.0.22",
+      "version": "2.0.22+local.shellpolish.20261007"
+    },
+    {
+      "activation_receipt": "/home/frank/opencode-acpmedia-20261008/deployment/final-runtime.json",
+      "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+      "binary_sha256": "f8faec3e932dd3886d6f93cf18cd1f6ae51a96e536879d30c0ba8bd0d9dfd7cf",
+      "build": "/home/frank/opencode-acpmedia-20261008/evidence/build.log",
+      "build_identity": "6e382aa9cb-acpmedia",
+      "bun": "1.4.2",
+      "maintained_source": "/home/frank/opencode-canonical/core",
+      "previous": {
+        "binary": "/home/frank/opencode-acpmedia-20261008/deployment/before/binary",
+        "binary_sha256": "c382bb2770b279da6a9e57df3d688f1aabff703376c6af74fc61d6794f5585d6"
+      },
+      "production_activated": true,
+      "qualification": {
+        "acceptance_receipt": "/home/frank/opencode-acpmedia-20261008/evidence/accept-20261007-231351-91110/receipt.json",
+        "acceptance_receipt_sha256": "66df1fcdf4c298c16c01f87fb4583efc963a3aa4fc30a31474c4456ceb2ea357",
+        "control_receipt": "/home/frank/opencode-acpmedia-20261008/evidence/control-production-c382bb27-FAIL/receipt.json"
+      },
+      "restart_executed": true,
+      "runtime": {
+        "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "pid": 92725,
+        "sha256": "f8faec3e932dd3886d6f93cf18cd1f6ae51a96e536879d30c0ba8bd0d9dfd7cf",
+        "start_ticks": "680666"
+      },
+      "scope": "ACP maintenance judges a range at the size it offered it: pasted images count by their token estimate, not as base64 text, in the range cap, the summary budget and the compaction request guard.",
+      "source_base_commit": "cc781d3f95b6ea66314594bd05e4c460b0341f6b",
+      "source_branch": "canonical",
+      "source_changes": {
+        "packages/core/src/shell.ts": "adc27dab1497ec87f39be9abdbcdd7692aed7198264a37d3e1f678416c24c0e2",
+        "packages/core/src/tool/plugin/shell.ts": "26988ef98437083a195305c3350dd374b8e6b7fc288c703e15a207753b92c676",
+        "packages/core/test/tool-shell.test.ts": "3053143516322ce7288fcdb7faf977b9ae236a17791c153688fb3c483c844341",
+        "packages/tui/src/component/dialog-shell-output.tsx": "08d0a9adb1ab4c43aa2a8f85e94ce63268a0b3b705ed5ca5562f279ae57d73c5",
+        "packages/tui/src/routes/session/index.tsx": "c2f341393676cdace5de7489b01cb17474006b05f4db0d893f60b81aff07ba76",
+        "packages/tui/src/util/shell-display.ts": "801800e217f109d4bc63a281f770f8a0a374a4760afedb4187c1da25a5d466c0",
+        "packages/tui/test/component/dialog-shell-output.test.tsx": "7f6ea93fbc78be36b7da4b18169273caa3e9c3dd16740670e636d6b15828fe1a",
+        "packages/tui/test/shell-lifecycle.test.tsx": "87abb3466f676c44dada606ffe240b5907507ef80eb96ded9c708e8665ef161e"
+      },
+      "source_commit": "6e382aa9cb75601cbd3ecc0a4ee9d7bde038db86",
+      "source_dirty": false,
+      "source_manifest": "/home/frank/opencode-background-wait-20261007/source-manifest.json",
+      "source_manifest_sha256": "887803692a4ed5b3ad52708dd6fa0315cdef082d0ef96fb32ec13f2dd0a187d3",
+      "source_repository": "/home/frank/opencode-canonical/core",
+      "source_snapshot": "/home/frank/opencode-background-wait-20261007/source-snapshot",
+      "status": "ACTIVE_HOST_VERIFIED",
+      "upstream_release": "v2.0.22",
+      "version": "v2.0.22+local.acpmedia.20261008"
+    },
+    {
+      "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+      "binary_sha256": "d460151021b4e4a26944fc0f40d4747ab2a25d6a5341c343085ae7b646288ac9",
+      "build": "/home/frank/opencode-websearch-20261008/evidence/build.log",
+      "build_identity": "9153a32fc8-websearch",
+      "bun": "1.4.2",
+      "maintained_source": "/home/frank/opencode-canonical/core",
+      "previous": {
+        "binary": "/home/frank/opencode-websearch-20261008/deployment/before/binary",
+        "binary_sha256": "f8faec3e932dd3886d6f93cf18cd1f6ae51a96e536879d30c0ba8bd0d9dfd7cf"
+      },
+      "production_activated": true,
+      "qualification": {
+        "acceptance": "/home/frank/opencode-websearch-20261008/evidence/accept",
+        "files_sha256": {
+          "escalate.jsonl": "36440d8104a52f15c653f9e4de5d40fcb9ec92ab4f0cb54202e48d1e0c5c9e06",
+          "image.jsonl": "c1a0a3c9eba4e7c6e62121f7367282bb21fd64b724480ffa53a1ab6f79f64a1b",
+          "image2.jsonl": "47b8ab3e13a5045bc0c562d450e947c1252caad356fd08645dd76832303f5302"
+        }
+      },
+      "restart_executed": true,
+      "runtime": {
+        "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "pid": 997804,
+        "sha256": "d460151021b4e4a26944fc0f40d4747ab2a25d6a5341c343085ae7b646288ac9",
+        "start_ticks": "5736242"
+      },
+      "scope": "webfetch returns PNG/JPEG/GIF/WebP as image parts and resolves relative links and image sources against the page URL; the websearch reminder says when to escalate to deeper research or state what is unconfirmed.",
+      "source_base_commit": "6e382aa9cb75601cbd3ecc0a4ee9d7bde038db86",
+      "source_branch": "canonical",
+      "source_commit": "9153a32fc8277b87d2a7df83082b0fccc9f71341",
+      "source_dirty": false,
+      "source_repository": "/home/frank/opencode-canonical/core",
+      "status": "ACTIVE_HOST_VERIFIED",
+      "upstream_release": "v2.0.22",
+      "version": "v2.0.22+local.websearch.20261008"
+    },
+    {
+      "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+      "binary_sha256": "1851e2843e306a519742a3d9c9daf93d6db2027619e062dcf781de824a2d2de1",
+      "build": "/home/frank/opencode-searchguard-20261008/evidence/build.log",
+      "build_identity": "7d3361e61b-searchguard",
+      "bun": "1.4.2",
+      "maintained_source": "/home/frank/opencode-canonical/core",
+      "previous": {
+        "binary": "/home/frank/opencode-searchguard-20261008/deployment/before/binary",
+        "binary_sha256": "d460151021b4e4a26944fc0f40d4747ab2a25d6a5341c343085ae7b646288ac9"
+      },
+      "production_activated": true,
+      "qualification": {
+        "acceptance": {
+          "file": "/home/frank/opencode-searchguard-20261008/evidence/accept/deepseek.jsonl",
+          "result": "DeepSeek V5 question: 3 websearch (advisory on the 3rd), no further websearch, then webfetch of primary sources and synthesis; was 7 websearch on 2026-10-08 before the guard",
+          "sha256": "6588f10af0a6f95025161e7b6481d0767016a8c2bb00c935dd1e62aec2bdd22b"
+        }
+      },
+      "restart_executed": true,
+      "runtime": {
+        "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "pid": 1086211,
+        "sha256": "1851e2843e306a519742a3d9c9daf93d6db2027619e062dcf781de824a2d2de1",
+        "start_ticks": "5928445"
+      },
+      "scope": "From the third websearch in a turn (per session, reset by each user prompt), results carry an advisory: answer from the evidence or use a deeper research tool; advice only, webfetch not counted.",
+      "source_base_commit": "9153a32fc8277b87d2a7df83082b0fccc9f71341",
+      "source_branch": "canonical",
+      "source_commit": "7d3361e61b7b06d7258dd1325df5329f3aa33fa8",
+      "source_dirty": false,
+      "source_repository": "/home/frank/opencode-canonical/core",
+      "status": "ACTIVE_HOST_VERIFIED",
+      "upstream_release": "v2.0.22",
+      "version": "v2.0.22+local.searchguard.20261008"
+    },
+    {
+      "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+      "binary_sha256": "c54b2fa00047cf6a00bc699b5a8072c154e195e1e7b86eae6c1049d6df37c632",
+      "build": "/home/frank/opencode-searchaudit-20261008/evidence/build.log",
+      "build_identity": "0bfedc9a5c-searchaudit",
+      "bun": "1.4.2",
+      "maintained_source": "/home/frank/opencode-canonical/core",
+      "previous": {
+        "binary": "/home/frank/opencode-searchaudit-20261008/deployment/before/binary",
+        "binary_sha256": "1851e2843e306a519742a3d9c9daf93d6db2027619e062dcf781de824a2d2de1"
+      },
+      "production_activated": true,
+      "qualification": {
+        "acceptance": {
+          "dir": "/home/frank/opencode-searchaudit-20261008/evidence",
+          "notes": [
+            "yotta JS page given directly: model opened it with Playwright and read it (before this build)",
+            "comparison question without trigger words: deep_research called unprompted, plus primary-source webfetch (before this build; used quick_search twice -> now denied)",
+            "after: model sees deep-research_{deep_research,get_research_context,get_research_sources,write_report}; quick_search hidden",
+            "after: deepseek.com question answered from official pages"
+          ]
+        }
+      },
+      "restart_executed": true,
+      "runtime": {
+        "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "pid": 1119560,
+        "sha256": "c54b2fa00047cf6a00bc699b5a8072c154e195e1e7b86eae6c1049d6df37c632",
+        "start_ticks": "5995831"
+      },
+      "scope": "webfetch: a JavaScript-only page points to a browser tool; image URLs need no format. Config: deep-research_quick_search denied so ordinary search goes through websearch.",
+      "source_base_commit": "7d3361e61b",
+      "source_branch": "canonical",
+      "source_commit": "0bfedc9a5c43c8bc75ba642a96c5f9a83e4208bd",
+      "source_dirty": false,
+      "source_repository": "/home/frank/opencode-canonical/core",
+      "status": "ACTIVE_HOST_VERIFIED",
+      "upstream_release": "v2.0.22",
+      "version": "v2.0.22+local.searchaudit.20261008"
+    }
+  ],
+  "core_source_manifest": "/home/frank/.local/share/engineering-memory/releases/1.0.0-rc7-05e4678726/owner/source-binding.json",
+  "freshness_20261003": {
+    "activation_journal": "/home/frank/opencode-freshness-implementation-20261003/deployment/journal.json",
+    "api_build": {
+      "commit": "80477c5edd-freshness-codegraph",
+      "sha256": "5ca1392a12c31ad698d0aa21836970dcff19bf72ffbf3b78fe078189783ee6a8"
+    },
+    "codegraph": "CODEGRAPH_REJECTED",
+    "production_smoke": {
+      "cases": [
+        "read",
+        "shell",
+        "acp",
+        "lsp",
+        "write-unread-guard",
+        "native-patch-unread-guard",
+        "native-patch-after-read-provenance",
+        "external-plugin-initialization"
+      ],
+      "evidence_scope": "Installed canonical notice + completed model response, mutation guards, ACP recovery, LSP and external plugin initialization; patch routing scope is explicitly recorded separately. No raw production provider capture. Does not establish TUI activation, production restart persistence, seven-day soak, or all plugin behavior.",
+      "external_plugins_active": [
+        "codewhale-kernel",
+        "opencode-document",
+        "opencode-inline-reviewer",
+        "opencode-last-model",
+        "opencode-supervisor-task-003b",
+        "opencode-trace",
+        "safety-guard"
+      ],
+      "identity": "/home/frank/opencode-freshness-implementation-20261003/real-agent/production-smoke/identity.json",
+      "identity_sha256": "1f8094129392a4589febd2c55dc90035be488dc4215e1503492524b01ca6a881",
+      "model": {
+        "id": "flash",
+        "providerID": "local-qwen-auto",
+        "variant": "none"
+      },
+      "patch_coverage": {
+        "actual_models_evidence": "/home/frank/opencode-freshness-implementation-20261003/real-agent/production-smoke/evidence/actual-model-messages-all.json",
+        "actual_models_evidence_sha256": "0045226fec112143c20bd6ffe29b4c296ebbbc68859de88865cfcb75ede12da5",
+        "api_modelID": "qwen38-flash-next",
+        "assistant_message_count": 5,
+        "baseURL": "http://127.0.0.1:18080/v1",
+        "catalog_alias": "gpt-freshness-patch-smoke",
+        "config_scope_evidence": "/home/frank/opencode-freshness-implementation-20261003/real-agent/production-smoke/evidence/config-scope.json",
+        "config_scope_evidence_sha256": "7926e66f3f07b2f21e65813e7f5cf2c5cfaaea41aba56eae25d8f862da4ee82e",
+        "default_flash_patch": "NOT_APPLICABLE_QWEN_ROUTING",
+        "fixture_project_config": "/home/frank/opencode-freshness-implementation-20261003/real-agent/production-smoke/patch-scratch/opencode.json",
+        "fixture_project_config_sha256": "49bc4ece02d7dc1c905ffca75174a643eaf1f51a2f9c40a22eded2a30187ebac",
+        "global_config_sha256": "9b2b6d3bb67f29f315107a72c3725ac8ec91b60d583432b88298b82d64ce990e",
+        "mode": "NATIVE_PATCH_VIA_DISPOSABLE_PROJECT_ALIAS",
+        "normal_flash_exposes_patch": false,
+        "providerID": "local-qwen-auto",
+        "resulting_sha256": "709c7ddf3fd381d75afeb461bd9964cbe8e0fdc9ba3b33ed72fe6ba200a2d9e1",
+        "routing_evidence": "/home/frank/opencode-freshness-implementation-20261003/real-agent/production-smoke/evidence/patch-alias-model.json",
+        "routing_evidence_sha256": "d7de3abb792b00a4cfc4ffc6ed37f3d37770555a3e6d708964c5dc6b02a6c7f4",
+        "scope": "Installed native PatchTool guard and read-then-patch tested through a scratch-only alias that also selects existing GPT prompt/tool routing; normal Flash routing is unchanged. No production raw-provider capture.",
+        "target": "/home/frank/opencode-freshness-implementation-20261003/real-agent/production-smoke/patch-scratch/guard-patch-alias-f787029083ea.txt"
+      },
+      "plugin_inventory": "/home/frank/opencode-freshness-implementation-20261003/real-agent/production-smoke/evidence/plugins-after-resume.json",
+      "plugin_inventory_sha256": "ae052ca9dc84241e3c7d8c35ab6c5755b6bc3cc2a9579b3149c1f2b08b07d14f",
+      "results": "/home/frank/opencode-freshness-implementation-20261003/real-agent/production-smoke/RESULTS.json",
+      "results_sha256": "8f9501a51dc2e4644f4a5d4f109a26c3966a321f1fe42089902eb6b72786f1ee"
+    },
+    "report": "/home/frank/opencode-freshness-implementation-20261003/FINAL_REPORT.md",
+    "source_commit": "80477c5edd1e158b1802169fd3bc38681be86fd5",
+    "status": "PRODUCTION_SMOKE_PASS",
+    "tui_activated": false
+  },
+  "historical_core_binding_fields": {
+    "before_memory_rc7_9916f2f025": {
+      "old_binding_sha256": "932feeec5c782a51ccd5d7f58be8643bf320950cbf5e6895c196b8f4fc67f54f",
+      "old_components_core": {
+        "base_commit": "cc781d3f95b6ea66314594bd05e4c460b0341f6b",
+        "binary_sha256": "f8faec3e932dd3886d6f93cf18cd1f6ae51a96e536879d30c0ba8bd0d9dfd7cf",
+        "maintained_source": "/home/frank/opencode-canonical/core",
+        "source_branch": "canonical",
+        "source_commit": "6e382aa9cb75601cbd3ecc0a4ee9d7bde038db86",
+        "source_dirty": false,
+        "source_manifest": "/home/frank/opencode-background-wait-20261007/source-manifest.json",
+        "source_manifest_sha256": "887803692a4ed5b3ad52708dd6fa0315cdef082d0ef96fb32ec13f2dd0a187d3",
+        "source_root": "/home/frank/opencode-canonical/core",
+        "status": "ACTIVE_HOST_VERIFIED"
+      },
+      "old_core_source_manifest": "/home/frank/opencode-background-wait-20261007/source-manifest.json",
+      "old_runtime_path": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc",
+      "old_sources_of_record_core": {
+        "binary_sha256": "c46bacf1d93e9b1c506742276fcc926676756c382846f149dcb277d96fe8f57c",
+        "branch": "canonical",
+        "build_snapshot": "/home/frank/opencode-background-wait-20261007/source-snapshot",
+        "commit": "f9be00af18d68f3f8a3fa92f74fb52eaf4fe7f43",
+        "deployed": "libexec/opencode",
+        "repo": "/home/frank/opencode-canonical/core",
+        "source_dirty": true,
+        "source_manifest": "/home/frank/opencode-background-wait-20261007/source-manifest.json",
+        "source_manifest_sha256": "887803692a4ed5b3ad52708dd6fa0315cdef082d0ef96fb32ec13f2dd0a187d3"
+      }
+    },
+    "components_core": {
+      "archive": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache48-silent-annotations/core.tar.gz",
+      "archive_sha256": "aca11b33d0e5569d2424e94b6c1dc2dac3fcb8d1b8a2c669f18e029524de19f5",
+      "base_commit": "25c8891edc7c40d5b5f85ed784008f5da6877b99",
+      "content_sha256": "b3842c4ec7c8aed0c95ed6b160a798cf1f16f9ae458b15ca377a7febff2ad246"
+    },
+    "core_source_manifest": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache48-silent-annotations/manifest.json",
+    "prior_core_fields": {
+      "activation_scope": "Canonical backend /proc SHA and API identity verified; controlled native TUI PTY independently observed loading the same SHA then exited. No desktop focus/input changes. Installed Trace executed a bounded synthetic note/expand validation; current-request breakdown rendered from that exact API response.",
+      "change": "Measured request cost breakdown and Trace single-encoding, bounded retrieval results; model routing, permission checks and canonical evidence storage preserved.",
+      "observed_tui": {
+        "ansi_output_observed": true,
+        "exit_code": -15,
+        "no_desktop_focus_or_input": true,
+        "processes": [
+          {
+            "boot_id": "52d94411-ae04-4630-8db1-6647856fe531",
+            "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+            "pid": 276058,
+            "sha256": "bd753497ee5c4d2e2348cb09c450c49f90546a0ddbe3c488872726ffe2e57646",
+            "start_ticks": "2751369",
+            "tty_nr": "34818"
+          }
+        ],
+        "status": "NATIVE_TUI_OBSERVED_THEN_PROBE_EXITED",
+        "wrapper_pid": 276037
+      },
+      "source_branch": "feat/acp-subagent-scope (~/opencode-edit-diagnostics-wt; git dir ~/opencode-migration/source/opencode-host.git)",
+      "version_unchanged": true
+    },
+    "scope": "Cache-stable request prefix, ACP shell compressibility, compaction marker, manual /compact guard",
+    "source_manifest": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache22/manifest.json",
+    "source_manifest_sha256": "c3385af5d92f415d8e79f2ba3a11cf68689339c6304a43420c9c12975ce9bedf"
+  },
+  "history": [
+    {
+      "core": {
+        "activation_evidence": "/home/frank/klein-compaction-repair-20261003/activated-identity.json",
+        "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "binary_sha256": "b0878ac2cab2262a165514d9a2f11654da4f164e90ca4133a0db7d2b780e49ee",
+        "build": "OPENCODE_CHANNEL=local OPENCODE_VERSION=2.0.22+cache.20261002.77 bun packages/cli/script/build.ts --single --skip-install --outdir=/home/frank/klein-compaction-repair-20261003/build-final",
+        "build_identity": "988f5bb312",
+        "bun": "1.4.2",
+        "change": "cache69 plus (cache.70 was installed but never activated; .71 adds the plugin-activation wait in /context): request-data envelopes anchored like runtime-context frames (shared SessionFrames, through the tool result's context, schema opencode.request-context.v2; no more user-message fallback); both channels' frame ledgers persisted in KV (session-frames/<id>, removed with the session) so a restart replays them; /context (GET /api/experimental/session/:id/context-usage + TUI page) breaks the context window down by category after Claude Code's /context, with compaction buffer, free space and deferred Code Mode tools. Core tests (script/test.ts) 5758 pass / 0 fail; server 63 pass. cache.72: KV.node in SessionModelRequest's deps (frames were not persisted in .71). cache.73: client generator fixed (Prompt.Base64 filter annotated), clients regenerated, stale client/schema tests updated; client 178/0, schema 68/0, core 5758/0. cache.74: web tools after Claude Code 2.1.283 WebSearch/WebFetch (6ddb76cf2d, e21a123762): webfetch fences page text as untrusted, returns cross-host redirects instead of following them, reports HTTP failures plainly and remembers 401/403/404/410 for 15 min, answers a same-url same-prompt repeat once with a pointer, flags JavaScript shells; websearch asks for a Sources list and marks snippet-only claims unverified, adds allowedDomains/blockedDomains, an ordered fallback for a fixed provider (websearch.fallback), TinyFish dates, Exa objective; client regenerated. Core 5780/0, client 178/0, server 63/0, schema 68/0, plugin 9/0. cache.75 (c3bdbaf302; .74 was installed but never activated): the JavaScript-shell check skips hidden and aria-hidden text like the Markdown conversion, so llm-stats.com/ai-news (4,286 characters of navigation) is flagged; live news articles are not. cache.76: TUI DevTools bar drops the Experiments button (packages/tui/src/component/devtools-bar.tsx). The experiments registry, dialog, config.experimental persistence and toggle handling are untouched; the dialog now opens from the command palette (opencode.experiments, /experiments). Built from c3bdbaf302 plus that uncommitted working-tree change; typecheck (tsgo -b) clean. The cache.76 TUI change was committed afterwards as a978eac1a8; a rebuild of that commit matches this binary once per-build bytecode IDs are masked. cache.77 (055a09f022, at the user's request during the freeze): websearch cuts a snippet over 800 characters to the BM25-ranked passages that match the query, saves the untrimmed results to a tool-output file (after Claude Code's WebSearch, which passes only title and URL to the main model); recorded Exa results 148K -> 43K characters over 7 searches. Core 5783/0. 2026-10-03 (version string kept at .77 so a new TUI does not replace the running backend; binary sha identifies it): startup-footer-ready committed as 3db33464f2; d074456218 ACP source revisions ignore host frames replayed at their anchors (every maintenance pass over framed history was rejected ACP_SOURCE_REVISION_CHANGED and fell back to native compaction), the commit check re-lowers stored messages with the request's unsupported-media substitution, and maintenance verifies offered sources before the model call; 9c3303750f summary requests get the model's output allowance fitted to the window (the 32K cap went to GLM max-effort reasoning: 'Compaction summary reached the output token limit'). Core (script/test.ts) 5788 pass / 0 fail. Takes effect when the backend restarts. Then dfbc2cc66a (same .77 version string; binary reports `(build dfbc2cc66a)`): b39fde1919 regenerates the stale openapi.json; 87bb06577b embeds OPENCODE_BUILD (--version, `cli starting`), logs `server binary` with the SHA-256 of /proc/self/exe and reports server.info build {commit, sha256}; dfbc2cc66a keeps multipart compaction part/merge summaries in KV (compaction-parts/<session>/<digest>) so a failed attempt resumes, retries a part that hits the output limit as two halves, and drops them on completion or session deletion. Core 5790/0, server 65/0, client 178/0, cli 403/0; isolated serve smoke: info and log report dfbc2cc66a and the installed SHA. update-release-manifest.sh now fails when the binary's build or SHA does not match this record. Then e2ea800ba3: the part checkpoint key digests the whole model input (model and variant, route, system, tools, messages, generation, provider options) and part prompts name no position, so a saved part is reused only for a byte-identical request. Core 5792/0; qualification tests cover identical text in two ranges, changed instructions, another variant and history growth. 2026-10-03 repair 988f5bb312: bounded ACP manual drain with re-preparation after each durable commit; shared post-hook HTTP request identity and budget gate; impossible requests refuse locally; preserve adaptive output fitting. Qualification: /home/frank/klein-compaction-repair-20261003",
+        "previous": {
+          "backup": "/home/frank/backups/opencode-host-dfbc2cc66a-20261003/opencode",
+          "binary": "/home/frank/backups/opencode-host-dfbc2cc66a-20261003/opencode",
+          "binary_sha256": "ce3367012938447047fbb6f7a7bfca82cf29df9a0c40d174a24c687abae00110",
+          "note": "installed 10:55 PDT, never ran as the backend; the running backend started from cache.77 (/home/frank/backups/opencode-host-cache77-20261003/opencode)",
+          "source_commit": "dfbc2cc66a",
+          "version": "2.0.22+cache.20261002.77"
+        },
+        "production_activated": true,
+        "qualification": {
+          "build": "988f5bb312",
+          "evidence": "/home/frank/klein-compaction-repair-20261003/VERDICT.json",
+          "report": "/home/frank/klein-compaction-repair-20261003/REPORT.md",
+          "verdict": "ACP_COMPACTION_PRODUCTION_VERIFIED_WITH_NONBLOCKING_ISSUES"
+        },
+        "scope": "Production KLEIN ACP commits and final HTTP checkpoint identity verified; subsequent worker handoff completed. Full chapter batch still running; see qualification limits.",
+        "source_base_commit": "527f0b931d1f9b3ebd34e106c51b31ce5db5b075",
+        "source_branch": "feat/acp-subagent-scope (~/opencode-edit-diagnostics-wt; git dir ~/opencode-migration/source/opencode-host.git)",
+        "source_commit": "988f5bb31281ae044fbcb48a34be74fe078a6f91",
+        "source_manifest": "/home/frank/klein-compaction-repair-20261003/source-manifest.json",
+        "source_manifest_sha256": "def42eb1d6f4265a40c8b94e5be954d1b3109539aee542171247b5813b138a64",
+        "status": "PASS",
+        "upstream_release": "v2.0.22",
+        "version": "2.0.22+cache.20261002.77",
+        "version_unchanged": true
+      },
+      "note": "Base backend retained; new TUI home style installed without service restart."
+    },
+    {
+      "change": "Preserved installed core before context accounting candidate",
+      "core": {
+        "activation_evidence": "/home/frank/opencode-home-style-20261003/receipts/installed-identity.json",
+        "activation_scope": "New TUI verified in native GNOME using normal entrypoint; backend PID 84775 remains original artifact.",
+        "backend_activated": false,
+        "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "binary_sha256": "18244ea382ac89bc6eddf35b97d3ebbc95e7818291f864a66a7e1d086da11fe9",
+        "build": "OPENCODE_CHANNEL=local OPENCODE_VERSION=2.0.22+cache.20261002.77 OPENCODE_BUILD=988f5bb312-home-logo-slot bun packages/cli/script/build.ts --single --skip-install --outdir=/home/frank/opencode-home-style-20261003/core-build-local",
+        "build_identity": "988f5bb312-home-logo-slot",
+        "bun": "1.4.2",
+        "change": "cache69 plus (cache.70 was installed but never activated; .71 adds the plugin-activation wait in /context): request-data envelopes anchored like runtime-context frames (shared SessionFrames, through the tool result's context, schema opencode.request-context.v2; no more user-message fallback); both channels' frame ledgers persisted in KV (session-frames/<id>, removed with the session) so a restart replays them; /context (GET /api/experimental/session/:id/context-usage + TUI page) breaks the context window down by category after Claude Code's /context, with compaction buffer, free space and deferred Code Mode tools. Core tests (script/test.ts) 5758 pass / 0 fail; server 63 pass. cache.72: KV.node in SessionModelRequest's deps (frames were not persisted in .71). cache.73: client generator fixed (Prompt.Base64 filter annotated), clients regenerated, stale client/schema tests updated; client 178/0, schema 68/0, core 5758/0. cache.74: web tools after Claude Code 2.1.283 WebSearch/WebFetch (6ddb76cf2d, e21a123762): webfetch fences page text as untrusted, returns cross-host redirects instead of following them, reports HTTP failures plainly and remembers 401/403/404/410 for 15 min, answers a same-url same-prompt repeat once with a pointer, flags JavaScript shells; websearch asks for a Sources list and marks snippet-only claims unverified, adds allowedDomains/blockedDomains, an ordered fallback for a fixed provider (websearch.fallback), TinyFish dates, Exa objective; client regenerated. Core 5780/0, client 178/0, server 63/0, schema 68/0, plugin 9/0. cache.75 (c3bdbaf302; .74 was installed but never activated): the JavaScript-shell check skips hidden and aria-hidden text like the Markdown conversion, so llm-stats.com/ai-news (4,286 characters of navigation) is flagged; live news articles are not. cache.76: TUI DevTools bar drops the Experiments button (packages/tui/src/component/devtools-bar.tsx). The experiments registry, dialog, config.experimental persistence and toggle handling are untouched; the dialog now opens from the command palette (opencode.experiments, /experiments). Built from c3bdbaf302 plus that uncommitted working-tree change; typecheck (tsgo -b) clean. The cache.76 TUI change was committed afterwards as a978eac1a8; a rebuild of that commit matches this binary once per-build bytecode IDs are masked. cache.77 (055a09f022, at the user's request during the freeze): websearch cuts a snippet over 800 characters to the BM25-ranked passages that match the query, saves the untrimmed results to a tool-output file (after Claude Code's WebSearch, which passes only title and URL to the main model); recorded Exa results 148K -> 43K characters over 7 searches. Core 5783/0. 2026-10-03 (version string kept at .77 so a new TUI does not replace the running backend; binary sha identifies it): startup-footer-ready committed as 3db33464f2; d074456218 ACP source revisions ignore host frames replayed at their anchors (every maintenance pass over framed history was rejected ACP_SOURCE_REVISION_CHANGED and fell back to native compaction), the commit check re-lowers stored messages with the request's unsupported-media substitution, and maintenance verifies offered sources before the model call; 9c3303750f summary requests get the model's output allowance fitted to the window (the 32K cap went to GLM max-effort reasoning: 'Compaction summary reached the output token limit'). Core (script/test.ts) 5788 pass / 0 fail. Takes effect when the backend restarts. Then dfbc2cc66a (same .77 version string; binary reports `(build dfbc2cc66a)`): b39fde1919 regenerates the stale openapi.json; 87bb06577b embeds OPENCODE_BUILD (--version, `cli starting`), logs `server binary` with the SHA-256 of /proc/self/exe and reports server.info build {commit, sha256}; dfbc2cc66a keeps multipart compaction part/merge summaries in KV (compaction-parts/<session>/<digest>) so a failed attempt resumes, retries a part that hits the output limit as two halves, and drops them on completion or session deletion. Core 5790/0, server 65/0, client 178/0, cli 403/0; isolated serve smoke: info and log report dfbc2cc66a and the installed SHA. update-release-manifest.sh now fails when the binary's build or SHA does not match this record. Then e2ea800ba3: the part checkpoint key digests the whole model input (model and variant, route, system, tools, messages, generation, provider options) and part prompts name no position, so a saved part is reused only for a byte-identical request. Core 5792/0; qualification tests cover identical text in two ranges, changed instructions, another variant and history growth. 2026-10-03 repair 988f5bb312: bounded ACP manual drain with re-preparation after each durable commit; shared post-hook HTTP request identity and budget gate; impossible requests refuse locally; preserve adaptive output fitting. Qualification: /home/frank/klein-compaction-repair-20261003; home.logo slot (uncommitted patch recorded); frank.home-style plugin and code-after-dark theme. No server source changes.",
+        "previous": {
+          "binary": "/home/frank/opencode-home-style-20261003/backup/opencode",
+          "binary_sha256": "b0878ac2cab2262a165514d9a2f11654da4f164e90ca4133a0db7d2b780e49ee",
+          "source_binding": "/home/frank/opencode-home-style-20261003/backup/source-binding.json"
+        },
+        "production_activated": false,
+        "qualification": {
+          "base_backend_qualification": {
+            "build": "988f5bb312",
+            "evidence": "/home/frank/klein-compaction-repair-20261003/VERDICT.json",
+            "report": "/home/frank/klein-compaction-repair-20261003/REPORT.md",
+            "verdict": "ACP_COMPACTION_PRODUCTION_VERIFIED_WITH_NONBLOCKING_ISSUES"
+          },
+          "report": "/home/frank/opencode-home-style-20261003/REPORT.md",
+          "verdict": "HOME_NATIVE_UI_VERIFIED"
+        },
+        "scope": "Native home UI qualified; server sources unchanged; existing backend retained.",
+        "source_base_commit": "527f0b931d1f9b3ebd34e106c51b31ce5db5b075",
+        "source_branch": "feat/acp-subagent-scope (~/opencode-edit-diagnostics-wt; git dir ~/opencode-migration/source/opencode-host.git)",
+        "source_commit": "988f5bb31281ae044fbcb48a34be74fe078a6f91",
+        "source_dirty": true,
+        "source_manifest": "/home/frank/opencode-home-style-20261003/source-manifest.json",
+        "source_manifest_sha256": "e48e48d0d3ec233cfba790dd851b091779e0136506bf205be2819347423b1a79",
+        "source_patch": "/home/frank/opencode-home-style-20261003/receipts/core-source.patch",
+        "source_patch_sha256": "c892cc8e965f025eb64bb5c2a5573fe1750a8ff06b1757e6489b683028c71f05",
+        "status": "PASS",
+        "tui_activated": true,
+        "upstream_release": "v2.0.22",
+        "version": "2.0.22+cache.20261002.77",
+        "version_unchanged": true
+      },
+      "source_binding_sha256": "7e1233963aa70aef4d415b603d775dbd68c46fd35cf50b1b3e89ef4cc3551357"
+    },
+    {
+      "core": {
+        "activation_evidence": "/home/frank/opencode-context-implementation-20261003/evidence/activation.json",
+        "activation_scope": "Actual backend SHA verified; native TUI launch observed loading the same qualified SHA and connecting plugins, then exited. Production API, Trace and MCP checks passed.",
+        "backend_activated": true,
+        "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "binary_sha256": "00186b2ef75abdc9415c6b0a0ea2a3b435a083052d97860f9daca47f7136313c",
+        "build": "OPENCODE_CHANNEL=local OPENCODE_VERSION=2.0.22+cache.20261002.77 OPENCODE_BUILD=3ed142e338-context-accounting-home-logo-slot bun packages/cli/script/build.ts --single --skip-install --outdir=/home/frank/opencode-context-implementation-20261003/build-qualified",
+        "build_identity": "3ed142e338-context-accounting-home-logo-slot",
+        "bun": "1.4.2",
+        "change": "Post-hook/ACP request metrics and durable compaction usage receipts; conservative attribution; proportional context bar; recoverable oversized text and character-range read.",
+        "previous": {
+          "binary": "/home/frank/opencode-home-style-20261003/backup/opencode",
+          "binary_sha256": "b0878ac2cab2262a165514d9a2f11654da4f164e90ca4133a0db7d2b780e49ee",
+          "source_binding": "/home/frank/opencode-home-style-20261003/backup/source-binding.json"
+        },
+        "previous_binding_sha256": "7e1233963aa70aef4d415b603d775dbd68c46fd35cf50b1b3e89ef4cc3551357",
+        "production_activated": true,
+        "qualification": {
+          "compiled_smoke": "/home/frank/opencode-context-implementation-20261003/evidence/candidate-context-smoke.json",
+          "report": "/home/frank/opencode-context-implementation-20261003/REPORT.md"
+        },
+        "scope": "Context accounting, bar rendering, recoverable tool output",
+        "source_base_commit": "527f0b931d1f9b3ebd34e106c51b31ce5db5b075",
+        "source_branch": "feat/acp-subagent-scope (~/opencode-edit-diagnostics-wt; git dir ~/opencode-migration/source/opencode-host.git)",
+        "source_commit": "3ed142e33814bc10f2fd806eb1f9e5f4d01cf83b",
+        "source_dirty": true,
+        "source_manifest": "/home/frank/opencode-context-implementation-20261003/evidence/core-candidate-manifest.json",
+        "source_manifest_sha256": "c6e501c08c002ca0d6147db18d5171aa6ee097ec56e1ed86eb4a58e31b07f7d6",
+        "source_patch": "/home/frank/opencode-context-implementation-20261003/evidence/preexisting-home.patch",
+        "source_patch_sha256": "6e79411f3b19e4956af76f626fd05d9b0ce3a91081fa6573146a360b81d9f83f",
+        "status": "PROMOTED_AND_VERIFIED",
+        "tui_activated": true,
+        "upstream_release": "v2.0.22",
+        "version": "2.0.22+cache.20261002.77",
+        "version_unchanged": true
+      },
+      "note": "Superseded TUI only by home polish; backend retained."
+    },
+    {
+      "at": "2026-10-04T03:25:10.404923+00:00",
+      "core": {
+        "activation_evidence": "/home/frank/opencode-home-polish-20261003/receipts/installed-identity.json",
+        "activation_scope": "New native TUI verified from normal opencode entry; pre-existing context-accounting backend retained",
+        "active_backend": {
+          "boot_id": "52d94411-ae04-4630-8db1-6647856fe531",
+          "pid": 222764,
+          "sha256": "00186b2ef75abdc9415c6b0a0ea2a3b435a083052d97860f9daca47f7136313c",
+          "start_ticks": "2093876"
+        },
+        "backend_activated": false,
+        "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "binary_sha256": "e3b244187d938ca5f1d5cf5462804fdf43bdfff01c05dc0ef03d41efd767e73c",
+        "build": "OPENCODE_CHANNEL=local OPENCODE_VERSION=2.0.22+cache.20261002.77 OPENCODE_BUILD=3ed142e338-home-polish bun packages/cli/script/build.ts --single --skip-install --outdir=/home/frank/opencode-home-polish-20261003/core-current-build",
+        "build_identity": "3ed142e338-home-polish",
+        "build_snapshot": "/home/frank/opencode-home-polish-20261003/core-current-src",
+        "bun": "1.4.2",
+        "canonical_head_at_snapshot": "3ed142e33814bc10f2fd806eb1f9e5f4d01cf83b",
+        "change": "Post-hook/ACP request metrics and durable compaction usage receipts; conservative attribution; proportional context bar; recoverable oversized text and character-range read.; homepage-only secondary hint styling, slimmer amber brand mark, semantic-bounds staged splash reveal and monotonic playback clock.",
+        "previous": {
+          "binary": "/home/frank/opencode-home-polish-20261003/backup-current/opencode",
+          "binary_sha256": "00186b2ef75abdc9415c6b0a0ea2a3b435a083052d97860f9daca47f7136313c",
+          "source_binding": "/home/frank/opencode-home-polish-20261003/backup-current/source-binding.json"
+        },
+        "previous_binding_sha256": "7e1233963aa70aef4d415b603d775dbd68c46fd35cf50b1b3e89ef4cc3551357",
+        "production_activated": false,
+        "qualification": {
+          "art_audit": "/home/frank/opencode-home-polish-20261003/ART-AUDIT.md",
+          "installed_identity": "/home/frank/opencode-home-polish-20261003/receipts/installed-identity.json",
+          "report": "/home/frank/opencode-home-polish-20261003/REPORT.md",
+          "transition_audit": "/home/frank/opencode-home-polish-20261003/receipts/transition-audit.json",
+          "verdict": "HOME_POLISH_NATIVE_UI_VERIFIED"
+        },
+        "scope": "Context accounting, bar rendering, recoverable tool output; homepage presentation polish",
+        "source_base_commit": "527f0b931d1f9b3ebd34e106c51b31ce5db5b075",
+        "source_branch": "feat/acp-subagent-scope (~/opencode-edit-diagnostics-wt; git dir ~/opencode-migration/source/opencode-host.git)",
+        "source_commit": "3ed142e33814bc10f2fd806eb1f9e5f4d01cf83b",
+        "source_dirty": true,
+        "source_manifest": "/home/frank/opencode-home-polish-20261003/source-current-manifest.json",
+        "source_manifest_sha256": "e39b9909f9164e36197ec85fc6402929d0f6a5b45123381542fa6a02fac2c02b",
+        "source_notes": "Candidate preserves deployed context-accounting base 3ed142e338 and its existing home.logo patch; adds reviewed homepage presentation changes only.",
+        "source_patch": "/home/frank/opencode-home-polish-20261003/receipts/current-full.patch",
+        "source_patch_sha256": "b81abd3a5d40c68687cbe116e6a73a87f541a50da96457f288e8b7050b1b85f1",
+        "status": "TUI_PROMOTED_AND_NATIVE_VERIFIED",
+        "tui_activated": true,
+        "upstream_release": "v2.0.22",
+        "version": "2.0.22+cache.20261002.77",
+        "version_unchanged": true
+      },
+      "note": "Superseded by context panel UI build; home-polish source bytes preserved. TUI activation separately verified."
+    },
+    {
+      "at": "2026-10-04T03:41:20.033157+00:00",
+      "core": {
+        "activation_evidence": "/home/frank/opencode-context-compact-20261003/evidence/activation.json",
+        "activation_scope": "Backend restarted and verified; existing TUI processes not replaced or claimed activated",
+        "active_backend": {
+          "boot_id": "52d94411-ae04-4630-8db1-6647856fe531",
+          "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+          "pid": 238910,
+          "sha256": "cab5ea6c7a61e18b40fa0f0bf65ea05c25d0152c6dfec0fc9eed360c93e7b3b0",
+          "start_ticks": "2322261"
+        },
+        "backend_activated": true,
+        "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "binary_sha256": "cab5ea6c7a61e18b40fa0f0bf65ea05c25d0152c6dfec0fc9eed360c93e7b3b0",
+        "build": "OPENCODE_CHANNEL=local OPENCODE_VERSION=2.0.22+cache.20261002.77 OPENCODE_BUILD=752458076d-context-compact-home-polish bun packages/cli/script/build.ts --single --skip-install --outdir=/home/frank/opencode-context-compact-20261003/build",
+        "build_identity": "752458076d-context-compact-home-polish",
+        "build_snapshot": "/home/frank/opencode-edit-diagnostics-wt",
+        "bun": "1.4.2",
+        "canonical_head_at_snapshot": "752458076d61699024e684ccaadae860fc5e8dbc",
+        "change": "Compact context usage panel; no model, tokenizer, permission, or execution changes.",
+        "previous": {
+          "binary": "/home/frank/opencode-context-compact-20261003/before-images/0-opencode",
+          "binary_sha256": "e3b244187d938ca5f1d5cf5462804fdf43bdfff01c05dc0ef03d41efd767e73c",
+          "source_binding": "/home/frank/opencode-context-compact-20261003/before-images/1-source-binding.json"
+        },
+        "previous_binding_sha256": "a120dc8e38b9eaf3849f772b058d5adbc88ef63e2f5966fef9de9ee03a0c245f",
+        "production_activated": true,
+        "qualification": {
+          "activation_journal": "/home/frank/opencode-context-compact-20261003/evidence/activation.json",
+          "source_manifest": "/home/frank/opencode-context-compact-20261003/source-manifest.json",
+          "verdict": "BACKEND_IDENTITY_VERIFIED_TUI_PENDING"
+        },
+        "scope": "Context usage panel UI; existing home-polish changes preserved",
+        "source_base_commit": "752458076d61699024e684ccaadae860fc5e8dbc",
+        "source_branch": "feat/acp-subagent-scope (~/opencode-edit-diagnostics-wt; git dir ~/opencode-migration/source/opencode-host.git)",
+        "source_commit": "752458076d61699024e684ccaadae860fc5e8dbc",
+        "source_dirty": true,
+        "source_manifest": "/home/frank/opencode-context-compact-20261003/source-manifest.json",
+        "source_manifest_sha256": "900473f596f51a8d7fba8d6c6b813d0132efc6c8fe6f60dd5c71a3ac20a663d8",
+        "source_notes": "Canonical committed context UI plus byte-identical nine home-polish source/test files; captured source.patch records remaining dirty worktree state.",
+        "source_patch": "/home/frank/opencode-context-compact-20261003/source.patch",
+        "source_patch_sha256": "c179851ded5a746630a6306f781f22d17832a71e608de98c98b4ca78273bd4c6",
+        "status": "BACKEND_PROMOTED_TUI_UNVERIFIED",
+        "tui_activated": false,
+        "upstream_release": "v2.0.22",
+        "version": "2.0.22+cache.20261002.77",
+        "version_unchanged": true
+      },
+      "note": "Superseded by context panel UI build; home-polish source bytes preserved. TUI activation separately verified."
+    },
+    {
+      "at": "2026-10-04T04:36:23.978680+00:00",
+      "core": {
+        "activation_evidence": "/home/frank/opencode-context-compact-20261003/color-refinement/evidence/activation.json",
+        "activation_scope": "Canonical backend /proc SHA and API identity verified; controlled native TUI PTY independently observed loading the same SHA then exited. No user desktop focus or input changes. Context renderer validated separately against real session responses.",
+        "active_backend": {
+          "boot_id": "52d94411-ae04-4630-8db1-6647856fe531",
+          "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+          "pid": 251417,
+          "sha256": "1fa03075a2c389940c53bbfeef0f3f38644c8ac558dce9c382d2bfebf2c7e169",
+          "start_ticks": "2419236"
+        },
+        "backend_activated": true,
+        "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "binary_sha256": "1fa03075a2c389940c53bbfeef0f3f38644c8ac558dce9c382d2bfebf2c7e169",
+        "build": "OPENCODE_CHANNEL=local OPENCODE_VERSION=2.0.22+cache.20261002.77 OPENCODE_BUILD=8f180cc881-context-colors-home-polish bun packages/cli/script/build.ts --single --skip-install --outdir=/home/frank/opencode-context-compact-20261003/color-refinement/build",
+        "build_identity": "8f180cc881-context-colors-home-polish",
+        "build_snapshot": "/home/frank/opencode-edit-diagnostics-wt",
+        "bun": "1.4.2",
+        "canonical_head_at_snapshot": "8f180cc88178dd231bf48b0c8985310446687ed5",
+        "change": "Compact context usage panel with a dedicated, stable semantic color palette; no model, tokenizer, permission, or execution changes.",
+        "observed_tui": {
+          "ansi_output_observed": true,
+          "exit_code": -15,
+          "no_desktop_focus_or_input": true,
+          "processes": [
+            {
+              "boot_id": "52d94411-ae04-4630-8db1-6647856fe531",
+              "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+              "pid": 252188,
+              "sha256": "1fa03075a2c389940c53bbfeef0f3f38644c8ac558dce9c382d2bfebf2c7e169",
+              "start_ticks": "2423815",
+              "tty_nr": "34820"
+            }
+          ],
+          "status": "NATIVE_TUI_OBSERVED_THEN_PROBE_EXITED",
+          "wrapper_pid": 252166
+        },
+        "previous": {
+          "binary": "/home/frank/opencode-context-compact-20261003/color-refinement/before-images/0-opencode",
+          "binary_sha256": "cab5ea6c7a61e18b40fa0f0bf65ea05c25d0152c6dfec0fc9eed360c93e7b3b0",
+          "source_binding": "/home/frank/opencode-context-compact-20261003/color-refinement/before-images/1-source-binding.json"
+        },
+        "previous_binding_sha256": "a1a556f0f7a33a406721cc277d1ba25d91d7d53ecb9d792ab830b9747e7a9b85",
+        "production_activated": true,
+        "qualification": {
+          "context_tests": "12 PASS",
+          "full_check": "36 packages PASS",
+          "home_regression_tests": "10 PASS",
+          "real_session_render_tests": "2 PASS",
+          "report": "/home/frank/opencode-context-compact-20261003/REPORT.md",
+          "theme_tests": "7 PASS",
+          "verdict": "PASS"
+        },
+        "scope": "Context usage panel UI; existing home-polish changes preserved",
+        "source_base_commit": "8f180cc88178dd231bf48b0c8985310446687ed5",
+        "source_branch": "feat/acp-subagent-scope (~/opencode-edit-diagnostics-wt; git dir ~/opencode-migration/source/opencode-host.git)",
+        "source_commit": "8f180cc88178dd231bf48b0c8985310446687ed5",
+        "source_dirty": true,
+        "source_manifest": "/home/frank/opencode-context-compact-20261003/color-refinement/source-manifest.json",
+        "source_manifest_sha256": "41857fc66c8a5240ebc1cca1c8ae21095dfb9dd21d22af820e9e0bad1e122d66",
+        "source_notes": "Canonical committed context UI plus byte-identical nine home-polish source/test files; captured source.patch records remaining dirty worktree state.",
+        "source_patch": "/home/frank/opencode-context-compact-20261003/color-refinement/source.patch",
+        "source_patch_sha256": "c179851ded5a746630a6306f781f22d17832a71e608de98c98b4ca78273bd4c6",
+        "status": "PROMOTED_AND_VERIFIED",
+        "tui_activated": true,
+        "upstream_release": "v2.0.22",
+        "version": "2.0.22+cache.20261002.77",
+        "version_unchanged": true
+      },
+      "note": "Superseded by context panel UI build; home-polish source bytes preserved. TUI activation separately verified."
+    },
+    {
+      "at": "2026-10-04T06:19:05.056048+00:00",
+      "core": {
+        "activation_evidence": "/home/frank/opencode-context-optimization-20261003/evidence/activation.json",
+        "activation_scope": "Canonical backend /proc SHA and API identity verified; controlled native TUI PTY independently observed loading the same SHA then exited. No desktop focus/input changes. Installed Trace executed a bounded synthetic note/expand validation; current-request breakdown rendered from that exact API response.",
+        "active_backend": {
+          "boot_id": "52d94411-ae04-4630-8db1-6647856fe531",
+          "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+          "pid": 275396,
+          "sha256": "bd753497ee5c4d2e2348cb09c450c49f90546a0ddbe3c488872726ffe2e57646",
+          "start_ticks": "2749587"
+        },
+        "backend_activated": true,
+        "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "binary_sha256": "bd753497ee5c4d2e2348cb09c450c49f90546a0ddbe3c488872726ffe2e57646",
+        "build": "OPENCODE_CHANNEL=local OPENCODE_VERSION=2.0.22+cache.20261002.77 OPENCODE_BUILD=10ac19d3cc-context-costs-and-trace bun packages/cli/script/build.ts --single --skip-install --outdir=/home/frank/opencode-context-optimization-20261003/build",
+        "build_identity": "10ac19d3cc-context-costs-and-trace",
+        "build_snapshot": "/home/frank/opencode-edit-diagnostics-wt",
+        "bun": "1.4.2",
+        "canonical_head_at_snapshot": "10ac19d3cca769ad29543b6e68978ede3dd2f4f4",
+        "change": "Measured request cost breakdown and Trace single-encoding, bounded retrieval results; model routing, permission checks and canonical evidence storage preserved.",
+        "observed_tui": {
+          "ansi_output_observed": true,
+          "exit_code": -15,
+          "no_desktop_focus_or_input": true,
+          "processes": [
+            {
+              "boot_id": "52d94411-ae04-4630-8db1-6647856fe531",
+              "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+              "pid": 276058,
+              "sha256": "bd753497ee5c4d2e2348cb09c450c49f90546a0ddbe3c488872726ffe2e57646",
+              "start_ticks": "2751369",
+              "tty_nr": "34818"
+            }
+          ],
+          "status": "NATIVE_TUI_OBSERVED_THEN_PROBE_EXITED",
+          "wrapper_pid": 276037
+        },
+        "previous": {
+          "binary": "/home/frank/opencode-context-optimization-20261003/before-images/0-opencode",
+          "binary_sha256": "1fa03075a2c389940c53bbfeef0f3f38644c8ac558dce9c382d2bfebf2c7e169",
+          "source_binding": "/home/frank/opencode-context-optimization-20261003/before-images/1-source-binding.json"
+        },
+        "previous_binding_sha256": "6c2016a4c1245f6ec5d82f06e7b154eb5655537448c291d56a75a43fb107c8ea",
+        "production_activated": true,
+        "qualification": {
+          "catalog_tests": {
+            "fail": 0,
+            "pass": 31,
+            "path": "/home/frank/opencode-context-optimization-20261003/evidence/catalog-instructions-tests.log",
+            "sha256": "b9b174013e0fb13a3a4892b72c8a72e55d8bd9de73ec45552181dee36e9ffe74"
+          },
+          "context_tests": {
+            "fail": 0,
+            "pass": 15,
+            "path": "/home/frank/opencode-context-optimization-20261003/ui/context-tests.log",
+            "sha256": "b6f8ebdc2d833082fd2a825f5f6ba77343a69a4b7820fd1f8ab33813745c8e7e"
+          },
+          "core_commit": "10ac19d3cca769ad29543b6e68978ede3dd2f4f4",
+          "core_metrics": {
+            "path": "/home/frank/opencode-context-optimization-20261003/metrics/validation.json",
+            "sha256": "16d3dc88bab864b700fa2df771a8b98241b80bf3f8879f22ce3452317e06d507"
+          },
+          "full_check": {
+            "packages": 36,
+            "path": "/home/frank/opencode-context-optimization-20261003/evidence/check.log",
+            "sha256": "70585ba3b621f40d19da9ab9a2680821fe1075d74858f02e3bddc891a14e7cfd"
+          },
+          "independent_runtime": {
+            "path": "/home/frank/opencode-context-optimization-20261003/evidence/postactivation-independent.json",
+            "sha256": "430f42e8e9a8bf162e5761b3c5da1ebaa36ef438d5c837908a597ccee7016cdb"
+          },
+          "installed_live_smoke": {
+            "checks": {
+              "assistant_completed": true,
+              "breakdown_conserves_messages": true,
+              "hash_verified": true,
+              "model_retrieved_marker": true,
+              "new_trace_budget_receipt": true,
+              "provider_receipt_matches": true,
+              "request_breakdown_captured": true,
+              "request_tool_return_rank": true,
+              "single_lossless_text_encoding": true,
+              "trace_expand_completed": true,
+              "trace_note_completed": true
+            },
+            "path": "/home/frank/opencode-context-optimization-20261003/evidence/live-smoke.json",
+            "sessionID": "ses_efaccd8c1ffe2CZVAJToKBlp3T",
+            "sha256": "5749707475661d25bcd398da13771e801a842e41ae70d5449c71863a062dfe45"
+          },
+          "limits": "Small synthetic model extraction and installed tool smoke; not broad task-quality equivalence, provider billing savings or a production latency benchmark. Message partitions remain estimates.",
+          "live_context_render": {
+            "path": "/home/frank/opencode-context-optimization-20261003/ui/live-render-results.json",
+            "renders": 6,
+            "sha256": "d4ef002ead07f6eb474a7e220679275903221a588fab4bcec0fed87bf31a2a55"
+          },
+          "model_ab": {
+            "pass": 6,
+            "path": "/home/frank/opencode-context-optimization-20261003/trace/model-ab-results.json",
+            "requests": 6,
+            "sha256": "ef617e10dd407d594c6893cb0431a1e38d8f893a9cb5a8a3ea89930f825045cf"
+          },
+          "report": "/home/frank/opencode-context-optimization-20261003/REPORT.md",
+          "trace_commit": "0e9ee2db29c880502b5ed53917be6cdec918d706",
+          "trace_full_suite": {
+            "duration_ms": 73234.893139,
+            "fail": 0,
+            "log": "full-tests-final-source.log",
+            "pass": 451,
+            "skip": "Scenario 11: Historical compatibility - real historical trace store loads cleanly without errors",
+            "total": 452
+          },
+          "trace_qualification": {
+            "path": "/home/frank/opencode-context-optimization-20261003/trace/qualification.json",
+            "sha256": "831f61889aae1207a578986717572bcfe310b25402cceeb8b7746049fd6d2427"
+          },
+          "verdict": "PASS_BOUNDED_FUNCTIONAL_AND_RUNTIME_CHECKS"
+        },
+        "scope": "Context request breakdown, tokenizer catalog budget and compact Trace results; existing home-polish changes preserved",
+        "source_base_commit": "10ac19d3cca769ad29543b6e68978ede3dd2f4f4",
+        "source_branch": "feat/acp-subagent-scope (~/opencode-edit-diagnostics-wt; git dir ~/opencode-migration/source/opencode-host.git)",
+        "source_commit": "10ac19d3cca769ad29543b6e68978ede3dd2f4f4",
+        "source_dirty": true,
+        "source_manifest": "/home/frank/opencode-context-optimization-20261003/source-manifest.json",
+        "source_manifest_sha256": "76d6071f52fd89ec0195b906b4866930b58296713bdcb67843e6764e390f6573",
+        "source_notes": "Canonical committed context UI plus byte-identical nine home-polish source/test files; captured source.patch records remaining dirty worktree state.",
+        "source_patch": "/home/frank/opencode-context-optimization-20261003/source.patch",
+        "source_patch_sha256": "c179851ded5a746630a6306f781f22d17832a71e608de98c98b4ca78273bd4c6",
+        "status": "PROMOTED_AND_VERIFIED",
+        "tui_activated": true,
+        "upstream_release": "v2.0.22",
+        "version": "2.0.22+cache.20261002.77",
+        "version_unchanged": true
+      },
+      "note": "Superseded by committed freshness host build; plugin components preserved"
+    },
+    {
+      "at": "2026-10-04T08:28:07.255382+00:00",
+      "core": {
+        "activation_evidence": "/home/frank/opencode-freshness-implementation-20261003/deployment/journal.json",
+        "activation_scope": "Canonical installed backend executable/API identity and bounded production smoke verified under recorded user authorization. Existing TUI observations are historical; no current-candidate TUI activation claim. Plugin components and model routing preserved.",
+        "active_backend": {
+          "boot_id": "52d94411-ae04-4630-8db1-6647856fe531",
+          "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+          "pid": 326737,
+          "sha256": "5ca1392a12c31ad698d0aa21836970dcff19bf72ffbf3b78fe078189783ee6a8",
+          "start_ticks": "3365664"
+        },
+        "backend_activated": true,
+        "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "binary_sha256": "5ca1392a12c31ad698d0aa21836970dcff19bf72ffbf3b78fe078189783ee6a8",
+        "build": "OPENCODE_CHANNEL=local OPENCODE_VERSION=2.0.22+local.freshness.20261003 OPENCODE_BUILD=80477c5edd-freshness-codegraph bun packages/cli/script/build.ts --single --skip-install --outdir=/home/frank/opencode-freshness-implementation-20261003/build",
+        "build_identity": "80477c5edd-freshness-codegraph",
+        "build_snapshot": "/home/frank/opencode-freshness-implementation-20261003/core",
+        "bun": "1.4.2",
+        "canonical_head_at_snapshot": "80477c5edd1e158b1802169fd3bc38681be86fd5",
+        "change": "Freshness provenance and KV durability, guarded native tools and literal shell observations, ACP historical linkage, and LSP synchronization; CodeGraph evaluated and rejected",
+        "observed_tui": {
+          "ansi_output_observed": true,
+          "current_candidate_verified": false,
+          "exit_code": -15,
+          "historical": true,
+          "historical_status": "NATIVE_TUI_OBSERVED_THEN_PROBE_EXITED",
+          "no_desktop_focus_or_input": true,
+          "processes": [
+            {
+              "boot_id": "52d94411-ae04-4630-8db1-6647856fe531",
+              "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+              "pid": 276058,
+              "sha256": "bd753497ee5c4d2e2348cb09c450c49f90546a0ddbe3c488872726ffe2e57646",
+              "start_ticks": "2751369",
+              "tty_nr": "34818"
+            }
+          ],
+          "status": "HISTORICAL_PREVIOUS_BINARY_TUI_OBSERVATION",
+          "wrapper_pid": 276037
+        },
+        "previous": {
+          "binary": "/home/frank/opencode-freshness-implementation-20261003/deployment/before-images/0-opencode",
+          "binary_sha256": "bd753497ee5c4d2e2348cb09c450c49f90546a0ddbe3c488872726ffe2e57646",
+          "source_binding": "/home/frank/opencode-freshness-implementation-20261003/deployment/before-images/1-source-binding.json"
+        },
+        "previous_binding_sha256": "191589ea421dcb059507a1c3edffe832853c6a5f1a318c794648ca7ca8170c87",
+        "production_activated": true,
+        "qualification": {
+          "activation_journal": "/home/frank/opencode-freshness-implementation-20261003/deployment/journal.json",
+          "at": "2026-10-04T06:46:38.508447+00:00",
+          "binary_sha256": "5ca1392a12c31ad698d0aa21836970dcff19bf72ffbf3b78fe078189783ee6a8",
+          "production_restart_persistence": "NOT_TESTED",
+          "production_smoke": {
+            "cases": [
+              "read",
+              "shell",
+              "acp",
+              "lsp",
+              "write-unread-guard",
+              "native-patch-unread-guard",
+              "native-patch-after-read-provenance",
+              "external-plugin-initialization"
+            ],
+            "evidence_scope": "Installed canonical notice + completed model response, mutation guards, ACP recovery, LSP and external plugin initialization; patch routing scope is explicitly recorded separately. No raw production provider capture. Does not establish TUI activation, production restart persistence, seven-day soak, or all plugin behavior.",
+            "external_plugins_active": [
+              "codewhale-kernel",
+              "opencode-document",
+              "opencode-inline-reviewer",
+              "opencode-last-model",
+              "opencode-supervisor-task-003b",
+              "opencode-trace",
+              "safety-guard"
+            ],
+            "identity": "/home/frank/opencode-freshness-implementation-20261003/real-agent/production-smoke/identity.json",
+            "identity_sha256": "1f8094129392a4589febd2c55dc90035be488dc4215e1503492524b01ca6a881",
+            "model": {
+              "id": "flash",
+              "providerID": "local-qwen-auto",
+              "variant": "none"
+            },
+            "patch_coverage": {
+              "actual_models_evidence": "/home/frank/opencode-freshness-implementation-20261003/real-agent/production-smoke/evidence/actual-model-messages-all.json",
+              "actual_models_evidence_sha256": "0045226fec112143c20bd6ffe29b4c296ebbbc68859de88865cfcb75ede12da5",
+              "api_modelID": "qwen38-flash-next",
+              "assistant_message_count": 5,
+              "baseURL": "http://127.0.0.1:18080/v1",
+              "catalog_alias": "gpt-freshness-patch-smoke",
+              "config_scope_evidence": "/home/frank/opencode-freshness-implementation-20261003/real-agent/production-smoke/evidence/config-scope.json",
+              "config_scope_evidence_sha256": "7926e66f3f07b2f21e65813e7f5cf2c5cfaaea41aba56eae25d8f862da4ee82e",
+              "default_flash_patch": "NOT_APPLICABLE_QWEN_ROUTING",
+              "fixture_project_config": "/home/frank/opencode-freshness-implementation-20261003/real-agent/production-smoke/patch-scratch/opencode.json",
+              "fixture_project_config_sha256": "49bc4ece02d7dc1c905ffca75174a643eaf1f51a2f9c40a22eded2a30187ebac",
+              "global_config_sha256": "9b2b6d3bb67f29f315107a72c3725ac8ec91b60d583432b88298b82d64ce990e",
+              "mode": "NATIVE_PATCH_VIA_DISPOSABLE_PROJECT_ALIAS",
+              "normal_flash_exposes_patch": false,
+              "providerID": "local-qwen-auto",
+              "resulting_sha256": "709c7ddf3fd381d75afeb461bd9964cbe8e0fdc9ba3b33ed72fe6ba200a2d9e1",
+              "routing_evidence": "/home/frank/opencode-freshness-implementation-20261003/real-agent/production-smoke/evidence/patch-alias-model.json",
+              "routing_evidence_sha256": "d7de3abb792b00a4cfc4ffc6ed37f3d37770555a3e6d708964c5dc6b02a6c7f4",
+              "scope": "Installed native PatchTool guard and read-then-patch tested through a scratch-only alias that also selects existing GPT prompt/tool routing; normal Flash routing is unchanged. No production raw-provider capture.",
+              "target": "/home/frank/opencode-freshness-implementation-20261003/real-agent/production-smoke/patch-scratch/guard-patch-alias-f787029083ea.txt"
+            },
+            "plugin_inventory": "/home/frank/opencode-freshness-implementation-20261003/real-agent/production-smoke/evidence/plugins-after-resume.json",
+            "plugin_inventory_sha256": "ae052ca9dc84241e3c7d8c35ab6c5755b6bc3cc2a9579b3149c1f2b08b07d14f",
+            "results": "/home/frank/opencode-freshness-implementation-20261003/real-agent/production-smoke/RESULTS.json",
+            "results_sha256": "8f9501a51dc2e4644f4a5d4f109a26c3966a321f1fe42089902eb6b72786f1ee"
+          },
+          "scope": "BOUNDED_INSTALLED_HOST_FUNCTIONAL_SMOKE",
+          "seven_day_soak": "NOT_PROVEN",
+          "source_commit": "80477c5edd1e158b1802169fd3bc38681be86fd5",
+          "tui_activation": "NOT_TESTED",
+          "verdict": "PASS"
+        },
+        "scope": "Freshness provenance and KV durability, guarded native tools and literal shell observations, ACP historical linkage, and LSP synchronization; CodeGraph evaluated and rejected",
+        "source_base_commit": "80477c5edd1e158b1802169fd3bc38681be86fd5",
+        "source_branch": "freshness-codegraph",
+        "source_commit": "80477c5edd1e158b1802169fd3bc38681be86fd5",
+        "source_dirty": false,
+        "source_manifest": "/home/frank/opencode-freshness-implementation-20261003/source-manifest.json",
+        "source_manifest_sha256": "193ea4eeb4b21b68cc6a50173bbd9260a1f9fe11b736cf64986548b1d2810bd6",
+        "source_notes": "Clean committed isolated canonical build; original nine home-polish files preserved byte-for-byte; no plugin source changes",
+        "status": "PRODUCTION_SMOKE_PASS",
+        "tui_activated": false,
+        "upstream_release": "v2.0.22",
+        "version": "2.0.22+local.freshness.20261003",
+        "version_unchanged": false
+      },
+      "note": "Superseded by context-buffer/sidebar build; plugin components preserved."
+    },
+    {
+      "at": "2026-10-04T10:09:11.266504+00:00",
+      "core": {
+        "activation_evidence": "/home/frank/opencode-context-buffer-fix-20261004/deployment/journal.json",
+        "activation_scope": "Current-user authorized immediate host cutover; installed candidate TUI sidebar smoke passed; existing user TUI remains open.",
+        "active_backend": {
+          "boot_id": "52d94411-ae04-4630-8db1-6647856fe531",
+          "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+          "pid": 383099,
+          "sha256": "75c7bd54a4ff4d95fa5290fcbd574ac24e12259eef910b450dc5e8d9ff0043fb",
+          "start_ticks": "4132159"
+        },
+        "backend_activated": true,
+        "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "binary_sha256": "75c7bd54a4ff4d95fa5290fcbd574ac24e12259eef910b450dc5e8d9ff0043fb",
+        "build": "OPENCODE_CHANNEL=local OPENCODE_VERSION=2.0.22+local.contextbuffer.20261004 OPENCODE_BUILD=ceea140492-context-buffer bun packages/cli/script/build.ts --single --skip-install --outdir=/home/frank/opencode-context-buffer-fix-20261004/build",
+        "build_identity": "ceea140492-context-buffer",
+        "build_snapshot": "/home/frank/opencode-context-buffer-fix-20261004/core",
+        "bun": "1.4.2",
+        "canonical_head_at_snapshot": "ceea1404924352199fbfde45fa7b39ea31869157",
+        "change": "Remove the sidebar context-command hint and correct shared automatic-compaction buffer accounting.",
+        "observed_tui": {
+          "ansi_output_observed": true,
+          "current_candidate_verified": false,
+          "exit_code": -15,
+          "historical": true,
+          "historical_status": "NATIVE_TUI_OBSERVED_THEN_PROBE_EXITED",
+          "no_desktop_focus_or_input": true,
+          "processes": [
+            {
+              "boot_id": "52d94411-ae04-4630-8db1-6647856fe531",
+              "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+              "pid": 276058,
+              "sha256": "bd753497ee5c4d2e2348cb09c450c49f90546a0ddbe3c488872726ffe2e57646",
+              "start_ticks": "2751369",
+              "tty_nr": "34818"
+            }
+          ],
+          "status": "HISTORICAL_PREVIOUS_BINARY_TUI_OBSERVATION",
+          "wrapper_pid": 276037
+        },
+        "previous": {
+          "binary": "/home/frank/opencode-context-buffer-fix-20261004/deployment/before-images/0-opencode",
+          "binary_sha256": "5ca1392a12c31ad698d0aa21836970dcff19bf72ffbf3b78fe078189783ee6a8",
+          "source_binding": "/home/frank/opencode-context-buffer-fix-20261004/deployment/before-images/1-source-binding.json"
+        },
+        "previous_binding_sha256": "2d760dbebd7c951ce1dc790bc7ee58db8c6b905228cc56aec03a54cadc07a1b3",
+        "production_activated": true,
+        "qualification": {
+          "core_tests": "532_PASS",
+          "existing_user_tui_reopened": false,
+          "external_plugin_initialization": "7_OF_7_ACTIVE",
+          "installed_tui_context_dialog": "NOT_PROVEN",
+          "installed_tui_sidebar": "PASS",
+          "lint_typecheck": "36_OF_36_PASS",
+          "live_context_api": "PASS_READ_ONLY",
+          "live_identity": "PASS",
+          "production_model_requests_by_verifier": 0,
+          "report": "/home/frank/opencode-context-buffer-fix-20261004/REPORT.md",
+          "tui_tests": "15_PASS",
+          "verdict": "PASS_SCOPED_PRODUCTION_CHECKS"
+        },
+        "scope": "Remove the sidebar context-command hint and correct shared automatic-compaction buffer accounting.",
+        "source_base_commit": "ceea1404924352199fbfde45fa7b39ea31869157",
+        "source_branch": "context-buffer",
+        "source_commit": "ceea1404924352199fbfde45fa7b39ea31869157",
+        "source_dirty": false,
+        "source_manifest": "/home/frank/opencode-context-buffer-fix-20261004/source-manifest.json",
+        "source_manifest_sha256": "0d91a5adf2e852f430ca43f93d81ad66b4c324d18283e1d2d4fb5a147c659e76",
+        "source_notes": "Clean committed isolated context-buffer/sidebar build; protected home files preserved.",
+        "status": "PRODUCTION_VERIFIED",
+        "tui_activated": false,
+        "upstream_release": "v2.0.22",
+        "version": "2.0.22+local.contextbuffer.20261004",
+        "version_unchanged": false
+      },
+      "note": "Superseded by status-chips build; plugin components preserved."
+    },
+    {
+      "at": "2026-10-04T15:43:40.143727+00:00",
+      "core": {
+        "activation_evidence": "/home/frank/opencode-status-chips-20261004/deployment/journal.json",
+        "activation_scope": "Files-only install; backend/TUI restart left to the user.",
+        "active_backend": {
+          "status": "previous-binary-still-running"
+        },
+        "backend_activated": false,
+        "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "binary_sha256": "03cbeb068b8fffe8b32002361bad98d537c47ff4285d7aab3fb4cabc71324def",
+        "build": "OPENCODE_CHANNEL=local OPENCODE_VERSION=2.0.22+local.statuschips.20261004 OPENCODE_BUILD=b07b4669e9-status-chips bun packages/cli/script/build.ts --single --skip-install --outdir=/home/frank/opencode-status-chips-20261004/build",
+        "build_identity": "b07b4669e9-status-chips",
+        "build_snapshot": "/home/frank/opencode-status-chips-20261004/core",
+        "bun": "1.4.2",
+        "canonical_head_at_snapshot": "b07b4669e972b5f201ba3467cd22babb3e77d300",
+        "change": "Add cli.json status.hide and gate the DevTools bar UI/Theme/Tools chips; Server, Review and Subagent remain.",
+        "observed_tui": {
+          "ansi_output_observed": true,
+          "current_candidate_verified": false,
+          "exit_code": -15,
+          "historical": true,
+          "historical_status": "NATIVE_TUI_OBSERVED_THEN_PROBE_EXITED",
+          "no_desktop_focus_or_input": true,
+          "processes": [
+            {
+              "boot_id": "52d94411-ae04-4630-8db1-6647856fe531",
+              "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+              "pid": 276058,
+              "sha256": "bd753497ee5c4d2e2348cb09c450c49f90546a0ddbe3c488872726ffe2e57646",
+              "start_ticks": "2751369",
+              "tty_nr": "34818"
+            }
+          ],
+          "status": "HISTORICAL_PREVIOUS_BINARY_TUI_OBSERVATION",
+          "wrapper_pid": 276037
+        },
+        "previous": {
+          "binary": "/home/frank/opencode-status-chips-20261004/deployment/before-images/0-opencode",
+          "binary_sha256": "75c7bd54a4ff4d95fa5290fcbd574ac24e12259eef910b450dc5e8d9ff0043fb",
+          "source_binding": "/home/frank/opencode-status-chips-20261004/deployment/before-images/1-source-binding.json"
+        },
+        "previous_binding_sha256": "d0f6f7ca81d610e1051534848c9d4f2125c7e17636b515429b3e2f968b1738e1",
+        "production_activated": true,
+        "qualification": {
+          "activation_journal": "/home/frank/opencode-status-chips-20261004/deployment/journal.json",
+          "tui_activation": "NOT_TESTED_LIVE",
+          "verdict": "SCOPED_CHECKS_PASS_INSTALL_PENDING_RESTART"
+        },
+        "scope": "Add cli.json status.hide and gate the DevTools bar UI/Theme/Tools chips; Server, Review and Subagent remain.",
+        "source_base_commit": "b07b4669e972b5f201ba3467cd22babb3e77d300",
+        "source_branch": "status-chips",
+        "source_commit": "b07b4669e972b5f201ba3467cd22babb3e77d300",
+        "source_dirty": false,
+        "source_manifest": "/home/frank/opencode-status-chips-20261004/source-manifest.json",
+        "source_manifest_sha256": "b905cb29b35dc3bf1245d31a68f450455a73864d4771f4d372d0f2ac6f8ad428",
+        "source_notes": "Clean committed isolated status-chips build; protected home files preserved.",
+        "status": "INSTALLED_PENDING_RESTART",
+        "tui_activated": false,
+        "upstream_release": "v2.0.22",
+        "version": "2.0.22+local.statuschips.20261004",
+        "version_unchanged": false
+      },
+      "note": "Superseded by ui-polish build; plugin components preserved."
+    },
+    {
+      "at": "2026-10-04T23:55:40.237979+00:00",
+      "core": {
+        "activation_evidence": "/home/frank/opencode-ui-polish-20261004/deployment/journal.json",
+        "activation_scope": "Files-only install; backend/TUI restart left to the user.",
+        "active_backend": {
+          "status": "previous-binary-still-running"
+        },
+        "backend_activated": false,
+        "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "binary_sha256": "185edc4d79d747ef4512bd6c149abca43f34d79c5cbd41c63892eb05b5baec9a",
+        "build": "env PATH=/home/frank/.local/share/cwk/toolchain/bun-1.4.2:$PATH OPENCODE_CHANNEL=local OPENCODE_VERSION=2.0.22+local.uipolish.20261004 OPENCODE_BUILD=b07b4669e9-ui-8724a3d166 bun packages/cli/script/build.ts --single --skip-install --outdir=/home/frank/opencode-ui-polish-20261004/build",
+        "build_identity": "b07b4669e9-ui-8724a3d166",
+        "build_snapshot": "/home/frank/opencode-ui-polish-20261004/core",
+        "bun": "1.4.2",
+        "canonical_head_at_snapshot": "b07b4669e972b5f201ba3467cd22babb3e77d300",
+        "change": "Native searchable Review/Subagent model pickers and opt-in collapsible Kernel hierarchy.",
+        "observed_tui": {
+          "ansi_output_observed": true,
+          "current_candidate_verified": false,
+          "exit_code": -15,
+          "historical": true,
+          "historical_status": "NATIVE_TUI_OBSERVED_THEN_PROBE_EXITED",
+          "no_desktop_focus_or_input": true,
+          "processes": [
+            {
+              "boot_id": "52d94411-ae04-4630-8db1-6647856fe531",
+              "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+              "pid": 276058,
+              "sha256": "bd753497ee5c4d2e2348cb09c450c49f90546a0ddbe3c488872726ffe2e57646",
+              "start_ticks": "2751369",
+              "tty_nr": "34818"
+            }
+          ],
+          "status": "HISTORICAL_PREVIOUS_BINARY_TUI_OBSERVATION",
+          "wrapper_pid": 276037
+        },
+        "previous": {
+          "binary": "/home/frank/opencode-ui-polish-20261004/deployment/before-images/0-opencode",
+          "binary_sha256": "03cbeb068b8fffe8b32002361bad98d537c47ff4285d7aab3fb4cabc71324def",
+          "source_binding": "/home/frank/opencode-ui-polish-20261004/deployment/before-images/1-source-binding.json"
+        },
+        "previous_binding_sha256": "dbe55da6d634a699c08a2fbd38e012ea2b42d595a448637adf1e9da35ab91349",
+        "production_activated": true,
+        "qualification": {
+          "activation_journal": "/home/frank/opencode-ui-polish-20261004/deployment/journal.json",
+          "tui_activation": "ISOLATED_COMPILED_UI_PASS_PRODUCTION_REOPEN_PENDING",
+          "verdict": "NATIVE_COMPONENT_AND_COMPILED_UI_PASS_INSTALL_PENDING_REOPEN"
+        },
+        "scope": "Native searchable Review/Subagent model pickers and opt-in collapsible Kernel hierarchy.",
+        "source_base_commit": "b07b4669e972b5f201ba3467cd22babb3e77d300",
+        "source_branch": "",
+        "source_commit": "b07b4669e972b5f201ba3467cd22babb3e77d300",
+        "source_dirty": true,
+        "source_manifest": "/home/frank/opencode-ui-polish-20261004/source-manifest.json",
+        "source_manifest_sha256": "b777dd7b1bf1ad3628261b720166d9b9d5bcad0499d3623ff34f1b7a376c5dc0",
+        "source_notes": "Isolated dirty snapshot bound by full file hashes, base commit and patch; no commits made.",
+        "source_patch": "/home/frank/opencode-ui-polish-20261004/source.patch",
+        "source_patch_sha256": "bce553b25f64041a0a4ac86cb3c026d7480738c3248df68092985d90430febbf",
+        "status": "INSTALLED_PENDING_RESTART",
+        "tui_activated": false,
+        "upstream_release": "v2.0.22",
+        "version": "2.0.22+local.uipolish.20261004",
+        "version_unchanged": false
+      },
+      "note": "Superseded by text-wrap-fix build; plugin components preserved."
+    },
+    {
+      "at": "2026-10-05T02:48:08.686302+00:00",
+      "core": {
+        "activation_evidence": "/home/frank/opencode-text-wrap-fix-20261004/deployment/journal.json",
+        "activation_scope": "Files-only install; backend/TUI restart left to the user.",
+        "active_backend": {
+          "status": "previous-binary-still-running"
+        },
+        "backend_activated": false,
+        "binary": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+        "binary_sha256": "3afd1e48e5b0f5a077526836654b0aa59cad9c8a77578ed1ab013421cef867cb",
+        "build": "env -u DEBUG PATH=/home/frank/.local/share/cwk/toolchain/bun-1.4.2:/usr/bin:/bin OPENCODE_CHANNEL=local OPENCODE_VERSION=2.0.22+local.uipolish.20261004 OPENCODE_BUILD=b07b4669e9-crfix-86a97434d9 bun packages/cli/script/build.ts --single --skip-install --outdir=/home/frank/opencode-text-wrap-fix-20261004/build",
+        "build_identity": "b07b4669e9-crfix-86a97434d9",
+        "build_snapshot": "/home/frank/opencode-text-wrap-fix-20261004/core",
+        "bun": "1.4.2",
+        "canonical_head_at_snapshot": "b07b4669e972b5f201ba3467cd22babb3e77d300",
+        "change": "Display-only normalization of stray CR in model prose and question forms; preserve original data and option values.",
+        "observed_tui": {
+          "ansi_output_observed": true,
+          "current_candidate_verified": false,
+          "exit_code": -15,
+          "historical": true,
+          "historical_status": "NATIVE_TUI_OBSERVED_THEN_PROBE_EXITED",
+          "no_desktop_focus_or_input": true,
+          "processes": [
+            {
+              "boot_id": "52d94411-ae04-4630-8db1-6647856fe531",
+              "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+              "pid": 276058,
+              "sha256": "bd753497ee5c4d2e2348cb09c450c49f90546a0ddbe3c488872726ffe2e57646",
+              "start_ticks": "2751369",
+              "tty_nr": "34818"
+            }
+          ],
+          "status": "HISTORICAL_PREVIOUS_BINARY_TUI_OBSERVATION",
+          "wrapper_pid": 276037
+        },
+        "previous": {
+          "binary": "/home/frank/opencode-text-wrap-fix-20261004/deployment/before-images/0-opencode",
+          "binary_sha256": "185edc4d79d747ef4512bd6c149abca43f34d79c5cbd41c63892eb05b5baec9a",
+          "source_binding": "/home/frank/opencode-text-wrap-fix-20261004/deployment/before-images/1-source-binding.json"
+        },
+        "previous_binding_sha256": "ace57b35f6648493d7313fea3ac6a98106eff10abcd82c4848a5fae886837905",
+        "production_activated": true,
+        "qualification": {
+          "activation_journal": "/home/frank/opencode-text-wrap-fix-20261004/deployment/journal.json",
+          "tui_activation": "ISOLATED_COMPILED_UI_PASS_PRODUCTION_REOPEN_PENDING",
+          "verdict": "MODEL_TEXT_AND_FORM_RENDERING_PASS_INSTALL_PENDING_REOPEN"
+        },
+        "scope": "Display-only normalization of stray CR in model prose and question forms; preserve original data and option values.",
+        "source_base_commit": "b07b4669e972b5f201ba3467cd22babb3e77d300",
+        "source_branch": "",
+        "source_commit": "b07b4669e972b5f201ba3467cd22babb3e77d300",
+        "source_dirty": true,
+        "source_manifest": "/home/frank/opencode-text-wrap-fix-20261004/source-manifest.json",
+        "source_manifest_sha256": "8ea177bedb25939dffe15d101778c0583a0479835c2547bda719cc9cb152d454",
+        "source_notes": "Isolated dirty snapshot bound by full file hashes, base commit and patch; no commits made.",
+        "source_patch": "/home/frank/opencode-text-wrap-fix-20261004/source.patch",
+        "source_patch_sha256": "1ab5e0dd464576c98ae4a7b95390ece42695b9c592fd1c766c5796c0907d58b2",
+        "status": "INSTALLED_PENDING_RESTART",
+        "tui_activated": false,
+        "upstream_release": "v2.0.22",
+        "version": "2.0.22+local.uipolish.20261004",
+        "version_unchanged": true
+      },
+      "note": "Superseded by config-review build; plugin components preserved."
+    },
+    {
+      "artifact_manifest_sha256": "2f48e47d58a028f19f97f61c199626a13cb34d5b6b91d937769eff73bfe050b3",
+      "artifact_release": "/home/frank/.local/share/engineering-memory/releases/1.0.0-rc7-9916f2f025",
+      "event": "STAGED_MEMORY_OBSERVER_RC7_NOT_ACTIVATED",
+      "previous_core_history_index": 22,
+      "previous_runtime": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc",
+      "previous_source_binding_sha256": "932feeec5c782a51ccd5d7f58be8643bf320950cbf5e6895c196b8f4fc67f54f",
+      "recorded_utc": "2026-10-08T22:38:42.812853+00:00"
+    },
+    {
+      "actual_artifact_tests": "/home/frank/agent-memory-s-tier-20261007/production/attempt4/evidence/private/artifact-rc7-05e4678726-20261008/actual-tests/result.json",
+      "actual_artifact_tests_sha256": "ef1618bb51a30faad67f0bac87bdd53469b1b8aebdea9bec15da9251942c23b8",
+      "artifact_manifest_sha256": "0aa792b27449825bcbaa242c9ef0f157caa060274906b881ce8c3218c902bf55",
+      "artifact_release": "/home/frank/.local/share/engineering-memory/releases/1.0.0-rc7-05e4678726",
+      "event": "STAGED_MEMORY_RC7_ARTIFACT_PINS_REFRESHED_NOT_ACTIVATED",
+      "previous_artifact_manifest_sha256": "2f48e47d58a028f19f97f61c199626a13cb34d5b6b91d937769eff73bfe050b3",
+      "previous_artifact_release": "/home/frank/.local/share/engineering-memory/releases/1.0.0-rc7-9916f2f025",
+      "recorded_utc": "2026-10-08T23:02:27.551203+00:00"
+    }
+  ],
+  "home_style": {
+    "art_audit": "/home/frank/opencode-home-polish-20261003/ART-AUDIT.md",
+    "entry_sha256": "865328eade99edf4758f7e06d330130e036923a3a733b34fff2d0a6fb01767f7",
+    "installed": "/home/frank/.local/share/opencode-home-style",
+    "source": "/home/frank/src/opencode-home-style",
+    "source_manifest": "/home/frank/opencode-home-polish-20261003/receipts/plugin-source-manifest.json",
+    "source_snapshot": "/home/frank/opencode-home-polish-20261003/plugin-sources/opencode-home-style",
+    "splash_sha256": "0a4dd9c41ddbb7c937d9b36e585cf2e47f0f663d8d4ca8081181594bf969bf39",
+    "splash_source": "/home/frank/src/opencode-splash",
+    "splash_source_manifest": "/home/frank/opencode-quarter-block-20261003/source-manifest.json",
+    "splash_source_snapshot": "/home/frank/opencode-quarter-block-20261003/source",
+    "theme": "/home/frank/.config/opencode/themes/code-after-dark.json"
+  },
+  "kernel": {
+    "archive": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/candidate17/kernel-compiled.tar.gz",
+    "archive_sha256": "66db7548879907fa62127f0a75e1d427877ac3aa37cc5cb7c554a20d228ee812",
+    "files": {
+      "LICENSE": "5760794bfa6f4acdbc51de6022e7038c7041ee6e79e71234944c69293d272695",
+      "PROVENANCE.json": "41aaac0ce515f92e77682e873b2a94e19a423b42be24cccdca0eee14dd132ae0",
+      "dist/absorb.d.ts": "588d92ddea48ed59002d898b8443a911e954b026b04f1ac81853451b214b40c3",
+      "dist/absorb.d.ts.map": "ffb570f710fc086988c292f92b5beca9d5f5180d9dd4582573fdc85799e5241b",
+      "dist/block-map.d.ts": "be1c36b8b80465300208fc8997401e5e898dfdaa69caf064ba93e3a9e984152c",
+      "dist/block-map.d.ts.map": "da868085908ed33a487f88ba665b43fce495cc27b5f60c8358afe8956248d8c5",
+      "dist/boundaries.d.ts": "289446606df61bbafe3f65e94696efd2e76e9fa5ebb4080639f022bbc9a661ff",
+      "dist/boundaries.d.ts.map": "cdcd4e2b81906e64ebe6ad0b65f410d86332e3b596f86e44a60ed723149d8506",
+      "dist/cache-report.d.ts": "cfa5c6696200e91aabcaf36c2c51c96767e1de9d8402c69465522eaf38544e98",
+      "dist/cache-report.d.ts.map": "fc2ddcf0a3c69057a8bc14fa41f013e5e6f010e32c4477a7e1a24521caf219b2",
+      "dist/chunk-5TQA7ZQM.js": "4051f5e389bb8466b98c0ed205b143dbc1ef7eb211ba3ffd79a95537f7ed3d1c",
+      "dist/chunk-5TQA7ZQM.js.map": "cb7ac8d69ef9939e4a1da2aba1125a0d756dbd77b3a3fd134b9b980d6fd1c8cf",
+      "dist/chunk-VPRKYTHW.js": "81f2523197339a08b4c735f39c5593a1608401d854b7d43e971c3a2205e6207f",
+      "dist/chunk-VPRKYTHW.js.map": "ad0c9ebbc5d454df151fcc67a25fbf8449b83565fd0fdde728c89c7e928d7a6a",
+      "dist/compress-tools.d.ts": "e228cd9a7dc696430cbc2daf07f2e1597c2e90c878fe6d15d724889404883383",
+      "dist/compress-tools.d.ts.map": "baf6361691b438c7378938e3892c175c1fa41f6da267026be2356fdc4914e2fe",
+      "dist/compress.d.ts": "76c7193b05e731d2b4dc61d7c0180ee8c321f13cc7cd24e898aa53fd131c86e2",
+      "dist/compress.d.ts.map": "ac86dc8931de9ee9489c7e43d08ca9aa1fb639e680e7a7f5ca12a8fda0656a9b",
+      "dist/compression-rules.d.ts": "247236ecc5a730d2da1a68ce6b960d3f132aa955736ccfdb64f4de4097ed307f",
+      "dist/compression-rules.d.ts.map": "11476470880844e9bd0106e55285256d7604ef682dd2de50f5b03c3169f874bd",
+      "dist/config.d.ts": "70f45830c2c6a4c9fac1a339fc9cdf1ed0b348407e6d16b65475d1f1cb5fbce8",
+      "dist/config.d.ts.map": "1ce948fe560ff95c33763bb68b6906292255d08c266724bff35595e648214eb1",
+      "dist/decompress.d.ts": "205685cb931dea29e4cfea0d08a856a5ae1ea622df5338a1ef6bb055b1c6be58",
+      "dist/decompress.d.ts.map": "c7664173dca43604b13abc0a9f5a099a7ab3b6f8145f151e5be63e738d5800d3",
+      "dist/filter/apply.d.ts": "06438f32a8daeb3c8321fc40180592590b49b860366d40d9efcf2ba382b9b546",
+      "dist/filter/apply.d.ts.map": "f345164a4c54628a76b277f41668705071bfdad2c8f3df3ad12a7d2b2038a8f3",
+      "dist/filter/index.d.ts": "c4aedf387bf0e2814682de9892aa3ccaa9a385645e6ec14d8a95413cb27cd91c",
+      "dist/filter/index.d.ts.map": "79e54e15e76d8891c64359173b8f69998f1fe3b1fc143f6bbada9e506b6b1ebe",
+      "dist/filter/registry.d.ts": "5584c67e40b908b7b4cfd9d24199cb9d36f6f5d3349773197dd2522710499c36",
+      "dist/filter/registry.d.ts.map": "59f0895faa9ec34ebb3dda8782e24c423fd7b3f922d39e80d5b15c3677fc78fc",
+      "dist/filter/types.d.ts": "2f079d9e08402d634df60dc818593b15d776cb693af7d27644414e79514ddc13",
+      "dist/filter/types.d.ts.map": "37ad580ca37516c4f89714f3963a7345c20d1b8f2e4b60d86671278e0ea25626",
+      "dist/handoff.d.ts": "a390f67ee8bb05308c998d925296d78c53909a670ee13aaff50dbcf21c3a03e4",
+      "dist/handoff.d.ts.map": "7d8fd55958b40cc847905de8ed8cb07887d9f719ac88604babfedb7b9672639e",
+      "dist/hide-consumed.d.ts": "debcb29a9d67306652fc61bd52c5d76264e20290fcdf94ed46ce973018571cfe",
+      "dist/hide-consumed.d.ts.map": "4f36a643a5a6bcbc84c0cd6fe743ae5d33306d87e2b7e22a4122a708575cc045",
+      "dist/index.d.ts": "cf9ca4b9c008fe427f4c5b220129a40dc93e477ca31afee239b9b189a813d8dd",
+      "dist/index.d.ts.map": "0f5afc6ced7fb12ab9295f74796a8b8e8d2e63d4ac502f3565bba9aaf644a4b3",
+      "dist/index.js": "180874dc2390eeaf9f3e45c63eb0c42eefc541ba50d85af634b05cd0b57e8b55",
+      "dist/index.js.map": "01af2c75774b7c4015eb7cf11035a30ecb74998d086f6f3d69f9e758d809f8aa",
+      "dist/nudge-text.d.ts": "21da12e6ddd3b29b8d11cfdb4e4bdb4be898ebf1ed8fdd603cce862ec43a4806",
+      "dist/nudge-text.d.ts.map": "7296ab813c350074584141c0b4f0ef12032bd4363c8792a44e8b55949a79460a",
+      "dist/packs.d.ts": "f9a357ee2abf41272b9fd85a40f0bbef1a666e79dc95f0dfe9e2f39274570126",
+      "dist/packs.d.ts.map": "83688cff251d69a49721ef63f73ed27898b8f9629ab951eadeeb877bfd0d2046",
+      "dist/panel/cache.d.ts": "a493a7ac15a9bb6915325aafebe7449c1b6a990bb166a01cdb23411a30bdf497",
+      "dist/panel/cache.d.ts.map": "e3a103b9e3e5b9f394e566ca9854e7fcb4c26ab47abcd0885d65102e69365480",
+      "dist/panel/format.d.ts": "4681c5a0f5d6674032b992c4fcda25c3db9c9de6e2ceb1fb70ddd9d3d782f54f",
+      "dist/panel/format.d.ts.map": "d2ad5717665936bb851a74ba21f244b45c2931aa4b543e1b51b6ef728d82ba09",
+      "dist/panel/index.d.ts": "3598e4d174270157d933a3a70a66d6cd2222dd9094421cd42cf8af380cd2c7eb",
+      "dist/panel/index.d.ts.map": "d31a31d1a2254df7727fe7b67a077e1ade26952186c387c818a7d3ad558be090",
+      "dist/panel/index.js": "3ef763d149307a5be8f367fafb9fe0969a10f26df5db149b06932ea89d3dc8d9",
+      "dist/panel/index.js.map": "702d888030ba4154131cd7035c857adfe12aeb870e9d7c44992277d6fcf78448",
+      "dist/panel/panel.d.ts": "4a0363eecd7d708672c9d86fc18f33c3dce1697f17cd78659706f555412d8da9",
+      "dist/panel/panel.d.ts.map": "57731d06fa65a94a3b8dd85a808fd425b294ebb0a3193444b125a47e9e2a4f8f",
+      "dist/panel/topic.d.ts": "b532284d45c8744e7ea8d98a82f4fb46ecd75955ea6d42fc81dc2478633e1521",
+      "dist/panel/topic.d.ts.map": "41b4f2223110e8dee87856f3eda2f5a6f9bcdc7d81f25e91ac79e906318d244e",
+      "dist/parse-compress-input.d.ts": "94d0164bc7b8c5deaf68020a4c54ca6bb84e365473b7a06f27a9287c24f92bf4",
+      "dist/parse-compress-input.d.ts.map": "26d9d3dca3f0b64812f913eae0b82a8c3a8de30cda113fa7c6a0923a50d2a188",
+      "dist/persist/index.d.ts": "3da5b307f75b8f34ad8feb97e1463c11b847b60431835ffb9bd6b555af6a4348",
+      "dist/persist/index.d.ts.map": "6a16bffb9dda2dc0bf9a88130869c818eca794ccce3497767cc4db6c5ebf6390",
+      "dist/persist/index.js": "e11441ede303b710b4b67a1377a08f003fd810618c73b8d44db1820084cf7359",
+      "dist/persist/index.js.map": "ee276ef1083c6a5fb2254ad0cde4385aa7fe967315b012897519fa8db8ee998e",
+      "dist/persist/state-merge.d.ts": "3521917017ddbaa5fe12081ba003f6be13975a43a7b4b53b16dce03f5b87fefd",
+      "dist/persist/state-merge.d.ts.map": "356019b39d45bfa218f5cfdd95021315bf028c861589f3d00a66d2273b162a90",
+      "dist/persist/store.d.ts": "65b4800bce43986f072a97adc9d270c76057151c9552eab2385f69815e5163e8",
+      "dist/persist/store.d.ts.map": "2775dbcc47a2e817ecd2c3fae29e699e8ce100b1a00a32a9e9e4b99df779248b",
+      "dist/pipeline.d.ts": "e2989a5c29bc7f75460ee16322eb8e76e5b1395f0d027d79f0ebfa11e44e556f",
+      "dist/pipeline.d.ts.map": "dcc1e7c85e8838db2cfc7e5789069144c484da4f69b7b2ab1835f496982e064f",
+      "dist/prompts.d.ts": "4c7d04a58b97bf063c162cdeb25f3d3bb139543c0dc8c4c9503e8f915ede0249",
+      "dist/prompts.d.ts.map": "e5c926220e6507a8f70be35d3ea86189e4641393a988a8847e8a276cde1aa8c9",
+      "dist/protected.d.ts": "a359ce5df40f15796887d2bfe243e25751190d71d63487b8059390b1824e2927",
+      "dist/protected.d.ts.map": "283ccf7f2803714ee93532940abddf7d0d61abda282a3991e0fa741ee5c6d325",
+      "dist/prune.d.ts": "7cde2e2a7f8c27dfe78685db1cb9ccaff946b3c891154ca02e40a70626338fc6",
+      "dist/prune.d.ts.map": "ca5677ea2c888ae9c533681bbb147f088fca0583b4f68b96a2ea48123fb02312",
+      "dist/reasoning-pairs.d.ts": "17cd44bdc02c7043e5087d1de487caaca8b826a61a6e56eb6e8d4e982540e7f7",
+      "dist/reasoning-pairs.d.ts.map": "5c5e6ee012d22733c0a0f66d008152eaf279d51e4ba684ac304477b4af1e1241",
+      "dist/rebuild.d.ts": "62cc9e002b1449aaacaa2bd956606c0fc1ab4b2cde7e31faa56fc8e750235cc5",
+      "dist/rebuild.d.ts.map": "39bc1cae65223b74af850e9fa7572828db3dabb754993b1097dc14be1fedf560",
+      "dist/recommend.d.ts": "6938f6898b205480014b7325fcfea6d0e76de9b5a3af09e7e3a0d47553232411",
+      "dist/recommend.d.ts.map": "a6e9a3b3a9b0e372299ed25a7d9d87b3fa2f9304204afae05203b77e3b884f6c",
+      "dist/refs.d.ts": "b71ff74909843fba683f0142610ec09c6b168e55131716778495756846d4391b",
+      "dist/refs.d.ts.map": "45866d0cafc6b5121ba45d84ceb19a7079fa7f8f1b23c4426b18c88dd543386e",
+      "dist/render-refs.d.ts": "3c405f814c2f429bc5044882922bd146793c4d6a5e481a5adacf08cfa380ea49",
+      "dist/render-refs.d.ts.map": "2a4afb6e8822284112edb7836a4ce64f610c48ba0e0d84c56945b9eedbc84a48",
+      "dist/report.d.ts": "efd739273081f7feaed00b0d8c34b24324ed51fb9d3d13550379f4051a90f4b6",
+      "dist/report.d.ts.map": "f23fc4f5ba971cae20ad2aaf751e9b2f67a7a329fcfe6f5bf11d094bdb005774",
+      "dist/rules.d.ts": "02a08d0448642112d345dca561aacd1c5aea78a30153990208a978baed292865",
+      "dist/rules.d.ts.map": "2aa349a6f6b29b1fca45f12f156a6079a75b6113b8199a0b7f93696b13613a83",
+      "dist/search.d.ts": "9feb59a650346d3132827930ce1b9d6b525fca408ed4d1bf1a0afa6041036d4b",
+      "dist/search.d.ts.map": "2b56a43e5cc6bb7ffbb632ec06cedad82023d95584b9d8138d33d5afd9cec80c",
+      "dist/search/algorithms/bm25.d.ts": "08c997e1e2b922549b3abe9136c4a8ca1a46aa9b47681647adf46a6ef73956db",
+      "dist/search/algorithms/bm25.d.ts.map": "dc336405034a2e4ef201cc5d6c31e44c169949154e0b395af86bd8c43c5ddd00",
+      "dist/search/algorithms/fuzzy.d.ts": "390d3aa34795cb2e772ca4f3d20f32ab207316296c84e02d51b392f7ab680b2a",
+      "dist/search/algorithms/fuzzy.d.ts.map": "f763435ff7afa53468e7ca8d6d7dae1437e7a0dd766dcd9590f15a30b534f6b4",
+      "dist/search/algorithms/hybrid.d.ts": "a7874f418a77e07367d165681378943d87eb162390120cbb8bdef0be0c50d9ee",
+      "dist/search/algorithms/hybrid.d.ts.map": "2b49be8a231e84165c580144d2c937208ec840ccaa6c4922615f16c272cc1d07",
+      "dist/search/algorithms/semantic.d.ts": "1bb8de36c4691c9e7531d2cf4466011070af56a3459d6f4a090f8f3fd6b94745",
+      "dist/search/algorithms/semantic.d.ts.map": "66c5811eea1f8117b12163a1c4b05dbe69469f1d69b96dd70e13ab4db543fa88",
+      "dist/search/algorithms/substring.d.ts": "60b89230e341a5f0d0e1c7a64fd5270477797dc10c0b5382167417b27b43db55",
+      "dist/search/algorithms/substring.d.ts.map": "2355847d0530af88b90e9cae111a0a52af268d157ac605d10aa01d624420f636",
+      "dist/search/doc-cache.d.ts": "6c1795f47834eda3601dd18e5aa413de352d1dcfceec9861559786992a02b3f2",
+      "dist/search/doc-cache.d.ts.map": "2a41db0d292d16b348fd3e218d9089ccc973aeb2d644a467481c224e28ddf732",
+      "dist/search/index.d.ts": "72445354f9d3efc2a8a4a0022e755852af63dc274b4c8ffdd9b537bea67161eb",
+      "dist/search/index.d.ts.map": "45d83e31f0b7cebd568f54b6c3095b293cf112526c24e2805975bd42e2f47773",
+      "dist/search/registry.d.ts": "6b921fe642a903fee8e0b2fbbe40a7d9990f92a1fa1105fa4cd282017dfd52c9",
+      "dist/search/registry.d.ts.map": "4f1c7cb00b11bd223f717a22b7a754e3e5318d9df5fb8570bbb5c3aa7c272f1e",
+      "dist/search/stemmer.d.ts": "659f9aea68860539a5b1d22a5d145f672a2d655be8210fdddeb790411b904639",
+      "dist/search/stemmer.d.ts.map": "fa262ac00a420d3e3592b302fa59831bac0b6d62ec82c8063b5dce3289f272ec",
+      "dist/search/tokenizer.d.ts": "8cef3e97ead3213918c03fb4e99a0460a8018e265da28e04333338ae23b4b35f",
+      "dist/search/tokenizer.d.ts.map": "2f2a4a9f60cc210b4558d7235c182bf28f4b4ff0b35c6a6091d785c9e0337e08",
+      "dist/search/types.d.ts": "4bcfab8a22e6e3767e8e044b08963f5150abd6e8134419e41a3267a7a784291b",
+      "dist/search/types.d.ts.map": "abe1a587ac7f23c0226ad61fd366719f0be2a85590033da294e670d15c47f7fb",
+      "dist/state.d.ts": "51f9858ca2164542e9177a9b2619af7bf0f11d92c32bc07efaf57ad2cc4b93fe",
+      "dist/state.d.ts.map": "3478bb073c57e8707d4ba8ec7dd80cd9e357a33497379285e6d867bd8e4b149d",
+      "dist/surface-config.d.ts": "62fecd836ee12c2193a8149371c0053ca0d032f9fafab1bae116215d9c96f846",
+      "dist/surface-config.d.ts.map": "3aea94282ac2acd7a57c671bede79563d17ae16402e3826dec58a00a1bc39be7",
+      "dist/sync.d.ts": "c2478b915156ed9a03636a6da0b1b389d254525234797140039cfd8c527daf65",
+      "dist/sync.d.ts.map": "e8d2e9e7db774ccf558e48129c4e1eb52eca53679f879a43bb67b4081106fc3e",
+      "dist/tokenize.d.ts": "d527c47a11fc00c50e940259ab547e3253e435a7504a051fecdb4005ff71b72b",
+      "dist/tokenize.d.ts.map": "c2ad34196adf7bbf5c5e243cde7c7f0b230c70b4a82f7be0b2cee6b0ad775d9e",
+      "dist/tool-pairs.d.ts": "87845af383342080a1a0b93e06e67623cf017c0575ad4ca2692e947aa38c9763",
+      "dist/tool-pairs.d.ts.map": "4e92b70071af4e4ecb5a859213f2b18d089b41e50067d762755a003cb9c0cfc5",
+      "dist/transform-channel.d.ts": "e53f8e8de992b3670f759ca71e3776bef72808074bf5d716ea9148a02e896fab",
+      "dist/transform-channel.d.ts.map": "07f0f9f644891c2420f17112708fd9e6b2449227d72467ac813eb9ef440469be",
+      "dist/truncate-tools.d.ts": "ec7873b8706b3d397187da808a2ce88ff95e3adfc8ad03d971b260d0dcd6a9c4",
+      "dist/truncate-tools.d.ts.map": "9216370847010f67d50c2fc5719c9d8a33bf12ab9b1de1ef7c5bce986480e06c",
+      "dist/truncate.d.ts": "dd715e56be63e24b8ee3982af424bd55594c2dbc18add853fe734b1286bf90e3",
+      "dist/truncate.d.ts.map": "653dea1b9603d2bc0fe7469491cb00d6620324964db0abfcbba4f65a8b9f0bef",
+      "dist/turn-integrity.d.ts": "814d6b7bcc557a4da930313e0dc7be45114d580609d00710a3e79861beb0331a",
+      "dist/turn-integrity.d.ts.map": "3dfbc5b73e41ff17b746aead060486c87fc67d82baada7aeea9bff9d17cc82ae",
+      "dist/types.d.ts": "fce99672aecb75ec6ad6e35cceaec7208ca62b9fe074af4bcfdc85f66d10d9d9",
+      "dist/types.d.ts.map": "159e0c3f4b85315d44651010fcc12d360ec67cf5ca61e288a53231f0306977ef",
+      "dist/viable.d.ts": "0569868fe5a748abf2e5cf1b2ca82bc93b8c2bb7e6e46a00a5688ca63f06f959",
+      "dist/viable.d.ts.map": "90589499831abb413d5aba4a063d36c41c14dd8c02e3233c814f13ea8ee9db65",
+      "dist/wire/anthropic.d.ts": "7a8ebe5e0a2807a55b1979d145f0381eb84cbde19b942d17f49c3e8bd9bd0d66",
+      "dist/wire/anthropic.d.ts.map": "e51f14ad803237d05dada5d2e4953c21aeab5d05dc66429213ec1f80706ef0a6",
+      "dist/wire/bili-message.d.ts": "9072907258056f639b327892ada13667f86ecebaf87e94c25610afdb1bf28aca",
+      "dist/wire/bili-message.d.ts.map": "e8ccd46ec6a178ad7f2ed0833d61220ecd4bed7073e09f3c210bd6e29a197a48",
+      "dist/wire/compress-detect.d.ts": "4bd7dac6d0a7886d401864a889b00f8d46087119e39b4db240fb28d5e747a12e",
+      "dist/wire/compress-detect.d.ts.map": "871b087aa3fd845b201fb81c6416b8fe802e9ac2ee8677f3ee9aa39881c1c510",
+      "dist/wire/demoted-thinking.d.ts": "1bb422bb82255340244b4013074fda9443c877e23f9d873ffc6fcb8b16eb46e3",
+      "dist/wire/demoted-thinking.d.ts.map": "899e8fc097cb260ce6da6b111d0fb9eddf5f410effc9fc9b4d7fa5d3acac2e87",
+      "dist/wire/formats.d.ts": "1ef7141928b17a37e1d3fa9c743a81d4fa2bc7b32041877153b86891cd67e555",
+      "dist/wire/formats.d.ts.map": "d6cd2d1921d3935ddee50e046e4efb3149dc8b3474f34816ed0f2f845ca3cbf6",
+      "dist/wire/google.d.ts": "5ff1f717562942b11dfba1ba8494b7599e8184bdb846824a5c92c955526f815c",
+      "dist/wire/google.d.ts.map": "dfd49d9490c705431dcbb38d04996fec2ad23795750bd2121ca165ae9041d0cc",
+      "dist/wire/index.d.ts": "c900a0ed593f8ce106a0351a5eaf1b503655a265fbfdba1682bc98f642e9a91d",
+      "dist/wire/index.d.ts.map": "5c314cd530220ba54224d344c5cf86ffb0e564675854205effccad5c583cc728",
+      "dist/wire/index.js": "a5c11bad01c2e2caee741590514a1914e084d33b7e0d332092ab97ec2055f068",
+      "dist/wire/index.js.map": "c4f4cff47532eb3fe4b09e4f2e6e0a3a57235f0220c4371e306fa18e38ca883c",
+      "dist/wire/message-id.d.ts": "2367ba78d28dee327db5b3acdf49b60835a5f7a1967cc3c51e02e18c5311afe9",
+      "dist/wire/message-id.d.ts.map": "d10d3a3d7fb8c8d0512bcbab0c2305f6825f8d6141b0e787d5b247a6113a3e2b",
+      "dist/wire/mirror.d.ts": "e2ad69ae153a9f730c3bf653b18d6da2a8a8597c381ec37d50d332b8973edf84",
+      "dist/wire/mirror.d.ts.map": "182980d39020946068dd49052cadec737a58e471644e45f2eaad8cc969986b1b",
+      "dist/wire/openai.d.ts": "c953669bf6284235c4bb3bca9cd971b51a4fbf06fb4a049b9657ffe04e1cee1c",
+      "dist/wire/openai.d.ts.map": "e5e35598fffb60853e666889529aa7daed6fbfacc79a925388a9d134073bc676",
+      "dist/wire/responses.d.ts": "d023b71bdc3757109444ebeadf995cfba0c0f8d4966e01373b9c8c2d023367e5",
+      "dist/wire/responses.d.ts.map": "edd378452d1666466f7e274b3182397aa633ac64f2fba9d7080fad459b80df21",
+      "dist/wire/strip-images.d.ts": "01054eced670893ee154014e9ba362d859fe2d12a4b7997e8771837b6f09347c",
+      "dist/wire/strip-images.d.ts.map": "ff5a9eae1eda9818be2f8bd7e0528c29859fad85700daa880bf358b9ceb75072",
+      "dist/wire/util.d.ts": "7613e2ecb940a3bf19551dd3bf3a5357deb04ff450a4fc76386903a8c66f892c",
+      "dist/wire/util.d.ts.map": "33dfc2e81fa9dbdf3b6a15a2d631c04aa84a1536982ae3ba8bbe666e778dc022",
+      "package.json": "cf7f60f7f0c1e4da695ed5846fdfef210b4daac4180573aacaa9c5639d8e22f0"
+    },
+    "identical_to_frozen16_dependency": true,
+    "identical_to_frozen17_dependency": true,
+    "source_provenance": {
+      "build": "npm ci --ignore-scripts && npm run build",
+      "commit": "b30723f294bb5902dfff9930d21d1f03b26de176",
+      "license": "MIT",
+      "source": "https://github.com/ranxianglei/acp-kernel",
+      "version": "0.0.82"
+    },
+    "version": "0.0.82"
+  },
+  "memory_observer_staging": {
+    "artifact_manifest_sha256": "0aa792b27449825bcbaa242c9ef0f157caa060274906b881ce8c3218c902bf55",
+    "artifact_release": "/home/frank/.local/share/engineering-memory/releases/1.0.0-rc7-05e4678726",
+    "current_switch_executed": false,
+    "previous_runtime": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc",
+    "production_T0_set": false,
+    "qualified_runtime": "/home/frank/.local/share/opencode-runtime/releases/rc7-9916f2f025-0bfed-memory",
+    "service_restart_executed": false,
+    "status": "STAGED_NOT_ACTIVATED"
+  },
+  "parent_candidate15_release": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-dual-acp-9ecd0f89c529",
+  "parent_candidate16_release": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/candidate16-maintenance-surface-20260923/runtime-candidate16",
+  "parent_candidate17_release": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/universal-closeout-20260923/candidate20/runtime-candidate20",
+  "parent_candidate21_release": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/universal-closeout-20260923/candidate21/runtime-candidate21",
+  "previous_release": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-p5-e1a223c",
+  "previous_source_binding": {
+    "path": "/home/frank/.local/share/opencode-runtime/releases/rc7-641c7598eb-routes/source-binding.json",
+    "sha256": "cc9e4bee33681a00bf6745a1aa06c45c9fa8590125422a4ddcc0ab83adf64f39"
+  },
+  "reviewer_preserved_loaded_contract": "ae29d9ca56b958d3ab8a1ade60ee877e84d5180c",
+  "schema": 2,
+  "scope": "Durable native read receipts; permission-checked redacted configuration inspection/search and ordinary setting updates; invocation-scoped Review cancellation and delivered-input freshness; canonical Trace privacy. Preserves current UI, text-wrap, Kernel and SuperTask integration.",
+  "searchaudit_20261008": {
+    "acceptance": {
+      "dir": "/home/frank/opencode-searchaudit-20261008/evidence",
+      "notes": [
+        "yotta JS page given directly: model opened it with Playwright and read it (before this build)",
+        "comparison question without trigger words: deep_research called unprompted, plus primary-source webfetch (before this build; used quick_search twice -> now denied)",
+        "after: model sees deep-research_{deep_research,get_research_context,get_research_sources,write_report}; quick_search hidden",
+        "after: deepseek.com question answered from official pages"
+      ]
+    },
+    "binary_sha256": "c54b2fa00047cf6a00bc699b5a8072c154e195e1e7b86eae6c1049d6df37c632",
+    "build_identity": "0bfedc9a5c-searchaudit",
+    "config": {
+      "backup": "/home/frank/backups/opencode-search-20261008/opencode.jsonc.before-quicksearch",
+      "opencode.jsonc": "deny deep-research_quick_search (global + build agent)"
+    },
+    "deployed_at": "2026-10-08T14:00:57-07:00",
+    "previous": {
+      "binary": "/home/frank/opencode-searchaudit-20261008/deployment/before/binary",
+      "binary_sha256": "1851e2843e306a519742a3d9c9daf93d6db2027619e062dcf781de824a2d2de1"
+    },
+    "runtime": {
+      "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+      "pid": 1119560,
+      "sha256": "c54b2fa00047cf6a00bc699b5a8072c154e195e1e7b86eae6c1049d6df37c632",
+      "start_ticks": "5995831"
+    },
+    "scope": "webfetch: a JavaScript-only page points to a browser tool; image URLs need no format. Config: deep-research_quick_search denied so ordinary search goes through websearch.",
+    "source": {
+      "branch": "canonical",
+      "commit": "0bfedc9a5c43c8bc75ba642a96c5f9a83e4208bd",
+      "repository": "/home/frank/opencode-canonical/core"
+    },
+    "status": "ACTIVE_HOST_VERIFIED",
+    "version": "v2.0.22+local.searchaudit.20261008"
+  },
+  "searchguard_20261008": {
+    "acceptance": {
+      "file": "/home/frank/opencode-searchguard-20261008/evidence/accept/deepseek.jsonl",
+      "result": "DeepSeek V5 question: 3 websearch (advisory on the 3rd), no further websearch, then webfetch of primary sources and synthesis; was 7 websearch on 2026-10-08 before the guard",
+      "sha256": "6588f10af0a6f95025161e7b6481d0767016a8c2bb00c935dd1e62aec2bdd22b"
+    },
+    "binary_sha256": "1851e2843e306a519742a3d9c9daf93d6db2027619e062dcf781de824a2d2de1",
+    "build": "/home/frank/opencode-searchguard-20261008/evidence/build.log",
+    "build_identity": "7d3361e61b-searchguard",
+    "config": {
+      "AGENTS.md": "SEARCH ADVISORY line added to search routing",
+      "backup": "/home/frank/backups/opencode-search-20261008/AGENTS.md.after-v1"
+    },
+    "deployed_at": "2026-10-08T13:49:43-07:00",
+    "previous": {
+      "binary": "/home/frank/opencode-searchguard-20261008/deployment/before/binary",
+      "binary_sha256": "d460151021b4e4a26944fc0f40d4747ab2a25d6a5341c343085ae7b646288ac9"
+    },
+    "runtime": {
+      "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+      "pid": 1086211,
+      "sha256": "1851e2843e306a519742a3d9c9daf93d6db2027619e062dcf781de824a2d2de1",
+      "start_ticks": "5928445"
+    },
+    "scope": "From the third websearch in a turn (per session, reset by each user prompt), results carry an advisory: answer from the evidence or use a deeper research tool; advice only, webfetch not counted.",
+    "source": {
+      "branch": "canonical",
+      "commit": "7d3361e61b7b06d7258dd1325df5329f3aa33fa8",
+      "repository": "/home/frank/opencode-canonical/core"
+    },
+    "status": "ACTIVE_HOST_VERIFIED",
+    "verification": {
+      "tests": "tool-websearch+tool-webfetch 121/121; core suite 5968 pass, 3 fail (pre-existing, same as baseline)"
+    },
+    "version": "v2.0.22+local.searchguard.20261008"
+  },
+  "shell_polish_20261007": {
+    "activation_receipt": "/home/frank/opencode-shell-polish-20261007/deployment/prepared-20261007T225211.473299Z/activation.json",
+    "production_activated": true,
+    "report": "/home/frank/opencode-shell-polish-20261007/REPORT.md",
+    "status": "ACTIVE_HOST_VERIFIED",
+    "transaction": "/home/frank/opencode-shell-polish-20261007/deployment/prepared-20261007T225211.473299Z/transaction.json"
+  },
+  "source_manifest": "/home/frank/opencode-background-wait-20261007/source-manifest.json",
+  "source_manifest_sha256": "887803692a4ed5b3ad52708dd6fa0315cdef082d0ef96fb32ec13f2dd0a187d3",
+  "sources_of_record": {
+    "components": {
+      "codewhale-kernel": {
+        "branch": "master",
+        "commit": "67c7517ec3",
+        "deployed": "~/.local/share/cwk/releases/0.5.6-67c7517",
+        "remote": "https://github.com/wjxssb/codewhale-kernel.git (origin/master)",
+        "repo": "~/src/codewhale-kernel"
+      },
+      "core": {
+        "binary_sha256": "a23606abc4a222e5de26fd62df1f64e0c0513d3ee285f9feaa807f4d3a442771",
+        "branch": "canonical",
+        "build_snapshot": "/home/frank/.local/share/engineering-memory/releases/1.0.0-rc7-05e4678726/owner/source",
+        "commit": "0bfedc9a5c43c8bc75ba642a96c5f9a83e4208bd",
+        "deployed": "libexec/opencode",
+        "repo": "/home/frank/opencode-canonical/core",
+        "source_manifest": "/home/frank/.local/share/engineering-memory/releases/1.0.0-rc7-05e4678726/owner/source-binding.json",
+        "source_manifest_sha256": "c31936f730c72d30b2b665a36cf01c181dd6abcb12fcdd4384090fb00c247ab7",
+        "source_patch_sha256": "d96926fdff3d507a79388bfd75664e2e22da45520dd3a4cbebf567294cb1321b",
+        "status": "STAGED_NOT_ACTIVATED"
+      },
+      "last-model": {
+        "branch": "main",
+        "commit": "ff62a3aa8c",
+        "deployed": "plugins/last-model",
+        "remote": "https://github.com/wjxssb/opencode-last-model.git (origin/main)",
+        "repo": "~/src/opencode-last-model"
+      },
+      "opencode-document": {
+        "branch": "main",
+        "commit": "330860130b",
+        "deployed": "~/.local/share/opencode-document/releases/0.4.6-3308601",
+        "remote": "https://github.com/wjxssb/opencode-document.git (origin/main)",
+        "repo": "~/src/opencode-document"
+      },
+      "reviewer": {
+        "content_sha256": "66b34f6ff1ba0965860e37b3602633e6ef91c19cfbc3a3ecf25b4c73444d783a",
+        "deployed": "/home/frank/.local/share/opencode-plugins/inline-reviewer/config-review-66b34f6ff1ba",
+        "manifest": "/home/frank/.local/share/opencode-plugins/inline-reviewer/config-review-66b34f6ff1ba/integration-manifest.json",
+        "repo": "/home/frank/opencode-config-review-polish-20261004/review",
+        "scope": "Main profile; independent rescue still uses its existing bundled reviewer",
+        "source_dirty": true
+      },
+      "safety-guard": {
+        "branch": "main",
+        "commit": "abbd60d572",
+        "deployed": "plugins/safety-guard",
+        "remote": "https://github.com/wjxssb/opencode-safety-guard.git (origin/main)",
+        "repo": "~/src/opencode-safety-guard"
+      },
+      "supervisor": {
+        "branch": "main",
+        "commit": "5885ad1c07",
+        "deployed": "/home/frank/.local/share/opencode-supervisor/releases/background-wait-60fd55981a23",
+        "remote": "https://github.com/wjxssb/opencode-supervisor.git (origin/main)",
+        "repo": "/home/frank/src/opencode-supervisor",
+        "source_digest": "60fd55981a2399a67c34caae2bb144a3dce23f57c3970769078ab74529c8cbc4",
+        "source_dirty": true,
+        "source_manifest": "/home/frank/opencode-background-wait-20261007/source-manifest.json"
+      },
+      "trace": {
+        "content_sha256": "bbf9ea0dd191fd705f6ea955472ba486054e617da1c5e6b6686450625d714ed1",
+        "deployed": "/home/frank/.local/share/opencode-plugins/trace/config-review-bbf9ea0dd191",
+        "manifest": "/home/frank/.local/share/opencode-plugins/trace/config-review-bbf9ea0dd191/integration-manifest.json",
+        "repo": "/home/frank/opencode-config-review-polish-20261004/trace-candidate",
+        "scope": "Main profile; independent rescue still uses its existing bundled Trace",
+        "source_dirty": true
+      }
+    },
+    "recorded": "2026-10-02",
+    "rule": "one source per component; the deployed copy equals that source HEAD (byte-identical files, or the core binary built from it)"
+  },
+  "splash_rendering": {
+    "activation_evidence": "/home/frank/opencode-quarter-block-20261003/receipts/installed-identity.json",
+    "art_audit": "/home/frank/opencode-quarter-block-20261003/ART-AUDIT.md",
+    "backend_restarted": false,
+    "bundle_sha256": "0a4dd9c41ddbb7c937d9b36e585cf2e47f0f663d8d4ca8081181594bf969bf39",
+    "installed": "/home/frank/.local/share/opencode-splash/tui.tsx",
+    "report": "/home/frank/opencode-quarter-block-20261003/REPORT.md",
+    "scope": "Quadrant sampling/encoding only; core, home, theme, motion, duration unchanged",
+    "source": "/home/frank/src/opencode-splash",
+    "source_manifest": "/home/frank/opencode-quarter-block-20261003/source-manifest.json",
+    "source_manifest_sha256": "bfe1988e8e6b044eb99bd58189e8bd6338600086aba0d2cc21f79862db3c27bf",
+    "source_snapshot": "/home/frank/opencode-quarter-block-20261003/source",
+    "status": "INSTALLED_AND_NATIVE_VERIFIED",
+    "version": "3.5.1",
+    "video_audit": "/home/frank/opencode-quarter-block-20261003/VIDEO-AUDIT.md"
+  },
+  "state_format": "ACP manifest schema 2 under acp/v1; schema 1 is rejected without rewriting. Canonical histories and Review mappings preserved; no state restoration. Offline export supports both schemas.",
+  "status_chips_20261004": {
+    "activation_journal": "/home/frank/opencode-status-chips-20261004/deployment/journal.json",
+    "backend_activated": false,
+    "scope": "Add cli.json status.hide and gate the DevTools bar UI/Theme/Tools chips; Server, Review and Subagent remain.",
+    "source_commit": "b07b4669e972b5f201ba3467cd22babb3e77d300",
+    "status": "INSTALLED_PENDING_RESTART",
+    "tui_activated": false
+  },
+  "text_wrap_fix_20261004": {
+    "activation_journal": "/home/frank/opencode-text-wrap-fix-20261004/deployment/journal.json",
+    "backend_activated": false,
+    "scope": "Display-only normalization of stray CR in model prose and question forms; preserve original data and option values.",
+    "source_commit": "b07b4669e972b5f201ba3467cd22babb3e77d300",
+    "status": "INSTALLED_PENDING_RESTART",
+    "tui_activated": false
+  },
+  "trace_canonical": {
+    "package": "/home/frank/.local/share/opencode-plugins/trace/obligations-3726f9a1695b",
+    "previous_package": "/home/frank/.local/share/opencode-plugins/trace/config-review-bbf9ea0dd191",
+    "source_commit": "3726f9a1695bf52a4927f27fcc820e11a62b6cd7",
+    "source_repository": "/home/frank/opencode-canonical/trace"
+  },
+  "trace_overlay": {
+    "change": "cache50 overlay plus: trace_note milestone without kind takes the top-level note kind; missing kind names the field",
+    "source_commit": "f37d0bfa31f4d64134a04e625bfc300bf03d9821",
+    "source_patch": "/home/frank/opencode-context-remediation-20260919/artifacts/dual-scope-acp-20260922/sources/cache51-acp-media/trace.patch",
+    "source_patch_sha256": "c22fbb3c7a3fd010190dd4dfab7d4cabd43395af765c1b702f9c8c2ce4944cfd"
+  },
+  "tracewait_20261007": {
+    "binary_sha256": "c382bb2770b279da6a9e57df3d688f1aabff703376c6af74fc61d6794f5585d6",
+    "build": "/home/frank/opencode-tracewait-20261007/evidence/build.log",
+    "build_identity": "cc781d3f95-tracewait",
+    "health": {
+      "errors": [],
+      "max_ms": 139,
+      "p50_ms": 96,
+      "probes": 43,
+      "seconds": 90
+    },
+    "previous": {
+      "binary": "/home/frank/opencode-tracewait-20261007/deployment/before/binary",
+      "binary_sha256": "c46bacf1d93e9b1c506742276fcc926676756c382846f149dcb277d96fe8f57c",
+      "supervisor": "/home/frank/.local/share/opencode-supervisor/releases/background-wait-60fd55981a23",
+      "trace": "/home/frank/.local/share/opencode-plugins/trace/obligations-3726f9a1695b"
+    },
+    "qualification": {
+      "acceptance_receipt": "/home/frank/opencode-tracewait-20261007/evidence/accept-20261007-191616-7422/receipt.json",
+      "acceptance_receipt_sha256": "a322b0e04a82af593fa9e53ea95a3f4f88aeefcbe38bd7d910aff01503ba9b1b"
+    },
+    "report": "/home/frank/opencode-tracewait-20261007/REPORT.md",
+    "runtime": {
+      "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+      "pid": 10387,
+      "sha256": "c382bb2770b279da6a9e57df3d688f1aabff703376c6af74fc61d6794f5585d6",
+      "start_ticks": "156812"
+    },
+    "scope": "Trace startup index repair without host stalls; supervisor_wait shows unseen output; obligation, webfetch and execute failure messages name what to do next.",
+    "sources": {
+      "core": {
+        "commit": "cc781d3f95b6ea66314594bd05e4c460b0341f6b",
+        "repository": "/home/frank/opencode-canonical/core"
+      },
+      "supervisor": {
+        "commit": "db23a6a3cf85e83ba46ecf8329945f460404eff2",
+        "installed": "/home/frank/.local/share/opencode-supervisor/releases/output-view-1777dcd1b879",
+        "repository": "/home/frank/src/opencode-supervisor",
+        "source_digest": "1777dcd1b8798820a9a8f5e5af5f3b1337d537d5d224dd81d9b0d4c7c9dfb598"
+      },
+      "trace": {
+        "commit": "dd1d4867d70ec4c620daaecb2ac82060e29f2bb2",
+        "installed": "/home/frank/.local/share/opencode-plugins/trace/tracewait-dd1d4867d70e",
+        "repository": "/home/frank/opencode-canonical/trace"
+      }
+    },
+    "status": "ACTIVE_HOST_VERIFIED",
+    "transaction": "/home/frank/opencode-tracewait-20261007/deployment/transaction.json",
+    "version": "v2.0.22+local.tracewait.20261007"
+  },
+  "ui_polish_20261004": {
+    "activation_journal": "/home/frank/opencode-ui-polish-20261004/deployment/journal.json",
+    "backend_activated": false,
+    "scope": "Native searchable Review/Subagent model pickers and opt-in collapsible Kernel hierarchy.",
+    "source_commit": "b07b4669e972b5f201ba3467cd22babb3e77d300",
+    "status": "INSTALLED_PENDING_RESTART",
+    "tui_activated": false
+  },
+  "websearch_20261008": {
+    "acceptance": {
+      "dir": "/home/frank/opencode-websearch-20261008/evidence/accept",
+      "escalate": "production service: DeepSeek V5 question answered from primary sources (7 websearch, 7 webfetch); deep_research NOT called on this run",
+      "files_sha256": {
+        "escalate.jsonl": "36440d8104a52f15c653f9e4de5d40fcb9ec92ab4f0cb54202e48d1e0c5c9e06",
+        "image.jsonl": "c1a0a3c9eba4e7c6e62121f7367282bb21fd64b724480ffa53a1ab6f79f64a1b",
+        "image2.jsonl": "47b8ab3e13a5045bc0c562d450e947c1252caad356fd08645dd76832303f5302"
+      },
+      "image2": "production service: webfetch of python-logo.png returned an image part; model described it correctly (first call used format=image, rejected by schema, retried)"
+    },
+    "binary_sha256": "d460151021b4e4a26944fc0f40d4747ab2a25d6a5341c343085ae7b646288ac9",
+    "build": "/home/frank/opencode-websearch-20261008/evidence/build.log",
+    "build_identity": "9153a32fc8-websearch",
+    "config": {
+      "AGENTS.md": "Search and research routing policy rewritten",
+      "backup": "/home/frank/backups/opencode-search-20261008",
+      "opencode.jsonc": "mcp.servers.deep-research.codemode=false"
+    },
+    "deployed_at": "2026-10-08T13:18:05-07:00",
+    "previous": {
+      "binary": "/home/frank/opencode-websearch-20261008/deployment/before/binary",
+      "binary_sha256": "f8faec3e932dd3886d6f93cf18cd1f6ae51a96e536879d30c0ba8bd0d9dfd7cf"
+    },
+    "runtime": {
+      "exe": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/libexec/opencode",
+      "pid": 997804,
+      "sha256": "d460151021b4e4a26944fc0f40d4747ab2a25d6a5341c343085ae7b646288ac9",
+      "start_ticks": "5736242"
+    },
+    "scope": "webfetch returns PNG/JPEG/GIF/WebP as image parts and resolves relative links and image sources against the page URL; the websearch reminder says when to escalate to deeper research or state what is unconfirmed.",
+    "source": {
+      "branch": "canonical",
+      "commit": "9153a32fc8277b87d2a7df83082b0fccc9f71341",
+      "repository": "/home/frank/opencode-canonical/core"
+    },
+    "status": "ACTIVE_HOST_VERIFIED",
+    "verification": {
+      "e2e": "isolated standalone run, local Qwen: webfetch of a PNG described correctly; unprompted escalation websearch x2 -> webfetch x2 -> deep-research_deep_research -> primary-source verification",
+      "tests": "tool-webfetch+tool-websearch 120/120; core suite 5967 pass, 3 fail (same 3 fail on baseline 6e382aa9cb)"
+    },
+    "version": "v2.0.22+local.websearch.20261008"
+  }
+}

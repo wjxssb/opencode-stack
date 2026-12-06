@@ -1,0 +1,7 @@
+{
+  "mode": "enforce",
+  "protected_roots": [
+    "/tmp/safety-test/protected-repo"
+  ],
+  "controlled_write_max_bytes": 1048576
+}

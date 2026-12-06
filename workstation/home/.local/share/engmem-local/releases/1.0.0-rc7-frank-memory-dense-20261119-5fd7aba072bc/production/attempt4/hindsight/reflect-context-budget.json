@@ -1,0 +1,40 @@
+{
+ "schema": "engineering-memory-reflect-context-budget/1",
+ "gate_max_prompt_tokens": 12000,
+ "tokenizer_identity": "029d088837c4aee9a958d77d2f860d3677c394d38b4345fe133792fcd088fb8a",
+ "tokenizer_files": {
+  "/home/frank/.local/share/engineering-memory/releases/1.0.0-rc7-631cb59ffd/tokenizers/qwen-native/Strata/serve/frontend.py": "224a6bda03529c5e7f80d0876877302a028a75c8e1353819d20dd964973693f3",
+  "/home/frank/.local/share/engineering-memory/releases/1.0.0-rc7-631cb59ffd/tokenizers/qwen-native/Strata/serve/structured.py": "bd45a0ed7993553a208fcc1584dc4f763e97a47e2da739b4897efc025ca03fc4",
+  "/home/frank/.local/share/engineering-memory/releases/1.0.0-rc7-631cb59ffd/tokenizers/qwen-native/Strata/tools/strata_tokenizer.py": "71faebb79f37253bef706c2ad87c91c655d1df14c5f3dc3184e130885c21df0f",
+  "/home/frank/.local/share/engineering-memory/releases/1.0.0-rc7-631cb59ffd/tokenizers/qwen-native/tokenizer/vocab.json": "4ba64f0332abcfb0b600b7df1537d1e836e68009d5fb7cdb77339738dc6365c4",
+  "/home/frank/.local/share/engineering-memory/releases/1.0.0-rc7-631cb59ffd/tokenizers/qwen-native/tokenizer/merges.txt": "4ba698529766c7a2f5052083ea10cdf2485577f5237a332ee291054eb11e3332",
+  "/home/frank/.local/share/engineering-memory/releases/1.0.0-rc7-631cb59ffd/tokenizers/qwen-native/tokenizer/token_type.json": "5088c8c298fc06af8382ddb3b76c888703ac2634e82263b97eedcc2ad202738b",
+  "/home/frank/.local/share/engineering-memory/releases/1.0.0-rc7-631cb59ffd/tokenizers/qwen-native/tokenizer/chat_template.jinja": "12827f24b742ea4e80cdc12dbcf9622227056b9f797252a3149263d4f9aaadce"
+ },
+ "tools_schema_sha256": "7eb556a704441a6ddf656385829e8a32300d01dfa3d30c37372fc92fa79f16b5",
+ "tools": [
+  "search_mental_models",
+  "read_mental_models",
+  "search_observations",
+  "recall",
+  "expand",
+  "done"
+ ],
+ "max_iterations": 6,
+ "calls_per_turn_bound": 6,
+ "skeleton_tokens": 2293,
+ "parameter_extra_per_call": {
+  "search_mental_models": 15,
+  "read_mental_models": 16,
+  "search_observations": 15,
+  "recall": 20,
+  "expand": 17,
+  "done": 23
+ },
+ "boundary_allowance": 189,
+ "extra_tokens": 3310,
+ "reflect_max_context_tokens": 8690,
+ "final_synthesis_evidence_share": "upstream splitter packs evidence into 0.8*B per synthesis call",
+ "script_sha256": "03f7c980cce1afd9b874d1702651056bf4237edb73dcb7ca8a05f8cf7797620f",
+ "model_calls": 0
+}

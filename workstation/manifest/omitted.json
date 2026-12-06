@@ -1,0 +1,79 @@
+[
+ {
+  "p": ".config/opencode/secrets/context7-api-key",
+  "why": "secret",
+  "t": "f",
+  "m": 384,
+  "c": "config"
+ },
+ {
+  "p": ".config/opencode/secrets/deepseek-api-key",
+  "why": "secret",
+  "t": "f",
+  "m": 384,
+  "c": "config"
+ },
+ {
+  "p": ".config/opencode/service-canonical.json",
+  "why": "secret",
+  "t": "f",
+  "m": 384,
+  "c": "config"
+ },
+ {
+  "p": ".config/opencode/service-local.json",
+  "why": "secret",
+  "t": "f",
+  "m": 384,
+  "c": "config"
+ },
+ {
+  "p": ".config/opencode/service.json",
+  "why": "secret",
+  "t": "f",
+  "m": 384,
+  "c": "config"
+ },
+ {
+  "p": ".local/share/opencode-video/inputs",
+  "why": "state",
+  "t": "d",
+  "m": 509,
+  "c": "capabilities"
+ },
+ {
+  "p": ".local/share/opencode-video/jobs",
+  "why": "state",
+  "t": "d",
+  "m": 509,
+  "c": "capabilities"
+ },
+ {
+  "p": ".local/share/opencode-video/keys",
+  "why": "state",
+  "t": "d",
+  "m": 509,
+  "c": "capabilities"
+ },
+ {
+  "p": ".local/share/opencode-video/media",
+  "why": "state",
+  "t": "d",
+  "m": 509,
+  "c": "capabilities"
+ },
+ {
+  "p": "local-inference-production/gateway/logs",
+  "why": "state",
+  "t": "d",
+  "m": 509,
+  "c": "gpu-host-other"
+ },
+ {
+  "p": "local-inference-production/gateway/state",
+  "why": "state",
+  "t": "d",
+  "m": 509,
+  "c": "gpu-host-other"
+ }
+]

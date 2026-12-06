@@ -1,0 +1,19 @@
+{
+ "backends": [
+  {
+   "id": "comfyui-v100",
+   "kind": "comfyui",
+   "url": "http://127.0.0.1:18188",
+   "device_uuid": "GPU-23c92459-ae77-a061-ebba-6c1a5b82c8e3",
+   "note": "the image worker's ComfyUI: a video workflow counts only when its nodes and models are installed"
+  },
+  {
+   "id": "vendor-remote",
+   "kind": "remote",
+   "url": "https://video-vendor.invalid",
+   "auth_env": "OPENCODE_VIDEO_VENDOR_KEY",
+   "billing": "paid",
+   "note": "placeholder for a paid remote service: refused without its key, and never submitted unless the user sets allow_paid_submission here"
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+[Unit]
+Description=Disable PCIe ACS Redirect on Dual RTX 5070 Ti Root Ports for P2P
+Before=multi-user.target graphical.target nvidia-persistenced.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/disable-acs-p2p.sh
+ExecStartPost=/bin/bash -c 'for p in "0000:00:01.1" "0000:00:01.3"; do val=$(setpci -s "$p" 2a6.w); [ "$val" = "0011" ] || exit 1; done'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

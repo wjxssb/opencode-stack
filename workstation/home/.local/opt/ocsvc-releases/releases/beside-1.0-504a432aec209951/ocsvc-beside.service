@@ -1,0 +1,12 @@
+[Unit]
+Description=Start the steps beside an OpenCode update that nobody started them for
+# Started by ocsvc-beside.path; it must never stop being started.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+# However beside.py ends (or if it is not there), this waits until no runner's unit is there: the path unit starts it again at once otherwise.
+ExecStart=/bin/sh -c '/usr/bin/python3 -I -B %h/.local/opt/ocsvc-releases/beside.py; while ls %t/systemd/transient/ocsvc-update-*.service >/dev/null 2>&1; do sleep 2; done'
+Nice=10
+# as long as an update runs
+TimeoutStartSec=infinity

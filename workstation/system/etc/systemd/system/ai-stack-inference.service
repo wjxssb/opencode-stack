@@ -1,0 +1,16 @@
+[Unit]
+Description=AI Stack User Session Bridge
+Requires=ai-gpu-baseline.service
+After=ai-gpu-baseline.service
+PartOf=ai-stack.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/systemctl --machine=frank@.host --user start ai-stack.target
+ExecStop=/usr/bin/systemctl --machine=frank@.host --user stop ai-stack.target
+TimeoutStartSec=300
+TimeoutStopSec=180
+
+[Install]
+WantedBy=ai-stack.target multi-user.target

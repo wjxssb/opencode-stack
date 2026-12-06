@@ -1,0 +1,10 @@
+prefix=${pcfiledir}/../../..
+exec_prefix=${pcfiledir}/../../..
+libdir=${pcfiledir}/../../../lib/x86_64-linux-gnu
+includedir=${pcfiledir}/../../../include
+
+Name: blkid
+Description: Block device id library
+Version: 2.41.5
+Cflags: -I${includedir}/blkid
+Libs: -L${libdir} -lblkid

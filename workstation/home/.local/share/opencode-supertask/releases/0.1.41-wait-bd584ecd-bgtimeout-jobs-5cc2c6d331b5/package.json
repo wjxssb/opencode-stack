@@ -1,0 +1,6 @@
+{
+ "name": "opencode-supertask",
+ "version": "0.1.41-wait-polish-bd584ecdb119",
+ "type": "module",
+ "main": "./server.js"
+}

@@ -1,0 +1,204 @@
+{
+ "schema": "opencode.capability/v1",
+ "id": "gimp",
+ "version": "0.1.18",
+ "provenance": "first-party",
+ "description": "GIMP 3.2.8 image editing with typed tools (no code execution): documents with revisions, checkpoints, undo/redo, human takeover in a GUI session, and a reviewer-style validation of diagrams (clipping, overlaps, arrow connections, contrast, CJK fonts).",
+ "runtime": {
+  "command": [
+   "python3",
+   "-B",
+   "server.py"
+  ],
+  "language": "python"
+ },
+ "tools": [
+  {
+   "name": "image_session",
+   "summary": "start/status/switch headless⇄gui/control/screenshot/stop a GIMP session"
+  },
+  {
+   "name": "image_create",
+   "summary": "new canvas"
+  },
+  {
+   "name": "image_open",
+   "summary": "open XCF/PNG/JPEG"
+  },
+  {
+   "name": "image_inspect",
+   "summary": "layers, text, meta, revision"
+  },
+  {
+   "name": "image_layers_list",
+   "summary": "compact layer list"
+  },
+  {
+   "name": "image_layer_add",
+   "summary": "shapes, arrows, text, images, fills, groups"
+  },
+  {
+   "name": "image_layer_transform",
+   "summary": "move, opacity, mode, order, scale, rotate, recolor"
+  },
+  {
+   "name": "image_layer_delete",
+   "summary": "delete a layer"
+  },
+  {
+   "name": "image_text_edit",
+   "summary": "text, font, size, colour, box"
+  },
+  {
+   "name": "image_mask_apply",
+   "summary": "layer masks"
+  },
+  {
+   "name": "image_color_adjust",
+   "summary": "colour adjustments"
+  },
+  {
+   "name": "image_filter_apply",
+   "summary": "allow-listed GEGL filters"
+  },
+  {
+   "name": "image_snapshot",
+   "summary": "render and look"
+  },
+  {
+   "name": "image_save_native",
+   "summary": "save XCF and prove it reopens"
+  },
+  {
+   "name": "image_export",
+   "summary": "PNG/JPEG/WebP/TIFF"
+  },
+  {
+   "name": "image_undo",
+   "summary": "back one revision"
+  },
+  {
+   "name": "image_redo",
+   "summary": "forward one revision"
+  },
+  {
+   "name": "image_checkpoint",
+   "summary": "durable named checkpoint"
+  },
+  {
+   "name": "image_restore",
+   "summary": "restore a checkpoint"
+  },
+  {
+   "name": "image_history",
+   "summary": "revisions, checkpoints, ledger"
+  },
+  {
+   "name": "image_validate",
+   "summary": "reviewer checks with evidence crops (clipping, hidden/invisible text, overlaps, connections, contrast, CJK, font size, centring, zones)"
+  },
+  {
+   "name": "image_batch",
+   "summary": "many edits as one all-or-nothing revision"
+  }
+ ],
+ "permissions": {
+  "profile": "media",
+  "roots": [
+   "/home/frank/opencode/work"
+  ],
+  "network": false,
+  "units": true,
+  "gui": true,
+  "gpu": false
+ },
+ "resources": {
+  "memory": "2G",
+  "cpu": "200%",
+  "max_runtime_s": 43200,
+  "tasks": 256,
+  "tool_timeout_ms": 1800000
+ },
+ "side_effects": [
+  "writes images only inside its roots",
+  "reads images from its roots and from the output folders of the agent's other tools",
+  "starts GIMP in units opencode-capx-gimp-* (headless) or opencode-capx-gui-gimp-* (GUI on the agent screen :418)"
+ ],
+ "requires": {
+  "binaries": [
+   "~/.local/opt/gimp/3.2.8/root/AppRun"
+  ]
+ },
+ "compat": {
+  "opencode": ">=2.0.48",
+  "capkit": "1",
+  "gimp": "3.2.8"
+ },
+ "trace": true,
+ "checkpoint": "XCF revisions + content-addressed checkpoints",
+ "rollback": "undo/redo/restore; previous capability version via capability_control rollback",
+ "tests": {
+  "smoke": [
+   {
+    "name": "start",
+    "tool": "image_session",
+    "arguments": {
+     "op": "start",
+     "session": "smoke"
+    },
+    "expect": {
+     "isError": false,
+     "text_contains": [
+      "3.2.8"
+     ]
+    },
+    "timeout_s": 120
+   },
+   {
+    "name": "create",
+    "tool": "image_create",
+    "arguments": {
+     "doc": "smoke-{rand}",
+     "session": "smoke",
+     "width": 320,
+     "height": 160,
+     "background": "#ffffff",
+     "preview": 0
+    },
+    "expect": {
+     "isError": false
+    }
+   },
+   {
+    "name": "refuse-path",
+    "tool": "image_export",
+    "arguments": {
+     "doc": "nope",
+     "path": "/etc/x.png"
+    },
+    "expect": {
+     "isError": true,
+     "text_contains": [
+      "PATH_OUTSIDE_ROOTS"
+     ]
+    }
+   },
+   {
+    "name": "stop",
+    "tool": "image_session",
+    "arguments": {
+     "op": "stop",
+     "session": "smoke"
+    },
+    "expect": {
+     "isError": false
+    }
+   }
+  ],
+  "timeout_s": 180
+ },
+ "health": {
+  "tool": "image_history",
+  "arguments": {}
+ }
+}

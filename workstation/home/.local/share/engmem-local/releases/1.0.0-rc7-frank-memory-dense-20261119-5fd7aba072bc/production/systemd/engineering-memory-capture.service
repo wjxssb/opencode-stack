@@ -1,0 +1,22 @@
+[Unit]
+Description=Engineering memory: read-only canonical capture (OpenCode/Trace/Supervisor/CWK/ACP) -> durable outbox
+PartOf=engineering-memory.target
+
+[Service]
+ExecStart=%h/.local/share/engineering-memory/venv/bin/python -m engmem.cli capture
+Environment=PYTHONPATH=%h/.local/share/engineering-memory/current
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+OOMScoreAdjust=500
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+MemoryMax=700M
+MemorySwapMax=0
+Nice=10
+CPUWeight=20
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=engineering-memory.target

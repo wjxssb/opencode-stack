@@ -1,0 +1,7 @@
+{
+  "name": "opencode-agy-native-provider",
+  "version": "0.1.0-candidate-v3c",
+  "private": true,
+  "type": "module",
+  "exports": "./native-provider-plugin.mjs"
+}

@@ -1,0 +1,98 @@
+{
+ "schema": "opencode-setup/externals-v1",
+ "about": "Downloads that are not in the packs. kind \"file\": fetched and verified by tools/fetch_externals.py. Other kinds are not fetched by the installer yet: each says where it comes from. Sizes were measured on 2026-11-10.",
+ "externals": [
+  {
+   "id": "qwen3-embedding-onnx-weights",
+   "kind": "file",
+   "path": ".local/share/engmem-local/artifacts/retrieval-models/onnx-community__Qwen3-Embedding-0.6B-ONNX/onnx/model.onnx_data",
+   "url": "https://huggingface.co/onnx-community/Qwen3-Embedding-0.6B-ONNX/resolve/c25a394dd583836952667c12f008335071b3f43d/onnx/model.onnx_data",
+   "bytes": 2093436928,
+   "sha256": "f0a61604465929a27e68aa6217c8c89ec6186572f0209fdb7711adda48a9b9a9",
+   "mode": 436,
+   "get": "tools/fetch_externals.py (run by install.sh): larger than one release asset, so it comes from its pinned Hugging Face revision",
+   "used_by": "memory retrieval: the CPU copy of the V100 embedder in engmem-local-models-v100 (the silent failover)"
+  },
+  {
+   "id": "bonsai-image",
+   "profile": "gpu-host",
+   "kind": "docker-image",
+   "ref": [
+    "ghcr.io/iamwavecut/ninfer-all@sha256:6f65c213c142bd095b743a50fd3ce0c9b984d68caaf393f9057792febeff019e"
+   ],
+   "size_gib": 8.3,
+   "get": "docker pull the digest",
+   "used_by": "bonsai.service"
+  },
+  {
+   "id": "bonsai-models",
+   "profile": "gpu-host",
+   "kind": "directory",
+   "path": "/mnt/storage/models/ninfer",
+   "size_gib": 8.9,
+   "get": "copy from the old machine; sources and hashes are not recorded yet",
+   "used_by": "bonsai.service (mounted read-only at /models)"
+  },
+  {
+   "id": "dense-serving-image",
+   "profile": "gpu-host",
+   "kind": "docker-image",
+   "ref": [
+    "ghcr.io/wjxssb/qwen38-27b-vllm@sha256:2885b96300204e1d67c4d6190fe15346e760704af2d904acaa2be2b0daf0892b"
+   ],
+   "local_tag": "localhost/frank/vllm-nvfp4-kv-sm120:runtime-stability-57e211ef0ef4",
+   "size_gib": 33.3,
+   "get": "whether the registry copy equals the local runtime-stability build is not verified; docker save from the old machine is the safe route",
+   "used_by": "the dense local model (local-model-switch gateway)"
+  },
+  {
+   "id": "dense-runtime",
+   "profile": "gpu-host",
+   "kind": "directory",
+   "path": "~/nvidia-dense-runtime",
+   "size_gib": 49.0,
+   "get": "copy from the old machine; the relay, the gateway runtime and the P2P gate script are captured, the rest (weights, rollback snapshots) is not",
+   "used_by": "local-model-switch.service, nvidia-compat@.service"
+  },
+  {
+   "id": "cold-storage",
+   "profile": "gpu-host",
+   "kind": "directory",
+   "path": "~/cold-storage",
+   "size_gib": 76.9,
+   "get": "copy from the old machine (weights and engine kept for rollback)",
+   "used_by": "rollback of the local model line"
+  },
+  {
+   "id": "qwen4-strata-models",
+   "profile": "gpu-host",
+   "kind": "directory",
+   "path": "~/strata-bench/models/qwen4-strata",
+   "size_gib": 60.4,
+   "get": "download RadixArk/Qwen4-35B-A3B-NVFP4 at revision 7d83fac3c8f038eebf69d6373e332853fb5001a7 (35 files, 46.9 GB; sha256 per file in the Hugging Face API listing), then convert as src/strata-qwen4/docs/QWEN4.md says (nvfp4_convert.py, iq_pack.py, ple_fp8_pack.py, mtp_local/mtp_pack/mtp_rt, make_profile.py, nvfp4_convert.py --mmproj); src/strata-qwen4/deploy/qwen4/check.sh checks every file against MANIFEST.sha256",
+   "used_by": "qwen4-strata.service (the local model behind the gateway)"
+  },
+  {
+   "id": "qwen3-embedding-0.6b-safetensors",
+   "kind": "file",
+   "path": ".local/opt/opencode-rag-cpu-2.14.0/models/Qwen_Qwen3-Embedding-0.6B/model.safetensors",
+   "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/resolve/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/model.safetensors",
+   "bytes": 1191586416,
+   "sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd",
+   "mode": 436,
+   "get": "tools/fetch_externals.py (run by install.sh): the same bytes as Hugging Face's file at this revision (its LFS oid is this sha256), so the pack does not carry a public copy",
+   "used_by": "Memory v2.5 embeddings on the CPU (opencode-rag-cpu.service)"
+  },
+  {
+   "id": "qwen3-reranker-0.6b-safetensors",
+   "kind": "file",
+   "path": ".local/opt/opencode-rag-cpu-2.14.0/models/Qwen_Qwen3-Reranker-0.6B/model.safetensors",
+   "url": "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/resolve/e61197ed45024b0ed8a2d74b80b4d909f1255473/model.safetensors",
+   "bytes": 1191588280,
+   "sha256": "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b",
+   "mode": 436,
+   "get": "tools/fetch_externals.py (run by install.sh): the same bytes as Hugging Face's file at this revision (its LFS oid is this sha256), so the pack does not carry a public copy",
+   "used_by": "opencode-rag-cpu.service (configured with load: false; reranks go to the V100 daemon, the weights stay for a CPU rerank)"
+  }
+ ]
+}

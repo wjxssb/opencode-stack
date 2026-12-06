@@ -1,0 +1,96 @@
+{
+ "canonical_head": "05adbd22cd28c60bd76b84ab8a8c6bff8ee8491c",
+ "production_head": "a3ab66a25cea6fbaa4847e9ccaa1816fd5d59e6c",
+ "built_at": "2026-11-09T18:34:14Z",
+ "steps": {
+  "bundle_diff": {
+   "sha256": "01da57ce580b1368c4ec85d28769a56b3661a1623e7f61e5d96f813f08e16981",
+   "lines": 6
+  },
+  "base_vs_production": {
+   "non_comment_lines": 813,
+   "note": "dependency (schema) resolution drift only; the patch below is applied to production bytes"
+  },
+  "daemon_js": {
+   "production_sha256": "0acf35b7918c923e0e6a4b52e7ca53ea23c4a0ff08db0ac754c0d31cc29d56c8",
+   "sha256": "c1ba94e45421133c796de080ae21887526d12b2f78e8ffda9d9119d76ffb4e89",
+   "patch_offsets": [
+    "patching file /home/frank/opencode/work/2026-11-09-agent-control-9af7a9/build/daemon/build-20261109T103414/daemon.js (read from /home/frank/.local/share/cwk/releases/0.8.3-owners-d1c02b2b1e7b/daemon.js)"
+   ]
+  },
+  "embedded": {
+   "control_vs_new_code_lines_equal_change": true,
+   "change_code_lines": 6,
+   "production_module_vs_daemon_js_lines": 1849,
+   "control_sha256": "d1c02b2b1e7bec506fed844887f1764d0208caf995da637240711a0f0ded9aa3",
+   "control_equals_production": true
+  },
+  "smoke": [
+   {
+    "name": "production",
+    "exit": 0,
+    "keys": [
+     "actors",
+     "approvals",
+     "claims",
+     "deadlocks",
+     "drivers",
+     "pendingOutbox",
+     "revision",
+     "tasks",
+     "waits",
+     "workflows"
+    ],
+    "actors": 0,
+    "drivers": [],
+    "log_tail": "ent-control-9af7a9/build/daemon/tmpwvwtejde/state/cwk/ledger.sqlite3\",\"revision\":0,\"policy\":\"defaults\",\"snapshot\":{\"status\":\"missing\"},\"checkpoint_error\":null}\n{\"at\":\"2026-11-09T18:34:16.119Z\",\"msg\":\"listening\",\"socket\":\"/home/frank/opencode/work/2026-11-09-agent-control-9af7a9/build/daemon/tmpwvwtejde/run/k.sock\",\"revision\":0}\n{\"at\":\"2026-11-09T18:34:16.172Z\",\"msg\":\"stopping\",\"signal\":\"SIGTERM\"}\n"
+   },
+   {
+    "name": "control",
+    "exit": 0,
+    "keys": [
+     "actors",
+     "approvals",
+     "claims",
+     "deadlocks",
+     "drivers",
+     "pendingOutbox",
+     "revision",
+     "tasks",
+     "waits",
+     "workflows"
+    ],
+    "actors": 0,
+    "drivers": [],
+    "log_tail": "ent-control-9af7a9/build/daemon/tmpojphgyt2/state/cwk/ledger.sqlite3\",\"revision\":0,\"policy\":\"defaults\",\"snapshot\":{\"status\":\"missing\"},\"checkpoint_error\":null}\n{\"at\":\"2026-11-09T18:34:16.335Z\",\"msg\":\"listening\",\"socket\":\"/home/frank/opencode/work/2026-11-09-agent-control-9af7a9/build/daemon/tmpojphgyt2/run/k.sock\",\"revision\":0}\n{\"at\":\"2026-11-09T18:34:16.406Z\",\"msg\":\"stopping\",\"signal\":\"SIGTERM\"}\n"
+   },
+   {
+    "name": "new",
+    "exit": 0,
+    "keys": [
+     "actors",
+     "approvals",
+     "claims",
+     "deadlocks",
+     "drivers",
+     "pendingOutbox",
+     "revision",
+     "tasks",
+     "waits",
+     "workflows"
+    ],
+    "actors": 0,
+    "drivers": [],
+    "log_tail": "ent-control-9af7a9/build/daemon/tmplcddsyg5/state/cwk/ledger.sqlite3\",\"revision\":0,\"policy\":\"defaults\",\"snapshot\":{\"status\":\"missing\"},\"checkpoint_error\":null}\n{\"at\":\"2026-11-09T18:34:16.549Z\",\"msg\":\"listening\",\"socket\":\"/home/frank/opencode/work/2026-11-09-agent-control-9af7a9/build/daemon/tmplcddsyg5/run/k.sock\",\"revision\":0}\n{\"at\":\"2026-11-09T18:34:16.632Z\",\"msg\":\"stopping\",\"signal\":\"SIGTERM\"}\n"
+   }
+  ]
+ },
+ "version": "0.8.4-waiters-45a71479d0ab",
+ "release": "/home/frank/.local/share/cwk/releases/0.8.4-waiters-45a71479d0ab",
+ "cwkd_sha256": "45a71479d0ab7712526e7ad95f67564b868faf1d764703c138caa8f15528f9df",
+ "daemon_js_sha256": "c1ba94e45421133c796de080ae21887526d12b2f78e8ffda9d9119d76ffb4e89",
+ "production_release": "/home/frank/.local/share/cwk/releases/0.8.3-owners-d1c02b2b1e7b",
+ "production_cwkd_sha256": "d1c02b2b1e7bec506fed844887f1764d0208caf995da637240711a0f0ded9aa3",
+ "apparmor_profile": "cwk-guardian-45a71479d0ab7712526e7ad95f67564b868faf1d764703c138caa8f15528f9df",
+ "build_dir": "/home/frank/opencode/work/2026-11-09-agent-control-9af7a9/build/daemon/build-20261109T103414"
+}

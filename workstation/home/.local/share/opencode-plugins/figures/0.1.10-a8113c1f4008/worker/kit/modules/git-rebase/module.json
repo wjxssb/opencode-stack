@@ -1,0 +1,5 @@
+{
+ "title": "Git rebase",
+ "about": "A branch rebased onto main in three steps (before, replaying, after) as a commit graph. data: { base: string[] (main's commits), fork: index in base the branch forks from, branch: string[], main: string, feature: string }.",
+ "data": { "base": ["A", "B", "C"], "fork": 1, "branch": ["D", "E"], "main": "main", "feature": "feature" }
+}

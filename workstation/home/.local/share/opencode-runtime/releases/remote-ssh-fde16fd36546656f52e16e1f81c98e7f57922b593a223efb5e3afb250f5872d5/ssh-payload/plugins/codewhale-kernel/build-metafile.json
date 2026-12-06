@@ -1,0 +1,263 @@
+{
+  "inputs": {
+    "src/driver-opencode/plugin.ts": {
+      "bytes": 113510,
+      "imports": [
+        {
+          "path": "crypto",
+          "kind": "import-statement",
+          "original": "node:crypto",
+          "external": true
+        },
+        {
+          "path": "fs",
+          "kind": "import-statement",
+          "original": "node:fs",
+          "external": true
+        },
+        {
+          "path": "fs/promises",
+          "kind": "import-statement",
+          "original": "node:fs/promises",
+          "external": true
+        },
+        {
+          "path": "os",
+          "kind": "import-statement",
+          "original": "node:os",
+          "external": true
+        },
+        {
+          "path": "path",
+          "kind": "import-statement",
+          "original": "node:path",
+          "external": true
+        },
+        {
+          "path": "src/client.ts",
+          "kind": "import-statement",
+          "original": "../client.ts"
+        },
+        {
+          "path": "src/operation-key.ts",
+          "kind": "import-statement",
+          "original": "../operation-key.ts"
+        },
+        {
+          "path": "src/tools.ts",
+          "kind": "import-statement",
+          "original": "../tools.ts"
+        },
+        {
+          "path": "src/protocol.ts",
+          "kind": "import-statement",
+          "original": "../protocol.ts"
+        },
+        {
+          "path": "src/driver-opencode/execution-wait.ts",
+          "kind": "import-statement",
+          "original": "./execution-wait.ts"
+        },
+        {
+          "path": "src/driver-opencode/write-targets.ts",
+          "kind": "import-statement",
+          "original": "./write-targets.ts"
+        },
+        {
+          "path": "src/driver-opencode/worktrees.ts",
+          "kind": "import-statement",
+          "original": "./worktrees.ts"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/driver-opencode/write-targets.ts": {
+      "bytes": 14803,
+      "imports": [
+        {
+          "path": "fs",
+          "kind": "import-statement",
+          "original": "node:fs",
+          "external": true
+        },
+        {
+          "path": "path",
+          "kind": "import-statement",
+          "original": "node:path",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/client.ts": {
+      "bytes": 10584,
+      "imports": [
+        {
+          "path": "net",
+          "kind": "import-statement",
+          "original": "node:net",
+          "external": true
+        },
+        {
+          "path": "crypto",
+          "kind": "import-statement",
+          "original": "node:crypto",
+          "external": true
+        },
+        {
+          "path": "os",
+          "kind": "import-statement",
+          "original": "node:os",
+          "external": true
+        },
+        {
+          "path": "fs",
+          "kind": "import-statement",
+          "original": "node:fs",
+          "external": true
+        },
+        {
+          "path": "src/protocol.ts",
+          "kind": "import-statement",
+          "original": "./protocol.ts"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/tools.ts": {
+      "bytes": 33203,
+      "imports": [
+        {
+          "path": "src/operation-key.ts",
+          "kind": "import-statement",
+          "original": "./operation-key.ts"
+        },
+        {
+          "path": "src/client.ts",
+          "kind": "import-statement",
+          "original": "./client.ts"
+        },
+        {
+          "path": "src/hierarchy.ts",
+          "kind": "import-statement",
+          "original": "./hierarchy.ts"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/driver-opencode/execution-wait.ts": {
+      "bytes": 3109,
+      "imports": [
+      ],
+      "format": "esm"
+    },
+    "src/driver-opencode/worktrees.ts": {
+      "bytes": 3065,
+      "imports": [
+        {
+          "path": "child_process",
+          "kind": "import-statement",
+          "original": "node:child_process",
+          "external": true
+        },
+        {
+          "path": "fs",
+          "kind": "import-statement",
+          "original": "node:fs",
+          "external": true
+        },
+        {
+          "path": "path",
+          "kind": "import-statement",
+          "original": "node:path",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/operation-key.ts": {
+      "bytes": 538,
+      "imports": [
+        {
+          "path": "crypto",
+          "kind": "import-statement",
+          "original": "node:crypto",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/protocol.ts": {
+      "bytes": 3152,
+      "imports": [
+        {
+          "path": "os",
+          "kind": "import-statement",
+          "original": "node:os",
+          "external": true
+        },
+        {
+          "path": "path",
+          "kind": "import-statement",
+          "original": "node:path",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/hierarchy.ts": {
+      "bytes": 1651,
+      "imports": [
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "./server.js": {
+      "bytes": 145686,
+      "inputs": {
+        "src/protocol.ts": {
+          "bytesInOutput": 1053
+        },
+        "src/client.ts": {
+          "bytesInOutput": 8305
+        },
+        "src/operation-key.ts": {
+          "bytesInOutput": 425
+        },
+        "src/hierarchy.ts": {
+          "bytesInOutput": 1264
+        },
+        "src/tools.ts": {
+          "bytesInOutput": 27894
+        },
+        "src/driver-opencode/execution-wait.ts": {
+          "bytesInOutput": 2358
+        },
+        "src/driver-opencode/write-targets.ts": {
+          "bytesInOutput": 12021
+        },
+        "src/driver-opencode/worktrees.ts": {
+          "bytesInOutput": 1600
+        },
+        "src/driver-opencode/plugin.ts": {
+          "bytesInOutput": 90256
+        }
+      },
+      "imports": [
+      ],
+      "exports": [
+        "KERNEL_CONTEXT_POLICY",
+        "KERNEL_RUNTIME_NOTE",
+        "KERNEL_SESSION_RPC",
+        "OpenCodeDriver",
+        "YIELDED_TRACE_TOOLS",
+        "default",
+        "hostId",
+        "managedSupertaskChild",
+        "render"
+      ],
+      "entryPoint": "src/driver-opencode/plugin.ts"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+[Unit]
+Description=ComfyUI for OpenCode figures: FLUX 3 Klein on the V100, started for a job and stopped when idle
+Documentation=file:///srv/homelab-bulk/comfyui/opencode-figures/current/figgen.py
+# The older always-on unit serves the same port; only one of the two may run.
+Conflicts=comfyui-flux.service
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/homelab-bulk/comfyui/ComfyUI
+Environment=CUDA_DEVICE_ORDER=PCI_BUS_ID
+Environment=CUDA_VISIBLE_DEVICES=GPU-23c92459-ae77-a061-ebba-6c1a5b82c8e3
+# --vram-headroom: speech recognition and retrieval share this card and come first. ComfyUI keeps this much of the
+# card free at all times (counting what the other services hold) and moves its own models through the rest.
+ExecStart=/srv/homelab-bulk/comfyui/venv/bin/python main.py --listen 127.0.0.1 --port 8188 --disable-auto-launch --disable-api-nodes --output-directory /srv/homelab-bulk/comfyui/output --temp-directory /srv/homelab-bulk/comfyui/tmp --user-directory /srv/homelab-bulk/comfyui/user --vram-headroom 1.5 --disable-metadata
+Restart=no
+TimeoutStopSec=60

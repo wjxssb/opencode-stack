@@ -1,0 +1,39 @@
+# OpenCode ASR daemon: user unit for user `debian` on the Debian host.
+#   install -D -m 0644 deploy/opencode-asr.service ~/.config/systemd/user/opencode-asr.service
+#   systemctl --user daemon-reload && systemctl --user enable --now opencode-asr.service
+# Rollback: systemctl --user disable --now opencode-asr.service; rm ~/.config/systemd/user/opencode-asr.service
+[Unit]
+Description=OpenCode ASR daemon (speech recognition on the V100: Qwen3-ASR-1.7B, no fallback)
+Documentation=file:///srv/homelab-bulk/models/opencode-asr/release/current/PROTOCOL.md
+After=network.target
+# The daemon never touches the GPU itself (each model lives in a worker process and a
+# guard watches the card), so a hot or lost card does not make it exit and cannot cause
+# a restart loop. If the daemon itself fails five times in five minutes, systemd stops.
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/homelab-bulk/models/opencode-asr/release/current
+ExecStart=/srv/homelab-bulk/models/opencode-asr/venv/bin/python -B -m asrnode.server --config %h/.config/opencode-asr/config.json
+Environment=PYTHONUNBUFFERED=1
+Environment=HF_HUB_OFFLINE=1
+Environment=TRANSFORMERS_OFFLINE=1
+Environment=HF_HUB_DISABLE_TELEMETRY=1
+Environment=TOKENIZERS_PARALLELISM=false
+# the socket directory: /run/user/<uid>/opencode-asr, mode 0700, removed on stop
+RuntimeDirectory=opencode-asr
+RuntimeDirectoryMode=0700
+UMask=0077
+# audio and text exist in memory only; no core file may hold them
+LimitCORE=0
+# host memory: the server, a GPU worker (about 3 GiB) and a CPU worker (about 1 GiB)
+MemoryMax=8G
+NoNewPrivileges=yes
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=20
+KillMode=control-group
+
+[Install]
+WantedBy=default.target

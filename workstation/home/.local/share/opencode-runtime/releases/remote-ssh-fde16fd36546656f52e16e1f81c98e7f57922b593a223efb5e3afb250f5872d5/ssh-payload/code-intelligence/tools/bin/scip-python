@@ -1,0 +1,2 @@
+#!/usr/bin/env node
+require(require("path").resolve(__dirname, "../node/node_modules/@sourcegraph/scip-python/index.js"));

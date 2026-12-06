@@ -1,0 +1,32 @@
+{
+  "source": "/home/frank/opencode-canonical/trace",
+  "commit": "dd1d4867d70ec4c620daaecb2ac82060e29f2bb2",
+  "sha256": {
+    "package.json": "426593fcf0c616734139fae8fabe17d5acb102fc65b654e7d0e89a732db89a52",
+    "server.js": "f1768f3184f7ae60d4c0febeb97cd61b7d0b942c0925862757d033b0daa0a4d8",
+    "src/admission.js": "2210b16060e80d74b72a90eaaf79d3b83bd1368ba960ea44d012c5eb4b0b74c0",
+    "src/canonical-envelope.js": "252a5d54912f0a8ba06ef6ecc96dd962332f6396cc862d1d93f416217d388f77",
+    "src/capture-worker.js": "53690836a4fd932383de2428bffcbfed00490526ab74ce889f59f28072bd72d4",
+    "src/capture.js": "154b52ed3e2f27fbf2cc3be36c2dcc207709ddfe17aa842aa8518c50a576860f",
+    "src/claims.js": "7df5e129155bd6c5da9adadac34198addb0b5c590460b579ade267ed50f44039",
+    "src/compact.js": "d78220610e5945a5cf183a5af54da60810e494f9a3d53a900925e9601f813bcb",
+    "src/context-delivery.js": "659b4d44d48b47ab0aeb0e828f61f08bf0e896856150a616736fad92e0fd1a0b",
+    "src/coverage.js": "372582a19667c63025f73550a8bbe1d449da67287a1cb23463bd576293c1c1c4",
+    "src/derived-index.js": "c5639dab15085b8ba6fdfa544d5ac060b984e91f54cb23c7d395c57b32734383",
+    "src/evidence-gateway.js": "564294df352e04d092cfa29ee553322107c17b0d9f46f419e1a3086959fdfe7c",
+    "src/file-privacy.js": "a50169704f0bc7a2665209112ae6bf8ced79f64978c751020719107445485ff5",
+    "src/handles.js": "684ff8145b30c22aaeb4b5cd580f15bf2c4072142e25a668245d0f9dbcca3d04",
+    "src/index.js": "eca6d063b98886d35ea70ddc7467d3d5f7cd317291dd9105763d11a385fabdb2",
+    "src/normalization.js": "a12c773a8fef0dd496fb6c7699f5e2970a70d321aab07f3524328313958147cf",
+    "src/note-validation.js": "4407b11258a5a102b060b510656e4cf3fe9484672aeeb89e3224b9c13f519dda",
+    "src/present.js": "b16202ff57d1c5c8c8128f87977d71d4fe248dbabd2a021be1374448ef7bd92b",
+    "src/presentation-budget.js": "6f5a0dee76b2bba7045fc0bd9156e8a1fe8b47c716d3f07095128febd2c005d8",
+    "src/sequence.js": "f204a316299f3db14df44bcd2fb49f55bef756a846c6254eee5fb7c992419463",
+    "src/snapshot-identity.js": "60570934e5246dc904e0804d7ad21063b5dfb404a0bbd1947a1b40886066bead",
+    "src/store.js": "26fac5dd41695fe85b78850308a4ef69f1acb2eb236c2fd9c4961fb7ede9f42e",
+    "src/tokens.js": "25d9afdb52d75fd4f74c6e6cda696c411b8f1f82d7e262cf4fdd2ccfca902e72",
+    "src/tools.js": "8aaf937a523c3d1a40de30509c644a4f902ce98ae280f76641d7014e56a7ad38",
+    "src/trace.js": "bb4f0a882175c3e5197b97b94b4edfddbf5b1a23499aebe4e885125239b8fe82",
+    "src/util.js": "3f2ba27bd5367cd5f32dbb3a2fefeae30037900009729df78a156bfeb1d01ac2"
+  }
+}

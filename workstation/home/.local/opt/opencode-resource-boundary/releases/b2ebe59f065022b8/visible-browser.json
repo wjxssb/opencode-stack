@@ -1,0 +1,20 @@
+{
+  "browser": {
+    "browserName": "chromium",
+    "userDataDir": "/home/frank/.local/state/opencode-browser-private-display/visible-profile",
+    "launchOptions": {
+      "headless": false,
+      "args": [
+        "--disable-gpu",
+        "--disable-features=Vulkan",
+        "--use-gl=angle",
+        "--use-angle=swiftshader",
+        "--disable-blink-features=",
+        "--mute-audio",
+        "--disable-speech-synthesis-api",
+        "--ozone-platform=x11"
+      ]
+    }
+  },
+  "outputDir": "/home/frank/.local/share/opencode-browser-visible/output"
+}

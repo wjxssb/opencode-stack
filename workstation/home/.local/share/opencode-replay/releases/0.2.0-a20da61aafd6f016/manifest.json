@@ -1,0 +1,11 @@
+{
+  "schema": "opencode.replay/v1",
+  "version": "0.2.0",
+  "sourceCommit": "4e77fc025a336d03dd5c1623870d16214cbbc81d",
+  "sourceRoot": "/home/frank/opencode/work/2026-11-08-ui-arch-audit-8e7fde/source/replay",
+  "sourceDigest": "a20da61aafd6f0162425eef1dc7c7330bfe41880ee501099264dce552a761532",
+  "sources": {
+    "opencode_replay.py": "a1d850bf81f68429acfe752d95b24935f1d35469f6b37b427605bde21203d1a5",
+    "test_replay.py": "b2a84bb09840db0e282f73f9ba9eac37d0953a7733afef190948708c8f0e9b80"
+  }
+}

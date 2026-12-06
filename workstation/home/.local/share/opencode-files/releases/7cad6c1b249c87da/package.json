@@ -1,0 +1,1 @@
+{"name":"opencode-files","version":"1.0.0","private":true,"type":"module","opencode":{"server":"./server.js"},"dependencies":{"effect":"4.0.0-rc.112"}}

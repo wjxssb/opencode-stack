@@ -1,0 +1,8 @@
+module org.kde.purpose.accountshelper
+linktarget accountshelper
+optional plugin accountshelper
+classname org_kde_purpose_accountshelperPlugin
+typeinfo accountshelper.qmltypes
+depends QtCore
+prefer :/qt/qml/org/kde/purpose/accountshelper/
+

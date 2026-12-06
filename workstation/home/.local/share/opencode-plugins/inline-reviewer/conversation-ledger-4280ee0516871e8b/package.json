@@ -1,0 +1,19 @@
+{
+  "name": "opencode-inline-reviewer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./server": "./server.js"
+  },
+  "scripts": {
+    "test": "node --test --import ./tests/isolate-home.mjs tests/*.test.js",
+    "test:prod-sentinel": "node --test --import ./tests/isolate-home.mjs tests/store-sentinel.test.js"
+  },
+  "license": "MIT"
+}

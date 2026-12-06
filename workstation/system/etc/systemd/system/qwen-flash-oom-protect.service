@@ -1,0 +1,12 @@
+[Unit]
+Description=Pin the Qwen Flash (Strata) backend's processes to oom_score_adj -900
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/qwen-flash-oom-protect.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

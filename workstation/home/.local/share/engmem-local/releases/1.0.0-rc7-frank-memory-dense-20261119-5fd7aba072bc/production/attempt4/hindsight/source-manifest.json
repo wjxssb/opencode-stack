@@ -1,0 +1,64 @@
+{
+  "upstream_commit": "fb11ddfeac4d5fe9e9ffd96ce144a5284ad7f5a5",
+  "base_image": "sha256:ba1323e7adffd6883b8ffc6621716ea3300ea46f81085560a7c0a6f8208403b7",
+  "legacy_job_overlay_base_image": "sha256:e302118fb617bc701846dd02d865bfa8237f4e8e1c262e8f38cd096354752018",
+  "integration_policy": {
+    "mode": "job-gate-v1",
+    "chunk_characters_max": 26000,
+    "output_tokens_exact": 3200,
+    "whole_unrepaired_schema_validated_json": true,
+    "no_auto_split_or_retry": true,
+    "reflect_budget": "gate tokenizer + engmem metadata allowlist"
+  },
+  "files": {
+    "engine/memory_engine.py": {
+      "upstream_sha256": "451a12c14fbea447e28fae02414f7f6dc162021b13986f68f068b44a9aecf042",
+      "overlay_sha256": "37c8c8d7c2d7145543e2fcdd484571d83395c8be9bbd9e9ddb58f1a251d7c62b"
+    },
+    "engine/consolidation/consolidator.py": {
+      "upstream_sha256": "72a087599970c7bf33a7467e3b4bb30e35dd9c77c4a4eb5eaf1a0b7e84040a9b",
+      "overlay_sha256": "1290a3097d8e1f749ecc4ba7eb08fa5de29fa3b7a8401a111e5f9e17ed620634"
+    },
+    "engine/providers/openai_compatible_llm.py": {
+      "upstream_sha256": "5cfe2f9c870b8dbf4affcbb96d0e15804b05d17951495ff2cda25636d8667395",
+      "overlay_sha256": "3683b79dc9a9d4dfd133560944324bd01fe0b5e110cd508b567ea7d053735ef9"
+    },
+    "engine/llm_wrapper.py": {
+      "upstream_sha256": "5e53269f8e39027d22fc198c52b754b1569f717d2e137e02f1de31e2de6f51a1",
+      "overlay_sha256": "06245bb2f9e4b7c9531dd0af94b468147cd64fa650cf8cfbb00e860d74461170"
+    },
+    "api/http.py": {
+      "upstream_sha256": "9112d3dbb7654c8fce33de6d7755e6e6e136b78b86a92b456a8de280096c8261",
+      "overlay_sha256": "c08b0b861787ebc516e8db3976d749abf9ea2dc74a4f1e19ee3faf5dbc9a0dc5"
+    },
+    "worker/poller.py": {
+      "upstream_sha256": "e9dae437f81f630137a9d72db64d7f5f89c26aa44ba72a14954d6fb9b15eb220",
+      "overlay_sha256": "b9953c8e4141fbc4a1c1f41c4fcf307ad02177879178a91f017a87444dd258b1"
+    },
+    "config.py": {
+      "upstream_sha256": "2b4814b590188e584b8ba4f2a760bf22573a96477d4df68016acc9ab4fb0eae8",
+      "overlay_sha256": "0533238313c2c181f3aa24065a93acda04816275d25f219e866e3082e6930c43"
+    },
+    "engine/retain/fact_extraction.py": {
+      "upstream_sha256": "4da3d73c6525ef72c0b1d87d6e6ece73e90f94ab469699c7e2aa52c8536f9da9",
+      "overlay_sha256": "1f24ab88e2a6c288947277ac41fea7ab0d440c4d4e923aa6d2b55c24bc72705e"
+    },
+    "engine/reflect/tokenization.py": {
+      "upstream_sha256": "e850fb0e6ed452703f35c6aad779a3aa508958a10504a5cb1214aeb683f312be",
+      "overlay_sha256": "36fa203122b17651a8fac228bd2c52adc0d3a711aa9178af0d92e6f8102260ab"
+    },
+    "engine/reflect/tools.py": {
+      "upstream_sha256": "e1ef6d5e63bf3f5afd7ce8aee7db939449c5f4c0c6abc75d62952d0b8e790078",
+      "overlay_sha256": "033e1f8746216c446713d1323dace216ab79103fe840fe1957470a6584f49930"
+    },
+    "engine/engmem_jobs.py": {
+      "overlay_sha256": "82d92fc86eb08a7907114d0f9d521e63c71de6d64aff6871a02980bd99db3e7c"
+    },
+    "engmem_retain_policy.py": {
+      "overlay_sha256": "11c4f61f84184a5a1f9285db21790d5d80c2699a494e40ce0884bdd626ba3e46"
+    },
+    "engmem_reflect_policy.py": {
+      "overlay_sha256": "ad9c60f12467d2d62e5280605230c448288b252938cb807c1e1fdf1bb518592a"
+    }
+  }
+}

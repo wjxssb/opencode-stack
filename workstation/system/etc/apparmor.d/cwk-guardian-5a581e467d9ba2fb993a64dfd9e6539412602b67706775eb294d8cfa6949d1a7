@@ -1,0 +1,5 @@
+abi <abi/4.0>,
+include <tunables/global>
+profile cwk-guardian-5a581e467d9ba2fb993a64dfd9e6539412602b67706775eb294d8cfa6949d1a7 "/home/frank/.local/share/cwk/releases/0.8.0-canonical-1d99cad/cwkd" flags=(unconfined) {
+  userns,
+}

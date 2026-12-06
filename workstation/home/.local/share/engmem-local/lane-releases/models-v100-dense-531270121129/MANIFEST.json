@@ -1,0 +1,18 @@
+{
+  "parent": "/home/frank/.local/share/engmem-local/lane-releases/models-v100-dense-737b6f6468b2",
+  "release": {
+    "release": "/home/frank/.local/share/engmem-local/releases/1.0.0-rc7-frank-memory-dense-20261119-5fd7aba072bc",
+    "manifest_sha256": "12097a90e483ad1e7ce4f5e4d35b5d613ea8cf34f08db8982ffa3edb790f07c8",
+    "parent_release": "1.0.0-rc7-frank-memory-dense-20261116-bde323be8bd1",
+    "source": "/home/frank/opencode/work/2026-11-15-v100-ai-unification-8d7883/source/engmem",
+    "commit": "53dca6d3e2a7c5cc249e2c35097c8041e2185255",
+    "changed": [
+      "engmem/l1_vectors.py",
+      "engmem/tests/test_l1_vectors.py"
+    ]
+  },
+  "files": {
+    "settings.json": "531270121129e1c4947dfd784ac8b0adbac58872bf350aba47933ea7b3c88eb3",
+    "run_lane.py": "c8c3eb2c98d7cf9d175bd22c6f07f51c54bfa17974c9a22d229274e1ca394174"
+  }
+}

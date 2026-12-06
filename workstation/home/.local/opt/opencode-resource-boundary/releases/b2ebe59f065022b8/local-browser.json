@@ -1,0 +1,12 @@
+{
+  "browser": {
+    "launchOptions": {
+      "args": [
+        "--disable-gpu",
+        "--mute-audio",
+        "--disable-speech-synthesis-api",
+        "--ozone-platform=x11"
+      ]
+    }
+  }
+}

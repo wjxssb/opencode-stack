@@ -1,0 +1,3 @@
+# Deterministic Office and raster utilities only; no document ML or MinerU.
+docvortex==0.4.25
+Pillow==12.3.0

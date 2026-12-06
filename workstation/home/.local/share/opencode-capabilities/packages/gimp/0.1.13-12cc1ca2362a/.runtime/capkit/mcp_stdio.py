@@ -1,0 +1,425 @@
+"""Dependency-free MCP stdio server shared by every capability (first-party and agent-created).
+
+One JSON-RPC message per line on stdin/stdout. Tool calls run on worker threads so a long call (a render) can report
+progress while status/cancel calls are answered. Each call gets a CallContext carrying the host's `_meta`
+(session id, traceparent, idempotency key), a cancel event and a progress function.
+
+A tool handler returns a Result (or a dict, taken as structured content). Raising ToolError returns isError with a
+stable code; any other exception is reported as INTERNAL with the exception text, never as success.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import os
+import signal
+import subprocess
+import sys
+import threading
+import time
+import traceback
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from typing import Any, Callable
+
+from capkit.say import listed
+
+SUPPORTED_PROTOCOLS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
+
+
+class ToolError(Exception):
+    def __init__(self, code: str, message: str, *, next_action: str | None = None, **extra: Any):
+        super().__init__(f"{code}: {message}")
+        self.code = code
+        self.message = message
+        self.next_action = next_action
+        self.extra = extra
+
+
+@dataclass
+class Result:
+    text: str
+    structured: dict = field(default_factory=dict)
+    images: list = field(default_factory=list)  # [(mime, bytes)]
+    is_error: bool = False
+    meta: dict = field(default_factory=dict)  # result _meta, e.g. {"why": {"intent": ..., "source": ...}}
+
+
+TEXT_MAX = 12000
+
+
+def result_text(tool: str, out: dict) -> str:
+    """The JSON the model reads. When it is longer than TEXT_MAX the full result goes to a file and the text says so
+    (2026-11-08: a 152-layer list was cut at 4000 characters without a word; the model went around the capability to
+    read the file with its own GIMP script)."""
+    text = json.dumps(out, ensure_ascii=False)
+    if len(text) <= TEXT_MAX:
+        return text
+    state = os.environ.get("OPENCODE_CAP_STATE")
+    note = f"\n[TRUNCATED: {TEXT_MAX} of {len(text)} characters shown"
+    if state:
+        d = Path(state) / "results"
+        d.mkdir(parents=True, exist_ok=True)
+        f = d / f"{tool}-{time.strftime('%Y%m%dT%H%M%S')}-{os.getpid()}.json"
+        f.write_text(json.dumps(out, ensure_ascii=False, indent=1))
+        note += f"; the full result is in {f} (read it, or narrow the call)"
+    return text[:TEXT_MAX] + note + "]"
+
+
+# What one result may show the model inline. Images stay in the conversation, and the model server rejects a request
+# whose images exceed its vision budget, so an oversized result breaks every later turn of the session
+# (2026-11-08: three 1920x1080 frames plus a large contact sheet; "vision raw patches exceed processor budget" on
+# every request afterwards). Full-resolution files stay on disk; the text names them.
+INLINE_MAX_SIDE = 1024
+INLINE_MAX_PIXELS = 2_400_000
+INLINE_MAX_IMAGES = 6
+
+
+def inline_budget(images: list) -> tuple[list, list]:
+    out, notes, total = [], [], 0
+    for i, (mime, data) in enumerate(images):
+        if len(out) >= INLINE_MAX_IMAGES:
+            notes.append(f"[{len(images) - i} more image(s) not shown inline; open the saved files]")
+            break
+        try:
+            import io
+            from PIL import Image
+            im = Image.open(io.BytesIO(data))
+            w, h = im.size
+            k = min(1.0, INLINE_MAX_SIDE / max(w, h), ((INLINE_MAX_PIXELS - total) / (w * h)) ** 0.5 if total < INLINE_MAX_PIXELS else 0)
+            if k <= 0.15:
+                notes.append(f"[{len(images) - i} more image(s) not shown inline (budget); open the saved files]")
+                break
+            if k < 1.0:
+                im = im.convert("RGB") if im.mode not in ("RGB", "RGBA", "L") else im
+                im = im.resize((max(1, int(w * k)), max(1, int(h * k))), Image.LANCZOS)
+                buf = io.BytesIO()
+                im.save(buf, "PNG", optimize=True)
+                data, mime = buf.getvalue(), "image/png"
+                notes.append(f"[image {i + 1} shown at {im.size[0]}x{im.size[1]} (saved file is {w}x{h})]")
+                w, h = im.size
+            total += w * h
+        except Exception:  # noqa: BLE001 - no PIL or an unreadable image: send at most a few, unmeasured
+            if i >= 2:
+                notes.append(f"[{len(images) - i} more image(s) not shown inline]")
+                break
+        out.append((mime, data))
+    return out, notes
+
+
+@dataclass
+class CallContext:
+    tool: str
+    request_id: Any
+    meta: dict
+    cancelled: threading.Event
+    _progress: Callable[[float, float | None, str | None], None]
+
+    @property
+    def session_id(self) -> str | None:
+        return self.meta.get("ai.opencode/sessionID") or self.meta.get("sessionID")
+
+    @property
+    def traceparent(self) -> str | None:
+        return self.meta.get("traceparent")
+
+    @property
+    def idempotency_key(self) -> str | None:
+        return self.meta.get("ai.opencode/idempotencyKey")
+
+    def trace_ids(self) -> dict:
+        """W3C traceparent 00-<trace>-<span>-<flags> split into the ids the ledger records."""
+        tp = self.traceparent or ""
+        parts = tp.split("-")
+        if len(parts) == 4 and len(parts[1]) == 32 and len(parts[2]) == 16:
+            return {"trace_id": parts[1], "parent_span_id": parts[2]}
+        return {"trace_id": None, "parent_span_id": None}
+
+    def progress(self, done: float, total: float | None = None, message: str | None = None) -> None:
+        self._progress(done, total, message)
+
+    def check_cancel(self) -> None:
+        if self.cancelled.is_set():
+            raise ToolError("CANCELLED", "The host cancelled this call.")
+
+
+@dataclass
+class Tool:
+    name: str
+    description: str
+    input_schema: dict
+    handler: Callable[[dict, CallContext], Any]
+    read_only: bool = False
+    destructive: bool = False
+
+
+class Server:
+    def __init__(self, name: str, version: str, *, instructions: str | None = None, workers: int = 4):
+        self.name, self.version, self.instructions = name, version, instructions
+        self.tools: dict[str, Tool] = {}
+        self._out = threading.Lock()
+        self._pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix=f"{name}-call")
+        self._inflight: dict[Any, threading.Event] = {}
+        self._on_close: list[Callable[[], None]] = []
+
+    def tool(self, name: str, description: str, schema: dict, *, read_only=False, destructive=False):
+        def wrap(fn):
+            if name in self.tools:
+                raise ValueError(f"duplicate tool {name}")
+            self.tools[name] = Tool(name, description, schema, fn, read_only, destructive)
+            return fn
+        return wrap
+
+    def on_close(self, fn: Callable[[], None]) -> None:
+        self._on_close.append(fn)
+
+    # --- transport -------------------------------------------------------------------------------------------------
+    def _claim_stdio(self) -> None:
+        """stdin/stdout are the protocol. Move them to private descriptors and point fds 0 and 1 at /dev/null and
+        stderr, so no child process (melt, ffmpeg, GIMP, a generated capability's helpers) can read requests meant for
+        this server or write into the replies (2026-11-08: melt read the protocol stream and a preview render hung)."""
+        if getattr(self, "_proto_in", None) is not None:
+            return
+        self._proto_in = os.fdopen(os.dup(0), "r", encoding="utf-8", errors="replace", buffering=1)
+        self._proto_out = os.fdopen(os.dup(1), "w", encoding="utf-8", buffering=1)
+        null = os.open(os.devnull, os.O_RDONLY)
+        os.dup2(null, 0)
+        os.close(null)
+        os.dup2(2, 1)
+        sys.stdin = open(os.devnull)
+        sys.stdout = sys.stderr
+
+    def _send(self, msg: dict) -> None:
+        data = json.dumps(msg, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+        with self._out:
+            self._proto_out.write(data + "\n")
+            self._proto_out.flush()
+
+    def _reply(self, rid, result=None, error=None):
+        msg = {"jsonrpc": "2.0", "id": rid}
+        if error is not None:
+            msg["error"] = error
+        else:
+            msg["result"] = result
+        self._send(msg)
+
+    def _tool_list(self) -> list:
+        out = []
+        for t in self.tools.values():
+            entry = {"name": t.name, "description": t.description, "inputSchema": t.input_schema}
+            ann = {}
+            if t.read_only:
+                ann["readOnlyHint"] = True
+            if t.destructive:
+                ann["destructiveHint"] = True
+            if ann:
+                entry["annotations"] = ann
+            out.append(entry)
+        return out
+
+    @staticmethod
+    def _render(res: Result) -> dict:
+        images, notes = inline_budget(res.images)
+        content = [{"type": "text", "text": res.text + (("\n" + " ".join(notes)) if notes else "")}]
+        for mime, data in images:
+            content.append({"type": "image", "mimeType": mime, "data": base64.b64encode(data).decode()})
+        out = {"content": content, "isError": bool(res.is_error)}
+        if res.meta:
+            out["_meta"] = json.loads(json.dumps(res.meta, default=str))
+        if res.structured:
+            out["structuredContent"] = json.loads(json.dumps(res.structured, default=str, allow_nan=False))
+        return out
+
+    def _call(self, rid, params: dict) -> None:
+        name = params.get("name")
+        args = params.get("arguments") or {}
+        meta = params.get("_meta") or {}
+        cancel = threading.Event()
+        self._inflight[rid] = cancel
+        token = meta.get("progressToken")
+
+        def progress(done, total=None, message=None):
+            if token is None:
+                return
+            p = {"progressToken": token, "progress": done}
+            if total is not None:
+                p["total"] = total
+            if message:
+                p["message"] = message[:500]
+            self._send({"jsonrpc": "2.0", "method": "notifications/progress", "params": p})
+
+        ctx = CallContext(name, rid, meta, cancel, progress)
+        try:
+            tool = self.tools.get(name)
+            if tool is None:
+                raise ToolError("UNKNOWN_TOOL", f"{name} is not a tool of {self.name}")
+            if not isinstance(args, dict):
+                raise ToolError("INVALID_ARGUMENT", "arguments must be an object")
+            validate(tool.input_schema, args)
+            out = tool.handler(args, ctx)
+            if isinstance(out, dict):
+                out = Result(text=result_text(name, out), structured=out)
+            self._reply(rid, self._render(out))
+        except ToolError as e:
+            s = {"ok": False, "error": {"code": e.code, "message": e.message}, **e.extra}
+            if e.next_action:
+                s["next_action"] = e.next_action
+            text = f"{e.code}: {e.message}" + (f"\nNext: {e.next_action}" if e.next_action else "")
+            self._reply(rid, self._render(Result(text, s, is_error=True)))
+        except KeyError as e:
+            # a declared argument the caller did not send: their mistake, not a defect of the capability (a key used as
+            # a lookup into the capability's own data, e.g. table[args["x"]], is a defect and stays INTERNAL)
+            k = e.args[0] if e.args else None
+            declared = ((tool.input_schema or {}).get("properties") or {}) if tool else {}
+            if isinstance(k, str) and isinstance(args, dict) and k not in args and k in declared:
+                s = {"ok": False, "error": {"code": "INVALID_ARGUMENT", "message": f"missing argument {k!r}"}}
+                self._reply(rid, self._render(Result(f"INVALID_ARGUMENT: missing argument {k!r}", s, is_error=True)))
+            else:
+                tb = traceback.format_exc(limit=6)
+                sys.stderr.write(tb)
+                s = {"ok": False, "error": {"code": "INTERNAL", "message": f"KeyError: {e}"[:800]}}
+                self._reply(rid, self._render(Result("INTERNAL: " + s["error"]["message"], s, is_error=True)))
+        except Exception as e:  # noqa: BLE001 - reported, never swallowed
+            tb = traceback.format_exc(limit=6)
+            sys.stderr.write(tb)
+            s = {"ok": False, "error": {"code": "INTERNAL", "message": f"{type(e).__name__}: {e}"[:800]}}
+            self._reply(rid, self._render(Result("INTERNAL: " + s["error"]["message"], s, is_error=True)))
+        finally:
+            self._inflight.pop(rid, None)
+
+    def serve(self) -> None:
+        self._claim_stdio()
+        try:
+            for line in self._proto_in:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    msg = json.loads(line)
+                except json.JSONDecodeError:
+                    self._send({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "parse error"}})
+                    continue
+                method, rid, params = msg.get("method"), msg.get("id"), msg.get("params") or {}
+                if method == "initialize":
+                    want = params.get("protocolVersion")
+                    self._reply(rid, {
+                        "protocolVersion": want if want in SUPPORTED_PROTOCOLS else SUPPORTED_PROTOCOLS[1],
+                        "capabilities": {"tools": {"listChanged": False}},
+                        "serverInfo": {"name": self.name, "version": self.version},
+                        **({"instructions": self.instructions} if self.instructions else {}),
+                    })
+                elif method == "tools/list":
+                    self._reply(rid, {"tools": self._tool_list()})
+                elif method == "tools/call":
+                    self._pool.submit(self._call, rid, params)
+                elif method == "ping":
+                    self._reply(rid, {})
+                elif method == "notifications/cancelled":
+                    ev = self._inflight.get(params.get("requestId"))
+                    if ev:
+                        ev.set()
+                elif method and method.startswith("notifications/"):
+                    pass
+                elif rid is not None:
+                    self._reply(rid, error={"code": -32601, "message": f"method not found: {method}"})
+        finally:
+            for ev in list(self._inflight.values()):
+                ev.set()
+            for fn in reversed(self._on_close):
+                try:
+                    fn()
+                except Exception:  # noqa: BLE001
+                    traceback.print_exc()
+            self._pool.shutdown(wait=False, cancel_futures=True)
+            # The host is gone. Cancelled calls stop their children (run_child); if a worker thread still does not
+            # finish, do not linger as an orphan holding a render or an editor (2026-11-08: 20-minute orphans).
+            deadline = time.time() + 5
+            while time.time() < deadline and any(t.is_alive() for t in threading.enumerate() if t.name.startswith(f"{self.name}-call")):
+                time.sleep(0.1)
+            sys.stderr.flush()
+            os._exit(0)
+
+
+# --- a small JSON-schema subset validator (types, required, enum, bounds, additionalProperties, items) ---------------
+_TYPES = {"object": dict, "array": list, "string": str, "boolean": bool, "null": type(None)}
+
+
+def _type_ok(t: str, v: Any) -> bool:
+    if t == "integer":
+        return type(v) is int
+    if t == "number":
+        return type(v) in (int, float) and v == v and v not in (float("inf"), float("-inf"))
+    return isinstance(v, _TYPES[t]) and not (t != "boolean" and type(v) is bool)
+
+
+def validate(schema: dict, value: Any, path: str = "$") -> None:
+    types = schema.get("type")
+    if types is not None:
+        ts = types if isinstance(types, list) else [types]
+        if not any(_type_ok(t, value) for t in ts):
+            raise ToolError("INVALID_ARGUMENT", f"{path} must be {'/'.join(ts)}")
+    if "enum" in schema and value not in schema["enum"]:
+        raise ToolError("INVALID_ARGUMENT", f"{path} must be one of: {listed(schema['enum'])}", allowed=schema["enum"])
+    if isinstance(value, str):
+        if len(value) > schema.get("maxLength", 1 << 20) or len(value) < schema.get("minLength", 0):
+            raise ToolError("INVALID_ARGUMENT", f"{path} length out of range")
+    if type(value) in (int, float) and type(value) is not bool:
+        if "minimum" in schema and value < schema["minimum"] or "maximum" in schema and value > schema["maximum"]:
+            raise ToolError("INVALID_ARGUMENT", f"{path} out of range [{schema.get('minimum')}, {schema.get('maximum')}]")
+    if isinstance(value, list):
+        if len(value) < schema.get("minItems", 0) or len(value) > schema.get("maxItems", 1 << 16):
+            raise ToolError("INVALID_ARGUMENT", f"{path} item count out of range")
+        if "items" in schema:
+            for i, v in enumerate(value):
+                validate(schema["items"], v, f"{path}[{i}]")
+    if isinstance(value, dict):
+        props = schema.get("properties", {})
+        for k in schema.get("required", []):
+            if k not in value:
+                raise ToolError("INVALID_ARGUMENT", f"{path}.{k} is required")
+        extra = set(value) - set(props)
+        if extra and schema.get("additionalProperties") is False:
+            raise ToolError("INVALID_ARGUMENT", f"{path} has unknown fields: {listed(sorted(extra))}", unknown=sorted(extra))
+        for k, v in value.items():
+            if k in props:
+                validate(props[k], v, f"{path}.{k}")
+
+
+def now() -> float:
+    return time.time()
+
+
+def run_child(argv: list, ctx: "CallContext | None", *, timeout: float, env=None, cwd=None) -> subprocess.CompletedProcess:
+    """Run an external command for a tool call: its own process group, stdin from /dev/null, output captured, killed
+    (the whole group) when the host cancels the call or the timeout passes. Never leaves the command running."""
+    p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=cwd,
+                         start_new_session=True)
+    out, err = [], []
+    readers = [threading.Thread(target=lambda: out.append(p.stdout.read()), daemon=True),
+               threading.Thread(target=lambda: err.append(p.stderr.read()), daemon=True)]
+    for t in readers:
+        t.start()
+    deadline = time.time() + timeout
+    why = None
+    while p.poll() is None:
+        if ctx is not None and ctx.cancelled.is_set():
+            why = "CANCELLED"
+        elif time.time() > deadline:
+            why = "TIMEOUT"
+        if why:
+            try:
+                os.killpg(p.pid, signal.SIGKILL)  # p.pid is the group leader we created; never another group
+            except ProcessLookupError:
+                pass
+            p.wait()
+            break
+        time.sleep(0.1)
+    for t in readers:
+        t.join(5)
+    res = subprocess.CompletedProcess(argv, p.returncode, (out[0] if out else b"").decode("utf-8", "replace"),
+                                      (err[0] if err else b"").decode("utf-8", "replace"))
+    if why:
+        raise ToolError(why, f"{Path(argv[0]).name} {'was cancelled' if why == 'CANCELLED' else f'did not finish within {int(timeout)} s'} "
+                        "and was stopped (with all its child processes)", stderr_tail=res.stderr[-600:])
+    return res

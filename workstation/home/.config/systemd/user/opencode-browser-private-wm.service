@@ -1,0 +1,18 @@
+[Unit]
+Description=Window manager for the OpenCode private browser display (title bars, placement, raise; no physical desktop)
+# 2026-11-07: without one, every agent window opened at the corner on top of the others and none could be raised.
+BindsTo=opencode-browser-private-display.service
+After=opencode-browser-private-display.service
+PartOf=opencode-browser-private-display.service
+
+[Service]
+Type=simple
+Environment=DISPLAY=:418
+Environment=XAUTHORITY=%h/.local/state/opencode-browser-private-display/Xauthority
+ExecStart=/usr/bin/openbox --config-file %h/.config/opencode-browser-private-display/openbox-rc.xml
+Restart=on-failure
+RestartSec=2
+UMask=0077
+
+[Install]
+WantedBy=opencode-browser-private-display.service

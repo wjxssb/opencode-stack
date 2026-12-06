@@ -1,0 +1,19 @@
+[Unit]
+Description=OpenCode isolated browser BrowserSkill endpoint
+BindsTo=opencode-browser-audio-pipewire.service
+After=opencode-browser-audio-pipewire.service
+
+[Service]
+Type=simple
+Environment=HOME=%h/.local/state/opencode-browser-agent/home
+Environment=BSK_HOME=%h/.local/state/opencode-browser-agent/isolated-bsk
+Environment=BSK_AUTO_UPDATE=off
+ExecStart=/home/frank/.local/share/opencode-browser-agent/releases/0.4.43-process-audio-isolation-82a3867040fa6c8c/bin/bsk daemon start --mode server --foreground --port 52801 --public-url ws://127.0.0.1:52801 --session-idle 87600h
+Restart=always
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target

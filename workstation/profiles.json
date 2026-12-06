@@ -1,0 +1,68 @@
+{
+  "skip_units": [
+    "^snap\\.",
+    "^com\\.zhipu\\.",
+    "^utp-",
+    "^default\\.target$",
+    "^graphical-session\\.target$",
+    "^timers\\.target$",
+    "^(network|sound|basic|sockets|paths)\\.target$",
+    "^pipewire",
+    "^wireplumber",
+    "^dbus\\.",
+    "^xdg-",
+    "^engmem-"
+  ],
+  "profiles": {
+    "base": {
+      "units": "^(opencode(\\.service$|-(?!watch|asr-link|rag-link|deb-))|cwk|agy|ocsvc|logcap)",
+      "skip_units": [
+        "^opencode-watch",
+        "^opencode-(asr|rag)-link",
+        "^opencode-deb-",
+        "^app-dev\\.lizardbyte",
+        "^(ai-|qwen|nvidia|p2p|local-model|bonsai)"
+      ],
+      "seeds": [
+        ".config/opencode",
+        ".opencode",
+        ".local/bin/opencode",
+        ".local/bin/ocsvc",
+        ".local/bin/cwk",
+        ".local/bin/lr",
+        ".local/bin/looprail",
+        ".local/bin/opencode-files",
+        ".local/bin/opencode-replay",
+        ".local/bin/opencode-agent-control-bar",
+        ".local/bin/opencode-agent-view",
+        ".local/bin/oc-try",
+        ".local/bin/oc-friction",
+        ".local/bin/opencode-peer",
+        ".local/bin/opencode-remote-pack",
+        ".local/bin/osc52",
+        ".local/bin/vncviewer"
+      ]
+    },
+    "gpu-host": {
+      "units": "^(ai-|qwen|nvidia|p2p|local-model|bonsai)",
+      "seeds": [
+        ".local/bin/model-status",
+        ".local/bin/model-switch",
+        ".local/bin/qwen-switch"
+      ],
+      "extra_units": [
+        "local-model-switch.service"
+      ]
+    },
+    "gpu-node-link": {
+      "units": "^opencode-(asr|rag)-link|^opencode-deb-",
+      "seeds": []
+    },
+    "watch": {
+      "units": "^opencode-watch|^app-dev\\.lizardbyte",
+      "seeds": [
+        ".local/bin/opencode-watch"
+      ]
+    }
+  }
+}

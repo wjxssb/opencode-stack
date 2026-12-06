@@ -1,0 +1,223 @@
+{
+ "schema": "opencode.capability/v1",
+ "id": "kdenlive",
+ "version": "0.1.24",
+ "provenance": "first-party",
+ "description": "Kdenlive 26.08.3 video editing on real .kdenlive projects: media, tracks, clips (insert/trim/move/split), compositions, effects and keyframes from Kdenlive's own definitions, titles, subtitles, audio; frame snapshots and preview audits; background resumable render; every-frame/sample validation; checkpoints with media; human takeover in the Kdenlive GUI.",
+ "runtime": {
+  "command": [
+   "python3",
+   "-B",
+   "server.py"
+  ],
+  "language": "python"
+ },
+ "tools": [
+  {
+   "name": "video_project_create",
+   "summary": "new project"
+  },
+  {
+   "name": "video_project_open",
+   "summary": "open project"
+  },
+  {
+   "name": "video_project_inspect",
+   "summary": "project summary"
+  },
+  {
+   "name": "video_timeline_inspect",
+   "summary": "clips and compositions"
+  },
+  {
+   "name": "video_effect_list",
+   "summary": "Kdenlive effects/compositions with parameters"
+  },
+  {
+   "name": "video_media_import",
+   "summary": "media or colour clip"
+  },
+  {
+   "name": "video_title_create",
+   "summary": "title clip"
+  },
+  {
+   "name": "video_track_add",
+   "summary": "add track"
+  },
+  {
+   "name": "video_clip_insert",
+   "summary": "place clip"
+  },
+  {
+   "name": "video_clip_trim",
+   "summary": "trim"
+  },
+  {
+   "name": "video_clip_move",
+   "summary": "move"
+  },
+  {
+   "name": "video_clip_split",
+   "summary": "split"
+  },
+  {
+   "name": "video_clip_remove",
+   "summary": "remove"
+  },
+  {
+   "name": "video_transition_apply",
+   "summary": "composition between tracks"
+  },
+  {
+   "name": "video_effect_apply",
+   "summary": "effect with keyframes"
+  },
+  {
+   "name": "video_keyframe_edit",
+   "summary": "replace keyframes"
+  },
+  {
+   "name": "video_subtitle_add",
+   "summary": "subtitles"
+  },
+  {
+   "name": "video_audio_adjust",
+   "summary": "gain, fades, mute"
+  },
+  {
+   "name": "video_frame_snapshot",
+   "summary": "exact frames"
+  },
+  {
+   "name": "video_preview_render",
+   "summary": "low-res preview with audit"
+  },
+  {
+   "name": "video_project_save",
+   "summary": "save / save as"
+  },
+  {
+   "name": "video_render",
+   "summary": "background resumable render"
+  },
+  {
+   "name": "video_validate",
+   "summary": "every-frame/sample audit"
+  },
+  {
+   "name": "video_session",
+   "summary": "Kdenlive GUI takeover"
+  },
+  {
+   "name": "video_checkpoint",
+   "summary": "checkpoint incl. media"
+  },
+  {
+   "name": "video_restore",
+   "summary": "restore checkpoint"
+  },
+  {
+   "name": "video_undo",
+   "summary": "back one revision"
+  },
+  {
+   "name": "video_redo",
+   "summary": "forward one revision"
+  },
+  {
+   "name": "video_history",
+   "summary": "revisions, checkpoints, ledger"
+  },
+  {
+   "name": "video_batch",
+   "summary": "many edits as one all-or-nothing revision"
+  }
+ ],
+ "permissions": {
+  "profile": "media",
+  "roots": [
+   "/home/frank/opencode/work"
+  ],
+  "network": false,
+  "units": true,
+  "gui": true,
+  "gpu": false
+ },
+ "resources": {
+  "memory": "3G",
+  "cpu": "400%",
+  "max_runtime_s": 43200,
+  "tasks": 512,
+  "tool_timeout_ms": 3600000
+ },
+ "side_effects": [
+  "writes projects/renders only inside its roots",
+  "copies media taken from another tool's output folder into <project folder>/media",
+  "renders in units opencode-capx-render-*",
+  "Kdenlive GUI in opencode-capx-gui-kdenlive-* on :418"
+ ],
+ "requires": {
+  "binaries": [
+   "~/.local/opt/kdenlive/26.08.3/root/AppRun"
+  ]
+ },
+ "compat": {
+  "opencode": ">=2.0.48",
+  "capkit": "1",
+  "kdenlive": "26.08.3",
+  "mlt": "7.43.0"
+ },
+ "trace": true,
+ "checkpoint": "project revisions + content-addressed checkpoints including media",
+ "rollback": "undo/redo/restore; render jobs resume from finished segments",
+ "tests": {
+  "smoke": [
+   {
+    "name": "effects",
+    "tool": "video_effect_list",
+    "arguments": {
+     "query": "fade"
+    },
+    "expect": {
+     "isError": false,
+     "structured": {
+      "count": {
+       "min": 2
+      }
+     }
+    }
+   },
+   {
+    "name": "create",
+    "tool": "video_project_create",
+    "arguments": {
+     "doc": "smoke-{rand}",
+     "path": "{smoke}/smoke-{rand}.kdenlive"
+    },
+    "expect": {
+     "isError": false
+    }
+   },
+   {
+    "name": "refuse-path",
+    "tool": "video_project_create",
+    "arguments": {
+     "doc": "x-{rand}",
+     "path": "/etc/x.kdenlive"
+    },
+    "expect": {
+     "isError": true,
+     "text_contains": [
+      "PATH_OUTSIDE_ROOTS"
+     ]
+    }
+   }
+  ],
+  "timeout_s": 120
+ },
+ "health": {
+  "tool": "video_history",
+  "arguments": {}
+ }
+}

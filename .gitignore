@@ -1,0 +1,4 @@
+/watch-dist/
+/workstation/.build/
+__pycache__/
+*.pyc

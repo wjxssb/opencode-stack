@@ -1,0 +1,8 @@
+{
+ "version": "0.1.0",
+ "source": "/home/frank/opencode/work/2026-11-10-mcp-services-hardening-c99489/source/mcp-remote-bridge",
+ "commit": "8c9276d122207aeba7ace4e6272ada8de7512756",
+ "files": {
+  "bridge.py": "9d538d3f916d48f6fdc8360123c014d6b63bb8adf26ad6221c02e4f0a5ca9e4d"
+ }
+}

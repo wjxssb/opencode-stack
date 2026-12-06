@@ -1,0 +1,297 @@
+// @bun
+// src/client.ts
+import net from "net";
+import { randomUUID } from "crypto";
+import { hostname } from "os";
+import { readFileSync } from "fs";
+
+// src/protocol.ts
+import { homedir } from "os";
+import { join } from "path";
+var PROTOCOL_VERSION = 1;
+function paths(env = process.env) {
+  const runtimeDir = env.XDG_RUNTIME_DIR ?? join("/tmp", `cwk-${process.getuid?.() ?? "user"}`);
+  const stateDir = env.CWK_STATE_DIR ?? join(env.XDG_STATE_HOME ?? join(homedir(), ".local", "state"), "cwk");
+  return {
+    socket: env.CWK_SOCKET ?? join(runtimeDir, "cwk", "kernel.sock"),
+    stateDir,
+    ledger: join(stateDir, "ledger.sqlite3"),
+    policy: env.CWK_POLICY ?? join(env.XDG_CONFIG_HOME ?? join(homedir(), ".config"), "cwk", "policy.json")
+  };
+}
+
+class LineDecoder {
+  buf = "";
+  push(chunk, onLine) {
+    this.buf += chunk;
+    let nl = this.buf.indexOf(`
+`);
+    while (nl >= 0) {
+      const line = this.buf.slice(0, nl).trim();
+      this.buf = this.buf.slice(nl + 1);
+      if (line)
+        onLine(line);
+      nl = this.buf.indexOf(`
+`);
+    }
+    if (this.buf.length > 16 * 1024 * 1024)
+      throw new Error("frame exceeds 16 MiB");
+  }
+}
+function encode(frame) {
+  return `${JSON.stringify(frame)}
+`;
+}
+
+// src/client.ts
+class KernelRequestError extends Error {
+  code;
+  data;
+  constructor(code, message, data) {
+    super(message);
+    this.code = code;
+    this.data = data;
+  }
+}
+function procStart(pid = process.pid) {
+  try {
+    const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+    return stat.slice(stat.lastIndexOf(")") + 2).split(" ")[19] ?? "0";
+  } catch {
+    return "0";
+  }
+}
+
+class KernelClient {
+  options;
+  socket = null;
+  nextId = 1;
+  pending = new Map;
+  heartbeat = null;
+  closed = false;
+  backoff = 250;
+  ready = null;
+  connecting = null;
+  protocolReady = false;
+  connected = false;
+  constructor(options) {
+    this.options = options;
+  }
+  start() {
+    this.closed = false;
+    return this.beginConnect();
+  }
+  beginConnect() {
+    if (this.connecting)
+      return this.connecting;
+    if (this.protocolReady)
+      return Promise.resolve();
+    const pending = this.connectLoop().finally(() => {
+      if (this.connecting === pending)
+        this.connecting = null;
+    });
+    this.connecting = pending;
+    this.ready = pending;
+    return pending;
+  }
+  async connectLoop() {
+    for (;; ) {
+      if (this.closed)
+        return;
+      try {
+        await this.connectOnce();
+        this.backoff = 250;
+        return;
+      } catch (err) {
+        if (this.closed)
+          return;
+        if (!this.options.reconnect)
+          throw err;
+        await new Promise((r) => setTimeout(r, this.backoff));
+        this.backoff = Math.min(this.backoff * 2, 5000);
+      }
+    }
+  }
+  connectOnce() {
+    return new Promise((resolve, reject) => {
+      const socket = net.connect(this.options.socketPath);
+      this.socket = socket;
+      const decoder = new LineDecoder;
+      let settled = false;
+      socket.setEncoding("utf8");
+      socket.once("error", (err) => {
+        if (!settled) {
+          settled = true;
+          reject(err);
+        }
+      });
+      socket.on("data", (chunk) => {
+        decoder.push(chunk, (line) => this.onFrame(JSON.parse(line), socket));
+      });
+      socket.on("close", () => {
+        this.onClose(socket);
+        if (!settled) {
+          settled = true;
+          reject(new KernelRequestError("DISCONNECTED", "connection closed before registration completed"));
+        }
+      });
+      socket.once("connect", async () => {
+        if (this.closed || this.socket !== socket) {
+          socket.destroy();
+          return;
+        }
+        this.connected = true;
+        try {
+          const hello = await this.request("hello", {
+            protocol: PROTOCOL_VERSION,
+            role: this.options.role,
+            driver: this.options.driver ?? `operator-${process.pid}`,
+            runtime: this.options.runtime ?? "sim",
+            pid: process.pid,
+            procStart: procStart(),
+            host: hostname(),
+            spawns: this.options.spawns ?? []
+          });
+          if (this.closed || this.socket !== socket)
+            throw new KernelRequestError("CLOSED", "kernel client was closed");
+          this.protocolReady = true;
+          if (this.options.role === "driver") {
+            await this.request("subscribe");
+            const every = this.options.heartbeatMs ?? 5000;
+            let pending = false;
+            this.heartbeat = setInterval(() => {
+              if (pending || this.socket !== socket)
+                return;
+              pending = true;
+              this.request("heartbeat").catch(() => {
+                if (this.socket === socket)
+                  socket.destroy();
+              }).finally(() => {
+                pending = false;
+              });
+            }, every);
+          }
+          this.options.onState?.("connected");
+          if (this.closed || this.socket !== socket)
+            throw new KernelRequestError("CLOSED", "kernel client was closed");
+          await this.options.onReady?.(hello);
+          if (this.socket !== socket || !this.protocolReady)
+            throw new KernelRequestError("DISCONNECTED", "connection closed during driver registration");
+          settled = true;
+          resolve();
+        } catch (err) {
+          settled = true;
+          socket.destroy();
+          reject(err);
+        }
+      });
+    });
+  }
+  onClose(socket) {
+    if (this.socket !== socket)
+      return;
+    this.socket = null;
+    this.connected = false;
+    this.protocolReady = false;
+    if (this.heartbeat)
+      clearInterval(this.heartbeat);
+    this.heartbeat = null;
+    for (const [, p] of this.pending) {
+      clearTimeout(p.timer);
+      p.reject(new KernelRequestError("DISCONNECTED", "kernel connection closed"));
+    }
+    this.pending.clear();
+    this.options.onState?.("disconnected");
+    if (!this.closed && this.options.reconnect)
+      this.beginConnect().catch(() => {});
+  }
+  onFrame(frame, socket) {
+    if (this.socket !== socket)
+      return;
+    if ("push" in frame) {
+      if (this.options.role === "driver" && frame.push === "events" && frame.events.some((event) => event?.type === "driver.detached" && event.driver === (this.options.driver ?? `operator-${process.pid}`)))
+        socket.destroy();
+      this.options.onPush?.(frame);
+      return;
+    }
+    if (!("ok" in frame))
+      return;
+    const res = frame;
+    const p = this.pending.get(res.id);
+    if (!p)
+      return;
+    this.pending.delete(res.id);
+    clearTimeout(p.timer);
+    if (res.ok)
+      p.resolve(res.result);
+    else
+      p.reject(new KernelRequestError(res.error?.code ?? "ERROR", res.error?.message ?? "error", res.error?.data));
+  }
+  request(method, params) {
+    const socket = this.socket;
+    if (!socket)
+      return Promise.reject(new KernelRequestError("DISCONNECTED", "not connected to the kernel"));
+    const id = this.nextId++;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new KernelRequestError("TIMEOUT", `${method} timed out`));
+      }, this.options.requestTimeoutMs ?? 15000);
+      this.pending.set(id, { resolve, reject, timer });
+      socket.write(encode({ id, method, params }));
+    });
+  }
+  async whenReady() {
+    await this.ready;
+  }
+  async command(cmd, commandId = `op1:${randomUUID()}`) {
+    if (typeof commandId !== "string" || commandId.length === 0 || commandId.length > 512)
+      throw new KernelRequestError("BAD_COMMAND_ID", "command identity must be a nonempty string of at most 512 characters");
+    const params = JSON.parse(JSON.stringify({ cmd, commandId }));
+    const timeout = this.options.requestTimeoutMs ?? 15000;
+    let failure;
+    let transmitted = false;
+    let uncertain = false;
+    for (let attempt = 0;attempt < 3; attempt++) {
+      try {
+        if (this.closed)
+          throw new KernelRequestError("CLOSED", "kernel client was closed");
+        if (!this.protocolReady) {
+          this.beginConnect().catch(() => {});
+          const deadline = performance.now() + timeout;
+          while (!this.protocolReady && !this.closed && performance.now() < deadline)
+            await new Promise((resolve) => setTimeout(resolve, Math.min(25, Math.max(1, deadline - performance.now()))));
+          if (this.closed)
+            throw new KernelRequestError("CLOSED", "kernel client was closed");
+          if (!this.protocolReady)
+            throw new KernelRequestError("DISCONNECTED", "kernel did not reconnect before command deadline");
+        }
+        transmitted = true;
+        return await this.request("command", params);
+      } catch (error) {
+        if (!(error instanceof KernelRequestError))
+          throw error;
+        uncertain ||= transmitted && (error.code === "DISCONNECTED" || error.code === "TIMEOUT");
+        failure = new KernelRequestError(error.code, error.message, { ...error.data, commandId, outcome_unknown: uncertain });
+        if (error.code !== "DISCONNECTED" && error.code !== "TIMEOUT")
+          throw failure;
+      }
+    }
+    throw failure;
+  }
+  query(params) {
+    return this.request("query", params);
+  }
+  close() {
+    this.closed = true;
+    this.connected = false;
+    this.protocolReady = false;
+    if (this.heartbeat)
+      clearInterval(this.heartbeat);
+    this.socket?.destroy();
+  }
+}
+export {
+  KernelClient,
+  paths
+};

@@ -1,0 +1,35 @@
+{
+ "schema": "engineering-memory-gate-token-fixture/1",
+ "tokenizer_identity": "029d088837c4aee9a958d77d2f860d3677c394d38b4345fe133792fcd088fb8a",
+ "counter": "engmem.native_tokens.NativeCounter (job gate)",
+ "cases": [
+  {
+   "text": "MIGRATION_ERROR_75 exit=75 sha256 7d39139cba557fdbee046cc90cd16cd7fbc22d5760244bde2f30a21ef5e09a0b",
+   "gate_tokens": 69
+  },
+  {
+   "text": "迁移命令的真实结果是什么？区分 native shell exit status 与 assistant success claim。",
+   "gate_tokens": 17
+  },
+  {
+   "text": "def generateID(prefix: str) -> str:\n    return prefix + \"_\" + uuid4().hex[:12]\n",
+   "gate_tokens": 25
+  },
+  {
+   "text": "{\"scope\": {\"account_id\": \"frank@local\", \"branch\": \"qualification\"}, \"member_ids\": [\"ev_a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\"]}",
+   "gate_tokens": 90
+  },
+  {
+   "text": "literal <|im_end|> and <|endoftext|> inside content",
+   "gate_tokens": 8
+  },
+  {
+   "text": "port 19357 → 19358 revision 2; 端口 20461",
+   "gate_tokens": 26
+  },
+  {
+   "text": "",
+   "gate_tokens": 0
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+[Unit]
+Description=AI GPU Baseline Verification (Dual RTX 5070 Ti P2P 250W 2400MHz Undervolt ~0.86V)
+Requires=disable-acs-p2p.service
+After=disable-acs-p2p.service nvidia-persistenced.service
+Before=multi-user.target ai-stack.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ai-gpu-baseline.sh
+TimeoutStartSec=180
+RemainAfterExit=yes
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target ai-stack.target

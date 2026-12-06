@@ -1,0 +1,7 @@
+[Unit]
+Description=Unique NVIDIA NVFP4 production inference startup chain
+Wants=local-model-switch.service nvidia-compat@18081.service nvidia-compat@18094.service
+After=local-model-switch.service
+
+[Install]
+WantedBy=default.target

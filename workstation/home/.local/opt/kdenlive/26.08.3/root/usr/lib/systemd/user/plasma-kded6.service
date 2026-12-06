@@ -1,0 +1,12 @@
+[Unit]
+Description=KDE Daemon 6
+PartOf=graphical-session.target
+After=plasma-kcminit.service
+After=plasma-kwin_wayland.service
+
+[Service]
+ExecStart=/builds/multimedia/kdenlive/linux-64-gcc/bin/kded6
+BusName=org.kde.kded6
+Slice=session.slice
+TimeoutStopSec=5sec
+Restart=on-failure

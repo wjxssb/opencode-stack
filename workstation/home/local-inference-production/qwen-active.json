@@ -1,0 +1,17 @@
+{
+  "profile": "qwen4-strata",
+  "unit": "qwen4-strata.service",
+  "units": [
+    "qwen4-strata.service",
+    "qwen4-strata-watchdog.service"
+  ],
+  "port": 8000,
+  "url": "http://127.0.0.1:8000",
+  "gateway_model": "qwen4-35b-a3b",
+  "backend_model": "qwen4-35b-a3b-nvfp4-strata",
+  "gpu_processes": [
+    "strata"
+  ],
+  "dropin": "/home/frank/.config/systemd/user/qwen4-strata.service.d/gpu-mode.conf",
+  "updated_at": "2026-12-03T23:23:06-0800"
+}

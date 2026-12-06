@@ -1,0 +1,10 @@
+{
+ "component": "video",
+ "version": "0.1.0",
+ "digest": "815e3c28b4ba287e49f1a4a42c9167ab15f2f87f6202904475f5494ea9f4279a",
+ "files": {
+  "video_mcp.py": "1bfca8cf30aaf0564c6b8d0db9e0d43b2f2649db41a4198cc7993e0e6524ad49",
+  "video_fixture_server.py": "ce6dda6061a342f8d54fadd0c3971fa90676a50c212552454ce983f4fa61bd11"
+ },
+ "source": "/home/frank/opencode/work/2026-11-09-multimodal-runtime-f04535/source/video"
+}

@@ -1,0 +1,878 @@
+{
+ "schema": "opencode.frame-baseline/1",
+ "at": "2026-11-09T17:47:24-0800",
+ "thresholds": {
+  "flicker": 0.01008,
+  "drift": 0.01752,
+  "brightness": 0.012,
+  "identity": 0.01097,
+  "shift_px": 11.8725,
+  "covered": 0.02453,
+  "shift_gain": 0.13489,
+  "lift_3px": 0.08535,
+  "detail_ratio": 0.4094,
+  "ghost_share": 0.7248,
+  "seam_ratio": 3.0,
+  "fill_detail_ratio": 0.25,
+  "surface_chroma": 0.02567,
+  "surface_texture": 0.0265,
+  "anchor_lift_3px": 0.24243,
+  "anchor_silhouette": 0.62055,
+  "flicker_block": 0.12588,
+  "drift_block": 0.27555
+ },
+ "how": "verify.thresholds_from: between the consistent sequence's worst frame and the inconsistent one's median for the checks over time; from the generated frames' own spread for the checks against the geometry",
+ "from": {
+  "clean": {
+   "report": "/home/frank/opencode/work/2026-11-09-multimodal-runtime-f04535/evidence/frame-p10/walk/clay/verify-clay/report.json",
+   "label": "clay",
+   "package": "/home/frank/opencode/work/2026-11-09-multimodal-runtime-f04535/tmp/frame-packages/walk/state/packages/job-ecac28117646",
+   "size": [
+    640,
+    360
+   ],
+   "frames": 72
+  },
+  "noisy": {
+   "report": "/home/frank/opencode/work/2026-11-09-multimodal-runtime-f04535/evidence/frame-p10/walk/A/verify/report.json",
+   "label": "mode mode A",
+   "package": "/home/frank/opencode/work/2026-11-09-multimodal-runtime-f04535/tmp/frame-packages/walk/state/packages/job-ecac28117646",
+   "size": [
+    640,
+    360
+   ],
+   "frames": 72
+  },
+  "generated": {
+   "report": "/home/frank/opencode/work/2026-11-09-multimodal-runtime-f04535/evidence/frame-p10/walk/A/verify/report.json",
+   "label": "mode mode A",
+   "package": "/home/frank/opencode/work/2026-11-09-multimodal-runtime-f04535/tmp/frame-packages/walk/state/packages/job-ecac28117646",
+   "size": [
+    640,
+    360
+   ],
+   "frames": 72
+  }
+ },
+ "measured": {
+  "clean": {
+   "frames": 72,
+   "geometry": {
+    "lift_3px_median": 0.63905,
+    "lift_3px_min": 0.5821,
+    "lift_3px_p05": 0.59262,
+    "lift_median": 0.4331,
+    "lift_3px_p10": 0.59943,
+    "silhouette_p10": 0.94685,
+    "silhouette_median": 0.96535,
+    "shift_px_max": 0.0,
+    "shift_px_p95": 0.0,
+    "covered_p05": 0.40038,
+    "shift_gain_p95": 0.0
+   },
+   "flicker": {
+    "median": 0.00124,
+    "p95": 0.00133,
+    "max": 0.00139,
+    "uncompensated_median": 0.00619,
+    "clay_median": 0.00124,
+    "clay_max": 0.00139,
+    "brightness_max": 0.00026,
+    "brightness_median": 9e-05,
+    "block_max": 0.04196,
+    "block_median": 0.00093
+   },
+   "drift": {
+    "span": 6,
+    "median": 0.00152,
+    "max": 0.00177,
+    "block_max": 0.09185,
+    "block_median": 0.001,
+    "detail_ratio_min": 0.8188
+   },
+   "identity": {
+    "objects": {
+     "Character_Body": {
+      "max": 0.00338,
+      "median": 0.00024,
+      "frame_of_max": 43,
+      "frames": 64,
+      "reference_chroma": [
+       0.3303,
+       0.3341,
+       0.3356
+      ]
+     }
+    },
+    "max": 0.00338,
+    "median": 0.00024,
+    "face": "not measured: no face model is installed; identity here is the stability of each character object's colour"
+   },
+   "surface": {
+    "objects": {
+     "Cabinet": {
+      "character": false,
+      "frames": 68,
+      "error_max": 0.01059,
+      "error_frame": 16,
+      "error_median": 0.00473,
+      "palette_max": 0.0101,
+      "palette_frame": 16,
+      "palette_median": 0.00383,
+      "chroma_max": 0.0004,
+      "chroma_frame": 40,
+      "chroma_median": 0.00037
+     },
+     "Character_Body": {
+      "character": true,
+      "frames": 65,
+      "error_max": 0.06388,
+      "error_frame": 44,
+      "error_median": 0.03499,
+      "texture_max": 0.01918,
+      "texture_frame": 33,
+      "texture_median": 0.01282,
+      "palette_max": 0.05154,
+      "palette_frame": 44,
+      "palette_median": 0.02504,
+      "chroma_max": 0.00329,
+      "chroma_frame": 44,
+      "chroma_median": 0.00108
+     },
+     "Door": {
+      "character": false,
+      "frames": 44,
+      "error_max": 0.07149,
+      "error_frame": 62,
+      "error_median": 0.05346,
+      "palette_max": 0.07006,
+      "palette_frame": 62,
+      "palette_median": 0.05302,
+      "chroma_max": 0.00733,
+      "chroma_frame": 58,
+      "chroma_median": 0.00516
+     },
+     "Floor": {
+      "character": false,
+      "frames": 71,
+      "error_max": 0.00599,
+      "error_frame": 72,
+      "error_median": 0.00435,
+      "texture_max": 0.00426,
+      "texture_frame": 72,
+      "texture_median": 0.00308,
+      "palette_max": 0.00541,
+      "palette_frame": 72,
+      "palette_median": 0.0042,
+      "chroma_max": 0.00049,
+      "chroma_frame": 72,
+      "chroma_median": 0.00032
+     },
+     "Hall_Floor": {
+      "character": false,
+      "frames": 69,
+      "error_max": 0.03077,
+      "error_frame": 70,
+      "error_median": 0.02452,
+      "palette_max": 0.03068,
+      "palette_frame": 70,
+      "palette_median": 0.02402,
+      "chroma_max": 0.00111,
+      "chroma_frame": 70,
+      "chroma_median": 0.0009
+     },
+     "Hall_Wall": {
+      "character": false,
+      "frames": 70,
+      "error_max": 0.0288,
+      "error_frame": 72,
+      "error_median": 0.00971,
+      "texture_max": 0.01402,
+      "texture_frame": 71,
+      "texture_median": 0.00567,
+      "palette_max": 0.02761,
+      "palette_frame": 72,
+      "palette_median": 0.00746,
+      "chroma_max": 0.00068,
+      "chroma_frame": 71,
+      "chroma_median": 0.00032
+     },
+     "Pillar": {
+      "character": false,
+      "frames": 71,
+      "error_max": 0.03563,
+      "error_frame": 59,
+      "error_median": 0.01336,
+      "texture_max": 0.00236,
+      "texture_frame": 72,
+      "texture_median": 0.00205,
+      "palette_max": 0.03056,
+      "palette_frame": 72,
+      "palette_median": 0.01265,
+      "chroma_max": 0.00129,
+      "chroma_frame": 72,
+      "chroma_median": 0.00033
+     },
+     "Table": {
+      "character": false,
+      "frames": 71,
+      "error_max": 0.01035,
+      "error_frame": 72,
+      "error_median": 0.00783,
+      "texture_max": 0.0016,
+      "texture_frame": 3,
+      "texture_median": 0.00112,
+      "palette_max": 0.01103,
+      "palette_frame": 72,
+      "palette_median": 0.00326,
+      "chroma_max": 0.0006,
+      "chroma_frame": 72,
+      "chroma_median": 0.0003
+     },
+     "Wall_Back_Left": {
+      "character": false,
+      "frames": 71,
+      "error_max": 0.01514,
+      "error_frame": 71,
+      "error_median": 0.00928,
+      "texture_max": 0.0047,
+      "texture_frame": 51,
+      "texture_median": 0.00343,
+      "palette_max": 0.01499,
+      "palette_frame": 72,
+      "palette_median": 0.00917,
+      "chroma_max": 0.00041,
+      "chroma_frame": 72,
+      "chroma_median": 0.00023
+     },
+     "Wall_Back_Lintel": {
+      "character": false,
+      "frames": 71,
+      "error_max": 0.01573,
+      "error_frame": 72,
+      "error_median": 0.00535,
+      "palette_max": 0.01543,
+      "palette_frame": 72,
+      "palette_median": 0.00481,
+      "chroma_max": 0.00043,
+      "chroma_frame": 72,
+      "chroma_median": 0.00018
+     },
+     "Wall_Back_Right": {
+      "character": false,
+      "frames": 71,
+      "error_max": 0.0078,
+      "error_frame": 72,
+      "error_median": 0.00351,
+      "texture_max": 0.00082,
+      "texture_frame": 36,
+      "texture_median": 0.00078,
+      "palette_max": 0.00696,
+      "palette_frame": 72,
+      "palette_median": 0.00296,
+      "chroma_max": 0.00025,
+      "chroma_frame": 72,
+      "chroma_median": 0.00021
+     },
+     "Wall_Left": {
+      "character": false,
+      "frames": 57,
+      "error_max": 0.01422,
+      "error_frame": 58,
+      "error_median": 0.00158,
+      "texture_max": 0.0147,
+      "texture_frame": 58,
+      "texture_median": 0.0015,
+      "palette_max": 0.00772,
+      "palette_frame": 57,
+      "palette_median": 0.00139,
+      "chroma_max": 0.00203,
+      "chroma_frame": 58,
+      "chroma_median": 0.00067
+     },
+     "Wall_Right": {
+      "character": false,
+      "frames": 50,
+      "error_max": 0.0094,
+      "error_frame": 23,
+      "error_median": 0.00154,
+      "texture_max": 0.0029,
+      "texture_frame": 23,
+      "texture_median": 0.00154,
+      "palette_max": 0.00832,
+      "palette_frame": 23,
+      "palette_median": 0.00097,
+      "chroma_max": 0.00031,
+      "chroma_frame": 23,
+      "chroma_median": 0.00022
+     }
+    },
+    "error_max": 0.07149,
+    "error_median": 0.00783,
+    "texture_max": 0.01918,
+    "texture_median": 0.00205,
+    "chroma_max": 0.00329,
+    "chroma_median": 0.00108,
+    "measured": true
+   },
+   "occlusion": {
+    "ghost_share_max": 0.2416,
+    "edge_recall_3px_median": 0.8912
+   },
+   "repair": {
+    "frames": 0,
+    "seam_ratio_max": null,
+    "detail_ratio_min": null
+   },
+   "model": {
+    "unusable_frames": []
+   }
+  },
+  "noisy": {
+   "frames": 72,
+   "geometry": {
+    "lift_3px_median": 0.3339,
+    "lift_3px_min": 0.0937,
+    "lift_3px_p05": 0.17069,
+    "lift_median": 0.3208,
+    "lift_3px_p10": 0.24243,
+    "silhouette_p10": 0.62055,
+    "silhouette_median": 0.73125,
+    "shift_px_max": 11.4,
+    "shift_px_p95": 9.8725,
+    "covered_p05": 0.04088,
+    "shift_gain_p95": 0.13489
+   },
+   "flicker": {
+    "median": 0.02538,
+    "p95": 0.04512,
+    "max": 0.07226,
+    "uncompensated_median": 0.02328,
+    "clay_median": 0.00124,
+    "clay_max": 0.00139,
+    "brightness_max": 0.02795,
+    "brightness_median": 0.0031,
+    "block_max": 0.66869,
+    "block_median": 0.01564
+   },
+   "drift": {
+    "span": 6,
+    "median": 0.05117,
+    "max": 0.10242,
+    "block_max": 0.65248,
+    "block_median": 0.03547,
+    "detail_ratio_min": 0.9815
+   },
+   "identity": {
+    "objects": {
+     "Character_Body": {
+      "max": 0.04476,
+      "median": 0.01203,
+      "frame_of_max": 4,
+      "frames": 64,
+      "reference_chroma": [
+       0.3805,
+       0.3346,
+       0.2843
+      ]
+     }
+    },
+    "max": 0.04476,
+    "median": 0.01203,
+    "face": "not measured: no face model is installed; identity here is the stability of each character object's colour"
+   },
+   "surface": {
+    "objects": {
+     "Cabinet": {
+      "character": false,
+      "frames": 68,
+      "error_max": 0.12837,
+      "error_frame": 23,
+      "error_median": 0.0726,
+      "palette_max": 0.11201,
+      "palette_frame": 9,
+      "palette_median": 0.05901,
+      "chroma_max": 0.04159,
+      "chroma_frame": 39,
+      "chroma_median": 0.0236
+     },
+     "Character_Body": {
+      "character": true,
+      "frames": 65,
+      "error_max": 0.30009,
+      "error_frame": 43,
+      "error_median": 0.1227,
+      "texture_max": 0.08426,
+      "texture_frame": 9,
+      "texture_median": 0.05725,
+      "palette_max": 0.28929,
+      "palette_frame": 43,
+      "palette_median": 0.10788,
+      "chroma_max": 0.08284,
+      "chroma_frame": 34,
+      "chroma_median": 0.06587
+     },
+     "Door": {
+      "character": false,
+      "frames": 44,
+      "error_max": 0.3757,
+      "error_frame": 29,
+      "error_median": 0.22748,
+      "palette_max": 0.3757,
+      "palette_frame": 29,
+      "palette_median": 0.21602,
+      "chroma_max": 0.22943,
+      "chroma_frame": 72,
+      "chroma_median": 0.08198
+     },
+     "Floor": {
+      "character": false,
+      "frames": 71,
+      "error_max": 0.11957,
+      "error_frame": 42,
+      "error_median": 0.10298,
+      "texture_max": 0.05492,
+      "texture_frame": 72,
+      "texture_median": 0.04506,
+      "palette_max": 0.11018,
+      "palette_frame": 42,
+      "palette_median": 0.08727,
+      "chroma_max": 0.07196,
+      "chroma_frame": 36,
+      "chroma_median": 0.05512
+     },
+     "Hall_Floor": {
+      "character": false,
+      "frames": 69,
+      "error_max": 0.41706,
+      "error_frame": 35,
+      "error_median": 0.2554,
+      "palette_max": 0.41775,
+      "palette_frame": 35,
+      "palette_median": 0.24967,
+      "chroma_max": 0.17059,
+      "chroma_frame": 20,
+      "chroma_median": 0.08591
+     },
+     "Hall_Wall": {
+      "character": false,
+      "frames": 70,
+      "error_max": 0.37339,
+      "error_frame": 35,
+      "error_median": 0.16727,
+      "texture_max": 0.0768,
+      "texture_frame": 26,
+      "texture_median": 0.05112,
+      "palette_max": 0.39124,
+      "palette_frame": 35,
+      "palette_median": 0.1416,
+      "chroma_max": 0.18788,
+      "chroma_frame": 35,
+      "chroma_median": 0.05579
+     },
+     "Pillar": {
+      "character": false,
+      "frames": 71,
+      "error_max": 0.29092,
+      "error_frame": 42,
+      "error_median": 0.07156,
+      "texture_max": 0.07516,
+      "texture_frame": 41,
+      "texture_median": 0.01923,
+      "palette_max": 0.28742,
+      "palette_frame": 42,
+      "palette_median": 0.06476,
+      "chroma_max": 0.09072,
+      "chroma_frame": 42,
+      "chroma_median": 0.01427
+     },
+     "Table": {
+      "character": false,
+      "frames": 71,
+      "error_max": 0.11821,
+      "error_frame": 43,
+      "error_median": 0.08582,
+      "texture_max": 0.04559,
+      "texture_frame": 49,
+      "texture_median": 0.03733,
+      "palette_max": 0.12561,
+      "palette_frame": 43,
+      "palette_median": 0.07179,
+      "chroma_max": 0.13263,
+      "chroma_frame": 36,
+      "chroma_median": 0.07835
+     },
+     "Wall_Back_Left": {
+      "character": false,
+      "frames": 71,
+      "error_max": 0.15674,
+      "error_frame": 39,
+      "error_median": 0.11922,
+      "texture_max": 0.0427,
+      "texture_frame": 37,
+      "texture_median": 0.03054,
+      "palette_max": 0.15026,
+      "palette_frame": 49,
+      "palette_median": 0.11487,
+      "chroma_max": 0.04524,
+      "chroma_frame": 62,
+      "chroma_median": 0.03536
+     },
+     "Wall_Back_Lintel": {
+      "character": false,
+      "frames": 71,
+      "error_max": 0.15836,
+      "error_frame": 7,
+      "error_median": 0.09731,
+      "palette_max": 0.15603,
+      "palette_frame": 7,
+      "palette_median": 0.06194,
+      "chroma_max": 0.07218,
+      "chroma_frame": 7,
+      "chroma_median": 0.04044
+     },
+     "Wall_Back_Right": {
+      "character": false,
+      "frames": 71,
+      "error_max": 0.10956,
+      "error_frame": 64,
+      "error_median": 0.07405,
+      "texture_max": 0.01572,
+      "texture_frame": 45,
+      "texture_median": 0.01222,
+      "palette_max": 0.10725,
+      "palette_frame": 64,
+      "palette_median": 0.07112,
+      "chroma_max": 0.04041,
+      "chroma_frame": 44,
+      "chroma_median": 0.03159
+     },
+     "Wall_Left": {
+      "character": false,
+      "frames": 57,
+      "error_max": 0.11494,
+      "error_frame": 14,
+      "error_median": 0.07783,
+      "texture_max": 0.06312,
+      "texture_frame": 57,
+      "texture_median": 0.02248,
+      "palette_max": 0.11391,
+      "palette_frame": 14,
+      "palette_median": 0.0688,
+      "chroma_max": 0.063,
+      "chroma_frame": 16,
+      "chroma_median": 0.03975
+     },
+     "Wall_Right": {
+      "character": false,
+      "frames": 50,
+      "error_max": 0.14559,
+      "error_frame": 42,
+      "error_median": 0.08543,
+      "texture_max": 0.05827,
+      "texture_frame": 62,
+      "texture_median": 0.0366,
+      "palette_max": 0.13768,
+      "palette_frame": 42,
+      "palette_median": 0.07663,
+      "chroma_max": 0.03735,
+      "chroma_frame": 23,
+      "chroma_median": 0.02242
+     }
+    },
+    "error_max": 0.41706,
+    "error_median": 0.09731,
+    "texture_max": 0.08426,
+    "texture_median": 0.0366,
+    "chroma_max": 0.08284,
+    "chroma_median": 0.06587,
+    "measured": true
+   },
+   "occlusion": {
+    "ghost_share_max": 0.9848,
+    "edge_recall_3px_median": 0.6922
+   },
+   "repair": {
+    "frames": 0,
+    "seam_ratio_max": null,
+    "detail_ratio_min": null
+   },
+   "model": {
+    "unusable_frames": []
+   }
+  },
+  "generated": {
+   "frames": 72,
+   "geometry": {
+    "lift_3px_median": 0.3339,
+    "lift_3px_min": 0.0937,
+    "lift_3px_p05": 0.17069,
+    "lift_median": 0.3208,
+    "lift_3px_p10": 0.24243,
+    "silhouette_p10": 0.62055,
+    "silhouette_median": 0.73125,
+    "shift_px_max": 11.4,
+    "shift_px_p95": 9.8725,
+    "covered_p05": 0.04088,
+    "shift_gain_p95": 0.13489
+   },
+   "flicker": {
+    "median": 0.02538,
+    "p95": 0.04512,
+    "max": 0.07226,
+    "uncompensated_median": 0.02328,
+    "clay_median": 0.00124,
+    "clay_max": 0.00139,
+    "brightness_max": 0.02795,
+    "brightness_median": 0.0031,
+    "block_max": 0.66869,
+    "block_median": 0.01564
+   },
+   "drift": {
+    "span": 6,
+    "median": 0.05117,
+    "max": 0.10242,
+    "block_max": 0.65248,
+    "block_median": 0.03547,
+    "detail_ratio_min": 0.9815
+   },
+   "identity": {
+    "objects": {
+     "Character_Body": {
+      "max": 0.04476,
+      "median": 0.01203,
+      "frame_of_max": 4,
+      "frames": 64,
+      "reference_chroma": [
+       0.3805,
+       0.3346,
+       0.2843
+      ]
+     }
+    },
+    "max": 0.04476,
+    "median": 0.01203,
+    "face": "not measured: no face model is installed; identity here is the stability of each character object's colour"
+   },
+   "surface": {
+    "objects": {
+     "Cabinet": {
+      "character": false,
+      "frames": 68,
+      "error_max": 0.12837,
+      "error_frame": 23,
+      "error_median": 0.0726,
+      "palette_max": 0.11201,
+      "palette_frame": 9,
+      "palette_median": 0.05901,
+      "chroma_max": 0.04159,
+      "chroma_frame": 39,
+      "chroma_median": 0.0236
+     },
+     "Character_Body": {
+      "character": true,
+      "frames": 65,
+      "error_max": 0.30009,
+      "error_frame": 43,
+      "error_median": 0.1227,
+      "texture_max": 0.08426,
+      "texture_frame": 9,
+      "texture_median": 0.05725,
+      "palette_max": 0.28929,
+      "palette_frame": 43,
+      "palette_median": 0.10788,
+      "chroma_max": 0.08284,
+      "chroma_frame": 34,
+      "chroma_median": 0.06587
+     },
+     "Door": {
+      "character": false,
+      "frames": 44,
+      "error_max": 0.3757,
+      "error_frame": 29,
+      "error_median": 0.22748,
+      "palette_max": 0.3757,
+      "palette_frame": 29,
+      "palette_median": 0.21602,
+      "chroma_max": 0.22943,
+      "chroma_frame": 72,
+      "chroma_median": 0.08198
+     },
+     "Floor": {
+      "character": false,
+      "frames": 71,
+      "error_max": 0.11957,
+      "error_frame": 42,
+      "error_median": 0.10298,
+      "texture_max": 0.05492,
+      "texture_frame": 72,
+      "texture_median": 0.04506,
+      "palette_max": 0.11018,
+      "palette_frame": 42,
+      "palette_median": 0.08727,
+      "chroma_max": 0.07196,
+      "chroma_frame": 36,
+      "chroma_median": 0.05512
+     },
+     "Hall_Floor": {
+      "character": false,
+      "frames": 69,
+      "error_max": 0.41706,
+      "error_frame": 35,
+      "error_median": 0.2554,
+      "palette_max": 0.41775,
+      "palette_frame": 35,
+      "palette_median": 0.24967,
+      "chroma_max": 0.17059,
+      "chroma_frame": 20,
+      "chroma_median": 0.08591
+     },
+     "Hall_Wall": {
+      "character": false,
+      "frames": 70,
+      "error_max": 0.37339,
+      "error_frame": 35,
+      "error_median": 0.16727,
+      "texture_max": 0.0768,
+      "texture_frame": 26,
+      "texture_median": 0.05112,
+      "palette_max": 0.39124,
+      "palette_frame": 35,
+      "palette_median": 0.1416,
+      "chroma_max": 0.18788,
+      "chroma_frame": 35,
+      "chroma_median": 0.05579
+     },
+     "Pillar": {
+      "character": false,
+      "frames": 71,
+      "error_max": 0.29092,
+      "error_frame": 42,
+      "error_median": 0.07156,
+      "texture_max": 0.07516,
+      "texture_frame": 41,
+      "texture_median": 0.01923,
+      "palette_max": 0.28742,
+      "palette_frame": 42,
+      "palette_median": 0.06476,
+      "chroma_max": 0.09072,
+      "chroma_frame": 42,
+      "chroma_median": 0.01427
+     },
+     "Table": {
+      "character": false,
+      "frames": 71,
+      "error_max": 0.11821,
+      "error_frame": 43,
+      "error_median": 0.08582,
+      "texture_max": 0.04559,
+      "texture_frame": 49,
+      "texture_median": 0.03733,
+      "palette_max": 0.12561,
+      "palette_frame": 43,
+      "palette_median": 0.07179,
+      "chroma_max": 0.13263,
+      "chroma_frame": 36,
+      "chroma_median": 0.07835
+     },
+     "Wall_Back_Left": {
+      "character": false,
+      "frames": 71,
+      "error_max": 0.15674,
+      "error_frame": 39,
+      "error_median": 0.11922,
+      "texture_max": 0.0427,
+      "texture_frame": 37,
+      "texture_median": 0.03054,
+      "palette_max": 0.15026,
+      "palette_frame": 49,
+      "palette_median": 0.11487,
+      "chroma_max": 0.04524,
+      "chroma_frame": 62,
+      "chroma_median": 0.03536
+     },
+     "Wall_Back_Lintel": {
+      "character": false,
+      "frames": 71,
+      "error_max": 0.15836,
+      "error_frame": 7,
+      "error_median": 0.09731,
+      "palette_max": 0.15603,
+      "palette_frame": 7,
+      "palette_median": 0.06194,
+      "chroma_max": 0.07218,
+      "chroma_frame": 7,
+      "chroma_median": 0.04044
+     },
+     "Wall_Back_Right": {
+      "character": false,
+      "frames": 71,
+      "error_max": 0.10956,
+      "error_frame": 64,
+      "error_median": 0.07405,
+      "texture_max": 0.01572,
+      "texture_frame": 45,
+      "texture_median": 0.01222,
+      "palette_max": 0.10725,
+      "palette_frame": 64,
+      "palette_median": 0.07112,
+      "chroma_max": 0.04041,
+      "chroma_frame": 44,
+      "chroma_median": 0.03159
+     },
+     "Wall_Left": {
+      "character": false,
+      "frames": 57,
+      "error_max": 0.11494,
+      "error_frame": 14,
+      "error_median": 0.07783,
+      "texture_max": 0.06312,
+      "texture_frame": 57,
+      "texture_median": 0.02248,
+      "palette_max": 0.11391,
+      "palette_frame": 14,
+      "palette_median": 0.0688,
+      "chroma_max": 0.063,
+      "chroma_frame": 16,
+      "chroma_median": 0.03975
+     },
+     "Wall_Right": {
+      "character": false,
+      "frames": 50,
+      "error_max": 0.14559,
+      "error_frame": 42,
+      "error_median": 0.08543,
+      "texture_max": 0.05827,
+      "texture_frame": 62,
+      "texture_median": 0.0366,
+      "palette_max": 0.13768,
+      "palette_frame": 42,
+      "palette_median": 0.07663,
+      "chroma_max": 0.03735,
+      "chroma_frame": 23,
+      "chroma_median": 0.02242
+     }
+    },
+    "error_max": 0.41706,
+    "error_median": 0.09731,
+    "texture_max": 0.08426,
+    "texture_median": 0.0366,
+    "chroma_max": 0.08284,
+    "chroma_median": 0.06587,
+    "measured": true
+   },
+   "occlusion": {
+    "ghost_share_max": 0.9848,
+    "edge_recall_3px_median": 0.6922
+   },
+   "repair": {
+    "frames": 0,
+    "seam_ratio_max": null,
+    "detail_ratio_min": null
+   },
+   "model": {
+    "unusable_frames": []
+   }
+  }
+ }
+}

@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "version": "0.1.7",
+  "source_commit": "b8581bcb0cfd09df96e1a387da5845cabb7e47db",
+  "source_tree": "fd1202c9c205c05125a89d6834e3620d07e37a33",
+  "created_at": "2026-11-30T08:52:21.270582+00:00",
+  "activated": false,
+  "dependencies": {
+    "/home/frank/.local/share/opencode-runtime/current/integrations/playwright-mcp/node_modules/playwright-core/package.json": "82118e484cfd69f7422a3a85129da5d7a61068d4f8e8217800c511baa175d470",
+    "/home/frank/.local/share/opencode-runtime/current/integrations/playwright-mcp/node_modules/playwright-core/index.mjs": "3d36e2132d3c8b62397d23f0bb4177336aaee503203ae2a2c90fbeb5bf3317dd",
+    "/usr/bin/python3": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+    "/usr/bin/ffmpeg": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41",
+    "/usr/bin/ffprobe": "272f6ebc634a63d9c8b4ca68e964119d980f25154e5aa2c35e5487da48e9a58f",
+    "/usr/bin/bwrap": "e318903862396f96de3df57264e0158682b952fd3fb53ac23d876413e7b30f71",
+    "/usr/lib/libreoffice/program/soffice.bin": "61a27030687542dd8811e514312e4881760521c1d798b3f8a5df85e12318c14d",
+    "/usr/bin/Xvfb": "0081b27338b510ec5e2068a93c6db31480872de9bb082f347f3747ef1648e794",
+    "/usr/bin/openbox": "941e69bf5479d77805bdeae7a6dee17142ff429b8db9e7d0c1b579e9c70a0b52",
+    "/usr/bin/xdotool": "a21dba4297e197ef27035071f6a36061cc8604ac360df19792db99ad3fd9a5f5",
+    "/home/frank/.local/share/opencode-document/author/venv/bin/python": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+    "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/pypdf-6.19.0.dist-info/METADATA": "c4f428636f3cb180014024dfb4414b41b8c75b568ffe4a06beeb5175b311c6b5",
+    "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/pypdf-6.19.0.dist-info/RECORD": "5c03e792ee7172d0a3ea0143ae2daa802f6790a67ef65736b31e2e8264004de8",
+    "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/pdfplumber-0.11.10.dist-info/METADATA": "11a7f2c3a00208fe38389ad3022fbcde4610aec3b9ded312d82701eda1f56c23",
+    "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/pdfplumber-0.11.10.dist-info/RECORD": "dce133b0bada01fc43102996e47192c35b0059173c67a56f052269954f74ea46",
+    "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/pypdfium2-5.13.0.dist-info/METADATA": "ef3d3b0b63299fda9e9df2fbd3978dfef47a3dd35817f979c4a13891d0089b5d",
+    "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/pypdfium2-5.13.0.dist-info/RECORD": "fc4193f7797be1fe407729395b6cefa5da2ad972d4024fb8c78f8d6d8eaf01e1",
+    "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/python_pptx-1.0.2.dist-info/METADATA": "d38c6af5f1817cc528706264d8343cd1c95dbdec5672f29b944f54f79134a3a2",
+    "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/python_pptx-1.0.2.dist-info/RECORD": "5f7550480311ffb76c562537ad58ed9262ad4019d36c1eb3fbd06373f6f42c17",
+    "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/pillow-12.3.0.dist-info/METADATA": "8fc07146cab33ef7582361dab6eac596d340b03ec648f18217da7894f73838c8",
+    "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/pillow-12.3.0.dist-info/RECORD": "e29a8853b254fcc14a7b13ab9df938bcdea09e57c5e345ad9819c611a62ac46f",
+    "/home/frank/.local/share/opencode-runtime/current/integrations/opencode-desktop/cli.py": "dab32178f5441d60c0ef9c12260118d7a5d4630c74969cc8f0021a7ab07c72d5",
+    "/home/frank/.local/share/opencode-runtime/current/integrations/opencode-desktop/server.py": "306d43f7fdf4245b1181d2c39ac3b192ea3c8e8d017535f926d7e4fcd8071833",
+    "/home/frank/.local/share/opencode-runtime/current/integrations/opencode-desktop/backend.py": "eddc2bcdffd21d47d3c1bd5ab40141ac953c982e35da8cd6f93d5635ddd4ad15",
+    "/home/frank/.local/share/opencode-runtime/current/integrations/opencode-desktop/sequence.py": "00d8491007cc17e42ad359d0ad0c8a99d6d908d1aae587cf86e4eadf39efb8eb",
+    "/home/frank/.local/share/opencode-runtime/current/integrations/opencode-desktop/x11.py": "70a86be1e067c349521f15a17355f8fd08115ad4f25bcc42018f4f01ddd9fedc",
+    "/home/frank/.local/share/opencode-runtime/current/integrations/opencode-desktop/grounding.py": "eb907e038e72f65993f6770b49a10aae7a7fd9389d2127bba5e4188ab4a34d33",
+    "/home/frank/.local/share/opencode-runtime/current/integrations/opencode-desktop/grounding_provider.py": "733af2beaed08507f7262bd2d832249f79da1e4c832b231305a57eb99444d447",
+    "/home/frank/.local/share/opencode-visual/deps/uno-24.2.7/dependency-manifest.json": "1af2df9566c0211affb417adb6276f031eeb5b66b039f97c4a7d5c8218b0fbe8",
+    "/home/frank/.local/share/opencode-visual/deps/uno-24.2.7/usr/lib/libreoffice/program/pyuno.so": "4f8498512c7a4e93bbdd89161849ecc4b90ad64726bdf8a5e78374e66ce2cb9f",
+    "/home/frank/.local/share/opencode-visual/deps/uno-24.2.7/usr/lib/libreoffice/program/libpyuno.so": "aee764479753e53abbb64ea137888c3410eb1ddde155bcf78ddd12b4dbd09238",
+    "/home/frank/.local/share/opencode-visual/deps/uno-24.2.7/usr/lib/python3/dist-packages/uno.py": "43a28876b535e604344f454711673f917aa64301cceae986428cff5db62716fc",
+    "/home/frank/.local/share/opencode-visual/deps/uno-24.2.7/usr/lib/python3/dist-packages/unohelper.py": "248736158d692cb2433499328b6087277ed4ee39947ca6b759e2b57912ab0da3",
+    "/home/frank/.local/share/opencode-visual/deps/uno-24.2.7/usr/share/doc/python3-uno/copyright": "b4777b17031e763e0a0bd5684146a810040cad95ab4b098c84079e0708bfa974"
+  },
+  "dependency_identity": {
+    "/usr/bin/python3": {
+      "resolved": "/usr/bin/python3.12"
+    },
+    "/usr/bin/ffmpeg": {
+      "resolved": "/usr/bin/ffmpeg"
+    },
+    "/usr/bin/ffprobe": {
+      "resolved": "/usr/bin/ffprobe"
+    },
+    "/usr/bin/bwrap": {
+      "resolved": "/usr/bin/bwrap"
+    },
+    "/usr/lib/libreoffice/program/soffice.bin": {
+      "resolved": "/usr/lib/libreoffice/program/soffice.bin"
+    },
+    "/usr/bin/Xvfb": {
+      "resolved": "/usr/bin/Xvfb"
+    },
+    "/usr/bin/openbox": {
+      "resolved": "/usr/bin/openbox"
+    },
+    "/usr/bin/xdotool": {
+      "resolved": "/usr/bin/xdotool"
+    },
+    "document_python": {
+      "path": "/home/frank/.local/share/opencode-document/author/venv/bin/python",
+      "packages": [
+        {
+          "name": "pypdf",
+          "version": "6.19.0",
+          "metadata": "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/pypdf-6.19.0.dist-info/METADATA",
+          "record": "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/pypdf-6.19.0.dist-info/RECORD"
+        },
+        {
+          "name": "pdfplumber",
+          "version": "0.11.10",
+          "metadata": "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/pdfplumber-0.11.10.dist-info/METADATA",
+          "record": "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/pdfplumber-0.11.10.dist-info/RECORD"
+        },
+        {
+          "name": "pypdfium2",
+          "version": "5.13.0",
+          "metadata": "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/pypdfium2-5.13.0.dist-info/METADATA",
+          "record": "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/pypdfium2-5.13.0.dist-info/RECORD"
+        },
+        {
+          "name": "python-pptx",
+          "version": "1.0.2",
+          "metadata": "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/python_pptx-1.0.2.dist-info/METADATA",
+          "record": "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/python_pptx-1.0.2.dist-info/RECORD"
+        },
+        {
+          "name": "Pillow",
+          "version": "12.3.0",
+          "metadata": "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/pillow-12.3.0.dist-info/METADATA",
+          "record": "/home/frank/.local/share/opencode-document/author/venv/lib/python3.12/site-packages/pillow-12.3.0.dist-info/RECORD"
+        }
+      ]
+    },
+    "uno": {
+      "manifest": "/home/frank/.local/share/opencode-visual/deps/uno-24.2.7/dependency-manifest.json",
+      "version": "4:24.2.7-0ubuntu0.24.04.6",
+      "files": 5
+    }
+  },
+  "dependency_contract": {
+    "playwright_core": "1.63.0-alpha-2026-08-31",
+    "chromium_revision": 1243,
+    "pillow_analysis": "10.2.0",
+    "python": "/usr/bin/python3",
+    "dependency_hash_scope": "Runtime executables, selected native controller files, package metadata/RECORD and Playwright ESM entry; transitive system libraries and full upstream package trees are not vendored or fully hashed. Native OCU additionally verifies its complete installed manifest before capture."
+  },
+  "files": {
+    "README.md": "0a6c27ca415040ac8525a81638906c0eb645faa74190ea511ec685ff808feb41",
+    "package.json": "67c78bd314ae2942b99b0a3f95a100700a752d606614208445828556c653075d",
+    "server.js": "750eab94311aeb5c9c10edbf758c9a67eb7d5a419688ded19fbc834f89c86344",
+    "src/adapters/desktop/dependencies.json": "57783b8fe215890c627a22e19fcb71755721d72cb36ee13c9a8f488323abe815",
+    "src/adapters/desktop/index.js": "e1cac9dbccdb9ba03e660404af190c9eca024aeeed5dfeee4d6875ee55fec247",
+    "src/adapters/documents/index.js": "f940907fe1f55a7383de7fdb8e7f530a7cf903ce0f224810f5abba1a5ad0a2c0",
+    "src/adapters/media/detail.js": "6c31ab85de33961505e63536863ab9d7708349a9b4e6fd8039c1e752c88388d4",
+    "src/adapters/media/index.js": "7df1b381d90115419f071d5b4cf7fa10e7e130d9d37ae8aa368c765c0ebf8fe3",
+    "src/adapters/media/listen.js": "518928caa987ab9a192af16c72e0a162d8aa63bdaa8271d9574b7be6e5323da8",
+    "src/adapters/media/measure.js": "d15a0f1b2c080b30691ae2878c09576dc74fca124882b0d7f18ce748816ead51",
+    "src/aim.js": "313fcb4bfb5e8b0d95604ee0b23a217d9ad662c05c5dd31a50845d132ee1d6d3",
+    "src/analysis/evidence.js": "f9cf3af2f0f401f6baba3b88009814a3ca95cd72499f5563299e1483ab42b039",
+    "src/analysis/index.js": "b2e8bbc238ab8f18e99953862af416889976c494e910c58f62d271287cc5954d",
+    "src/analysis/judge.js": "24066d45e31b306f33985cb324580937ada1bd5b4f44281d8b5d04142c08af2b",
+    "src/analysis/temporal.js": "8ab65bc923cd4ba9cd0de9a4f331066f92945f3a213373bef829d01a53c49e2f",
+    "src/analysis/worker.js": "781af3dba1006b2a29c0ff046d689d6cd22c714f2da8241e23e94fd9ae9b7146",
+    "src/browser/action-verify.js": "5169fadeedc0f8b6fc01bcb577f81f62275dd6b4f8e70f80c52bab672ffc6fb7",
+    "src/browser/call.js": "22cfa37d869523a88b45b34af2ffd70329871633b83879d7f080cccb20492997",
+    "src/browser/index.js": "77e6c3825eacc589e5a0819153ff531930863f0d7f077ef43fc872fa04b516da",
+    "src/browser/local.js": "e9ed20c0c0287461749dd6c3f24f263e007e70083a8d7e82d368c5aa37bcf567",
+    "src/browser/look.js": "bdf695c9f5a4e85906068e1d346b19f31104bf4e376c170b6a0dc1cad301e570",
+    "src/browser/observers.js": "4a9938e83590422582965244755df22a2a8033ececc217b63263d410f15f1510",
+    "src/browser/seen.js": "bf0405703bb335c5056d246d34e80843a6ef592fe384a40ad71877c19a261cd2",
+    "src/browser/watch.js": "c82d37c8ab93d5ea3e8152da6a3338a282479f718e7e0ee553101c96da0b15bb",
+    "src/browser/zoom.js": "b44e0f64e56a15d53c535f0a08babaee1ef0de36bf25053ea477e11096ef819f",
+    "src/cli.js": "cde763d1b957f90a28ce18c60336be40c4f164bd2a94cf3fd7764da70006c45d",
+    "src/core/contracts.js": "78482a60b217ae003eb280dee47a296a26a55831cee4b134d0f8ae7e36c91000",
+    "src/core/errors.js": "d1e969fb0df80838a9b28b4cbadf70edab62d269e80529c83a1edaa3a662d8c6",
+    "src/core/jobs.js": "90a8bf59112271b4facf03dbe3aaa35fc12c356b8ab2c6ddbae95ad1ca6a0e1a",
+    "src/core/process.js": "d6a8aa813c30c521359d46aad3e1954ab4ff5e17aea3d335308605c8d116da0e",
+    "src/core/store.js": "43cc65e5dd025d186385ebf74539bac91d2e31e1c1dcae704b0c32f235fa0d42",
+    "src/index.js": "c45c34d693e65d098e176a96ec5f04d8d97afd66de9297911975e6107deddb57",
+    "src/reasoners/iterative-review.js": "57c4db49d8afb1439b800137d32c43f0ce4628478e0f1c84b6efeb6b9ff89705",
+    "src/reasoners/native-session.js": "dae82a5ae416fc9d664aa6c25cd16c262a32a4d24a619694dc2335f882c0ae02",
+    "src/runtime.js": "4f7d52bc596d0ef1e6fffdf1d8168cfc2f7e10625124f4a6a6fa33f8f5f571a5",
+    "src/sources/resolver.js": "70a1d8ee9b13c1bf7f769848c30b420039771b7ff5affe1d90bb026db5932473",
+    "src/video-coverage.js": "e7be6cfaacf3c3551832a80cbd8f1a1817f8dbcd0bc770da1900629f414e9cda",
+    "src/view-limits.js": "d99f27439029aaf3f33276a23e777d07c48c999c7627f99d0406e84d52c2d7fa",
+    "src/views.js": "04b6816b070f1872d3aebedbebfdcc2ccbde561789e9447ffb5a6b45279632e1",
+    "worker/desktop/capture.py": "ba738271496c3c2bededfafa6b5171a0ee16c070df3399c9557fe6d88048e90e",
+    "worker/documents/capture.py": "63ac687fad2f14c3c6d11e321a155e369b9a8cdfbacd4fd7f76f535ba3f276af",
+    "worker/documents/uno_control.py": "d409cab74957af20893511b2a8b9e5da6f7dc71568db8d417b85427d2c550792",
+    "worker/media/sample.py": "38dc5f8853ab46128a47446562434184d46bd9af907b6c3e6ae3e85a3921ddce",
+    "worker/pixels.py": "45de2aaae5783752d6ceebe1b5d1cdc53a94c31ec68b5111017dc5133d82f326",
+    "worker/requirements.txt": "9ab9743a0f5d8615711bfc85339195c8cfd960f6f351b8a61665c17284beb774"
+  }
+}

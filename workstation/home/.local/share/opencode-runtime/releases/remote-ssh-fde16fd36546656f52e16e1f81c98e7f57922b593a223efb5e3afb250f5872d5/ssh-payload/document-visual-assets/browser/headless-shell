@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+root="${OPENCODE_DOCUMENT_ASSETS_ROOT:?portable browser requires bound assets}"
+profile=
+for argument do
+ case "$argument" in --user-data-dir=*) profile=${argument#--user-data-dir=};; esac
+done
+case "$profile" in "${TMPDIR:-/tmp}"/playwright_chromiumdev_profile-*) ;; *) echo 'Portable browser requires its owned Playwright profile' >&2; exit 64;; esac
+exec /usr/bin/bwrap --die-with-parent --unshare-user --unshare-pid --unshare-ipc --unshare-uts --ro-bind /usr /usr --ro-bind /bin /bin --ro-bind /lib /lib --ro-bind /lib64 /lib64 --ro-bind /etc /etc --ro-bind "$root" "$root" --proc /proc --dev /dev --tmpfs /tmp --tmpfs /dev/shm --ro-bind "$root/native/usr" /usr --ro-bind "$root/native/usr/lib" /lib --ro-bind "$root/native/lib64" /lib64 --ro-bind "$root/native/usr/bin" /bin --bind "$profile" "$profile" --setenv TMPDIR "$profile" --setenv HOME "$profile" -- "$root/browser/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell" "$@"

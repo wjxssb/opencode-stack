@@ -1,0 +1,16 @@
+--- /home/frank/opencode/work/2026-11-09-agent-control-9af7a9/build/daemon/build-20261109T103414/base.js	2026-11-09 10:34:14.773907652 -0800
++++ /home/frank/opencode/work/2026-11-09-agent-control-9af7a9/build/daemon/build-20261109T103414/head.js	2026-11-09 10:34:14.880914365 -0800
+@@ -7319,8 +7319,12 @@
+         const dependents = dependentsOf(tx, a.id);
+         const held = Object.values(s.tasks).find((t) => t.owner === a.id && t.status === "RUNNING");
+         const manager = held ? managerOf(s, held) : null;
+-        const arbiter = leadOf(s, a.id) ?? (manager !== a.id ? manager : null) ?? arbiterFor(s, [a.id, ...dependents]) ?? dependents[0] ?? null;
++        const supervisor = leadOf(s, a.id) ?? (manager !== a.id ? manager : null) ?? arbiterFor(s, [a.id, ...dependents]);
++        const arbiter = supervisor ?? dependents[0] ?? null;
+         notify(tx, arbiter, "notice", `Actor ${a.id} looks stalled: ${verdict.reason}; the runtime still reports an active turn (${probe.detail}).${dependents.length ? ` Waiting on it: ${dependents.join(", ")}.` : ""} Options: kernel_interrupt ${a.id}, hand its task off, or keep waiting.`, { actor: a.id, health: "SUSPECTED_STALL", dependents });
++        for (const waiter of dependents)
++          if (waiter !== arbiter)
++            notify(tx, waiter, "notice", `${a.id}, which your wait depends on, looks stalled: ${verdict.reason}; the runtime still reports an active turn (${probe.detail}). ${supervisor ? `${supervisor} was told.` : "No lead supervises it."} Options: keep waiting (kernel_wait again), hand the work off, or ask ${supervisor ?? "the user"} to interrupt it.`, { actor: a.id, health: "SUSPECTED_STALL", stalledDependency: true });
+       }
+       continue;
+     }

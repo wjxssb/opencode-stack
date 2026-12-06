@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "name": "python3-uno",
+  "version": "4:24.2.7-0ubuntu0.24.04.6",
+  "source": "Ubuntu noble-updates/main",
+  "package_sha256": "dd372608ab690ab5aa06a8b625202b3fc4dc54f9461aa870cd828fe3efa860f4",
+  "package_bytes": 148142,
+  "license_file": "usr/share/doc/python3-uno/copyright",
+  "installed_at": "2026-10-05T07:22:52.032Z",
+  "files": {
+    "usr/lib/libreoffice/program/pyuno.so": {
+      "sha256": "4f8498512c7a4e93bbdd89161849ecc4b90ad64726bdf8a5e78374e66ce2cb9f",
+      "bytes": 14504
+    },
+    "usr/lib/libreoffice/program/libpyuno.so": {
+      "sha256": "aee764479753e53abbb64ea137888c3410eb1ddde155bcf78ddd12b4dbd09238",
+      "bytes": 305560
+    },
+    "usr/lib/python3/dist-packages/uno.py": {
+      "sha256": "43a28876b535e604344f454711673f917aa64301cceae986428cff5db62716fc",
+      "bytes": 17249
+    },
+    "usr/lib/python3/dist-packages/unohelper.py": {
+      "sha256": "248736158d692cb2433499328b6087277ed4ee39947ca6b759e2b57912ab0da3",
+      "bytes": 10957
+    },
+    "usr/share/doc/python3-uno/copyright": {
+      "sha256": "b4777b17031e763e0a0bd5684146a810040cad95ab4b098c84079e0708bfa974",
+      "bytes": 21830
+    }
+  },
+  "scope": "Private extracted public dependency. System packages unchanged."
+}

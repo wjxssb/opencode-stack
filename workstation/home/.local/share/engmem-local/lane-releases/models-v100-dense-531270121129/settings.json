@@ -1,0 +1,23 @@
+{
+  "release": "/home/frank/.local/share/engmem-local/releases/1.0.0-rc7-frank-memory-dense-20261119-5fd7aba072bc",
+  "index_directory": "l1-vectors-qwen3-embedding-0.6b-f82522fc5679",
+  "embedder": "qwen3-embedding-0.6b#f82522fc5679",
+  "reranker": "qwen3-reranker-0.6b#bf2a2d8703eb",
+  "rerank_low": -4.88,
+  "rerank_high": 2.41,
+  "rag_socket_dir": "/run/user/1000/opencode-rag",
+  "rag_token_file": "~/.local/state/opencode-rag/client.token",
+  "_calibration": "eval set of 400 held-out user lines: rerank_low drops 1.8 % of the queries' own episodes and 48 % of unrelated ones (current gate -4.0 with bge-reranker-base: 23 % and 24 %); rerank_high marks the lowest quarter of the queries' own episodes unsure",
+  "models_dir": "/home/frank/.local/share/engmem-local/artifacts/retrieval-models",
+  "local_embedder": "onnx-community__Qwen3-Embedding-0.6B-ONNX/onnx/model.onnx",
+  "local_tokenizer": "Qwen__Qwen3-Embedding-0.6B-tokenizer/tokenizer.json",
+  "_switch": "CPU copy measured against the V100: cosine >= 0.99995 on public texts; switch 0.5 s query timeout, 10 s background probe",
+  "container_memory": "6g",
+  "lane_args": [
+    "--remote-dense-index",
+    "frank-memory-l1-v100"
+  ],
+  "_bounded": "container bound: docker run --memory/--memory-swap 6g, no swap (user 2026-11-14 \"Yes, 6 GiB\"; 4g left ~0.8 GiB headroom: 3.18 GiB used with the CPU copy loaded); lane_args empty: no audit lane option won its paired test",
+  "_dense": "Derived node RAM snapshot; original local index and same-model CPU fallback retained; float32 near-tie guard.",
+  "_crash_safe": "release 1.0.0-rc7-frank-memory-dense-20261119-5fd7aba072bc: an unreadable index is rebuilt; saves are synced before the rename (2026-11-19). Everything else as models-v100-dense-737b6f6468b2."
+}

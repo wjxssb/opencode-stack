@@ -1,0 +1,987 @@
+#!/usr/bin/env python3
+"""The agents' private screen, kept tidy and shown to the user in one window (2026-11-08).
+
+The agents' browsers and apps run on a private X screen (:418), so they never take the user's mouse or keyboard.
+This service lays out their windows there as cards and, when an agent window appears while the user has no view
+open, opens the one "Agent 屏幕" window (opencode-agent-view --background) without taking the keyboard. In that window
+the user watches every step and, at any time, takes over or hands back.
+
+A card is a window plus its control bar. Every agent GUI that follows capkit's control protocol (capkit gui_host,
+visual-sandbox) runs a bar titled "控制 · <title>" for its window titled "<title>" (capkit: "<title> [WxH @Sx]"). A
+window whose title changes (the agent Chrome: the page's title) is tagged instead: its server sets _OPENCODE_CARD=<id>
+and _OPENCODE_CONTROL_DIR=<its control directory> on it, and this service starts the bar for it (--card <id>), so the
+pair holds whatever the page is called. The bar shows who operates the window and switches it (我来操作 / 交还
+Agent); here it becomes the window's header: placed directly above it at the same width, with the window's own
+title bar dropped. Windows without a bar keep their title bar; dialogs (transient windows) stay where their app put them.
+
+Cards fill the screen without overlap (2026-11-09, the user: "多窗口不要重叠遮掩，能多窗口分别开工不影响"): one card
+takes it all, more share it in rows; the card made the main one (⤢ on its bar) takes the left two thirds and the
+others stay visible on the right. Above them runs the screen bar (screen_bar.py): the screen's resolution and
+interface scale (screen_settings.py). The screen is as large as the Agent 屏幕 window, 1:1 so nothing is scaled or
+blurred, or the size the user or an agent chose; every change of it is journaled with who, why, from and to.
+
+Only the button changes who operates a window (2026-11-09, the user: no program guessing from clicks or typing).
+While the agent holds a card, a shield (an invisible input-only window) lies over it: the user's clicks and keys do
+not reach the app, and a click there lights up 「我来操作」 on the bar. When the user holds the card the shield is
+gone and the window has the keyboard.
+
+It replaces the per-window mirrors of 2026-11-07: they popped up a window per agent window, three different viewers
+showed the same screen, and closing a mirror closed the agent's real window (an Apple checkout tab was lost that way).
+Closing the view never touches the agent screen; after the user closes it, new agent windows leave it closed for
+REOPEN_AFTER seconds. The view runs in its own systemd scope, so restarting this service never closes it.
+"""
+import argparse
+import json
+import math
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import screen_settings  # noqa: E402
+
+POLL = 0.35
+VIEW_EVERY = 2.0               # how often the desktop view's state is asked (a subprocess)
+MIN_SIZE = (200, 150)          # smaller managed windows (a page's dialog) are left where their app put them
+GAP = 8                        # pixels between cards on the private screen
+FOLLOW_EVERY = 1.0             # how often the Agent 屏幕 window's size is looked at (subprocesses on the desktop)
+SCREEN_BAR_TITLE = "Agent 屏幕 · 屏幕条"
+REOPEN_AFTER = 600             # after the user closes the view, new agent windows do not reopen it for this long
+STARTING = 20                  # a view opened this recently counts as open while its window comes up
+BAR_PREFIX = "控制 · "
+# Control directories a tagged window may name: its server's own state (agent Chrome leases, sandboxes). A tag
+# naming anything else gets no bar: the bar writes control.json there.
+CONTROL_ROOTS = (Path.home() / ".local/state/opencode-browser-agent/control", Path("/tmp"))
+SHIELDED = ("agent", "paused", "unknown")   # who-operates states in which the user's input is kept off the window
+
+
+def run(args, env, timeout=5):
+    try:
+        return subprocess.run(args, env=env, capture_output=True, text=True, timeout=timeout)
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+class Win:
+    """A managed window: its title and its frame (the window plus the decoration the window manager adds); card and
+    control are its _OPENCODE_CARD / _OPENCODE_CONTROL_DIR tags, when its server set them."""
+    __slots__ = ("wid", "title", "x", "y", "w", "h", "extents", "card", "control", "transient", "fixed")
+
+    def __init__(self, wid, title, x, y, w, h, extents, card=None, control=None, transient=False, fixed=False):
+        self.wid, self.title, self.extents, self.card, self.control = wid, title, extents, card, control
+        self.transient, self.fixed = transient, fixed
+        left, right, top, bottom = extents
+        self.x, self.y, self.w, self.h = x - left, y - top, w + left + right, h + top + bottom
+
+    def __repr__(self):
+        return f"Win({hex(self.wid)}, {self.title!r}, {self.x},{self.y} {self.w}x{self.h})"
+
+
+def pair(windows):
+    """{window id: bar id}: a bar and a window tagged with the same card id, else every bar "控制 · T" whose window
+    "T" (or capkit's "T [WxH @Sx]") is on the screen."""
+    bars = sorted((w for w in windows.values() if w.title.startswith(BAR_PREFIX)), key=lambda w: w.wid)
+    pairs = {}
+    for bar in bars:
+        if bar.card:
+            for win in sorted(windows.values(), key=lambda w: w.wid):
+                if win.wid not in pairs and win.wid != bar.wid and not win.title.startswith(BAR_PREFIX) \
+                        and win.card == bar.card:
+                    pairs[win.wid] = bar.wid
+                    break
+            continue
+        target = bar.title[len(BAR_PREFIX):]
+        for win in sorted(windows.values(), key=lambda w: w.wid):
+            if win.wid not in pairs and not win.title.startswith(BAR_PREFIX) and \
+                    (win.title == target or win.title.startswith(target + " [")):
+                pairs[win.wid] = bar.wid
+                break
+    return pairs
+
+
+def allowed_control_dir(value):
+    """A tagged window's control directory, when it is one a bar may write to (an absolute existing directory under
+    CONTROL_ROOTS, owned by this user); else None."""
+    if not value or not os.path.isabs(value):
+        return None
+    try:
+        path = Path(value).resolve(strict=True)
+        st = path.stat()
+    except (OSError, RuntimeError):
+        return None
+    if not path.is_dir() or st.st_uid != os.getuid():
+        return None
+    for root in CONTROL_ROOTS:
+        try:
+            path.relative_to(root.resolve() if root.exists() else root)
+        except ValueError:
+            continue
+        return path
+    return None
+
+
+def open_display(name, auth):
+    """An Xlib connection to the private screen (with its own Xauthority) and the atoms used here."""
+    from Xlib import display
+    saved = os.environ.get("XAUTHORITY")
+    if auth:
+        os.environ["XAUTHORITY"] = auth
+    try:
+        d = display.Display(name)
+    finally:
+        if saved is None:
+            os.environ.pop("XAUTHORITY", None)
+        else:
+            os.environ["XAUTHORITY"] = saved
+    return d, {atom: d.intern_atom(atom) for atom in (
+        "_NET_CLIENT_LIST", "_NET_WM_NAME", "UTF8_STRING", "_NET_FRAME_EXTENTS", "_MOTIF_WM_HINTS", "_NET_WM_PID",
+        "_OPENCODE_CARD", "_OPENCODE_CONTROL_DIR", "_NET_WM_WINDOW_TYPE", "_NET_WM_WINDOW_TYPE_DIALOG")}
+
+
+def text_property(w, atom):
+    """A UTF-8 text property of a window, or None."""
+    from Xlib import X
+    try:
+        prop = w.get_full_property(atom, X.AnyPropertyType)
+    except Exception:  # noqa: BLE001 - the window closed
+        return None
+    if not prop or not prop.value:
+        return None
+    raw = prop.value
+    raw = raw.encode("latin-1", "replace") if isinstance(raw, str) else bytes(raw)
+    return raw.decode("utf-8", "replace").strip("\0") or None
+
+
+def read_windows(d, atoms):
+    """Managed windows on a screen: id -> Win. Not filtered by WM_CLASS: Chrome takes its class from whoever
+    launched it."""
+    from Xlib import X, Xatom, Xutil
+    root = d.screen().root
+    listed = root.get_full_property(atoms["_NET_CLIENT_LIST"], X.AnyPropertyType)
+    found = {}
+    for wid in (listed.value if listed else []):
+        try:
+            w = d.create_resource_object("window", wid)
+            name = w.get_full_property(atoms["_NET_WM_NAME"], atoms["UTF8_STRING"])
+            if not name:
+                # Xephyr sets only WM_NAME, as type STRING but holding UTF-8 bytes ("·", Chinese titles).
+                name = w.get_full_property(Xatom.WM_NAME, X.AnyPropertyType)
+            raw = name.value if name else b""
+            raw = raw.encode("latin-1", "replace") if isinstance(raw, str) else bytes(raw)
+            try:
+                title = raw.decode("utf-8")
+            except UnicodeDecodeError:
+                title = raw.decode("latin-1")
+            g = w.get_geometry()
+            at = w.translate_coords(root, 0, 0)
+            ext = w.get_full_property(atoms["_NET_FRAME_EXTENTS"], X.AnyPropertyType)
+            extents = tuple(int(v) for v in ext.value[:4]) if ext and len(ext.value) >= 4 else (0, 0, 0, 0)
+            kind = w.get_full_property(atoms["_NET_WM_WINDOW_TYPE"], X.AnyPropertyType) \
+                if "_NET_WM_WINDOW_TYPE" in atoms else None
+            transient = bool(w.get_wm_transient_for()) or bool(
+                kind and atoms.get("_NET_WM_WINDOW_TYPE_DIALOG") in list(kind.value))
+            # A window that only has one size (an Xephyr screen started without -resizeable: a GUI sandbox) keeps it
+            hints = w.get_wm_normal_hints()
+            fixed = bool(hints and hints.flags & Xutil.PMinSize and hints.flags & Xutil.PMaxSize and hints.min_width > 0
+                         and (hints.min_width, hints.min_height) == (hints.max_width, hints.max_height))
+            found[int(wid)] = Win(int(wid), title, -at.x, -at.y, g.width, g.height, extents,
+                                  text_property(w, atoms["_OPENCODE_CARD"]) if "_OPENCODE_CARD" in atoms else None,
+                                  text_property(w, atoms["_OPENCODE_CONTROL_DIR"]) if "_OPENCODE_CONTROL_DIR" in atoms
+                                  else None, transient, fixed)
+        except Exception:  # noqa: BLE001 - the window closed while it was read
+            continue
+    return found
+
+
+def window_pid(d, atoms, wid):
+    from Xlib import X
+    try:
+        pid = d.create_resource_object("window", wid).get_full_property(atoms["_NET_WM_PID"], X.AnyPropertyType)
+    except Exception:  # noqa: BLE001 - gone
+        return None
+    return pid.value[0] if pid and len(pid.value) else None
+
+
+def session_of(pid):
+    """The session directory a control bar process was started for (its --session argument: capkit's CLI)."""
+    try:
+        argv = Path(f"/proc/{int(pid)}/cmdline").read_bytes().decode("utf-8", "replace").split("\0")
+    except (OSError, ValueError, TypeError):
+        return None
+    return Path(argv[argv.index("--session") + 1]) if "--session" in argv[:-1] else None
+
+
+def control_state(session):
+    try:
+        state = json.loads((session / "control.json").read_text())
+        return state if isinstance(state, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def asks_for_help(state, now):
+    """The agent handed this window to the user with a request (sandbox_control mode human, by agent), recently."""
+    return state.get("mode") == "human" and state.get("by") == "agent" and \
+        isinstance(state.get("ts"), (int, float)) and now - state["ts"] < 120
+
+
+def tiles(ids, area, main=None):
+    """Tiles (x, y, width, height) for cards in an area (x, y, width, height) that fill it without overlap. One card
+    takes the area; more make rows of up to ceil(sqrt(n)) cards (two side by side, then two by two, ...), the last
+    row's cards widened to fill it; a main card takes the left two thirds and the others share the right third, one
+    above the other. Returns {id: tile}."""
+    x0, y0, width, height = area
+    ids = list(ids)
+    if not ids:
+        return {}
+    if main in ids and len(ids) > 1:
+        rest = [cid for cid in ids if cid != main]
+        left = (width - GAP) * 2 // 3
+        return {main: (x0, y0, left, height), **rows_of([rest], (x0 + left + GAP, y0, width - left - GAP, height))}
+    cols = math.ceil(math.sqrt(len(ids)))
+    return rows_of([ids[i:i + cols] for i in range(0, len(ids), cols)], area)
+
+
+def rows_of(rows, area):
+    """Tiles for rows of cards (a list of id lists, top to bottom) in an area: rows of equal height, each row's cards of
+    equal width; the last row and the last card take what rounding left."""
+    x0, y0, width, height = area
+    if len(rows) == 1 and len(rows[0]) > 1 and width < height:
+        rows = [[cid] for cid in rows[0]]            # a tall area (the right third) stacks its cards
+    spots = {}
+    h = (height - GAP * (len(rows) - 1)) // len(rows)
+    for r, row in enumerate(rows):
+        top = y0 + r * (h + GAP)
+        th = h if r < len(rows) - 1 else y0 + height - top
+        w = (width - GAP * (len(row) - 1)) // len(row)
+        for c, cid in enumerate(row):
+            left = x0 + c * (w + GAP)
+            spots[cid] = (left, top, w if c < len(row) - 1 else x0 + width - left, th)
+    return spots
+
+
+class Screens:
+    def __init__(self, private, private_auth, desktop_env, run_dir, view, log):
+        self.private = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "DISPLAY": private,
+                        **({"XAUTHORITY": private_auth} if private_auth else {})}
+        self.private_auth = private_auth
+        self.desktop = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), **desktop_env}
+        self.run_dir = Path(run_dir)
+        self.run_dir.mkdir(parents=True, exist_ok=True)
+        os.chmod(self.run_dir, 0o700)
+        self.view = view
+        # The view script must show this private screen (not its default) and keep its state where --status looks.
+        self.view_env = {**self.desktop, "OPENCODE_AGENT_DISPLAY": private, "OPENCODE_AGENT_XAUTHORITY": private_auth or "",
+                         "XDG_RUNTIME_DIR": os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}",
+                         "HOME": os.environ.get("HOME") or str(Path.home())}
+        self.log = log
+        self.known = set()          # agent windows already seen
+        self.decor = {}             # window id -> decorated (as last set here)
+        self.was_open = False
+        self.closed_at = 0.0
+        self.opened_at = 0.0
+        self.x = None               # Xlib connection to the private screen
+        self.backdrop = None
+        self.sessions = {}          # control bar window -> its session directory (control.json), or None
+        self.helped = {}            # agent window -> the help request (its control ts) already shown to the user
+        self.spawned = {}           # card id -> {"proc", "seen"}: bars started here for tagged windows
+        self.shields = {}           # agent window -> {"win", "box"}: the input-only cover while the agent holds it
+        self.held = {}              # agent window -> its last who-operates mode (focus moves on a change)
+        self.view_checked, self.view_was = 0.0, False
+        self.followed_at, self.pending_size = 0.0, None    # the Agent 屏幕 window's size, once it held for two looks
+        self.size_seen = None       # the screen's size at the last look (a change not made here is journaled too)
+        self.settings_seen = None   # the screen settings (seq) last journaled
+        self.screen_bar = None      # the screen bar process started here
+        self.arranged = None        # the last arrangement told in events.jsonl
+        self.too_large = set()      # one-size windows already told to be larger than their tile
+        self.journal = None
+        self.bar_env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "DISPLAY": private,
+                        "HOME": os.environ.get("HOME") or str(Path.home()), "GDK_BACKEND": "x11", "NO_AT_BRIDGE": "1",
+                        "GSETTINGS_BACKEND": "memory", "XDG_RUNTIME_DIR": str(self.run_dir),
+                        **({"XAUTHORITY": private_auth} if private_auth else {}),
+                        **{k: os.environ[k] for k in ("OPENCODE_AGENT_SCREEN_SETTINGS",) if os.environ.get(k)}}
+        runtime = self.view_env["XDG_RUNTIME_DIR"]
+        self.notify_env = {**self.desktop, "DBUS_SESSION_BUS_ADDRESS": os.environ.get(
+            "DBUS_SESSION_BUS_ADDRESS") or f"unix:path={runtime}/bus", "XDG_RUNTIME_DIR": runtime}
+        # The state, not the exit code: a manager that cannot be reached also exits 1, like a degraded one.
+        state = run(["systemctl", "--user", "is-system-running"], self.view_env)
+        self.scoped = bool(shutil.which("systemd-run")) and bool(state) and state.stdout.strip() in ("running", "degraded")
+
+    # ---- the private screen -------------------------------------------------------------------------------------
+    def connect(self):
+        if self.x is None:
+            self.x, self.atoms = open_display(self.private["DISPLAY"], self.private_auth)
+        return self.x
+
+    def card_state(self, bar):
+        """Who operates a card: the control.json of the session its bar process was started for."""
+        session = self.card_dir(bar)
+        return control_state(session) if session else {}
+
+    def card_dir(self, bar):
+        if bar not in self.sessions:
+            self.sessions[bar] = session_of(window_pid(self.connect(), self.atoms, bar))
+        return self.sessions[bar]
+
+    def card_file(self, bar, name):
+        session = self.card_dir(bar)
+        if not session:
+            return {}
+        try:
+            value = json.loads((session / name).read_text())
+            return value if isinstance(value, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    # ---- bars for tagged windows ---------------------------------------------------------------------------------
+    def start_bars(self, windows, pairs):
+        """A window its server tagged (_OPENCODE_CARD + _OPENCODE_CONTROL_DIR) and that has no bar gets one, started
+        here with that directory; a bar started here is stopped once its window has been gone for 10 s."""
+        now = time.time()
+        barred = {w.card for w in windows.values() if w.title.startswith(BAR_PREFIX) and w.card}
+        live = set()
+        for wid, win in windows.items():
+            if not win.card or win.title.startswith(BAR_PREFIX):
+                continue
+            live.add(win.card)
+            if wid in pairs or win.card in barred or not win.control:
+                continue
+            started = self.spawned.get(win.card)
+            if started and started["proc"].poll() is None:
+                continue            # its window is coming up
+            directory = allowed_control_dir(win.control)
+            if directory is None:
+                if not (started and started.get("refused")):
+                    self.event("bar_refused", card=win.card, control=win.control)
+                    self.spawned[win.card] = {"proc": None, "seen": now, "refused": True}
+                continue
+            try:
+                card = json.loads((directory / "card.json").read_text())
+            except (OSError, ValueError):
+                card = {}
+            card = card if isinstance(card, dict) else {}
+            label = card.get("title") if isinstance(card.get("title"), str) else win.title
+            argv = [sys.executable, "-I", "-B", str(Path(__file__).resolve().with_name("control_bar.py")),
+                    "--session", str(directory), "--title", label[:80], "--card", win.card]
+            try:
+                proc = subprocess.Popen(argv, env=self.bar_env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                        stderr=subprocess.DEVNULL, start_new_session=True)
+            except OSError as error:
+                self.event("bar_failed", card=win.card, error=str(error))
+                continue
+            self.spawned[win.card] = {"proc": proc, "seen": now}
+            self.event("bar_started", card=win.card, title=label)
+        for card, started in list(self.spawned.items()):
+            if card in live:
+                started["seen"] = now
+            elif now - started["seen"] > 10:
+                proc = started.get("proc")
+                if proc is not None and proc.poll() is None:
+                    proc.terminate()
+                del self.spawned[card]
+
+    # ---- the shield: the user's input stays off a window the agent holds -----------------------------------------
+    def frame_of(self, wid):
+        """The window manager's frame of a client window (the root's child that holds it)."""
+        d = self.connect()
+        root = d.screen().root.id
+        w = d.create_resource_object("window", wid)
+        for _ in range(8):
+            parent = w.query_tree().parent
+            if not parent or parent.id in (0, root):
+                return w
+            w = parent
+        return w
+
+    def shield(self, windows, pairs):
+        """Cover each card the agent holds with an input-only window (it draws nothing, so the view and the screen
+        journal never see it); remove it when the user holds the card and give the window the keyboard. A click or
+        key on a shield is a hint for the card's bar (hint.json): it points at 「我来操作」."""
+        from Xlib import X
+        d = self.connect()
+        want = {}
+        for wid, bar in pairs.items():
+            if wid not in windows:
+                continue
+            state = self.card_state(bar)
+            mode = state.get("mode", "agent") if state else "agent"
+            mode = mode if mode in ("agent", "human", "paused") else "unknown"
+            if self.held.get(wid) not in (None, mode) and mode == "human":
+                run(["wmctrl", "-ia", hex(wid)], self.private)        # the user's turn: typing goes to the window
+            self.held[wid] = mode
+            if mode in SHIELDED:
+                want[wid] = windows[wid]
+        for wid in [w for w in self.shields if w not in want]:
+            try:
+                self.shields.pop(wid)["win"].destroy()
+            except Exception:  # noqa: BLE001 - the connection was reset
+                pass
+        for wid, win in want.items():
+            box = (win.x, win.y, max(1, win.w), max(1, win.h))
+            entry = self.shields.get(wid)
+            if entry is None:
+                cover = d.screen().root.create_window(
+                    box[0], box[1], box[2], box[3], 0, 0, window_class=X.InputOnly, visual=X.CopyFromParent,
+                    override_redirect=1, event_mask=X.ButtonPressMask | X.KeyPressMask)
+                cover.change_property(self.atoms["_NET_WM_NAME"], self.atoms["UTF8_STRING"], 8, b"opencode-shield")
+                cover.map()
+                entry = self.shields[wid] = {"win": cover, "box": box, "bar": pairs[wid]}
+                try:                       # the keyboard leaves the window the agent now holds
+                    focus = d.get_input_focus().focus
+                    if getattr(focus, "id", None) == wid:
+                        d.set_input_focus(cover, X.RevertToPointerRoot, X.CurrentTime)
+                except Exception:  # noqa: BLE001
+                    pass
+            elif entry["box"] != box:
+                entry["win"].configure(x=box[0], y=box[1], width=box[2], height=box[3])
+                entry["box"] = box
+            entry["bar"] = pairs[wid]
+            try:
+                entry["win"].configure(sibling=self.frame_of(wid).id, stack_mode=X.Above)
+            except Exception:  # noqa: BLE001 - restacked on the next pass
+                pass
+        d.flush()
+
+    def hints(self):
+        """Clicks and keys the shields caught since the last pass: tell each card's bar (hint.json)."""
+        from Xlib import X
+        d = self.connect()
+        by_cover = {entry["win"].id: entry for entry in self.shields.values()}
+        hinted = set()
+        while d.pending_events():
+            ev = d.next_event()
+            if ev.type not in (X.ButtonPress, X.KeyPress):
+                continue
+            entry = by_cover.get(getattr(ev.window, "id", None))
+            if not entry or entry["bar"] in hinted:
+                continue
+            hinted.add(entry["bar"])
+            session = self.card_dir(entry["bar"])
+            if session:
+                try:
+                    tmp = session / f"hint.json.{os.getpid()}.tmp"
+                    tmp.write_text(json.dumps({"ts": time.time(), "what": "click" if ev.type == X.ButtonPress else "key"}))
+                    os.replace(tmp, session / "hint.json")
+                except OSError:
+                    pass
+
+    # ---- the main card: ⤢ on a bar makes it the large one, the others stay visible beside it ---------------------
+    def main_card(self, pairs, apps):
+        """The card the user (or its agent) made the main one most recently, or None."""
+        best = None
+        for wid, bar in pairs.items():
+            if wid not in apps:
+                continue
+            caps = self.card_file(bar, "card.json").get("caps") or {}
+            view = self.card_file(bar, "view.json")
+            if isinstance(caps, dict) and caps.get("maximize") and view.get("maximized"):
+                ts = view.get("ts") if isinstance(view.get("ts"), (int, float)) else 0
+                if best is None or ts > best[0]:
+                    best = (ts, wid)
+        return best[1] if best else None
+
+    def asked_size(self, bar):
+        """The client size an agent or the user asked for this card's window (view.json "size": {"width", "height"}):
+        the window takes it when its tile has room, else the tile."""
+        size = self.card_file(bar, "view.json").get("size") if bar else None
+        if isinstance(size, dict) and isinstance(size.get("width"), int) and isinstance(size.get("height"), int):
+            return size["width"], size["height"]
+        return None
+
+    def ask_user(self, title, reason, view_is_open):
+        """The agent handed a window to the user with a request: say so on the user's desktop and show the view
+        (without the keyboard), even if they closed it earlier: they are being asked for something."""
+        self.event("help_requested", title=title, reason=reason)
+        run(["notify-send", "--app-name=OpenCode", "-i", "dialog-question", "Agent 请你帮忙",
+             f"{title}：{reason or '需要你来操作一步'}\n在「Agent 屏幕」里做完后点窗口上方的「交还 Agent」。"], self.notify_env)
+        if not view_is_open:
+            self.show()
+            self.opened_at = time.time()
+
+    def disconnect(self):
+        try:
+            if self.x is not None:
+                self.x.close()      # its shields go with the connection
+        except Exception:  # noqa: BLE001 - the connection is gone either way
+            pass
+        self.x, self.backdrop, self.decor, self.sessions, self.shields = None, None, {}, {}, {}
+
+    @property
+    def screen(self):
+        """The private screen's size now: asked of the root window, since RandR resizes it after the connection opened
+        (the connection's own screen record keeps the size it had then)."""
+        g = self.connect().screen().root.get_geometry()
+        return g.width, g.height
+
+    def windows(self):
+        """Managed windows on the private screen, all of them the agents' (it shows nothing else): id -> Win."""
+        return read_windows(self.connect(), self.atoms)
+
+    def decorate(self, wid, on):
+        """Keep or drop the window manager's title bar (an EWMH-aware WM applies it at once). A card's bar is its
+        header; any window without a bar keeps its own title bar so it stays labeled."""
+        if self.decor.get(wid, True) == on:
+            return False
+        motif = self.atoms["_MOTIF_WM_HINTS"]
+        w = self.connect().create_resource_object("window", wid)
+        if on:
+            w.delete_property(motif)
+        else:
+            w.change_property(motif, motif, 32, [2, 0, 0, 0, 0])   # flags=decorations, decorations=none
+        self.x.flush()
+        self.decor[wid] = on
+        return True
+
+    def move(self, win, x, y, width=-1):
+        """Place a window's frame at x, y (and give it a width); only when it is not there already."""
+        if (win.x, win.y) != (x, y) or (width != -1 and width != win.w):
+            w = width - win.extents[0] - win.extents[1] if width != -1 else -1
+            run(["wmctrl", "-ir", hex(win.wid), "-e", f"0,{x},{y},{w},-1"], self.private)
+            return True
+        return False
+
+    def frame(self, win, x, y, width, height):
+        """Give a window's frame this place and size (its client is the frame less the decoration)."""
+        if (win.x, win.y, win.w, win.h) == (x, y, width, height):
+            return False
+        left, right, top, bottom = win.extents
+        run(["wmctrl", "-ir", hex(win.wid), "-e",
+             f"0,{x},{y},{max(1, width - left - right)},{max(1, height - top - bottom)}"], self.private)
+        return True
+
+    def place(self, windows):
+        """Cards fill the screen below the screen bar without overlap (tiles()), in the order their windows appeared:
+        each bar directly above its window at the tile's width, the window the rest of the tile (or the smaller size
+        its agent asked for, at the tile's top left). A window that has only one size keeps it, centered in its tile;
+        dialogs keep the place their app gave them."""
+        pairs = pair(windows)
+        bars = set(pairs.values())
+        apps = {wid: w for wid, w in windows.items() if wid not in bars and not w.title.startswith(BAR_PREFIX)
+                and w.title != SCREEN_BAR_TITLE and not w.transient and w.w >= MIN_SIZE[0] and w.h >= MIN_SIZE[1]}
+        changed = False
+        for wid in apps:
+            changed |= self.decorate(wid, wid not in pairs)
+        for bar in bars:
+            changed |= self.decorate(bar, False)
+        width, height = self.screen
+        top = self.place_screen_bar(windows, width)
+        if changed:
+            return pairs            # frames change size with their title bars: lay out on the next pass
+        main = self.main_card(pairs, apps)
+        spots = tiles(sorted(apps), (0, top, width, height - top), main)
+        for wid, (x, y, w, h) in spots.items():
+            win = apps[wid]
+            head = windows[pairs[wid]].h if wid in pairs else 0
+            asked = self.asked_size(pairs.get(wid))
+            left, right, above, below = win.extents
+            cw, ch = (min(w, asked[0] + left + right), min(h - head, asked[1] + above + below)) if asked else (w, h - head)
+            if win.fixed:
+                cw, ch = win.w, win.h
+                x += max(0, (w - cw) // 2)
+                if (cw > w or ch + head > h) and wid not in self.too_large:
+                    self.too_large.add(wid)
+                    self.event("card_larger_than_tile", wid=wid, title=win.title, size=f"{cw}x{ch + head}",
+                               tile=f"{w}x{h}")
+            if wid in pairs:
+                self.move(windows[pairs[wid]], x, y, cw)
+            self.frame(win, x, y + head, cw, ch)
+        arrangement = (len(spots), main, (width, height))
+        if arrangement != self.arranged:
+            self.arranged = arrangement
+            self.event("cards_tiled", cards=len(spots), main=main, screen=f"{width}x{height}")
+        return pairs
+
+    def paint_backdrop(self):
+        """The screen behind the cards: a quiet dark background that says what this screen is, so an empty Agent 屏幕
+        view explains itself; behind cards only the background (its text would show in the gaps between them). Set
+        once per connection, size, scale and whether there are cards."""
+        size = self.screen
+        scale = screen_settings.read()["scale"] or 100
+        empty = not (self.arranged and self.arranged[0])
+        if self.backdrop == (size, scale, empty):
+            return
+        self.backdrop = (size, scale, empty)
+        try:
+            from PIL import Image, ImageDraw, ImageFont
+            from Xlib import X
+        except ImportError:
+            run(["xsetroot", "-solid", "#141821"], self.private)
+            return
+        width, height = size
+        k = scale / 100                                        # the interface scale (screen_settings.py)
+        image = Image.new("RGB", size, "#141821")
+        draw = ImageDraw.Draw(image)
+        for i in range(0, height, 4):                          # a faint vertical gradient
+            shade = 20 + 10 * i // height
+            draw.rectangle((0, i, width, i + 3), fill=(shade, shade + 4, shade + 13))
+
+        def font(size, bold=False):
+            name = "/usr/share/fonts/opentype/noto/NotoSansCJK-" + ("Bold" if bold else "Regular") + ".ttc"
+            try:
+                return ImageFont.truetype(name, round(size * k), index=2)   # SC
+            except OSError:
+                return ImageFont.load_default()
+
+        lines = [("Agent 屏幕", font(34, True), "#e5e7eb"),
+                 ("OpenCode agent 操作的窗口都在这里，你的桌面和键鼠不受影响", font(15), "#9aa3b2"),
+                 ("谁来操作只看窗口上方条上的按钮：「我来操作」= Agent 停手、窗口交给你；「交还 Agent」= 它先看你改了什么，再从当前画面接着做。"
+                  "Agent 操作时你在窗口里的点击和按键不会送进去。",
+                  font(13), "#7c8597"),
+                 ("窗口铺满屏幕、互不遮挡；条上的放大按钮设为主窗口，A−/A+ 缩放这一页；顶部屏幕条调分辨率和界面比例。每次调整都会记录，并在 Agent 下一步前告诉它。",
+                  font(13), "#7c8597")]
+        y = height - round(170 * k)
+        for text, f, color in lines if empty else []:
+            box = draw.textbbox((0, 0), text, font=f)
+            draw.text(((width - (box[2] - box[0])) // 2, y), text, font=f, fill=color)
+            y += (box[3] - box[1]) + round(14 * k)
+        d = self.connect()
+        root = d.screen().root
+        pixmap = root.create_pixmap(width, height, d.screen().root_depth)
+        gc = pixmap.create_gc()
+        raw = image.tobytes("raw", "BGRX")
+        rows = max(1, 200_000 // (width * 4))
+        for top in range(0, height, rows):
+            n = min(rows, height - top)
+            pixmap.put_image(gc, 0, top, width, n, X.ZPixmap, 24, 0, raw[top * width * 4:(top + n) * width * 4])
+        root.change_attributes(background_pixmap=pixmap)
+        root.clear_area(0, 0, width, height)
+        gc.free()
+        pixmap.free()       # the root window keeps its own reference
+        d.flush()
+
+    # ---- the screen as a whole: its bar, its settings, its size ---------------------------------------------------
+    def place_screen_bar(self, windows, width):
+        """Keep the screen bar (screen_bar.py) running and across the top of the screen; returns the height it takes
+        from the cards (0 while it is not there)."""
+        bar = next((w for w in windows.values() if w.title == SCREEN_BAR_TITLE), None)
+        if bar is None:
+            started = getattr(self, "screen_bar_at", 0.0)
+            if (self.screen_bar is None or self.screen_bar.poll() is not None) and time.time() - started > 10:
+                self.screen_bar_at = time.time()
+                argv = [sys.executable, "-I", "-B", str(Path(__file__).resolve().with_name("screen_bar.py"))]
+                try:
+                    self.screen_bar = subprocess.Popen(argv, env=self.bar_env, stdin=subprocess.DEVNULL,
+                                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                                       start_new_session=True)
+                    self.event("screen_bar_started")
+                except OSError as error:
+                    self.event("screen_bar_failed", error=str(error))
+            return 0
+        self.decorate(bar.wid, False)
+        self.frame(bar, 0, 0, width, bar.h)
+        return bar.h + GAP
+
+    def settings(self):
+        """The screen settings (screen_settings.py): the first scale is the user's monitor's; every change any writer
+        made is journaled here once, in order, with who, why, from and to (the screen journal and events.jsonl)."""
+        current = screen_settings.read()
+        if current["scale"] is None or not current.get("monitor_scale"):
+            # The monitor's own scale also sizes the screen bar, which never follows the interface scale
+            monitor = screen_settings.default_scale(self.desktop)
+            current = screen_settings.change(by="default", who="agent-screens",
+                                             reason="the user's monitor: text at its usual physical size",
+                                             monitor_scale=monitor, **({"scale": monitor} if current["scale"] is None else {}))
+        if self.settings_seen is None:
+            try:
+                self.settings_seen = int(self.journaled.read_text())
+            except (OSError, ValueError):
+                self.settings_seen = 0
+        entries = [entry for entry in current["history"] if isinstance(entry, dict)
+                   and isinstance(entry.get("seq"), int) and entry["seq"] > self.settings_seen]
+        for entry in entries:
+            self.record("screen_setting", entry)
+        if entries or current["seq"] < self.settings_seen:
+            self.settings_seen = current["seq"]
+            try:
+                self.journaled.write_text(str(self.settings_seen))
+            except OSError:
+                pass
+        return current
+
+    @property
+    def journaled(self):
+        return Path(self.log).with_name("screen.journaled")
+
+    def record(self, name, entry):
+        """A change of the screen: events.jsonl and the screen journal (kind "screen"), where Trace and opencode-replay
+        read what happened on the agent screen."""
+        self.event(name, **entry)
+        try:
+            if self.journal is None:
+                from screen_journal import Journal
+                self.journal = Journal()
+            actor = {"user": "human", "agent": "agent"}.get(entry.get("by"), "app")
+            self.journal.event("screen", "agent-screens", t=entry.get("ts"), actor=actor, keyframe=True,
+                               change=name, **{k: v for k, v in entry.items() if k != "ts"})
+        except Exception as error:  # noqa: BLE001 - events.jsonl still has it
+            self.event("journal_failed", error=f"{type(error).__name__}: {error}"[:200])
+
+    def view_dir(self):
+        return Path(self.view_env["XDG_RUNTIME_DIR"]) / ("opencode-agent-view" + self.private["DISPLAY"].replace(":", "-"))
+
+    def view_pid(self, name):
+        try:
+            pid = int((self.view_dir() / name).read_text().strip())
+            os.kill(pid, 0)
+            return pid
+        except (OSError, ValueError):
+            return None
+
+    def view_follows(self):
+        """Whether the view's stream follows a resized screen (x11vnc -xrandr; the launcher before 2026-11-09 scaled
+        the screen instead and would keep showing the old size)."""
+        pid = self.view_pid("server.pid")
+        try:
+            return pid is not None and b"-xrandr" in Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+        except OSError:
+            return False
+
+    def viewer_size(self):
+        """The Agent 屏幕 window's size on the user's desktop (all picture: the viewer draws nothing else), or None."""
+        pid = self.view_pid("viewer.pid")
+        out = run(["xdotool", "search", "--onlyvisible", "--pid", str(pid)], self.desktop) if pid else None
+        best = None
+        for wid in (out.stdout.split() if out and out.returncode == 0 else [])[:8]:
+            geometry = run(["xdotool", "getwindowgeometry", "--shell", wid], self.desktop)
+            values = dict(line.split("=", 1) for line in (geometry.stdout.split() if geometry else []) if "=" in line)
+            if values.get("WIDTH", "").isdigit() and values.get("HEIGHT", "").isdigit():
+                size = (int(values["WIDTH"]), int(values["HEIGHT"]))
+                if best is None or size[0] * size[1] > best[0] * best[1]:
+                    best = size
+        return best
+
+    def follow(self):
+        """The screen's size: the Agent 屏幕 window's (1:1, so the view is never scaled) once the window kept a size for
+        two looks (the user may still be dragging it), or the fixed resolution chosen; within the screen's limits."""
+        now = time.time()
+        if now - self.followed_at < FOLLOW_EVERY:
+            return
+        self.followed_at = now
+        size = self.screen
+        if self.size_seen and size != self.size_seen:
+            # Not made here (those update size_seen): the launcher opening the view, or someone's xrandr
+            self.record("screen_resized", {"what": "screen_size", "from": f"{self.size_seen[0]}x{self.size_seen[1]}",
+                                           "to": f"{size[0]}x{size[1]}", "by": "other",
+                                           "reason": "resized outside agent-screens (the Agent 屏幕 view opening at "
+                                                     "three quarters of the monitor, or xrandr)", "ts": now})
+        self.size_seen = size
+        current = screen_settings.read()
+        fixed = screen_settings.parse_size(current["resolution"])
+        if fixed:
+            target, by, reason = fixed, current.get("by") or "user", f"resolution {current['resolution']}"
+        else:
+            size = self.viewer_size() if self.view_follows() else None
+            if size is None or size != self.pending_size:
+                self.pending_size = size
+                return
+            target, by, reason = size, "viewer", f"the Agent 屏幕 window is {size[0]}x{size[1]}"
+        if not getattr(self, "screen_max", None):
+            limits = screen_settings.screen_limits(self.private)
+            self.screen_max = limits["maximum"] if limits else None
+        before = self.screen
+        if not self.screen_max or screen_settings.fit(target, self.screen_max) == before:
+            return
+        done = screen_settings.set_screen_size(self.private, *target)
+        if done:
+            self.size_seen = done
+        if done and done != before:
+            self.record("screen_resized", {"what": "screen_size", "from": f"{before[0]}x{before[1]}",
+                                           "to": f"{done[0]}x{done[1]}", "by": by, "reason": reason, "ts": now})
+        elif not done:
+            self.event("screen_resize_failed", to=f"{target[0]}x{target[1]}")
+
+    # ---- the one view on the desktop -----------------------------------------------------------------------------
+    def view_open(self):
+        out = run([self.view, "--status"], self.view_env)
+        return bool(out and out.returncode == 0)
+
+    def show(self):
+        """Open the Agent screen window without taking the keyboard (the user may be typing elsewhere). It gets a
+        systemd scope of its own: the view belongs to the user's desktop session, not to this service."""
+        argv = [self.view, "--background"]
+        if self.scoped:
+            argv = ["systemd-run", "--user", "--scope", "--quiet", "--collect",
+                    f"--unit=opencode-agent-view-{os.getpid()}-{int(time.time())}", *argv]
+        try:
+            subprocess.Popen(argv, env=self.view_env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, start_new_session=True)
+        except OSError as error:
+            self.event("view_failed", error=str(error))
+            return
+        self.event("view_opened", by="agent_window")
+
+    def event(self, name, **fields):
+        row = {"t": round(time.time(), 3), "event": name, **fields}
+        try:
+            with open(self.log, "a") as fh:
+                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+        except OSError:
+            pass
+        print(json.dumps(row, ensure_ascii=False), flush=True)
+
+    # ---- one pass -----------------------------------------------------------------------------------------------
+    def step(self):
+        try:
+            self.paint_backdrop()
+        except Exception as error:  # noqa: BLE001 - a plain background is fine; never stop laying out for it
+            self.event("backdrop_failed", error=f"{type(error).__name__}: {error}"[:200])
+        try:
+            self.settings()
+            self.follow()
+            windows = self.windows()
+            pairs = self.place(windows)
+            self.start_bars(windows, pairs)
+            self.shield(windows, pairs)
+            self.hints()
+        except Exception as error:  # noqa: BLE001 - the private screen restarted: reconnect on the next pass
+            self.event("screen_unavailable", error=f"{type(error).__name__}: {error}"[:200])
+            self.disconnect()
+            return
+        agents = {wid: w for wid, w in windows.items() if not w.title.startswith(BAR_PREFIX)
+                  and w.title != SCREEN_BAR_TITLE and w.w >= MIN_SIZE[0] and w.h >= MIN_SIZE[1]}
+        now = time.time()
+        if now - self.view_checked >= VIEW_EVERY or (agents and not self.view_was):
+            self.view_checked, self.view_was = now, self.view_open()
+        is_open = self.view_was
+        if is_open:
+            self.opened_at = 0.0          # seen open: from now on a closed view means the user closed it
+        elif self.opened_at and now - self.opened_at < STARTING:
+            is_open = True                # still coming up
+        if self.was_open and not is_open and agents:
+            self.closed_at = now           # the user closed the view while the agent was working: respect that
+            self.event("view_closed_by_user", windows=len(agents))
+        new = [wid for wid in agents if wid not in self.known]
+        if new and not is_open and now - self.closed_at > REOPEN_AFTER:
+            # An agent started showing something: the user sees it without asking (no per-window popups, no focus).
+            self.show()
+            self.opened_at = now
+            is_open = self.view_was = True
+        for wid in new:
+            self.event("agent_window", wid=wid, title=agents[wid].title, controlled=wid in pairs)
+        for wid, bar in pairs.items():
+            state = self.card_state(bar)
+            if wid in agents and asks_for_help(state, now) and self.helped.get(wid) != state["ts"]:
+                self.helped[wid] = state["ts"]
+                self.ask_user(agents[wid].title, state.get("reason"), is_open)
+                is_open = self.view_was = True
+        self.known = set(agents)
+        self.decor = {wid: on for wid, on in self.decor.items() if wid in windows}
+        self.sessions = {wid: session for wid, session in self.sessions.items() if wid in windows}
+        self.helped = {wid: ts for wid, ts in self.helped.items() if wid in windows}
+        self.held = {wid: mode for wid, mode in self.held.items() if wid in windows}
+        self.too_large &= set(windows)
+        self.was_open = is_open
+
+    def close_all(self):
+        self.disconnect()   # the view belongs to the user's desktop session; this service never closes it
+
+
+class Recording:
+    """The screen recorder (agent_recorder.py) as a child of this service: started with it, restarted if it dies
+    (at most every RESTART seconds), stopped with it."""
+    RESTART = 30
+
+    def __init__(self, private, auth, log):
+        self.argv = [sys.executable, "-I", "-B", str(Path(__file__).resolve().with_name("agent_recorder.py")),
+                     "--display", private, "--auth", auth or ""]
+        self.log, self.proc, self.started = log, None, 0.0
+
+    def keep_alive(self):
+        if self.proc is not None and self.proc.poll() is None:
+            return
+        if time.time() - self.started < self.RESTART:
+            return
+        if self.proc is not None:
+            print(json.dumps({"event": "recorder_exited", "code": self.proc.returncode}), flush=True)
+        self.started = time.time()
+        try:
+            self.proc = subprocess.Popen(self.argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                         stderr=open(self.log, "ab"))
+        except OSError as error:
+            print(json.dumps({"event": "recorder_failed", "error": str(error)}), flush=True)
+
+    def stop(self):
+        if self.proc is not None and self.proc.poll() is None:
+            self.proc.terminate()
+            try:
+                self.proc.wait(10)
+            except subprocess.TimeoutExpired:
+                self.proc.kill()
+
+
+def desktop_from_manager():
+    """The desktop session's DISPLAY/XAUTHORITY as the systemd user manager holds them (GNOME imports them)."""
+    env = {}
+    # The user manager is reached through XDG_RUNTIME_DIR (and the session bus when set); without them the query
+    # fails and no desktop is ever found (2026-11-07: the first live start waited forever).
+    probe = {"PATH": "/usr/bin:/bin", "XDG_RUNTIME_DIR": os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}",
+                         "HOME": os.environ.get("HOME") or str(Path.home())}
+    if os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
+        probe["DBUS_SESSION_BUS_ADDRESS"] = os.environ["DBUS_SESSION_BUS_ADDRESS"]
+    out = run(["systemctl", "--user", "show-environment"], probe)
+    for line in (out.stdout if out else "").splitlines():
+        key, _, value = line.partition("=")
+        if key in ("DISPLAY", "XAUTHORITY") and value and not value.startswith("$'"):
+            env[key] = value
+    return env
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--private", default=os.environ.get("OPENCODE_AGENT_DISPLAY", ":418"))
+    parser.add_argument("--private-auth", default=os.environ.get(
+        "OPENCODE_AGENT_XAUTHORITY", str(Path.home() / ".local/state/opencode-browser-private-display/Xauthority")))
+    parser.add_argument("--desktop", default=os.environ.get("OPENCODE_DESKTOP_DISPLAY"))
+    parser.add_argument("--desktop-auth", default=os.environ.get("OPENCODE_DESKTOP_XAUTHORITY"))
+    parser.add_argument("--run-dir", default=str(Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+                                                 / "opencode-agent-screens"))
+    parser.add_argument("--log", default=str(Path.home() / ".local/state/opencode-agent-screens/events.jsonl"))
+    parser.add_argument("--view", default=shutil.which("opencode-agent-view") or str(Path.home() / ".local/bin/opencode-agent-view"))
+    parser.add_argument("--once", action="store_true")
+    parser.add_argument("--no-recorder", action="store_true", help="do not record the agent screen (agent_recorder.py)")
+    args = parser.parse_args(argv)
+    Path(args.log).parent.mkdir(parents=True, exist_ok=True)
+    recording = None if args.no_recorder or args.once or os.environ.get("OPENCODE_AGENT_RECORDER") == "0" else \
+        Recording(args.private, args.private_auth, str(Path(args.log).with_name("recorder.log")))
+    stop = []
+    signal.signal(signal.SIGTERM, lambda *_: stop.append(1))
+    signal.signal(signal.SIGINT, lambda *_: stop.append(1))
+    screens = None
+    waiting = False
+    try:
+        while not stop:
+            desktop = ({"DISPLAY": args.desktop, **({"XAUTHORITY": args.desktop_auth} if args.desktop_auth else {})}
+                       if args.desktop else desktop_from_manager())
+            if not desktop.get("DISPLAY"):
+                if not waiting:
+                    print(json.dumps({"event": "waiting_for_desktop"}), flush=True)
+                    waiting = True
+                time.sleep(5)       # no desktop session yet (a login screen): nothing to show on
+                continue
+            if waiting:
+                print(json.dumps({"event": "desktop_found", "display": desktop["DISPLAY"]}), flush=True)
+                waiting = False
+            if screens is None or screens.desktop.get("DISPLAY") != desktop["DISPLAY"]:
+                if screens:
+                    screens.close_all()
+                screens = Screens(args.private, args.private_auth, desktop, args.run_dir, args.view, args.log)
+            screens.step()
+            if recording:
+                recording.keep_alive()
+            if args.once:
+                break
+            time.sleep(POLL)
+    finally:
+        if screens:
+            screens.close_all()
+        if recording:
+            recording.stop()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

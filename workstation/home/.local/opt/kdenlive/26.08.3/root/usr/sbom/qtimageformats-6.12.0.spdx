@@ -1,0 +1,334 @@
+SPDXVersion: SPDX-2.3
+DataLicense: CC0-1.0
+SPDXID: SPDXRef-DOCUMENT
+DocumentName: qtimageformats-6.12.0
+DocumentNamespace: https://qt.io/spdxdocs/qtimageformats-6.12.0-host-linux-x86_64-target-linux-x86_64-d988f7f6-32db-5f72-9a10-7cefc3fc3803
+Creator: Organization: TheQtCompany
+Creator: Tool: Qt Build System
+CreatorComment: <text>This SPDX document was created from CMake 4.4.4, using the qt
+build system from https://code.qt.io/cgit/qt/qtbase.git/tree/cmake/QtPublicSbomHelpers.cmake</text>
+Created: 2026-10-22T06:03:16Z
+ExternalDocumentRef: DocumentRef-qtbase-d7b956eb2d87 https://qt.io/spdxdocs/qtbase-6.12.0-host-linux-x86_64-target-linux-x86_64-6b747557-aa47-5e0c-beb5-f03adbea3c6b SHA1: 15a56bc80587faf3a240626f4f342a23224356db
+
+PackageName: qtimageformats
+SPDXID: SPDXRef-Package-qtimageformats-628a8396791e
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qtimageformats:6.12.0:*:*:*:*:*:*:*
+ExternalRef: PACKAGE-MANAGER purl pkg:generic/TheQtCompany/qtimageformats@6.12.0
+PackageVersion: 6.12.0
+ExternalRef: PACKAGE-MANAGER purl pkg:generic/TheQtCompany/qtimageformats@6.12.0
+PackageSupplier: Organization: TheQtCompany
+PackageDownloadLocation: git://code.qt.io/qt/qtimageformats.git
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: Copyright (C) The Qt Company Ltd. and other contributors.
+PackageHomePage: https://qt.io
+PackageComment: <text>Built by CMake 4.4.4 with RelWithDebInfo configuration for Linux (x86_64)</text>
+FilesAnalyzed: false
+BuiltDate: 2026-10-22T06:03:16Z
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-qtimageformats-628a8396791e
+Relationship: SPDXRef-Package-qtimageformats-system-build-tool-CMake-628a8396791e BUILD_DEPENDENCY_OF SPDXRef-Package-qtimageformats-628a8396791e
+RelationshipComment: <text>SPDXRef-Package-qtimageformats-628a8396791e is built using CMake version 4.4.4</text>
+Relationship: SPDXRef-Package-qtimageformats-system-build-tool-CMake-generator-Ninja-628a8396791e BUILD_DEPENDENCY_OF SPDXRef-Package-qtimageformats-628a8396791e
+RelationshipComment: <text>SPDXRef-Package-qtimageformats-628a8396791e is built using generator CMAKE_GENERATOR: 'Ninja' and CMAKE_MAKE_PROGRAM: 'ninja' version '1.13.2'</text>
+Relationship: SPDXRef-Package-qtimageformats-system-build-tool-Compiler-GNU-628a8396791e BUILD_DEPENDENCY_OF SPDXRef-Package-qtimageformats-628a8396791e
+RelationshipComment: <text>SPDXRef-Package-qtimageformats-628a8396791e is built by compiler: 'GNU' version: '14.2.1' frontend variant: 'GNU'</text>
+Relationship: SPDXRef-Package-qtimageformats-system-build-tool-Linker-GNU-628a8396791e BUILD_DEPENDENCY_OF SPDXRef-Package-qtimageformats-628a8396791e
+RelationshipComment: <text>SPDXRef-Package-qtimageformats-628a8396791e is built by linker 'GNU' version '2.41' frontend variant: 'GNU'</text>
+
+PackageName: QTgaPlugin
+SPDXID: SPDXRef-Package-qtimageformats-qt-plugin-QTgaPlugin-628a8396791e
+PackageDownloadLocation: git://code.qt.io/qt/qtimageformats.git
+PackageVersion: 6.12.0
+PackageSupplier: Organization: TheQtCompany
+PackageLicenseConcluded: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+PackageLicenseDeclared: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+ExternalRef: PACKAGE-MANAGER purl pkg:github/qt/qtimageformats?library_name=QTgaPlugin#src/plugins/imageformats/tga
+ExternalRef: PACKAGE-MANAGER purl pkg:generic/TheQtCompany/qtimageformats-QTgaPlugin?vcs_url=https://code.qt.io/qt/qtimageformats.git&library_name=QTgaPlugin#src/plugins/imageformats/tga
+PackageCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+PrimaryPackagePurpose: LIBRARY
+PackageComment: <text>
+CMake target name: QTgaPlugin
+</text>
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qt:6.12.0:*:*:*:*:*:*:*
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qtimageformats:6.12.0:*:*:*:*:*:*:*
+PackageVerificationCode: 32f8d77c02b89b3a095950945c55e8a9e03c5b3c
+FilesAnalyzed: true
+Relationship: SPDXRef-Package-qtimageformats-628a8396791e CONTAINS SPDXRef-Package-qtimageformats-qt-plugin-QTgaPlugin-628a8396791e
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QTgaPlugin-628a8396791e DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-Core-d7b956eb2d87
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QTgaPlugin-628a8396791e DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-Gui-d7b956eb2d87
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QTgaPlugin-628a8396791e DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-d7b956eb2d87
+
+FileName: ./plugins/imageformats/libqtga.so
+SPDXID: SPDXRef-PackagedFile-qt-plugin-QTgaPlugin-628a8396791e
+FileType: BINARY
+FileChecksum: SHA1: 5a7122cd5a93244d25b4d23b76315bbbbb74f837
+LicenseConcluded: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+FileCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+LicenseInfoInFile: NOASSERTION
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QTgaPlugin-628a8396791e CONTAINS SPDXRef-PackagedFile-qt-plugin-QTgaPlugin-628a8396791e
+Relationship: SPDXRef-PackagedFile-qt-plugin-QTgaPlugin-628a8396791e GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtimageformats/src/plugins/imageformats/tga/main.cpp
+Relationship: SPDXRef-PackagedFile-qt-plugin-QTgaPlugin-628a8396791e GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtimageformats/src/plugins/imageformats/tga/qtgafile.cpp
+Relationship: SPDXRef-PackagedFile-qt-plugin-QTgaPlugin-628a8396791e GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtimageformats/src/plugins/imageformats/tga/qtgafile.h
+Relationship: SPDXRef-PackagedFile-qt-plugin-QTgaPlugin-628a8396791e GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtimageformats/src/plugins/imageformats/tga/qtgahandler.cpp
+Relationship: SPDXRef-PackagedFile-qt-plugin-QTgaPlugin-628a8396791e GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtimageformats/src/plugins/imageformats/tga/qtgahandler.h
+
+PackageName: QWbmpPlugin
+SPDXID: SPDXRef-Package-qtimageformats-qt-plugin-QWbmpPlugin-628a8396791e
+PackageDownloadLocation: git://code.qt.io/qt/qtimageformats.git
+PackageVersion: 6.12.0
+PackageSupplier: Organization: TheQtCompany
+PackageLicenseConcluded: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+PackageLicenseDeclared: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+ExternalRef: PACKAGE-MANAGER purl pkg:github/qt/qtimageformats?library_name=QWbmpPlugin#src/plugins/imageformats/wbmp
+ExternalRef: PACKAGE-MANAGER purl pkg:generic/TheQtCompany/qtimageformats-QWbmpPlugin?vcs_url=https://code.qt.io/qt/qtimageformats.git&library_name=QWbmpPlugin#src/plugins/imageformats/wbmp
+PackageCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+PrimaryPackagePurpose: LIBRARY
+PackageComment: <text>
+CMake target name: QWbmpPlugin
+</text>
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qt:6.12.0:*:*:*:*:*:*:*
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qtimageformats:6.12.0:*:*:*:*:*:*:*
+PackageVerificationCode: f9fb0a60bc2bba7997a8059545c3a7a1d2da5e7e
+FilesAnalyzed: true
+Relationship: SPDXRef-Package-qtimageformats-628a8396791e CONTAINS SPDXRef-Package-qtimageformats-qt-plugin-QWbmpPlugin-628a8396791e
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QWbmpPlugin-628a8396791e DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-Core-d7b956eb2d87
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QWbmpPlugin-628a8396791e DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-Gui-d7b956eb2d87
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QWbmpPlugin-628a8396791e DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-d7b956eb2d87
+
+FileName: ./plugins/imageformats/libqwbmp.so
+SPDXID: SPDXRef-PackagedFile-qt-plugin-QWbmpPlugin-628a8396791e
+FileType: BINARY
+FileChecksum: SHA1: 198829b0cd4929577c74a7bdeed9073bd1e2fcc2
+LicenseConcluded: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+FileCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+LicenseInfoInFile: NOASSERTION
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QWbmpPlugin-628a8396791e CONTAINS SPDXRef-PackagedFile-qt-plugin-QWbmpPlugin-628a8396791e
+Relationship: SPDXRef-PackagedFile-qt-plugin-QWbmpPlugin-628a8396791e GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtimageformats/src/plugins/imageformats/wbmp/main.cpp
+Relationship: SPDXRef-PackagedFile-qt-plugin-QWbmpPlugin-628a8396791e GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtimageformats/src/plugins/imageformats/wbmp/qwbmphandler.cpp
+Relationship: SPDXRef-PackagedFile-qt-plugin-QWbmpPlugin-628a8396791e GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtimageformats/src/plugins/imageformats/wbmp/qwbmphandler_p.h
+
+PackageName: QTiffPlugin
+SPDXID: SPDXRef-Package-qtimageformats-qt-plugin-QTiffPlugin-628a8396791e
+PackageDownloadLocation: git://code.qt.io/qt/qtimageformats.git
+PackageVersion: 6.12.0
+PackageSupplier: Organization: TheQtCompany
+PackageLicenseConcluded: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+PackageLicenseDeclared: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+ExternalRef: PACKAGE-MANAGER purl pkg:github/qt/qtimageformats?library_name=QTiffPlugin#src/plugins/imageformats/tiff
+ExternalRef: PACKAGE-MANAGER purl pkg:generic/TheQtCompany/qtimageformats-QTiffPlugin?vcs_url=https://code.qt.io/qt/qtimageformats.git&library_name=QTiffPlugin#src/plugins/imageformats/tiff
+PackageCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+PrimaryPackagePurpose: LIBRARY
+PackageComment: <text>
+CMake target name: QTiffPlugin
+</text>
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qt:6.12.0:*:*:*:*:*:*:*
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qtimageformats:6.12.0:*:*:*:*:*:*:*
+PackageVerificationCode: d487329b2be4535326575c6f68c8ce1bda3fed58
+FilesAnalyzed: true
+Relationship: SPDXRef-Package-qtimageformats-628a8396791e CONTAINS SPDXRef-Package-qtimageformats-qt-plugin-QTiffPlugin-628a8396791e
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QTiffPlugin-628a8396791e DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-Core-d7b956eb2d87
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QTiffPlugin-628a8396791e DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-Gui-d7b956eb2d87
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QTiffPlugin-628a8396791e DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-d7b956eb2d87
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QTiffPlugin-628a8396791e DEPENDS_ON SPDXRef-Package-qtimageformats-system-3rdparty-TIFF-628a8396791e
+
+FileName: ./plugins/imageformats/libqtiff.so
+SPDXID: SPDXRef-PackagedFile-qt-plugin-QTiffPlugin-628a8396791e
+FileType: BINARY
+FileChecksum: SHA1: 51dff4d82d1d9dd3367175d44357061c1de97ccd
+LicenseConcluded: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+FileCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+LicenseInfoInFile: NOASSERTION
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QTiffPlugin-628a8396791e CONTAINS SPDXRef-PackagedFile-qt-plugin-QTiffPlugin-628a8396791e
+Relationship: SPDXRef-PackagedFile-qt-plugin-QTiffPlugin-628a8396791e GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtimageformats/src/plugins/imageformats/tiff/main.cpp
+Relationship: SPDXRef-PackagedFile-qt-plugin-QTiffPlugin-628a8396791e GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtimageformats/src/plugins/imageformats/tiff/qtiffhandler.cpp
+Relationship: SPDXRef-PackagedFile-qt-plugin-QTiffPlugin-628a8396791e GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtimageformats/src/plugins/imageformats/tiff/qtiffhandler_p.h
+
+PackageName: QWebpPlugin
+SPDXID: SPDXRef-Package-qtimageformats-qt-plugin-QWebpPlugin-628a8396791e
+PackageDownloadLocation: git://code.qt.io/qt/qtimageformats.git
+PackageVersion: 6.12.0
+PackageSupplier: Organization: TheQtCompany
+PackageLicenseConcluded: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+PackageLicenseDeclared: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+ExternalRef: PACKAGE-MANAGER purl pkg:github/qt/qtimageformats?library_name=QWebpPlugin#src/plugins/imageformats/webp
+ExternalRef: PACKAGE-MANAGER purl pkg:generic/TheQtCompany/qtimageformats-QWebpPlugin?vcs_url=https://code.qt.io/qt/qtimageformats.git&library_name=QWebpPlugin#src/plugins/imageformats/webp
+PackageCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+PrimaryPackagePurpose: LIBRARY
+PackageComment: <text>
+CMake target name: QWebpPlugin
+</text>
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qt:6.12.0:*:*:*:*:*:*:*
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qtimageformats:6.12.0:*:*:*:*:*:*:*
+PackageVerificationCode: fd7dc64d62868ec21999798aca0f2129319e3019
+FilesAnalyzed: true
+Relationship: SPDXRef-Package-qtimageformats-628a8396791e CONTAINS SPDXRef-Package-qtimageformats-qt-plugin-QWebpPlugin-628a8396791e
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QWebpPlugin-628a8396791e DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-Core-d7b956eb2d87
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QWebpPlugin-628a8396791e DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-Gui-d7b956eb2d87
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QWebpPlugin-628a8396791e DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-d7b956eb2d87
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QWebpPlugin-628a8396791e DEPENDS_ON SPDXRef-Package-qtimageformats-system-3rdparty-WrapWebP-628a8396791e
+
+FileName: ./plugins/imageformats/libqwebp.so
+SPDXID: SPDXRef-PackagedFile-qt-plugin-QWebpPlugin-628a8396791e
+FileType: BINARY
+FileChecksum: SHA1: ab85ff88000c9d3e7cdba026d492b515d1022f5f
+LicenseConcluded: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+FileCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+LicenseInfoInFile: NOASSERTION
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QWebpPlugin-628a8396791e CONTAINS SPDXRef-PackagedFile-qt-plugin-QWebpPlugin-628a8396791e
+Relationship: SPDXRef-PackagedFile-qt-plugin-QWebpPlugin-628a8396791e GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtimageformats/src/plugins/imageformats/webp/main.cpp
+Relationship: SPDXRef-PackagedFile-qt-plugin-QWebpPlugin-628a8396791e GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtimageformats/src/plugins/imageformats/webp/qwebphandler.cpp
+Relationship: SPDXRef-PackagedFile-qt-plugin-QWebpPlugin-628a8396791e GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtimageformats/src/plugins/imageformats/webp/qwebphandler_p.h
+
+PackageName: QICNSPlugin
+SPDXID: SPDXRef-Package-qtimageformats-qt-plugin-QICNSPlugin-628a8396791e
+PackageDownloadLocation: git://code.qt.io/qt/qtimageformats.git
+PackageVersion: 6.12.0
+PackageSupplier: Organization: TheQtCompany
+PackageLicenseConcluded: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+PackageLicenseDeclared: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+ExternalRef: PACKAGE-MANAGER purl pkg:github/qt/qtimageformats?library_name=QICNSPlugin#src/plugins/imageformats/icns
+ExternalRef: PACKAGE-MANAGER purl pkg:generic/TheQtCompany/qtimageformats-QICNSPlugin?vcs_url=https://code.qt.io/qt/qtimageformats.git&library_name=QICNSPlugin#src/plugins/imageformats/icns
+PackageCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+PrimaryPackagePurpose: LIBRARY
+PackageComment: <text>
+CMake target name: QICNSPlugin
+</text>
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qt:6.12.0:*:*:*:*:*:*:*
+ExternalRef: SECURITY cpe23Type cpe:2.3:a:qt:qtimageformats:6.12.0:*:*:*:*:*:*:*
+PackageVerificationCode: 1286cdb51342a6f3d6af051a766d1e35f157673f
+FilesAnalyzed: true
+Relationship: SPDXRef-Package-qtimageformats-628a8396791e CONTAINS SPDXRef-Package-qtimageformats-qt-plugin-QICNSPlugin-628a8396791e
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QICNSPlugin-628a8396791e DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-Core-d7b956eb2d87
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QICNSPlugin-628a8396791e DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-Gui-d7b956eb2d87
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QICNSPlugin-628a8396791e DEPENDS_ON DocumentRef-qtbase-d7b956eb2d87:SPDXRef-Package-qtbase-qt-module-PlatformPluginInternal-d7b956eb2d87
+
+FileName: ./plugins/imageformats/libqicns.so
+SPDXID: SPDXRef-PackagedFile-qt-plugin-QICNSPlugin-628a8396791e
+FileType: BINARY
+FileChecksum: SHA1: 1734e928b09e4a33976e8bb06780efe773ae86fa
+LicenseConcluded: LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+FileCopyrightText: <text>Copyright (C) The Qt Company Ltd. and other contributors.</text>
+LicenseInfoInFile: NOASSERTION
+Relationship: SPDXRef-Package-qtimageformats-qt-plugin-QICNSPlugin-628a8396791e CONTAINS SPDXRef-PackagedFile-qt-plugin-QICNSPlugin-628a8396791e
+Relationship: SPDXRef-PackagedFile-qt-plugin-QICNSPlugin-628a8396791e GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtimageformats/src/plugins/imageformats/icns/main.cpp
+Relationship: SPDXRef-PackagedFile-qt-plugin-QICNSPlugin-628a8396791e GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtimageformats/src/plugins/imageformats/icns/qicnshandler.cpp
+Relationship: SPDXRef-PackagedFile-qt-plugin-QICNSPlugin-628a8396791e GENERATED_FROM NOASSERTION
+RelationshipComment: /src_dir/qtimageformats/src/plugins/imageformats/icns/qicnshandler_p.h
+
+PackageName: CMake
+SPDXID: SPDXRef-Package-qtimageformats-system-build-tool-CMake-628a8396791e
+PackageDownloadLocation: NOASSERTION
+PackageVersion: 4.4.4
+PackageSupplier: Person: Anonymous
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: OTHER
+PackageComment: <text>
+CMake target name: qtimageformatsSbomBuildToolCMake
+</text>
+FilesAnalyzed: false
+
+
+PackageName: CMake generator Ninja
+SPDXID: SPDXRef-Package-qtimageformats-system-build-tool-CMake-generator-Ninja-628a8396791e
+PackageDownloadLocation: NOASSERTION
+PackageVersion: 1.13.2
+PackageSupplier: Person: Anonymous
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: OTHER
+PackageComment: <text>
+CMake target name: qtimageformatsSbomBuildToolCMakeGenerator
+</text>
+FilesAnalyzed: false
+
+
+PackageName: Compiler GNU
+SPDXID: SPDXRef-Package-qtimageformats-system-build-tool-Compiler-GNU-628a8396791e
+PackageDownloadLocation: NOASSERTION
+PackageVersion: 14.2.1
+PackageSupplier: Person: Anonymous
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageSummary: <text>The compiler as identified by CMake, running on 'Linux' (x86_64)</text>
+PrimaryPackagePurpose: OTHER
+PackageComment: <text>
+CMake target name: qtimageformatsSbomBuildToolCompiler
+</text>
+FilesAnalyzed: false
+
+
+PackageName: Linker GNU
+SPDXID: SPDXRef-Package-qtimageformats-system-build-tool-Linker-GNU-628a8396791e
+PackageDownloadLocation: NOASSERTION
+PackageVersion: 2.41
+PackageSupplier: Person: Anonymous
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: OTHER
+PackageComment: <text>
+CMake target name: qtimageformatsSbomBuildToolLinker
+</text>
+FilesAnalyzed: false
+
+
+PackageName: TIFF
+SPDXID: SPDXRef-Package-qtimageformats-system-3rdparty-TIFF-628a8396791e
+PackageDownloadLocation: NOASSERTION
+PackageVersion: 4.7.1
+PackageSupplier: Person: Anonymous
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: LIBRARY
+PackageComment: <text>
+CMake target name: TIFF::TIFF
+</text>
+FilesAnalyzed: false
+
+
+PackageName: WrapWebP
+SPDXID: SPDXRef-Package-qtimageformats-system-3rdparty-WrapWebP-628a8396791e
+PackageDownloadLocation: NOASSERTION
+PackageVersion: unknown
+PackageSupplier: Person: Anonymous
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PrimaryPackagePurpose: LIBRARY
+PackageComment: <text>
+CMake target name: WrapWebP::WrapWebP
+</text>
+FilesAnalyzed: false
+
+
+LicenseID: LicenseRef-Qt-Commercial
+ExtractedText: <text>Licensees holding valid commercial Qt licenses may use this software in
+accordance with the the terms contained in a written agreement between
+you and The Qt Company. Alternatively, the terms and conditions that were
+accepted by the licensee when buying and/or downloading the
+software do apply.
+
+For the latest licensing terms and conditions, see https://www.qt.io/terms-conditions.
+For further information use the contact form at https://www.qt.io/contact-us.
+</text>

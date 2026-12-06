@@ -1,0 +1,46 @@
+{
+  "source": "/home/frank/opencode-config-review-polish-20261004/review",
+  "sha256": {
+    "src/acp-context.js": "5f88279ea846c1c625e4676e21e09d10b45ed606ba224d2eba6cd7053267a6b6",
+    "src/context-pack.js": "854b2ffb861f41f02e2f5125b2232680177e342d4bf2af969b1545b8f2bca0a4",
+    "src/controls.js": "1baae77aff133ab0e5cbecbfd2f56565582ab2932364eef1d47ab27d92b80048",
+    "src/decision.js": "d2ea48a6f8431daa713a50cda9abc2186ec4f9f6e838ee0eee1c0df2c5395097",
+    "src/execution-state.js": "d458533e4114d64a73ed6d87b4ef78ed5baf774a2eba11dfff3ab496f2c38ffb",
+    "src/gateway.js": "c7dbf53607c699c1de57fb5c5490827dc8c1abd8dd3b78574f83d2469d70dba9",
+    "src/handoff-builder.js": "647a0a09550999c73d9a2ca0b80284efa30d4a706ac123d4d22c5a8982106743",
+    "src/host-contract.js": "ed532f9f95308719b0ac0643cb25a3d83938db5c65632f7198f0d226cc564697",
+    "src/host-lifecycle.js": "64b82fabceb94c15f6be05966ff991f21a6290d612569f69cf3ec212959048df",
+    "src/host-paths.js": "5dd8065d4f7abed7cc743de13edc0065fe2d2042b6712189e9543f198b006038",
+    "src/host-session.js": "9f6dd2dcac381eb4afbf0fbb7260b8a7a2afe13ad8e11de87ca9715592fdef69",
+    "src/identity.js": "12dc90d622bfad999bebdf846555995dc570d4ebea78ff803860c872c5c9eb1c",
+    "src/index.js": "98e8c1659ed286ab1b173b3a6ce3644c8f82f2d400b8526d278cc8356744dbc9",
+    "src/normalization.js": "939bc80b19d8599ed4eb24df3b9997cc26e4210cc11ba12f0848ee24023f3ab7",
+    "src/permissions.js": "98d1fa0957eda20a59ede03d9c2231f219c1d33767832268b51d7e48ac808682",
+    "src/projection.js": "12bc2ddb64f3fa0fe5d79535bc82db4f23256bac8d9f9400db2fc5bed1d0029b",
+    "src/review-context-tools.js": "63dc0a3b8a75793c36651cbb5ed0e13ba2cca1021dea8d7294a558f9c83f6c07",
+    "src/review-obligation.js": "c772ebc944cafaa52b8625158a8b9bf32a9d43d6ca5f00119d827c0e6da0d418",
+    "src/review-scratch.js": "8c41972ee726385e22d5ccc8ef726d87f37125092ef498ef6298b735498d2cd8",
+    "src/reviewer-timeline.js": "60f1d50413d53cb3b346aa4d21f69aaa2571af9716875d9f7fdbd8fa3e6fdb7f",
+    "src/reviewer.js": "233a91bf8195566450190324be98dfb0a8136d793bd344b4e04834f892b5087f",
+    "src/schema.js": "0f1bf31faf65d50af6390f44c1991bad8b972abc07118b980ab1ec432f3e8eff",
+    "src/session-memory.js": "664081bd1cbbb8d3234d6c1f969db1e8bc16c13dd67c429f8563105e84a36987",
+    "src/tool-presentation.js": "f6cdd9d54744fc596352a3813ee9926e93c5a986de34ec041b302fd8f0f5cf4a",
+    "src/trace-bridge.js": "3f7c7cfb362654f106854d5c8356b0bc8f35aae844fea73d9dec1307acbad23d",
+    "src/vendor/mvdan-sh.cjs": "2b613c6ddf9ff8ba530e3d2e30a1c34a7b146abafa8408e18a9b8cdd771d0f2c",
+    "src/workspace-evidence.js": "34ad51d7eda5ae8d51c0316d200ac3b80d56940b3169db19d92fd03f2e744e4e",
+    "src/workspace-observation.js": "1fae95b0d4f58fd55f25272f8386961626fa8aa38207b8356bed1428d2e041f9",
+    "activation.js": "b81fc1bef95f93e1fc5d68db50772da5a97f596eaade004ffebcb43813781d79",
+    "server.js": "b4f78034221d3e9f6b450a9c152b80f22933d4e92dcfb5a22f1e596a0bfd06b1",
+    "package.json": "fa7447f3fc54e1cffb3ea771c62b9228cf2d4b7012197969f99f03fe8fa402bf"
+  },
+  "content_sha256": "66b34f6ff1ba0965860e37b3602633e6ef91c19cfbc3a3ecf25b4c73444d783a",
+  "qualified_delta": {
+    "source": "/home/frank/opencode-canonical/reviewer",
+    "files": [
+      "src/gateway.js",
+      "tests/review-concurrency.test.js"
+    ],
+    "qualification": "/home/frank/opencode-wait-lifecycle-polish-20261010/evidence/review-queue-delta-qualification.json",
+    "limits": "Full suite has nine reproduced pre-existing failures. No protected/evidence-development modules copied."
+  }
+}

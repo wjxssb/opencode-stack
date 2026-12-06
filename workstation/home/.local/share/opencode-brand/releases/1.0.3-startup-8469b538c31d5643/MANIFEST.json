@@ -1,0 +1,25 @@
+{
+  "schema": "opencode.brand.release60/v1",
+  "version": "1.0.3",
+  "source_commit": "0657f041f1e583f8d14de9c724bb219ba39f8da5",
+  "source_root": "/home/frank/opencode/work/2026-11-02-evidence-reuse-vision-scroll-d476a7/source/brand",
+  "parent_release": "/home/frank/.local/share/opencode-brand/releases/512ff6abd2a0a1cc116e0ec5f00b16b306cfc432fe25952f63601885b2b3e285",
+  "source_baseline_reproduces_parent": true,
+  "baseline_receipt_sha256": "0cf0ee047944098b21adaf1bb3d3a02106dde19c5f273ab9e2c5f2755120d39b",
+  "digest": "8469b538c31d564397b662ce0edabf4f3e483bb0f5ff7312f5eb8b53bf5ddb2b",
+  "files": {
+    "plugin/package.json": {
+      "sha256": "efd48e4ef29d419eaa6833738c399c84938565e155d0d354c30819feb1863f0f",
+      "bytes": 136
+    },
+    "plugin/tui.js": {
+      "sha256": "2c1fee3e4857dc5ab67d7b627f6d80ca94bbc2b4bb50fcdeb07c57a170466b38",
+      "bytes": 39928
+    },
+    "theme/frost.json": {
+      "sha256": "069e62eb2cb6a6e69806e41ec347f8d7becdbd587c842c027f041f9e58954045",
+      "bytes": 9156
+    }
+  },
+  "scope": "Only scoped splash opt-out and resource release; home logo and theme assets preserved. Independent audit and activation separately required."
+}

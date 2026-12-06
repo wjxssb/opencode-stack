@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/swaywm/wlr-protocols",
+  "commit": "b010a03648b88d143236de193bddbfea0c08bc84",
+  "xml_url": "https://raw.githubusercontent.com/swaywm/wlr-protocols/b010a03648b88d143236de193bddbfea0c08bc84/unstable/wlr-virtual-pointer-unstable-v1.xml",
+  "license": "MIT, preserved in XML and generated files"
+}

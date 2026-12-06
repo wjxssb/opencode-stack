@@ -1,0 +1,14 @@
+[Unit]
+Description=P2P Stable Boot Gate Verification
+Requires=disable-acs-p2p.service
+After=disable-acs-p2p.service
+Before=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/home/frank/p2p-stable/scripts/verify-stable-p2p.sh
+TimeoutStartSec=90
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

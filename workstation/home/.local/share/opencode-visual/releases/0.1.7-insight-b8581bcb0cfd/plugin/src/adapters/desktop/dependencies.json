@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "controller": "opencode-desktop",
+  "version": "0.3.0",
+  "integration_manifest_sha256": "17dd9620ccb86f59568b7650898cecdf8ec49501c084dff0e924375d1a907db9",
+  "transport": "public MCP stdio (one owned process per capture)",
+  "files": {
+    "cli.py": "dab32178f5441d60c0ef9c12260118d7a5d4630c74969cc8f0021a7ab07c72d5",
+    "server.py": "306d43f7fdf4245b1181d2c39ac3b192ea3c8e8d017535f926d7e4fcd8071833",
+    "backend.py": "eddc2bcdffd21d47d3c1bd5ab40141ac953c982e35da8cd6f93d5635ddd4ad15",
+    "sequence.py": "00d8491007cc17e42ad359d0ad0c8a99d6d908d1aae587cf86e4eadf39efb8eb",
+    "x11.py": "70a86be1e067c349521f15a17355f8fd08115ad4f25bcc42018f4f01ddd9fedc",
+    "grounding.py": "eb907e038e72f65993f6770b49a10aae7a7fd9389d2127bba5e4188ab4a34d33",
+    "grounding_provider.py": "733af2beaed08507f7262bd2d832249f79da1e4c832b231305a57eb99444d447"
+  },
+  "qualified_system_versions": {
+    "Python": "3.12",
+    "PyGObject": "3.48.2",
+    "Pillow": "10.2.0",
+    "python-xlib": "0.33",
+    "jsonschema": "4.10.3"
+  },
+  "system_dependencies": [
+    "Python 3.12",
+    "PyGObject AT-SPI2",
+    "Pillow",
+    "python-xlib",
+    "jsonschema",
+    "X11",
+    "XComposite",
+    "XTest"
+  ],
+  "model_dependencies": []
+}

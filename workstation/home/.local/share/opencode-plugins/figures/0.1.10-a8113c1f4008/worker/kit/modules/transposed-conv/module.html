@@ -1,0 +1,44 @@
+<script>
+// Transposed convolution, one input cell at a time: each input value is multiplied by the kernel and added into the
+// output at (row * stride, column * stride). data: { input: number[][], kernel: number[][] }
+// Data with none of its fields is refused by name, not drawn as the example.
+const GIVEN = window.EXPLAINER_DATA
+if (GIVEN !== undefined && GIVEN !== null && (typeof GIVEN !== "object" || Array.isArray(GIVEN) || (Object.keys(GIVEN).length && !("input" in GIVEN) && !("kernel" in GIVEN))))
+  throw new Error(`transposed-conv reads data.input and data.kernel (2-D lists of numbers); it got ${Array.isArray(GIVEN) ? "a list" : typeof GIVEN === "object" ? Object.keys(GIVEN).join(", ") : typeof GIVEN}`)
+Explainer.define({
+  badge: "Kernel 2×2，全为 1",
+  controls: [{ id: "stride", label: "Stride", options: [{ value: "1", label: "1（有重叠）" }, { value: "2", label: "2（无重叠）" }] }],
+  steps: () => ((window.EXPLAINER_DATA || {}).input || [[1, 2], [3, 4]]).flat().length,
+  render(stage, { step, values, data, kit }) {
+    const input = (data && data.input) || [[1, 2], [3, 4]]
+    const kernel = (data && data.kernel) || [[1, 1], [1, 1]]
+    const stride = Number(values.stride)
+    const n = input.length, m = input[0].length, k = kernel.length
+    const rows = (n - 1) * stride + k, columns = (m - 1) * stride + k
+    const output = Array.from({ length: rows }, () => Array(columns).fill(0))
+    const age = Array.from({ length: rows }, () => Array(columns).fill(-1))
+    for (let index = 0; index <= step; index++) {
+      const r = Math.floor(index / m), c = index % m
+      kernel.forEach((line, dr) => line.forEach((weight, dc) => {
+        output[r * stride + dr][c * stride + dc] += input[r][c] * weight
+        age[r * stride + dr][c * stride + dc] = index
+      }))
+    }
+    // Two squares side by side fill the stage: the input on the left, the output on the right.
+    const side = Math.floor((kit.width - 56) / 2), gap = 10
+    const row = kit.row(stage)
+    kit.grid(row, {
+      title: `输入 ${n}×${m}`, values: input, size: Math.floor((side - gap * (Math.max(n, m) - 1)) / Math.max(n, m)), gap,
+      tone: (r, c) => (r * m + c === step ? "blue" : "blue-dim"),
+    })
+    kit.grid(row, {
+      title: `输出 ${rows}×${columns}`, values: output, size: Math.floor((side - gap * (Math.max(rows, columns) - 1)) / Math.max(rows, columns)), gap,
+      tone: (r, c) => (age[r][c] === step ? "green" : age[r][c] >= 0 ? "green-dim" : undefined),
+      pop: (r, c) => age[r][c] === step,
+    })
+    const r = Math.floor(step / m), c = step % m, value = input[r][c]
+    return `第 ${step + 1} 步：处理输入数字 ${value}\n将 ${value} 乘以 ${k}×${k} 卷积核，并从输出的第 ${r * stride + 1} 行、第 ${c * stride + 1} 列开始，把得到的 ${k}×${k} 数值加进去。` +
+      (stride < k && step > 0 ? "重叠的格子数值相加。" : "")
+  },
+})
+</script>

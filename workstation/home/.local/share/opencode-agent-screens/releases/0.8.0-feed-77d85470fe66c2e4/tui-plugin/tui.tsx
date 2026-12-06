@@ -1,0 +1,308 @@
+// The agent screen (:418) inside the OpenCode terminal: a small live picture of the whole screen in the sidebar, the
+// full screen on a click, back with Esc (2026-11-10, the user: "把这个画面整个缩小添加到侧栏，然后点击就放大，esc 就缩小
+// 回去，这样就能同一个窗口", and it must work the same through an SSH login to this machine).
+//
+// The pictures come from agent-screens' screen feed (screen_feed.py) over a socket in this user's runtime directory,
+// and the terminal draws them itself where it can (kitty graphics or sixel; else coarse blocks). In the full view the
+// mouse and the keyboard go to the agent screen exactly as from the Agent 屏幕 window: a window the agent holds stays
+// shielded, 「我来操作」 and the side panel there take the clicks. On a machine without the feed nothing is shown.
+import { createEffect, createMemo, createSignal, on, onCleanup, Show } from "solid-js"
+import { connect, type Socket } from "node:net"
+import { resolveImageRenderProtocol } from "@opentui/core"
+import { useTerminalDimensions } from "@opentui/solid"
+import { cellsFor, keyFor, screenPoint } from "./logic"
+
+type Ctx = any
+type Frame = { bytes: Uint8Array; width: number; height: number; screen: [number, number] }
+
+const PAGE = "screen"
+/** Seconds a picture request waits at the feed for the screen to change: an idle screen costs nothing. */
+const WAIT = 20
+/** Milliseconds between two pictures: in the sidebar, in the full view, and in the full view through SSH. */
+const GAP = { mini: 1000, full: 150, remote: 500 }
+/** Through SSH every picture travels inside the terminal's output: smaller ones, compressed harder. */
+const REMOTE = { scale: 0.75, quality: 55 }
+/** When a terminal does not say how large its cells are. */
+const CELL = { width: 10, height: 20 }
+// Theme token compatibility across OpenCode 2.0.22 (as the Kernel sidebar does).
+const token = (group: any, name: "base" | "muted") => group?.[name] ?? group?.[name === "base" ? "default" : "subdued"]
+
+export const socketPath = (options: any) =>
+  options?.socket ?? `${process.env.XDG_RUNTIME_DIR ?? `/run/user/${process.getuid?.() ?? 0}`}/opencode-agent-screens/feed.sock`
+
+/** One connection to the screen feed: a request line, an answer line, and the picture's bytes when it has one. */
+export class Feed {
+  private socket?: Socket
+  private buffer = Buffer.alloc(0)
+  private waiting: { resolve: (value: { answer: any; payload: Uint8Array }) => void; reject: (error: Error) => void }[] = []
+  private answer?: any
+  constructor(private path: string) {}
+
+  private open(): Promise<Socket> {
+    if (this.socket) return Promise.resolve(this.socket)
+    return new Promise((resolve, reject) => {
+      const socket = connect(this.path)
+      socket.once("connect", () => { this.socket = socket; resolve(socket) })
+      socket.on("data", (chunk: Buffer) => { this.buffer = Buffer.concat([this.buffer, chunk]); this.read() })
+      const gone = (error?: Error) => {
+        if (this.socket === socket) this.socket = undefined
+        this.buffer = Buffer.alloc(0)
+        this.answer = undefined
+        for (const request of this.waiting.splice(0)) request.reject(error ?? new Error("the screen feed closed"))
+        reject(error ?? new Error("the screen feed closed"))
+      }
+      socket.once("error", gone)
+      socket.once("close", () => gone())
+    })
+  }
+
+  private read() {
+    for (;;) {
+      if (!this.answer) {
+        const end = this.buffer.indexOf(10)
+        if (end < 0) return
+        try { this.answer = JSON.parse(this.buffer.subarray(0, end).toString("utf8")) } catch { this.close(); return }
+        this.buffer = this.buffer.subarray(end + 1)
+      }
+      const size = Number(this.answer.bytes ?? 0)
+      if (this.buffer.length < size) return
+      const payload = new Uint8Array(this.buffer.subarray(0, size))
+      this.buffer = this.buffer.subarray(size)
+      const answer = this.answer
+      this.answer = undefined
+      this.waiting.shift()?.resolve({ answer, payload })
+    }
+  }
+
+  async request(request: Record<string, unknown>): Promise<{ answer: any; payload: Uint8Array }> {
+    const socket = await this.open()
+    return new Promise((resolve, reject) => {
+      this.waiting.push({ resolve, reject })
+      socket.write(JSON.stringify(request) + "\n")
+    })
+  }
+
+  close() {
+    this.socket?.destroy()
+    this.socket = undefined
+  }
+}
+
+/** The screen's pictures at the size asked, each when the screen changed; undefined while there is no feed. */
+function usePictures(ctx: Ctx, size: () => [number, number], gap: () => number, quality: () => number) {
+  const [frame, setFrame] = createSignal<Frame>()
+  const feed = new Feed(socketPath(ctx.options))
+  let stopped = false
+  let stamp: number | undefined
+  let asked = ""
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  const loop = async () => {
+    while (!stopped) {
+      const max = size()
+      if (asked !== max.join("x")) { asked = max.join("x"); stamp = undefined }      // another size: a new picture
+      try {
+        const { answer, payload } = await feed.request({ op: "frame", max, since: stamp, wait: WAIT, quality: quality() })
+        if (stopped) return
+        if (!answer.ok) throw new Error(answer.error)
+        stamp = answer.stamp
+        if (answer.changed) setFrame({ bytes: payload, width: answer.width, height: answer.height, screen: answer.screen })
+        await sleep(gap())
+      } catch {
+        if (stopped) return
+        setFrame(undefined)             // no agent screen on this machine, or its service is restarting
+        stamp = undefined
+        await sleep(5000)
+      }
+    }
+  }
+  void loop()
+  onCleanup(() => { stopped = true; feed.close() })
+  return frame
+}
+
+function useCell(ctx: Ctx) {
+  const dimensions = useTerminalDimensions()
+  return createMemo(() => {
+    const resolution = ctx.renderer?.resolution
+    const { width, height } = dimensions()
+    if (!resolution?.width || !resolution?.height || !width || !height) return CELL
+    return { width: resolution.width / width, height: resolution.height / height }
+  })
+}
+
+const drawsPictures = (ctx: Ctx) => {
+  try { return resolveImageRenderProtocol("auto", ctx.renderer?.capabilities ?? null, Boolean(ctx.renderer?.resolution)) !== "blocks" } catch { return false }
+}
+
+let before: any
+function open(ctx: Ctx) {
+  const current = ctx.ui.router.current()
+  if (current?.type === "plugin" && current.name === PAGE) return
+  before = JSON.parse(JSON.stringify(current))        // a copy: the host's route object changes with the route
+  ctx.ui.router.navigate({ type: "plugin", name: PAGE })
+}
+
+/** Whether this machine has an agent screen to show (asked of the feed now and then, without pictures). */
+function useFeed(ctx: Ctx) {
+  const [there, setThere] = createSignal(false)
+  const feed = new Feed(socketPath(ctx.options))
+  let stopped = false
+  const ask = () => feed.request({ op: "hello" }).then(({ answer }) => setThere(Boolean(answer.ok)), () => setThere(false))
+    .finally(() => { if (!stopped) timer = setTimeout(ask, 30_000) })
+  let timer: ReturnType<typeof setTimeout> | undefined
+  void ask()
+  onCleanup(() => { stopped = true; if (timer) clearTimeout(timer); feed.close() })
+  return there
+}
+
+/** The sidebar's part in a terminal that cannot draw pictures: one line that opens the full view (coarse there). */
+function Line(props: { ctx: Ctx }) {
+  const there = useFeed(props.ctx)
+  const theme = () => props.ctx.theme
+  return (
+    <Show when={there()}>
+      <box width="100%" flexShrink={0} flexDirection="row" gap={1} onMouseUp={(event: any) => { event?.stopPropagation?.(); open(props.ctx) }}>
+        <text fg={token(theme().text, "base")} flexShrink={0}><b>Agent 屏幕</b></text>
+        <text fg={token(theme().text, "muted")} wrapMode="none" truncate flexGrow={1} minWidth={0}>点击打开 · 在 kitty 里能看到画面</text>
+      </box>
+    </Show>
+  )
+}
+
+/** The sidebar's part: the whole agent screen, small and live. A click opens the full view. */
+function Mini(props: { ctx: Ctx }) {
+  const cell = useCell(props.ctx)
+  const [columns, setColumns] = createSignal(38)
+  let box: any
+  const frame = usePictures(props.ctx, () => [Math.round(columns() * cell().width), Math.round(columns() * cell().width)],
+    () => GAP.mini, () => 70)
+  const cells = createMemo(() => { const f = frame(); return f ? cellsFor([f.width, f.height], cell(), [columns(), 40]) : [columns(), 1] })
+  // The sidebar's width is the host's: measured once it is laid out.
+  createEffect(on(frame, () => { const width = Number(box?.width); if (width > 4 && width !== columns()) setColumns(width) }))
+  const theme = () => props.ctx.theme
+  return (
+    <Show when={frame()}>
+      {(shown) => (
+        <box ref={box} width="100%" flexShrink={0} onMouseUp={(event: any) => { event?.stopPropagation?.(); open(props.ctx) }}>
+          <box flexDirection="row" gap={1}>
+            <text fg={token(theme().text, "base")} flexShrink={0}><b>Agent 屏幕</b></text>
+            <text fg={token(theme().text, "muted")} wrapMode="none" truncate flexGrow={1} minWidth={0}>点击放大</text>
+          </box>
+          <box width={cells()[0]} height={cells()[1]} flexShrink={0}>
+            <image source={shown().bytes} width="100%" height="100%" fit="fill" protocol="auto" />
+          </box>
+        </box>
+      )}
+    </Show>
+  )
+}
+
+/** The full view: the agent screen as large as the terminal, taking the mouse and the keyboard. Esc goes back. */
+function Full(props: { ctx: Ctx }) {
+  const ctx = props.ctx
+  const cell = useCell(ctx)
+  const dimensions = useTerminalDimensions()
+  const remote = () => Boolean(ctx.renderer?.capabilities?.remote)
+  const [room, setRoom] = createSignal<[number, number]>([Math.max(20, dimensions().width), Math.max(5, dimensions().height - 3)])
+  let area: any, picture: any
+  const limit = (): [number, number] => {
+    const scale = remote() ? Number(ctx.options?.remoteScale ?? REMOTE.scale) : 1
+    return [Math.round(room()[0] * cell().width * scale), Math.round(room()[1] * cell().height * scale)]
+  }
+  const frame = usePictures(ctx, limit, () => (remote() ? GAP.remote : GAP.full), () => (remote() ? REMOTE.quality : 80))
+  const cells = createMemo(() => {
+    const f = frame()
+    // Shown as large as the room allows (a picture sent smaller through SSH is drawn larger by the terminal)
+    return f ? cellsFor([f.screen[0], f.screen[1]], cell(), room()) : room()
+  })
+  createEffect(on([frame, dimensions], () => {
+    const width = Number(area?.width), height = Number(area?.height)
+    if (width > 4 && height > 2 && (width !== room()[0] || height !== room()[1])) setRoom([width, height])
+  }))
+  const input = new Feed(socketPath(ctx.options))
+  const [note, setNote] = createSignal("")
+  const send = (request: Record<string, unknown>) => {
+    input.request(request).then(({ answer }) => setNote(answer.ok ? "" : `没有送达：${answer.error}`)).catch(() => setNote("Agent 屏幕没有连上"))
+  }
+  const point = (event: any): [number, number] | undefined => {
+    const f = frame()
+    if (!f || !picture) return undefined
+    return screenPoint([event.x, event.y], [picture.screenX, picture.screenY], cells() as [number, number], f.screen)
+  }
+  const mouse = (action: string) => (event: any) => {
+    event?.stopPropagation?.()
+    const at = point(event)
+    if (!at) return
+    if (action === "scroll") {
+      const down = event.scroll?.direction === "down"
+      if (down || event.scroll?.direction === "up") send({ op: "pointer", x: at[0], y: at[1], action, amount: down ? 1 : -1 })
+      return
+    }
+    send({ op: "pointer", x: at[0], y: at[1], action, button: event.button === 2 ? 3 : event.button === 1 ? 2 : 1 })
+  }
+  const back = () => ctx.ui.router.navigate(before ?? { type: "home" })
+  const onKey = (key: any) => {
+    if (key.eventType === "release") return
+    const what = keyFor(key)
+    if (what) send("key" in what ? { op: "key", key: what.key } : { op: "text", text: what.text })
+  }
+  const onPaste = (event: any) => { const text = String(event?.text ?? ""); if (text) send({ op: "text", text }) }
+  ctx.renderer.keyInput.on("keypress", onKey)
+  ctx.renderer.keyInput.on("paste", onPaste)
+  // The host's modal mode: its own shortcuts rest while the keys belong to the agent screen, and Esc is asked of
+  // this layer (a layer in a mode the host does not know is never asked, and Esc does not reach the key listener).
+  const release = ctx.keymap.mode.push("modal")
+  ctx.keymap.layer(() => ({
+    mode: "modal",
+    commands: [{ bind: "escape", title: "Back to OpenCode", group: "Agent 屏幕", run: back }],
+  }))
+  onCleanup(() => { ctx.renderer.keyInput.off("keypress", onKey); ctx.renderer.keyInput.off("paste", onPaste); release(); input.close() })
+  const theme = () => ctx.theme
+  const muted = () => token(theme().text, "muted")
+  return (
+    <box width="100%" height="100%">
+      <box flexDirection="row" gap={2} flexShrink={0} paddingLeft={1} paddingRight={1}>
+        <text fg={token(theme().text, "base")} flexShrink={0}><b>Agent 屏幕</b></text>
+        <text fg={muted()} flexShrink={0} onMouseUp={back}>Esc 返回</text>
+        <text fg={muted()} flexShrink={0} onMouseUp={() => send({ op: "key", key: "Escape" })}>Alt+Esc 把 Esc 发给窗口</text>
+        <text fg={token(theme().text.feedback?.warning ?? theme().text, "base")} wrapMode="none" truncate flexGrow={1} minWidth={0}>
+          {note() || (frame() ? (drawsPictures(ctx) ? "" : "这个终端不能显示图片，画面是色块；用 kitty、Ghostty 或 WezTerm 可以看清") : "正在连接 Agent 屏幕…")}
+        </text>
+        <Show when={frame()}>{(shown) => <text fg={muted()} flexShrink={0}>{shown().screen[0]}×{shown().screen[1]}{remote() ? " · SSH" : ""}</text>}</Show>
+      </box>
+      <box ref={area} flexGrow={1} width="100%" alignItems="center">
+        <Show when={frame()}>
+          {(shown) => (
+            <box ref={picture} width={cells()[0]} height={cells()[1]} flexShrink={0}
+              onMouseDown={mouse("down")} onMouseUp={mouse("up")} onMouseDrag={mouse("move")} onMouseScroll={mouse("scroll")}>
+              <image source={shown().bytes} width="100%" height="100%" fit="fill" protocol="auto" />
+            </box>
+          )}
+        </Show>
+      </box>
+    </box>
+  )
+}
+
+function Commands(props: { ctx: Ctx }) {
+  props.ctx.keymap.layer(() => ({
+    mode: "global",
+    commands: [{
+      id: "agent-screen.open", title: "Agent 屏幕", description: "Show the agent screen in this terminal", group: "Agent 屏幕",
+      palette: true, slash: { name: "screen" }, run: () => open(props.ctx),
+    }],
+  }))
+  return null
+}
+
+export default {
+  id: "agent-screen",
+  setup(ctx: Ctx) {
+    const releases = [
+      ctx.ui.router.register({ name: PAGE, render: () => <Full ctx={ctx} /> }),
+      ctx.ui.slot({ append: "sidebar.content", render: () => (drawsPictures(ctx) ? <Mini ctx={ctx} /> : <Line ctx={ctx} />) }),
+      ctx.ui.slot({ append: "app", render: () => <Commands ctx={ctx} /> }),
+    ]
+    return () => { for (const release of releases) release() }
+  },
+}

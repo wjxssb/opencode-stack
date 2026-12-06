@@ -1,0 +1,11 @@
+# Python packages that parts of the stack import from the system Python 3.12 (not from their own venvs), installed for
+# this user only (~/.local/lib/python3.12/site-packages), at the versions the reference machine runs.
+#   numpy      capability kernel (GIMP image QA, Kdenlive helpers)
+#   pypdf, reportlab  document-author-pdf skill
+#   pymupdf    PDF geometry in the document/RAG helpers
+#   onnxruntime  document embedding script
+numpy==2.5.4
+pypdf==7.1.0
+reportlab==5.1.0
+pymupdf==2.1
+onnxruntime==1.32.0

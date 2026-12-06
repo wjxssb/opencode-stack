@@ -1,0 +1,11 @@
+{
+ "component": "comfy",
+ "version": "0.8.1",
+ "digest": "5abbcadc81fc22ffbe294411ef095814b3ddae819c37ce1ff042939bfa9c26c8",
+ "files": {
+  "comfy_mcp.py": "9da7f2932482562c303f85de3f7a23abb6552ffe9a87c07a8481bb343daa90cd"
+ },
+ "links": {},
+ "source": "/home/frank/opencode/work/2026-11-09-multimodal-runtime-f04535/source/comfy",
+ "source_commit": "ba8b67443a2037a419c82211793cd203d245c604"
+}

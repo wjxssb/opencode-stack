@@ -1,0 +1,236 @@
+"""Single recovery worker. Never starts a model; Gateway remains sole scheduler.
+Original NVIDIA payload and incident records are immutable. Recovery proof admits
+only an exactly exited run after fresh CUDA/P2P checks and a quiet 60s interval.
+"""
+import sys,os,json,time,signal,subprocess,fcntl,uuid,hashlib,importlib.util,re,urllib.request
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1];STATE=ROOT/'gateway/state';NV=Path('/home/frank/nvidia-dense-runtime/candidate-v31-sm120-fp8-compat')
+def module(name,p):
+    spec=importlib.util.spec_from_file_location(name,p);m=importlib.util.module_from_spec(spec);sys.modules[name]=m;spec.loader.exec_module(m);return m
+h=module('production_hardware',ROOT/'scripts/hardware.py');l=module('production_frozen_launcher',NV/'launcher.py');s=l.supervisor_module();r=module('frozen_recovery_validator',NV/'restart_app_recovery.py')
+UNITS=['qwen27b.service']
+def cmd(args,timeout=25):return subprocess.check_output(args,text=True,stderr=subprocess.STDOUT,timeout=timeout).strip()
+def status(state,**kw):h.save(STATE/'recovery-status.json',dict(state=state,boot_id=h.boot(),epoch=time.time(),**kw))
+def unit(name):
+    raw=cmd(['systemctl','--user','show',name,'-p','MainPID','-p','ActiveState']);return dict(x.split('=',1) for x in raw.splitlines())
+def ticks(pid):
+    try:return s.proc_ticks(pid)
+    except (OSError,ProcessLookupError):return None
+
+def signal_exact(pid,start,sig):
+    if ticks(pid)==start:
+        # pidfd prevents PID reuse between verification and signal delivery.
+        fd=os.pidfd_open(pid)
+        try:
+            if ticks(pid)!=start:raise RuntimeError('PID identity changed')
+            signal.pidfd_send_signal(fd,sig)
+        finally:os.close(fd)
+
+def nv_intent():
+    active=h.read(NV/'state/graph-prefix/active.json',{})
+    if not active:return None
+    path=NV/'runs'/active['instance_id']/'intent.json';intent=h.read(path)
+    if intent['boot_id']!=h.boot():return None
+    if intent['runtime_manifest_sha256']!='8b29be873eb5d0dbb526b02ad4e7f6d4d0acafcda3f0139065a76e631e6cb79c':raise RuntimeError('Unexpected NVIDIA manifest')
+    row=json.loads(cmd(l.DOCKER+['inspect',intent['container_id']]))[0];s.exact_owned(intent,row)
+    return path,intent,row
+
+def stopped(row):
+    st=row['State'];return s.exited_after_start(row) and st['Pid']==0 and not st.get('Paused') and not st.get('Restarting')
+
+def stop_owned(run):
+    owned=nv_intent()
+    for name in UNITS:cmd(['systemctl','--user','stop','--no-block',name])
+    deadline=time.monotonic()+120
+    while time.monotonic()<deadline:
+        if all(unit(n)['ActiveState'] in ['inactive','failed'] for n in UNITS):
+            current=nv_intent()
+            nv_gone=not current or stopped(current[2])
+            if nv_gone:return
+            break
+        time.sleep(2)
+    # Only a positively identified crashed/hung owned backend may escalate.
+    if owned:
+        path,intent,row=owned;fresh=json.loads(cmd(l.DOCKER+['inspect',intent['container_id']]))[0];s.exact_owned(intent,fresh)
+        if fresh['State']['Running']:
+            h.save(run/'nvidia-force-stop.json',{'instance_id':intent['instance_id'],'container_id':intent['container_id'],'signal':'SIGKILL','epoch':time.time()})
+            cmd(l.DOCKER+['kill','--signal=SIGKILL',intent['container_id']])
+        fresh=json.loads(cmd(l.DOCKER+['inspect',intent['container_id']]))[0];s.exact_owned(intent,fresh)
+        if not stopped(fresh):raise RuntimeError('Owned NVIDIA container exit not proven')
+        if ticks(intent['pid'])==intent['supervisor_start_ticks']:
+            # Original supervisor intentionally quarantines after any Xid.
+            # Stop only this CPU supervisor after exact container exit proof.
+            signal_exact(intent['pid'],intent['supervisor_start_ticks'],signal.SIGKILL)
+    if flash and ticks(flash['pid'])==flash['ticks']:
+        cg=Path(f"/proc/{flash['pid']}/cgroup").read_text()
+        if '/flash-next-production.service' not in cg:raise RuntimeError('Flash cgroup identity differs')
+        h.save(run/'flash-force-stop.json',{'pid':flash['pid'],'ticks':flash['ticks'],'signal':'SIGKILL','epoch':time.time()})
+        signal_exact(flash['pid'],flash['ticks'],signal.SIGKILL)
+    # Stop lingering original ExecStop CPU waiter only once the GPU owner exited.
+    if owned:
+        path,intent,row=nv_intent()
+        if not stopped(row):raise RuntimeError('NVIDIA exit changed')
+        raw=cmd(['systemctl','--user','show','qwen27b.service','-p','ControlPID','--value']);pid=int(raw)
+        if pid>1:
+            args=Path(f'/proc/{pid}/cmdline').read_bytes().split(b'\0')
+            if b'/home/frank/nvidia-dense-runtime/nvidia-owned-stop.py' in args:signal_exact(pid,ticks(pid),signal.SIGKILL)
+    deadline=time.monotonic()+100
+    while any(unit(n)['ActiveState'] not in ['inactive','failed'] for n in UNITS):
+        if time.monotonic()>deadline:raise RuntimeError('Owned service still stopping; retry later')
+        time.sleep(2)
+
+def observation_idle():
+    ob=h.observe()
+    if len(ob['gpus'])!=2 or {x['uuid'] for x in ob['gpus']}!=h.UUIDS:raise RuntimeError('GPU pair unavailable; retry later')
+    if any(x['recovery'].lower()!='none' or int(x['used'])>128 for x in ob['gpus']):raise RuntimeError('GPU idle/recovery not clear')
+    if cmd(['nvidia-smi','--query-compute-apps=pid','--format=csv,noheader,nounits']):raise RuntimeError('GPU owner still present')
+    return ob
+
+def pci_identity():
+    rows=[]
+    for line in cmd(['nvidia-smi','--query-gpu=uuid,pci.bus_id,driver_version','--format=csv,noheader,nounits']).splitlines():
+        gpu,bus,driver=[v.strip() for v in line.split(',')]
+        domain,device,function=bus.lower().split(':');bus=f'{int(domain,16):04x}:{device}:{function}'
+        path=Path('/sys/bus/pci/devices')/bus
+        row={'uuid':gpu,'bus':bus,'driver_version':driver,'vendor':(path/'vendor').read_text().strip(),'device':(path/'device').read_text().strip(),'driver':(path/'driver').resolve().name,'link_width':int((path/'current_link_width').read_text()),'link_speed':(path/'current_link_speed').read_text().strip()}
+        with (path/'config').open('rb') as config:row['config_vendor']=config.read(2).hex()
+        if row['vendor']!='0x10de' or row['config_vendor']!='de10' or row['driver']!='nvidia' or row['link_width']<=0 or float(row['link_speed'].split()[0])<=0:raise RuntimeError('PCI identity/link inaccessible')
+        rows.append(row)
+    if len(rows)!=2 or {v['uuid'] for v in rows}!=h.UUIDS:raise RuntimeError('PCI pair differs')
+    return rows
+
+def proof(run):
+    first=observation_idle();before=first['journal'];pci=pci_identity();h.save(run/'pci-before.json',pci)
+    kernel=cmd(['journalctl','-k','-b','--show-cursor','--no-pager']);cursor=re.findall(r'-- cursor: (.+)',kernel)[-1]
+    (run/'kernel-before.log').write_text(kernel)
+    if re.search(r'Xid[^\n]*:\s*8\b',before):time.sleep(30)
+    started=time.time();env=os.environ.copy();env['CUDA_CACHE_PATH']=str(ROOT/'flash/jit');env['TMPDIR']=str(ROOT/'flash/tmp')
+    probe=subprocess.run(['/usr/bin/python3','-B','-I',str(NV/'cuda_recovery_probe.py')],env=env,text=True,capture_output=True,timeout=120)
+    h.save(run/'cuda-probe.json',dict(returncode=probe.returncode,stdout=probe.stdout,stderr=probe.stderr,source_sha256=l.sha(NV/'cuda_recovery_probe.py'),started_epoch=started,finished_epoch=time.time()))
+    if probe.returncode:raise RuntimeError('Fresh CUDA/P2P probe failed')
+    r.validate_probe(json.loads(probe.stdout),l.GPU_UUIDS)
+    samples=[];begin=time.monotonic()
+    while True:
+        ob=observation_idle();new=cmd(['journalctl','-k','-b','--after-cursor',cursor,'--no-pager'])
+        if s.KERNEL_ERRORS.search(new):raise RuntimeError('New fault during recovery proof')
+        samples.append({'monotonic':time.monotonic(),'gpus':ob['gpus']})
+        if time.monotonic()-begin>=60:break
+        time.sleep(10)
+    after_pci=pci_identity();h.save(run/'pci-after.json',after_pci)
+    if after_pci!=pci:raise RuntimeError('PCI identity/link changed during proof')
+    p2p=l.verify_p2p();h.save(run/'idle-proof.json',dict(samples=samples,elapsed_seconds=time.monotonic()-begin,p2p=p2p))
+    kernel=cmd(['journalctl','-k','-b','--show-cursor','--no-pager']);(run/'kernel-after.log').write_text(kernel)
+    cursor=re.findall(r'-- cursor: (.+)',kernel)[-1]
+    owned=nv_intent()
+    receipts=[]
+    if owned:
+        path,intent,row=owned
+        if not stopped(row) or ticks(intent['pid'])==intent['supervisor_start_ticks']:raise RuntimeError('Old NVIDIA lifecycle not conclusively stopped')
+        h.save(run/'old-intent.json',intent);h.save(run/'old-container.json',row)
+        receipt={'boot_id':h.boot(),'state':'PASS','old_intent_sha256':l.sha(path),'container_id':intent['container_id'],'container_finished_at':row['State']['FinishedAt'],'run':str(run),'kernel_cursor':cursor,'epoch':time.time(),'old_incident_preserved':True,'model_qualification':'NOT_PROVEN'}
+        receipts.append((STATE/'reconciled'/f"{intent['instance_id']}.json",receipt))
+    seal={p.name:l.sha(p) for p in run.iterdir() if p.is_file()};h.save(run/'proof-manifest.json',seal)
+    for path,receipt in receipts:
+        path.parent.mkdir(exist_ok=True);receipt['proof_manifest_sha256']=l.sha(run/'proof-manifest.json');h.save(path,receipt)
+    h.save(STATE/'hardware-cursor.json',{'boot_id':h.boot(),'cursor':cursor})
+    status('RECOVERED',run=str(run),probe='PASS',observation_seconds=60)
+
+def validate_receipt(intent,path):
+    receipt=h.read(STATE/'reconciled'/f"{intent['instance_id']}.json",{})
+    if receipt.get('state')!='PASS' or receipt.get('boot_id')!=h.boot() or receipt.get('old_intent_sha256')!=l.sha(path):return False
+    run=Path(receipt['run']);manifest=run/'proof-manifest.json'
+    if not run.resolve().is_relative_to((ROOT/'recovery/runs').resolve()) or l.sha(manifest)!=receipt['proof_manifest_sha256']:raise RuntimeError('Recovery proof path/digest changed')
+    for name,digest in h.read(manifest).items():
+        if Path(name).name!=name or l.sha(run/name)!=digest:raise RuntimeError('Recovery proof artifact changed')
+    evidence=h.read(run/'cuda-probe.json');r.validate_probe(json.loads(evidence['stdout']),l.GPU_UUIDS)
+    samples=h.read(run/'idle-proof.json')['samples']
+    if len(samples)<3 or samples[-1]['monotonic']-samples[0]['monotonic']<60:raise RuntimeError('Recovery idle proof too short')
+    fresh=json.loads(cmd(l.DOCKER+['inspect',intent['container_id']]))[0];s.exact_owned(intent,fresh)
+    if not stopped(fresh) or fresh['State']['FinishedAt']!=receipt['container_finished_at'] or ticks(intent['pid'])==intent['supervisor_start_ticks']:raise RuntimeError('Reconciled NVIDIA identity changed')
+    return True
+
+def reset_if_required(ob,run):
+    if ob['state']=='GPU_RESET_REQUIRED':
+        if cmd(['nvidia-smi','--query-compute-apps=pid','--format=csv,noheader,nounits']):raise RuntimeError('Foreign GPU process blocks reset')
+        args=['sudo','-n','/usr/bin/nvidia-smi','--gpu-reset','-i',','.join(sorted(h.UUIDS))]
+        reset=subprocess.run(args,capture_output=True,text=True,timeout=90);h.save(run/'gpu-reset.json',dict(argv=args,returncode=reset.returncode,stdout=reset.stdout,stderr=reset.stderr))
+        if reset.returncode:raise RuntimeError('Driver reset not available yet; retry with backoff')
+
+def cycle(reason):
+    root=ROOT/'recovery/runs';root.mkdir(parents=True,exist_ok=True);run=root/uuid.uuid4().hex;run.mkdir()
+    status('RECOVERING',run=str(run),reason=reason);h.save(run/'incident.json',dict(h.observe(),controller_reason=reason))
+    stop_owned(run)
+    with Path('/home/frank/nvidia-dense-runtime/state/gpu.lock').open('r+') as lease:
+        fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        ob=h.observe()
+        if ob['state']=='REBOOT_REQUIRED':raise RuntimeError('REBOOT_REQUIRED')
+        reset_if_required(ob,run)
+        proof(run)
+
+TRANSIENT_SUSTAIN_S=30
+SELF_HEALING_REASONS={'GPU_UNAVAILABLE_RETRY','OWNED_NVIDIA_QUARANTINE'}
+def sustained(reason,since,now):
+    """Self-healing transients must never kill a healthy startup on first sight.
+    GPU_UNAVAILABLE_RETRY is a single failed nvidia-smi/journal query.
+    OWNED_NVIDIA_QUARANTINE is the supervisor's own reconcile window, which it
+    clears itself within QUARANTINE_MAX_RECHECK_SECONDS=30. Both act only after
+    ~30s of consecutive ticks; every other state still cycles immediately."""
+    if reason in (None, 'HEALTHY'):
+        return None, None
+    if reason in SELF_HEALING_REASONS:
+        since = since or now
+        return (reason if now - since >= TRANSIENT_SUSTAIN_S else None), since
+    return reason, None
+def admitted_backend_health():
+    active=h.read(STATE/'active-model.json',{})
+    if active.get('boot_id')!=h.boot() or active.get('service') not in UNITS:return None
+    current=unit(active['service'])
+    if current['ActiveState']!='active' or int(current['MainPID'])!=active.get('pid'):return None
+    expected={'qwen27b.service':'http://127.0.0.1:18082'}[active['service']]
+    if active.get('backend')!=expected:raise RuntimeError('Admitted backend endpoint differs')
+    try:
+        with urllib.request.urlopen(expected+'/health',timeout=8) as response:return response.status==200
+    except Exception:return False
+
+def main():
+    (ROOT/'recovery').mkdir(exist_ok=True)
+    with (ROOT/'recovery/controller.lock').open('a+') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        attempt=0;next_try=0;unhealthy_since=None;transient_since=None;quarantine_since=None
+        h.save(ROOT/'recovery/live.json',{'pid':os.getpid(),'epoch':time.time(),'source_sha256':l.sha(Path(__file__))})
+        if not (STATE/'recovery-status.json').exists():status('IDLE')
+        while True:
+            try:
+                ob=h.observe();pending=h.read(STATE/'recovery-status.json',{})
+                hw=ob['state'] if ob['state']!='HEALTHY' else None
+                hw,transient_since=sustained(hw,transient_since,time.monotonic())
+                reason=hw
+                if pending.get('boot_id')==h.boot() and pending.get('state') not in (None,'IDLE','RECOVERED'):reason=reason or 'INCOMPLETE_RECOVERY'
+                # Probe the last admitted process directly: Gateway drain/queue
+                # state must not hide a hung backend. A new cold-start PID is exempt.
+                if not reason:
+                    health=admitted_backend_health()
+                    if health is False:
+                        unhealthy_since=unhealthy_since or time.monotonic()
+                        if time.monotonic()-unhealthy_since>=120:reason='BACKEND_UNRESPONSIVE_120S'
+                    else:unhealthy_since=None
+                latest=h.read(NV/'state/graph-prefix/active.json',{})
+                if latest.get('boot_id')==h.boot():
+                    durable=h.read(NV/'runs'/latest['instance_id']/'intent.json',{})
+                    qcond=str(durable.get('state','')).startswith('QUARANTINE') and ticks(durable.get('pid',0))==durable.get('supervisor_start_ticks')
+                    qraw,quarantine_since=sustained('OWNED_NVIDIA_QUARANTINE' if qcond else None,quarantine_since,time.monotonic())
+                    if qraw:reason=reason or qraw
+                    elif not durable.get('cleanup_verified') and ticks(durable.get('pid',0))!=durable.get('supervisor_start_ticks') and not validate_receipt(durable,NV/'runs'/latest['instance_id']/'intent.json'):
+                        reason=reason or 'OWNED_NVIDIA_ORPHAN'
+                if reason=='REBOOT_REQUIRED':status('REBOOT_REQUIRED',reason=reason)
+                elif reason and time.time()>=next_try:
+                    try:cycle(reason);attempt=0;unhealthy_since=None;transient_since=None;quarantine_since=None
+                    except Exception as exc:
+                        attempt+=1;seconds=min(300,30*2**min(attempt-1,4));next_try=time.time()+seconds
+                        status('RETRY_WAIT',reason=str(exc),attempt=attempt,next_retry_epoch=next_try)
+                elif not reason:attempt=0
+            except Exception as exc:
+                # Transient monitoring faults are retried, never a permanent latch.
+                print(json.dumps({'monitor_retry':str(exc),'epoch':time.time()}),flush=True)
+            time.sleep(10)
+if __name__=='__main__':main()

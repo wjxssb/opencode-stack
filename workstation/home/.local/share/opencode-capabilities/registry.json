@@ -1,0 +1,4804 @@
+{
+ "schema": "opencode.capability-registry/v1",
+ "capabilities": {
+  "gimp": {
+   "id": "gimp",
+   "active": "0.1.18-c5f2bcc82ca3",
+   "pinned": null,
+   "state": "active",
+   "versions": {
+    "0.1.4-d17621269ee4": {
+     "dir": "/home/frank/.local/share/opencode-capabilities/packages/gimp/0.1.4-d17621269ee4",
+     "manifest": {
+      "schema": "opencode.capability/v1",
+      "id": "gimp",
+      "version": "0.1.4",
+      "provenance": "first-party",
+      "description": "GIMP 3.2.8 image editing with typed tools (no code execution): documents with revisions, checkpoints, undo/redo, human takeover in a GUI session, and a reviewer-style validation of diagrams (clipping, overlaps, arrow connections, contrast, CJK fonts).",
+      "runtime": {
+       "command": [
+        "python3",
+        "-B",
+        "server.py"
+       ],
+       "language": "python"
+      },
+      "tools": [
+       {
+        "name": "image_session",
+        "summary": "start/status/switch headless⇄gui/control/screenshot/stop a GIMP session"
+       },
+       {
+        "name": "image_create",
+        "summary": "new canvas"
+       },
+       {
+        "name": "image_open",
+        "summary": "open XCF/PNG/JPEG"
+       },
+       {
+        "name": "image_inspect",
+        "summary": "layers, text, meta, revision"
+       },
+       {
+        "name": "image_layers_list",
+        "summary": "compact layer list"
+       },
+       {
+        "name": "image_layer_add",
+        "summary": "shapes, arrows, text, images, fills, groups"
+       },
+       {
+        "name": "image_layer_transform",
+        "summary": "move, opacity, mode, order, scale, rotate, recolor"
+       },
+       {
+        "name": "image_layer_delete",
+        "summary": "delete a layer"
+       },
+       {
+        "name": "image_text_edit",
+        "summary": "text, font, size, colour, box"
+       },
+       {
+        "name": "image_mask_apply",
+        "summary": "layer masks"
+       },
+       {
+        "name": "image_color_adjust",
+        "summary": "colour adjustments"
+       },
+       {
+        "name": "image_filter_apply",
+        "summary": "allow-listed GEGL filters"
+       },
+       {
+        "name": "image_snapshot",
+        "summary": "render and look"
+       },
+       {
+        "name": "image_save_native",
+        "summary": "save XCF and prove it reopens"
+       },
+       {
+        "name": "image_export",
+        "summary": "PNG/JPEG/WebP/TIFF"
+       },
+       {
+        "name": "image_undo",
+        "summary": "back one revision"
+       },
+       {
+        "name": "image_redo",
+        "summary": "forward one revision"
+       },
+       {
+        "name": "image_checkpoint",
+        "summary": "durable named checkpoint"
+       },
+       {
+        "name": "image_restore",
+        "summary": "restore a checkpoint"
+       },
+       {
+        "name": "image_history",
+        "summary": "revisions, checkpoints, ledger"
+       },
+       {
+        "name": "image_validate",
+        "summary": "reviewer checks with evidence crops (clipping, hidden/invisible text, overlaps, connections, contrast, CJK, font size, centring, zones)"
+       },
+       {
+        "name": "image_batch",
+        "summary": "many edits as one all-or-nothing revision"
+       }
+      ],
+      "permissions": {
+       "profile": "media",
+       "roots": [
+        "/home/frank/opencode/work"
+       ],
+       "network": false,
+       "units": true,
+       "gui": true,
+       "gpu": false
+      },
+      "resources": {
+       "memory": "2G",
+       "cpu": "200%",
+       "max_runtime_s": 43200,
+       "tasks": 256,
+       "tool_timeout_ms": 1800000
+      },
+      "side_effects": [
+       "writes images only inside its roots",
+       "starts GIMP in units opencode-capx-gimp-* (headless) or opencode-capx-gui-gimp-* (GUI on the agent screen :418)"
+      ],
+      "requires": {
+       "binaries": [
+        "~/.local/opt/gimp/3.2.8/root/AppRun"
+       ]
+      },
+      "compat": {
+       "opencode": ">=2.0.48",
+       "capkit": "1",
+       "gimp": "3.2.8"
+      },
+      "trace": true,
+      "checkpoint": "XCF revisions + content-addressed checkpoints",
+      "rollback": "undo/redo/restore; previous capability version via capability_control rollback",
+      "tests": {
+       "smoke": [
+        {
+         "name": "start",
+         "tool": "image_session",
+         "arguments": {
+          "op": "start",
+          "session": "smoke"
+         },
+         "expect": {
+          "isError": false,
+          "text_contains": [
+           "3.2.8"
+          ]
+         },
+         "timeout_s": 120
+        },
+        {
+         "name": "create",
+         "tool": "image_create",
+         "arguments": {
+          "doc": "smoke-{rand}",
+          "session": "smoke",
+          "width": 320,
+          "height": 160,
+          "background": "#ffffff",
+          "preview": 0
+         },
+         "expect": {
+          "isError": false
+         }
+        },
+        {
+         "name": "refuse-path",
+         "tool": "image_export",
+         "arguments": {
+          "doc": "nope",
+          "path": "/etc/x.png"
+         },
+         "expect": {
+          "isError": true,
+          "text_contains": [
+           "PATH_OUTSIDE_ROOTS"
+          ]
+         }
+        },
+        {
+         "name": "stop",
+         "tool": "image_session",
+         "arguments": {
+          "op": "stop",
+          "session": "smoke"
+         },
+         "expect": {
+          "isError": false
+         }
+        }
+       ],
+       "timeout_s": 180
+      },
+      "health": {
+       "tool": "image_history",
+       "arguments": {}
+      }
+     },
+     "source_sha256": "d17621269ee403a54029c9aa0c0430898b3e095f86634fb037cf45a34522301d",
+     "capkit_sha256": "fdb5d417a4b224943cbdc9d26604d1e426142a45619ec60364c02c3dac39bfe8",
+     "files": {
+      ".runtime/capkit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".runtime/capkit/capctl.py": "031dd455b0b7855c09a2336b5bbb9761a4c3f25fe6f55d65622d369aba85a572",
+      ".runtime/capkit/control_bar.py": "d1163a3708f6c1908e58bec37cccf7331c46fdae32fc5d917e17ab9f0c8fe103",
+      ".runtime/capkit/docengine.py": "e03cd2887f43cd7e9e46f7b48cb50203aef574fcfd8240c98045bf720f89602e",
+      ".runtime/capkit/gui.py": "2dce003cb354dbd194172bf67144b402517aa2cc250ab691a02c3506ea09f98d",
+      ".runtime/capkit/gui_host.py": "4927d3c0d7bb691c3dcde07e4bb646e2de803386a05342560e351e81ed82a609",
+      ".runtime/capkit/imageqa.py": "062c35e0b254ca90baa1167c40d06d00c4bc7ffd20717e9499322fd4c83bdb22",
+      ".runtime/capkit/launch.py": "ba80273798ba769f88327b0009b1e0d5a466c0b9ab4ef2c8c3cf9a22045a6079",
+      ".runtime/capkit/mcp_stdio.py": "58e38f8ba10922cd2af32450c4e763fdc72e9cec699d3717904e55334f575d66",
+      ".runtime/capkit/mediaqa.py": "e601573862da6cccd92fb3abdab23c333f9d0743d3396bef13bfe2e393f98601",
+      ".runtime/capkit/store.py": "49bc24d0f0223700c7a5e7fa685885c0e4468f7ca69d1ff0f18bc20a5363e73d",
+      ".runtime/capkit/units.py": "da8571a56a3f9ca2a54dc2990edd23b6a7c0dcd407e12405e3eab7f443eef050",
+      "capability.json": "365776a88360ceed8a8dfeb70820536e2ec87195fd514b9e48bcd5555d0c5554",
+      "gimp_host.py": "82a752a340eead03e4a5b14933311b1d504d7916123ac1bd75e840a3022cad29",
+      "server.py": "44cc89589f0d736aeb8c88c3a7f9377a39f621e6b1ad35357d3be700dde0621d",
+      "worker_gimp.py": "c5d14cd83e3af8d9b682f658c94c30e2846c1f62b17443654139f29140220374"
+     },
+     "git": null,
+     "git_dirty": false,
+     "built": 1794155978.1654825,
+     "status": "retired",
+     "tier": {
+      "tier": "escalated",
+      "escalations": [
+       "units",
+       "gui"
+      ],
+      "code_exec_findings": [
+       "gimp_host.py:14 import capkit.units"
+      ]
+     },
+     "test": {
+      "ok": true,
+      "report": "/home/frank/.local/share/opencode-capabilities/logs/gimp/0.1.4-d17621269ee4/test-report.json",
+      "at": 1794155991.220578,
+      "source_sha256": "d17621269ee403a54029c9aa0c0430898b3e095f86634fb037cf45a34522301d"
+     },
+     "activated": 1794155991.3430212
+    },
+    "0.1.12-831081815fe8": {
+     "dir": "/home/frank/.local/share/opencode-capabilities/packages/gimp/0.1.12-831081815fe8",
+     "manifest": {
+      "schema": "opencode.capability/v1",
+      "id": "gimp",
+      "version": "0.1.12",
+      "provenance": "first-party",
+      "description": "GIMP 3.2.8 image editing with typed tools (no code execution): documents with revisions, checkpoints, undo/redo, human takeover in a GUI session, and a reviewer-style validation of diagrams (clipping, overlaps, arrow connections, contrast, CJK fonts).",
+      "runtime": {
+       "command": [
+        "python3",
+        "-B",
+        "server.py"
+       ],
+       "language": "python"
+      },
+      "tools": [
+       {
+        "name": "image_session",
+        "summary": "start/status/switch headless⇄gui/control/screenshot/stop a GIMP session"
+       },
+       {
+        "name": "image_create",
+        "summary": "new canvas"
+       },
+       {
+        "name": "image_open",
+        "summary": "open XCF/PNG/JPEG"
+       },
+       {
+        "name": "image_inspect",
+        "summary": "layers, text, meta, revision"
+       },
+       {
+        "name": "image_layers_list",
+        "summary": "compact layer list"
+       },
+       {
+        "name": "image_layer_add",
+        "summary": "shapes, arrows, text, images, fills, groups"
+       },
+       {
+        "name": "image_layer_transform",
+        "summary": "move, opacity, mode, order, scale, rotate, recolor"
+       },
+       {
+        "name": "image_layer_delete",
+        "summary": "delete a layer"
+       },
+       {
+        "name": "image_text_edit",
+        "summary": "text, font, size, colour, box"
+       },
+       {
+        "name": "image_mask_apply",
+        "summary": "layer masks"
+       },
+       {
+        "name": "image_color_adjust",
+        "summary": "colour adjustments"
+       },
+       {
+        "name": "image_filter_apply",
+        "summary": "allow-listed GEGL filters"
+       },
+       {
+        "name": "image_snapshot",
+        "summary": "render and look"
+       },
+       {
+        "name": "image_save_native",
+        "summary": "save XCF and prove it reopens"
+       },
+       {
+        "name": "image_export",
+        "summary": "PNG/JPEG/WebP/TIFF"
+       },
+       {
+        "name": "image_undo",
+        "summary": "back one revision"
+       },
+       {
+        "name": "image_redo",
+        "summary": "forward one revision"
+       },
+       {
+        "name": "image_checkpoint",
+        "summary": "durable named checkpoint"
+       },
+       {
+        "name": "image_restore",
+        "summary": "restore a checkpoint"
+       },
+       {
+        "name": "image_history",
+        "summary": "revisions, checkpoints, ledger"
+       },
+       {
+        "name": "image_validate",
+        "summary": "reviewer checks with evidence crops (clipping, hidden/invisible text, overlaps, connections, contrast, CJK, font size, centring, zones)"
+       },
+       {
+        "name": "image_batch",
+        "summary": "many edits as one all-or-nothing revision"
+       }
+      ],
+      "permissions": {
+       "profile": "media",
+       "roots": [
+        "/home/frank/opencode/work"
+       ],
+       "network": false,
+       "units": true,
+       "gui": true,
+       "gpu": false
+      },
+      "resources": {
+       "memory": "2G",
+       "cpu": "200%",
+       "max_runtime_s": 43200,
+       "tasks": 256,
+       "tool_timeout_ms": 1800000
+      },
+      "side_effects": [
+       "writes images only inside its roots",
+       "starts GIMP in units opencode-capx-gimp-* (headless) or opencode-capx-gui-gimp-* (GUI on the agent screen :418)"
+      ],
+      "requires": {
+       "binaries": [
+        "~/.local/opt/gimp/3.2.8/root/AppRun"
+       ]
+      },
+      "compat": {
+       "opencode": ">=2.0.48",
+       "capkit": "1",
+       "gimp": "3.2.8"
+      },
+      "trace": true,
+      "checkpoint": "XCF revisions + content-addressed checkpoints",
+      "rollback": "undo/redo/restore; previous capability version via capability_control rollback",
+      "tests": {
+       "smoke": [
+        {
+         "name": "start",
+         "tool": "image_session",
+         "arguments": {
+          "op": "start",
+          "session": "smoke"
+         },
+         "expect": {
+          "isError": false,
+          "text_contains": [
+           "3.2.8"
+          ]
+         },
+         "timeout_s": 120
+        },
+        {
+         "name": "create",
+         "tool": "image_create",
+         "arguments": {
+          "doc": "smoke-{rand}",
+          "session": "smoke",
+          "width": 320,
+          "height": 160,
+          "background": "#ffffff",
+          "preview": 0
+         },
+         "expect": {
+          "isError": false
+         }
+        },
+        {
+         "name": "refuse-path",
+         "tool": "image_export",
+         "arguments": {
+          "doc": "nope",
+          "path": "/etc/x.png"
+         },
+         "expect": {
+          "isError": true,
+          "text_contains": [
+           "PATH_OUTSIDE_ROOTS"
+          ]
+         }
+        },
+        {
+         "name": "stop",
+         "tool": "image_session",
+         "arguments": {
+          "op": "stop",
+          "session": "smoke"
+         },
+         "expect": {
+          "isError": false
+         }
+        }
+       ],
+       "timeout_s": 180
+      },
+      "health": {
+       "tool": "image_history",
+       "arguments": {}
+      }
+     },
+     "source_sha256": "831081815fe86231c79702134cdd98c73e0436242dfcb5e52441fe758ca3c69d",
+     "capkit_sha256": "f32817bdd520f069c12c347e6968e4360a42859eabdb7b5b8cabe4c8d765f8c5",
+     "files": {
+      ".runtime/capkit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".runtime/capkit/capctl.py": "1947dbf11e8906ad00cfa7799063176211e378395cb63695ab0a506ee254929e",
+      ".runtime/capkit/control_bar.py": "d1163a3708f6c1908e58bec37cccf7331c46fdae32fc5d917e17ab9f0c8fe103",
+      ".runtime/capkit/docengine.py": "7c26425e5fda31d38bd14a261e8c3826fd94b6104fbc822d7ea5b07413be678f",
+      ".runtime/capkit/gui.py": "2dce003cb354dbd194172bf67144b402517aa2cc250ab691a02c3506ea09f98d",
+      ".runtime/capkit/gui_host.py": "4927d3c0d7bb691c3dcde07e4bb646e2de803386a05342560e351e81ed82a609",
+      ".runtime/capkit/imageqa.py": "062c35e0b254ca90baa1167c40d06d00c4bc7ffd20717e9499322fd4c83bdb22",
+      ".runtime/capkit/launch.py": "ba80273798ba769f88327b0009b1e0d5a466c0b9ab4ef2c8c3cf9a22045a6079",
+      ".runtime/capkit/mcp_stdio.py": "e612ee0c584aadf711d83cd682f4838469b66362190191b47cd523bdc597234a",
+      ".runtime/capkit/mediaqa.py": "87da35a6788724d88a892a8917d403f52c48432a87fba1593fbf2069a1a4b80d",
+      ".runtime/capkit/store.py": "49bc24d0f0223700c7a5e7fa685885c0e4468f7ca69d1ff0f18bc20a5363e73d",
+      ".runtime/capkit/units.py": "da8571a56a3f9ca2a54dc2990edd23b6a7c0dcd407e12405e3eab7f443eef050",
+      "capability.json": "5fa55f089854368631bb20669e34a88d24506175d9710bddcaac1578ef796bf3",
+      "gimp_host.py": "88d262ca30ab7736c1b75acc71056981d19af5cb63d4e14b8ee60f7dbb134bf1",
+      "server.py": "7e5a3983db4f0bea5b77d6b50725d705e7ac0b49b81596b47562e9383ee4109e",
+      "worker_gimp.py": "d04c3a601ea3615ce983d5b92dda82030c568fa870f0b4c8cb7fd691de008843"
+     },
+     "git": null,
+     "git_dirty": false,
+     "built": 1794183733.2395155,
+     "status": "retired",
+     "tier": {
+      "tier": "escalated",
+      "escalations": [
+       "units",
+       "gui"
+      ],
+      "code_exec_findings": [
+       "gimp_host.py:14 import capkit.units",
+       "gimp_host.py:43 __import__()"
+      ]
+     },
+     "test": {
+      "ok": true,
+      "report": "/home/frank/.local/share/opencode-capabilities/logs/gimp/0.1.12-831081815fe8/test-report.json",
+      "at": 1794184530.4623437,
+      "source_sha256": "831081815fe86231c79702134cdd98c73e0436242dfcb5e52441fe758ca3c69d"
+     },
+     "activated": 1794184530.5937161
+    },
+    "0.1.13-12cc1ca2362a": {
+     "dir": "/home/frank/.local/share/opencode-capabilities/packages/gimp/0.1.13-12cc1ca2362a",
+     "manifest": {
+      "schema": "opencode.capability/v1",
+      "id": "gimp",
+      "version": "0.1.13",
+      "provenance": "first-party",
+      "description": "GIMP 3.2.8 image editing with typed tools (no code execution): documents with revisions, checkpoints, undo/redo, human takeover in a GUI session, and a reviewer-style validation of diagrams (clipping, overlaps, arrow connections, contrast, CJK fonts).",
+      "runtime": {
+       "command": [
+        "python3",
+        "-B",
+        "server.py"
+       ],
+       "language": "python"
+      },
+      "tools": [
+       {
+        "name": "image_session",
+        "summary": "start/status/switch headless⇄gui/control/screenshot/stop a GIMP session"
+       },
+       {
+        "name": "image_create",
+        "summary": "new canvas"
+       },
+       {
+        "name": "image_open",
+        "summary": "open XCF/PNG/JPEG"
+       },
+       {
+        "name": "image_inspect",
+        "summary": "layers, text, meta, revision"
+       },
+       {
+        "name": "image_layers_list",
+        "summary": "compact layer list"
+       },
+       {
+        "name": "image_layer_add",
+        "summary": "shapes, arrows, text, images, fills, groups"
+       },
+       {
+        "name": "image_layer_transform",
+        "summary": "move, opacity, mode, order, scale, rotate, recolor"
+       },
+       {
+        "name": "image_layer_delete",
+        "summary": "delete a layer"
+       },
+       {
+        "name": "image_text_edit",
+        "summary": "text, font, size, colour, box"
+       },
+       {
+        "name": "image_mask_apply",
+        "summary": "layer masks"
+       },
+       {
+        "name": "image_color_adjust",
+        "summary": "colour adjustments"
+       },
+       {
+        "name": "image_filter_apply",
+        "summary": "allow-listed GEGL filters"
+       },
+       {
+        "name": "image_snapshot",
+        "summary": "render and look"
+       },
+       {
+        "name": "image_save_native",
+        "summary": "save XCF and prove it reopens"
+       },
+       {
+        "name": "image_export",
+        "summary": "PNG/JPEG/WebP/TIFF"
+       },
+       {
+        "name": "image_undo",
+        "summary": "back one revision"
+       },
+       {
+        "name": "image_redo",
+        "summary": "forward one revision"
+       },
+       {
+        "name": "image_checkpoint",
+        "summary": "durable named checkpoint"
+       },
+       {
+        "name": "image_restore",
+        "summary": "restore a checkpoint"
+       },
+       {
+        "name": "image_history",
+        "summary": "revisions, checkpoints, ledger"
+       },
+       {
+        "name": "image_validate",
+        "summary": "reviewer checks with evidence crops (clipping, hidden/invisible text, overlaps, connections, contrast, CJK, font size, centring, zones)"
+       },
+       {
+        "name": "image_batch",
+        "summary": "many edits as one all-or-nothing revision"
+       }
+      ],
+      "permissions": {
+       "profile": "media",
+       "roots": [
+        "/home/frank/opencode/work"
+       ],
+       "network": false,
+       "units": true,
+       "gui": true,
+       "gpu": false
+      },
+      "resources": {
+       "memory": "2G",
+       "cpu": "200%",
+       "max_runtime_s": 43200,
+       "tasks": 256,
+       "tool_timeout_ms": 1800000
+      },
+      "side_effects": [
+       "writes images only inside its roots",
+       "reads images from its roots and from the output folders of the agent's other tools",
+       "starts GIMP in units opencode-capx-gimp-* (headless) or opencode-capx-gui-gimp-* (GUI on the agent screen :418)"
+      ],
+      "requires": {
+       "binaries": [
+        "~/.local/opt/gimp/3.2.8/root/AppRun"
+       ]
+      },
+      "compat": {
+       "opencode": ">=2.0.48",
+       "capkit": "1",
+       "gimp": "3.2.8"
+      },
+      "trace": true,
+      "checkpoint": "XCF revisions + content-addressed checkpoints",
+      "rollback": "undo/redo/restore; previous capability version via capability_control rollback",
+      "tests": {
+       "smoke": [
+        {
+         "name": "start",
+         "tool": "image_session",
+         "arguments": {
+          "op": "start",
+          "session": "smoke"
+         },
+         "expect": {
+          "isError": false,
+          "text_contains": [
+           "3.2.8"
+          ]
+         },
+         "timeout_s": 120
+        },
+        {
+         "name": "create",
+         "tool": "image_create",
+         "arguments": {
+          "doc": "smoke-{rand}",
+          "session": "smoke",
+          "width": 320,
+          "height": 160,
+          "background": "#ffffff",
+          "preview": 0
+         },
+         "expect": {
+          "isError": false
+         }
+        },
+        {
+         "name": "refuse-path",
+         "tool": "image_export",
+         "arguments": {
+          "doc": "nope",
+          "path": "/etc/x.png"
+         },
+         "expect": {
+          "isError": true,
+          "text_contains": [
+           "PATH_OUTSIDE_ROOTS"
+          ]
+         }
+        },
+        {
+         "name": "stop",
+         "tool": "image_session",
+         "arguments": {
+          "op": "stop",
+          "session": "smoke"
+         },
+         "expect": {
+          "isError": false
+         }
+        }
+       ],
+       "timeout_s": 180
+      },
+      "health": {
+       "tool": "image_history",
+       "arguments": {}
+      }
+     },
+     "source_sha256": "12cc1ca2362abe4f65adf2932052fbf98f8b3aedcd0265299121ab1032598bbb",
+     "capkit_sha256": "c65ccbfaa98b0c4b4bf6023e1e7f8937946db90b4fa3ded11c45549a2f51b0e1",
+     "files": {
+      ".runtime/capkit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".runtime/capkit/capctl.py": "b310cb57042d8d87bad08fa05311f36952ac9a74f4f6342ef6cd6533e4bfda61",
+      ".runtime/capkit/control_bar.py": "d1163a3708f6c1908e58bec37cccf7331c46fdae32fc5d917e17ab9f0c8fe103",
+      ".runtime/capkit/docengine.py": "7c26425e5fda31d38bd14a261e8c3826fd94b6104fbc822d7ea5b07413be678f",
+      ".runtime/capkit/gui.py": "2dce003cb354dbd194172bf67144b402517aa2cc250ab691a02c3506ea09f98d",
+      ".runtime/capkit/gui_host.py": "4927d3c0d7bb691c3dcde07e4bb646e2de803386a05342560e351e81ed82a609",
+      ".runtime/capkit/imageqa.py": "062c35e0b254ca90baa1167c40d06d00c4bc7ffd20717e9499322fd4c83bdb22",
+      ".runtime/capkit/launch.py": "ba80273798ba769f88327b0009b1e0d5a466c0b9ab4ef2c8c3cf9a22045a6079",
+      ".runtime/capkit/mcp_stdio.py": "5c555af05eee8e72e71eab83e13812c93f28f8a878c2142808faf95c7653821c",
+      ".runtime/capkit/mediaqa.py": "87da35a6788724d88a892a8917d403f52c48432a87fba1593fbf2069a1a4b80d",
+      ".runtime/capkit/paths.py": "15cb4528c3a2d31850f1a32c130fd8d72b5a429ed1a12eebd60a0583e99dc29f",
+      ".runtime/capkit/say.py": "75cf30f4a76d1edb8b6f1748b5ad2fcfdaece176def94c834e2ac602f8ec39f2",
+      ".runtime/capkit/store.py": "49bc24d0f0223700c7a5e7fa685885c0e4468f7ca69d1ff0f18bc20a5363e73d",
+      ".runtime/capkit/units.py": "da8571a56a3f9ca2a54dc2990edd23b6a7c0dcd407e12405e3eab7f443eef050",
+      "capability.json": "bac8f5fcac85396caa364f4b7bd6d1a10cbd84ce38871e6a4963d015057c09ff",
+      "gimp_host.py": "8297bd8a00f2eeaeaad155e1268d821fb40add0b757ebf49f90eb2bf97f03988",
+      "server.py": "93d3aa9cd34925003b929a66872bbc60ae606374944edfaed5020f6d11ce8256",
+      "worker_gimp.py": "cf20ed452d779b4ce783930b658e0fb7c67a909872884ce27ce29e52132d63b2"
+     },
+     "git": null,
+     "git_dirty": false,
+     "built": 1794307960.7951536,
+     "status": "retired",
+     "tier": {
+      "tier": "escalated",
+      "escalations": [
+       "units",
+       "gui"
+      ],
+      "code_exec_findings": [
+       "gimp_host.py:14 import capkit.units",
+       "gimp_host.py:43 __import__()"
+      ]
+     },
+     "test": {
+      "ok": true,
+      "report": "/home/frank/.local/share/opencode-capabilities/logs/gimp/0.1.13-12cc1ca2362a/test-report.json",
+      "at": 1794307963.9229965,
+      "source_sha256": "12cc1ca2362abe4f65adf2932052fbf98f8b3aedcd0265299121ab1032598bbb"
+     },
+     "activated": 1794307964.8054528
+    },
+    "0.1.14-651625672552": {
+     "dir": "/home/frank/.local/share/opencode-capabilities/packages/gimp/0.1.14-651625672552",
+     "manifest": {
+      "schema": "opencode.capability/v1",
+      "id": "gimp",
+      "version": "0.1.14",
+      "provenance": "first-party",
+      "description": "GIMP 3.2.8 image editing with typed tools (no code execution): documents with revisions, checkpoints, undo/redo, human takeover in a GUI session, and a reviewer-style validation of diagrams (clipping, overlaps, arrow connections, contrast, CJK fonts).",
+      "runtime": {
+       "command": [
+        "python3",
+        "-B",
+        "server.py"
+       ],
+       "language": "python"
+      },
+      "tools": [
+       {
+        "name": "image_session",
+        "summary": "start/status/switch headless⇄gui/control/screenshot/stop a GIMP session"
+       },
+       {
+        "name": "image_create",
+        "summary": "new canvas"
+       },
+       {
+        "name": "image_open",
+        "summary": "open XCF/PNG/JPEG"
+       },
+       {
+        "name": "image_inspect",
+        "summary": "layers, text, meta, revision"
+       },
+       {
+        "name": "image_layers_list",
+        "summary": "compact layer list"
+       },
+       {
+        "name": "image_layer_add",
+        "summary": "shapes, arrows, text, images, fills, groups"
+       },
+       {
+        "name": "image_layer_transform",
+        "summary": "move, opacity, mode, order, scale, rotate, recolor"
+       },
+       {
+        "name": "image_layer_delete",
+        "summary": "delete a layer"
+       },
+       {
+        "name": "image_text_edit",
+        "summary": "text, font, size, colour, box"
+       },
+       {
+        "name": "image_mask_apply",
+        "summary": "layer masks"
+       },
+       {
+        "name": "image_color_adjust",
+        "summary": "colour adjustments"
+       },
+       {
+        "name": "image_filter_apply",
+        "summary": "allow-listed GEGL filters"
+       },
+       {
+        "name": "image_snapshot",
+        "summary": "render and look"
+       },
+       {
+        "name": "image_save_native",
+        "summary": "save XCF and prove it reopens"
+       },
+       {
+        "name": "image_export",
+        "summary": "PNG/JPEG/WebP/TIFF"
+       },
+       {
+        "name": "image_undo",
+        "summary": "back one revision"
+       },
+       {
+        "name": "image_redo",
+        "summary": "forward one revision"
+       },
+       {
+        "name": "image_checkpoint",
+        "summary": "durable named checkpoint"
+       },
+       {
+        "name": "image_restore",
+        "summary": "restore a checkpoint"
+       },
+       {
+        "name": "image_history",
+        "summary": "revisions, checkpoints, ledger"
+       },
+       {
+        "name": "image_validate",
+        "summary": "reviewer checks with evidence crops (clipping, hidden/invisible text, overlaps, connections, contrast, CJK, font size, centring, zones)"
+       },
+       {
+        "name": "image_batch",
+        "summary": "many edits as one all-or-nothing revision"
+       }
+      ],
+      "permissions": {
+       "profile": "media",
+       "roots": [
+        "/home/frank/opencode/work"
+       ],
+       "network": false,
+       "units": true,
+       "gui": true,
+       "gpu": false
+      },
+      "resources": {
+       "memory": "2G",
+       "cpu": "200%",
+       "max_runtime_s": 43200,
+       "tasks": 256,
+       "tool_timeout_ms": 1800000
+      },
+      "side_effects": [
+       "writes images only inside its roots",
+       "reads images from its roots and from the output folders of the agent's other tools",
+       "starts GIMP in units opencode-capx-gimp-* (headless) or opencode-capx-gui-gimp-* (GUI on the agent screen :418)"
+      ],
+      "requires": {
+       "binaries": [
+        "~/.local/opt/gimp/3.2.8/root/AppRun"
+       ]
+      },
+      "compat": {
+       "opencode": ">=2.0.48",
+       "capkit": "1",
+       "gimp": "3.2.8"
+      },
+      "trace": true,
+      "checkpoint": "XCF revisions + content-addressed checkpoints",
+      "rollback": "undo/redo/restore; previous capability version via capability_control rollback",
+      "tests": {
+       "smoke": [
+        {
+         "name": "start",
+         "tool": "image_session",
+         "arguments": {
+          "op": "start",
+          "session": "smoke"
+         },
+         "expect": {
+          "isError": false,
+          "text_contains": [
+           "3.2.8"
+          ]
+         },
+         "timeout_s": 120
+        },
+        {
+         "name": "create",
+         "tool": "image_create",
+         "arguments": {
+          "doc": "smoke-{rand}",
+          "session": "smoke",
+          "width": 320,
+          "height": 160,
+          "background": "#ffffff",
+          "preview": 0
+         },
+         "expect": {
+          "isError": false
+         }
+        },
+        {
+         "name": "refuse-path",
+         "tool": "image_export",
+         "arguments": {
+          "doc": "nope",
+          "path": "/etc/x.png"
+         },
+         "expect": {
+          "isError": true,
+          "text_contains": [
+           "PATH_OUTSIDE_ROOTS"
+          ]
+         }
+        },
+        {
+         "name": "stop",
+         "tool": "image_session",
+         "arguments": {
+          "op": "stop",
+          "session": "smoke"
+         },
+         "expect": {
+          "isError": false
+         }
+        }
+       ],
+       "timeout_s": 180
+      },
+      "health": {
+       "tool": "image_history",
+       "arguments": {}
+      }
+     },
+     "source_sha256": "6516256725522eb0419a18da0f087378d7f441b04b423e79c516327d5480393c",
+     "capkit_sha256": "3b520c155156580e669a8a48c3973f74ee1cc847c2a7feb9fe042246a8814948",
+     "files": {
+      ".runtime/capkit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".runtime/capkit/capctl.py": "b310cb57042d8d87bad08fa05311f36952ac9a74f4f6342ef6cd6533e4bfda61",
+      ".runtime/capkit/control_bar.py": "d1163a3708f6c1908e58bec37cccf7331c46fdae32fc5d917e17ab9f0c8fe103",
+      ".runtime/capkit/docengine.py": "de4bdc8d2a1e94f7924430a2afa648dd8078078c5412a3e34b11a421914df3b8",
+      ".runtime/capkit/gui.py": "2dce003cb354dbd194172bf67144b402517aa2cc250ab691a02c3506ea09f98d",
+      ".runtime/capkit/gui_host.py": "4927d3c0d7bb691c3dcde07e4bb646e2de803386a05342560e351e81ed82a609",
+      ".runtime/capkit/imageqa.py": "062c35e0b254ca90baa1167c40d06d00c4bc7ffd20717e9499322fd4c83bdb22",
+      ".runtime/capkit/launch.py": "ba80273798ba769f88327b0009b1e0d5a466c0b9ab4ef2c8c3cf9a22045a6079",
+      ".runtime/capkit/mcp_stdio.py": "5c555af05eee8e72e71eab83e13812c93f28f8a878c2142808faf95c7653821c",
+      ".runtime/capkit/mediaqa.py": "87da35a6788724d88a892a8917d403f52c48432a87fba1593fbf2069a1a4b80d",
+      ".runtime/capkit/paths.py": "809fa1aa496b094552d49dfed657f29cc0f145c02c0e8b3fe95d721f3bdb2a81",
+      ".runtime/capkit/say.py": "75cf30f4a76d1edb8b6f1748b5ad2fcfdaece176def94c834e2ac602f8ec39f2",
+      ".runtime/capkit/store.py": "49bc24d0f0223700c7a5e7fa685885c0e4468f7ca69d1ff0f18bc20a5363e73d",
+      ".runtime/capkit/units.py": "da8571a56a3f9ca2a54dc2990edd23b6a7c0dcd407e12405e3eab7f443eef050",
+      "capability.json": "8b2ee6e281679aaa9e3f9e011406509ffda0b4f14f7c6d56aaebed3f5d6d209f",
+      "gimp_host.py": "8297bd8a00f2eeaeaad155e1268d821fb40add0b757ebf49f90eb2bf97f03988",
+      "server.py": "93d3aa9cd34925003b929a66872bbc60ae606374944edfaed5020f6d11ce8256",
+      "worker_gimp.py": "8449d845ce9d2643b22b511794cce3397257e8361251c7db58332563d66c64f6"
+     },
+     "git": null,
+     "git_dirty": false,
+     "built": 1794309445.8458512,
+     "status": "retired",
+     "tier": {
+      "tier": "escalated",
+      "escalations": [
+       "units",
+       "gui"
+      ],
+      "code_exec_findings": [
+       "gimp_host.py:14 import capkit.units",
+       "gimp_host.py:43 __import__()"
+      ]
+     },
+     "test": {
+      "ok": true,
+      "report": "/home/frank/.local/share/opencode-capabilities/logs/gimp/0.1.14-651625672552/test-report.json",
+      "at": 1794309448.6137156,
+      "source_sha256": "6516256725522eb0419a18da0f087378d7f441b04b423e79c516327d5480393c"
+     },
+     "activated": 1794337336.742552
+    },
+    "0.1.15-c78c7f35d34e": {
+     "dir": "/home/frank/.local/share/opencode-capabilities/packages/gimp/0.1.15-c78c7f35d34e",
+     "manifest": {
+      "schema": "opencode.capability/v1",
+      "id": "gimp",
+      "version": "0.1.15",
+      "provenance": "first-party",
+      "description": "GIMP 3.2.8 image editing with typed tools (no code execution): documents with revisions, checkpoints, undo/redo, human takeover in a GUI session, and a reviewer-style validation of diagrams (clipping, overlaps, arrow connections, contrast, CJK fonts).",
+      "runtime": {
+       "command": [
+        "python3",
+        "-B",
+        "server.py"
+       ],
+       "language": "python"
+      },
+      "tools": [
+       {
+        "name": "image_session",
+        "summary": "start/status/switch headless⇄gui/control/screenshot/stop a GIMP session"
+       },
+       {
+        "name": "image_create",
+        "summary": "new canvas"
+       },
+       {
+        "name": "image_open",
+        "summary": "open XCF/PNG/JPEG"
+       },
+       {
+        "name": "image_inspect",
+        "summary": "layers, text, meta, revision"
+       },
+       {
+        "name": "image_layers_list",
+        "summary": "compact layer list"
+       },
+       {
+        "name": "image_layer_add",
+        "summary": "shapes, arrows, text, images, fills, groups"
+       },
+       {
+        "name": "image_layer_transform",
+        "summary": "move, opacity, mode, order, scale, rotate, recolor"
+       },
+       {
+        "name": "image_layer_delete",
+        "summary": "delete a layer"
+       },
+       {
+        "name": "image_text_edit",
+        "summary": "text, font, size, colour, box"
+       },
+       {
+        "name": "image_mask_apply",
+        "summary": "layer masks"
+       },
+       {
+        "name": "image_color_adjust",
+        "summary": "colour adjustments"
+       },
+       {
+        "name": "image_filter_apply",
+        "summary": "allow-listed GEGL filters"
+       },
+       {
+        "name": "image_snapshot",
+        "summary": "render and look"
+       },
+       {
+        "name": "image_save_native",
+        "summary": "save XCF and prove it reopens"
+       },
+       {
+        "name": "image_export",
+        "summary": "PNG/JPEG/WebP/TIFF"
+       },
+       {
+        "name": "image_undo",
+        "summary": "back one revision"
+       },
+       {
+        "name": "image_redo",
+        "summary": "forward one revision"
+       },
+       {
+        "name": "image_checkpoint",
+        "summary": "durable named checkpoint"
+       },
+       {
+        "name": "image_restore",
+        "summary": "restore a checkpoint"
+       },
+       {
+        "name": "image_history",
+        "summary": "revisions, checkpoints, ledger"
+       },
+       {
+        "name": "image_validate",
+        "summary": "reviewer checks with evidence crops (clipping, hidden/invisible text, overlaps, connections, contrast, CJK, font size, centring, zones)"
+       },
+       {
+        "name": "image_batch",
+        "summary": "many edits as one all-or-nothing revision"
+       }
+      ],
+      "permissions": {
+       "profile": "media",
+       "roots": [
+        "/home/frank/opencode/work"
+       ],
+       "network": false,
+       "units": true,
+       "gui": true,
+       "gpu": false
+      },
+      "resources": {
+       "memory": "2G",
+       "cpu": "200%",
+       "max_runtime_s": 43200,
+       "tasks": 256,
+       "tool_timeout_ms": 1800000
+      },
+      "side_effects": [
+       "writes images only inside its roots",
+       "reads images from its roots and from the output folders of the agent's other tools",
+       "starts GIMP in units opencode-capx-gimp-* (headless) or opencode-capx-gui-gimp-* (GUI on the agent screen :418)"
+      ],
+      "requires": {
+       "binaries": [
+        "~/.local/opt/gimp/3.2.8/root/AppRun"
+       ]
+      },
+      "compat": {
+       "opencode": ">=2.0.48",
+       "capkit": "1",
+       "gimp": "3.2.8"
+      },
+      "trace": true,
+      "checkpoint": "XCF revisions + content-addressed checkpoints",
+      "rollback": "undo/redo/restore; previous capability version via capability_control rollback",
+      "tests": {
+       "smoke": [
+        {
+         "name": "start",
+         "tool": "image_session",
+         "arguments": {
+          "op": "start",
+          "session": "smoke"
+         },
+         "expect": {
+          "isError": false,
+          "text_contains": [
+           "3.2.8"
+          ]
+         },
+         "timeout_s": 120
+        },
+        {
+         "name": "create",
+         "tool": "image_create",
+         "arguments": {
+          "doc": "smoke-{rand}",
+          "session": "smoke",
+          "width": 320,
+          "height": 160,
+          "background": "#ffffff",
+          "preview": 0
+         },
+         "expect": {
+          "isError": false
+         }
+        },
+        {
+         "name": "refuse-path",
+         "tool": "image_export",
+         "arguments": {
+          "doc": "nope",
+          "path": "/etc/x.png"
+         },
+         "expect": {
+          "isError": true,
+          "text_contains": [
+           "PATH_OUTSIDE_ROOTS"
+          ]
+         }
+        },
+        {
+         "name": "stop",
+         "tool": "image_session",
+         "arguments": {
+          "op": "stop",
+          "session": "smoke"
+         },
+         "expect": {
+          "isError": false
+         }
+        }
+       ],
+       "timeout_s": 180
+      },
+      "health": {
+       "tool": "image_history",
+       "arguments": {}
+      }
+     },
+     "source_sha256": "c78c7f35d34e3051082273444331e727654269bf2b4ad021ffa82305c4025787",
+     "capkit_sha256": "bdf0e213c266c07f036a2f6b50dc20d495084af125c784f74745b5b3859b4308",
+     "files": {
+      ".runtime/capkit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".runtime/capkit/capctl.py": "524f52ff480d014e5d6841f67d2656384a5a0b27acaab76af4bbbaaefdc71504",
+      ".runtime/capkit/control_bar.py": "d1163a3708f6c1908e58bec37cccf7331c46fdae32fc5d917e17ab9f0c8fe103",
+      ".runtime/capkit/docengine.py": "de4bdc8d2a1e94f7924430a2afa648dd8078078c5412a3e34b11a421914df3b8",
+      ".runtime/capkit/gui.py": "2dce003cb354dbd194172bf67144b402517aa2cc250ab691a02c3506ea09f98d",
+      ".runtime/capkit/gui_host.py": "4927d3c0d7bb691c3dcde07e4bb646e2de803386a05342560e351e81ed82a609",
+      ".runtime/capkit/imageqa.py": "062c35e0b254ca90baa1167c40d06d00c4bc7ffd20717e9499322fd4c83bdb22",
+      ".runtime/capkit/launch.py": "ba80273798ba769f88327b0009b1e0d5a466c0b9ab4ef2c8c3cf9a22045a6079",
+      ".runtime/capkit/mcp_stdio.py": "5c555af05eee8e72e71eab83e13812c93f28f8a878c2142808faf95c7653821c",
+      ".runtime/capkit/mediaqa.py": "87da35a6788724d88a892a8917d403f52c48432a87fba1593fbf2069a1a4b80d",
+      ".runtime/capkit/paths.py": "24d471c06e3e30cb6d80799eea35c3d71afde3330e7d29b675f539c88ae2a1f9",
+      ".runtime/capkit/say.py": "75cf30f4a76d1edb8b6f1748b5ad2fcfdaece176def94c834e2ac602f8ec39f2",
+      ".runtime/capkit/store.py": "49bc24d0f0223700c7a5e7fa685885c0e4468f7ca69d1ff0f18bc20a5363e73d",
+      ".runtime/capkit/units.py": "da8571a56a3f9ca2a54dc2990edd23b6a7c0dcd407e12405e3eab7f443eef050",
+      "capability.json": "42473b2e0726b1fc9eb13bf048515c267fd9ef42d813540ad73b7c1a81b6a1fd",
+      "gimp_host.py": "8297bd8a00f2eeaeaad155e1268d821fb40add0b757ebf49f90eb2bf97f03988",
+      "server.py": "93d3aa9cd34925003b929a66872bbc60ae606374944edfaed5020f6d11ce8256",
+      "worker_gimp.py": "8449d845ce9d2643b22b511794cce3397257e8361251c7db58332563d66c64f6"
+     },
+     "git": null,
+     "git_dirty": false,
+     "built": 1794337292.055038,
+     "status": "retired",
+     "tier": {
+      "tier": "escalated",
+      "escalations": [
+       "units",
+       "gui"
+      ],
+      "code_exec_findings": [
+       "gimp_host.py:14 import capkit.units",
+       "gimp_host.py:43 __import__()"
+      ]
+     },
+     "test": {
+      "ok": true,
+      "report": "/home/frank/.local/share/opencode-capabilities/logs/gimp/0.1.15-c78c7f35d34e/test-report.json",
+      "at": 1794341082.9145267,
+      "source_sha256": "c78c7f35d34e3051082273444331e727654269bf2b4ad021ffa82305c4025787"
+     },
+     "activated": 1794341083.9691553
+    },
+    "0.1.16-eaf1f7bd4bbc": {
+     "dir": "/home/frank/.local/share/opencode-capabilities/packages/gimp/0.1.16-eaf1f7bd4bbc",
+     "manifest": {
+      "schema": "opencode.capability/v1",
+      "id": "gimp",
+      "version": "0.1.16",
+      "provenance": "first-party",
+      "description": "GIMP 3.2.8 image editing with typed tools (no code execution): documents with revisions, checkpoints, undo/redo, human takeover in a GUI session, and a reviewer-style validation of diagrams (clipping, overlaps, arrow connections, contrast, CJK fonts).",
+      "runtime": {
+       "command": [
+        "python3",
+        "-B",
+        "server.py"
+       ],
+       "language": "python"
+      },
+      "tools": [
+       {
+        "name": "image_session",
+        "summary": "start/status/switch headless⇄gui/control/screenshot/stop a GIMP session"
+       },
+       {
+        "name": "image_create",
+        "summary": "new canvas"
+       },
+       {
+        "name": "image_open",
+        "summary": "open XCF/PNG/JPEG"
+       },
+       {
+        "name": "image_inspect",
+        "summary": "layers, text, meta, revision"
+       },
+       {
+        "name": "image_layers_list",
+        "summary": "compact layer list"
+       },
+       {
+        "name": "image_layer_add",
+        "summary": "shapes, arrows, text, images, fills, groups"
+       },
+       {
+        "name": "image_layer_transform",
+        "summary": "move, opacity, mode, order, scale, rotate, recolor"
+       },
+       {
+        "name": "image_layer_delete",
+        "summary": "delete a layer"
+       },
+       {
+        "name": "image_text_edit",
+        "summary": "text, font, size, colour, box"
+       },
+       {
+        "name": "image_mask_apply",
+        "summary": "layer masks"
+       },
+       {
+        "name": "image_color_adjust",
+        "summary": "colour adjustments"
+       },
+       {
+        "name": "image_filter_apply",
+        "summary": "allow-listed GEGL filters"
+       },
+       {
+        "name": "image_snapshot",
+        "summary": "render and look"
+       },
+       {
+        "name": "image_save_native",
+        "summary": "save XCF and prove it reopens"
+       },
+       {
+        "name": "image_export",
+        "summary": "PNG/JPEG/WebP/TIFF"
+       },
+       {
+        "name": "image_undo",
+        "summary": "back one revision"
+       },
+       {
+        "name": "image_redo",
+        "summary": "forward one revision"
+       },
+       {
+        "name": "image_checkpoint",
+        "summary": "durable named checkpoint"
+       },
+       {
+        "name": "image_restore",
+        "summary": "restore a checkpoint"
+       },
+       {
+        "name": "image_history",
+        "summary": "revisions, checkpoints, ledger"
+       },
+       {
+        "name": "image_validate",
+        "summary": "reviewer checks with evidence crops (clipping, hidden/invisible text, overlaps, connections, contrast, CJK, font size, centring, zones)"
+       },
+       {
+        "name": "image_batch",
+        "summary": "many edits as one all-or-nothing revision"
+       }
+      ],
+      "permissions": {
+       "profile": "media",
+       "roots": [
+        "/home/frank/opencode/work"
+       ],
+       "network": false,
+       "units": true,
+       "gui": true,
+       "gpu": false
+      },
+      "resources": {
+       "memory": "2G",
+       "cpu": "200%",
+       "max_runtime_s": 43200,
+       "tasks": 256,
+       "tool_timeout_ms": 1800000
+      },
+      "side_effects": [
+       "writes images only inside its roots",
+       "reads images from its roots and from the output folders of the agent's other tools",
+       "starts GIMP in units opencode-capx-gimp-* (headless) or opencode-capx-gui-gimp-* (GUI on the agent screen :418)"
+      ],
+      "requires": {
+       "binaries": [
+        "~/.local/opt/gimp/3.2.8/root/AppRun"
+       ]
+      },
+      "compat": {
+       "opencode": ">=2.0.48",
+       "capkit": "1",
+       "gimp": "3.2.8"
+      },
+      "trace": true,
+      "checkpoint": "XCF revisions + content-addressed checkpoints",
+      "rollback": "undo/redo/restore; previous capability version via capability_control rollback",
+      "tests": {
+       "smoke": [
+        {
+         "name": "start",
+         "tool": "image_session",
+         "arguments": {
+          "op": "start",
+          "session": "smoke"
+         },
+         "expect": {
+          "isError": false,
+          "text_contains": [
+           "3.2.8"
+          ]
+         },
+         "timeout_s": 120
+        },
+        {
+         "name": "create",
+         "tool": "image_create",
+         "arguments": {
+          "doc": "smoke-{rand}",
+          "session": "smoke",
+          "width": 320,
+          "height": 160,
+          "background": "#ffffff",
+          "preview": 0
+         },
+         "expect": {
+          "isError": false
+         }
+        },
+        {
+         "name": "refuse-path",
+         "tool": "image_export",
+         "arguments": {
+          "doc": "nope",
+          "path": "/etc/x.png"
+         },
+         "expect": {
+          "isError": true,
+          "text_contains": [
+           "PATH_OUTSIDE_ROOTS"
+          ]
+         }
+        },
+        {
+         "name": "stop",
+         "tool": "image_session",
+         "arguments": {
+          "op": "stop",
+          "session": "smoke"
+         },
+         "expect": {
+          "isError": false
+         }
+        }
+       ],
+       "timeout_s": 180
+      },
+      "health": {
+       "tool": "image_history",
+       "arguments": {}
+      }
+     },
+     "source_sha256": "eaf1f7bd4bbcd9ccaa7263b90261b60cef051a430a0d53a2b0ba2240b8a1d3c6",
+     "capkit_sha256": "a274059fe6e7354d9d9babda97b85aea745b1b166fc997eaf923fae3d74ff7ef",
+     "files": {
+      ".runtime/capkit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".runtime/capkit/capctl.py": "524f52ff480d014e5d6841f67d2656384a5a0b27acaab76af4bbbaaefdc71504",
+      ".runtime/capkit/control_bar.py": "d1163a3708f6c1908e58bec37cccf7331c46fdae32fc5d917e17ab9f0c8fe103",
+      ".runtime/capkit/docengine.py": "de4bdc8d2a1e94f7924430a2afa648dd8078078c5412a3e34b11a421914df3b8",
+      ".runtime/capkit/gui.py": "2dce003cb354dbd194172bf67144b402517aa2cc250ab691a02c3506ea09f98d",
+      ".runtime/capkit/gui_host.py": "4927d3c0d7bb691c3dcde07e4bb646e2de803386a05342560e351e81ed82a609",
+      ".runtime/capkit/imageqa.py": "062c35e0b254ca90baa1167c40d06d00c4bc7ffd20717e9499322fd4c83bdb22",
+      ".runtime/capkit/launch.py": "ba80273798ba769f88327b0009b1e0d5a466c0b9ab4ef2c8c3cf9a22045a6079",
+      ".runtime/capkit/mcp_stdio.py": "290307231bc89b3a3f110b5d8a3745cb1eb388ebe1516e7ca1b5dd21c50e7aca",
+      ".runtime/capkit/mediaqa.py": "f93041e2bf3dd74ac1d165e3c2ce0aa0721bd8430c21bb4f4e696d26e14965d9",
+      ".runtime/capkit/paths.py": "24d471c06e3e30cb6d80799eea35c3d71afde3330e7d29b675f539c88ae2a1f9",
+      ".runtime/capkit/say.py": "75cf30f4a76d1edb8b6f1748b5ad2fcfdaece176def94c834e2ac602f8ec39f2",
+      ".runtime/capkit/store.py": "49bc24d0f0223700c7a5e7fa685885c0e4468f7ca69d1ff0f18bc20a5363e73d",
+      ".runtime/capkit/units.py": "da8571a56a3f9ca2a54dc2990edd23b6a7c0dcd407e12405e3eab7f443eef050",
+      "capability.json": "05facfc0486bd7032d515507b0305e3e1a0c2bd5fd78efe690ca1467e492aefe",
+      "gimp_host.py": "8297bd8a00f2eeaeaad155e1268d821fb40add0b757ebf49f90eb2bf97f03988",
+      "server.py": "0bd4c98ee054ae867ab74357960d3a41182f0f11b8961410d375a4283c633a9e",
+      "worker_gimp.py": "8449d845ce9d2643b22b511794cce3397257e8361251c7db58332563d66c64f6"
+     },
+     "git": null,
+     "git_dirty": false,
+     "built": 1794500802.9111083,
+     "status": "retired",
+     "tier": {
+      "tier": "escalated",
+      "escalations": [
+       "units",
+       "gui"
+      ],
+      "code_exec_findings": [
+       "gimp_host.py:14 import capkit.units",
+       "gimp_host.py:43 __import__()"
+      ]
+     },
+     "test": {
+      "ok": true,
+      "report": "/home/frank/.local/share/opencode-capabilities/logs/gimp/0.1.16-eaf1f7bd4bbc/test-report.json",
+      "at": 1794500805.9610066,
+      "source_sha256": "eaf1f7bd4bbcd9ccaa7263b90261b60cef051a430a0d53a2b0ba2240b8a1d3c6"
+     },
+     "activated": 1794517860.7149005
+    },
+    "0.1.17-272c82e028bd": {
+     "dir": "/home/frank/.local/share/opencode-capabilities/packages/gimp/0.1.17-272c82e028bd",
+     "manifest": {
+      "schema": "opencode.capability/v1",
+      "id": "gimp",
+      "version": "0.1.17",
+      "provenance": "first-party",
+      "description": "GIMP 3.2.8 image editing with typed tools (no code execution): documents with revisions, checkpoints, undo/redo, human takeover in a GUI session, and a reviewer-style validation of diagrams (clipping, overlaps, arrow connections, contrast, CJK fonts).",
+      "runtime": {
+       "command": [
+        "python3",
+        "-B",
+        "server.py"
+       ],
+       "language": "python"
+      },
+      "tools": [
+       {
+        "name": "image_session",
+        "summary": "start/status/switch headless⇄gui/control/screenshot/stop a GIMP session"
+       },
+       {
+        "name": "image_create",
+        "summary": "new canvas"
+       },
+       {
+        "name": "image_open",
+        "summary": "open XCF/PNG/JPEG"
+       },
+       {
+        "name": "image_inspect",
+        "summary": "layers, text, meta, revision"
+       },
+       {
+        "name": "image_layers_list",
+        "summary": "compact layer list"
+       },
+       {
+        "name": "image_layer_add",
+        "summary": "shapes, arrows, text, images, fills, groups"
+       },
+       {
+        "name": "image_layer_transform",
+        "summary": "move, opacity, mode, order, scale, rotate, recolor"
+       },
+       {
+        "name": "image_layer_delete",
+        "summary": "delete a layer"
+       },
+       {
+        "name": "image_text_edit",
+        "summary": "text, font, size, colour, box"
+       },
+       {
+        "name": "image_mask_apply",
+        "summary": "layer masks"
+       },
+       {
+        "name": "image_color_adjust",
+        "summary": "colour adjustments"
+       },
+       {
+        "name": "image_filter_apply",
+        "summary": "allow-listed GEGL filters"
+       },
+       {
+        "name": "image_snapshot",
+        "summary": "render and look"
+       },
+       {
+        "name": "image_save_native",
+        "summary": "save XCF and prove it reopens"
+       },
+       {
+        "name": "image_export",
+        "summary": "PNG/JPEG/WebP/TIFF"
+       },
+       {
+        "name": "image_undo",
+        "summary": "back one revision"
+       },
+       {
+        "name": "image_redo",
+        "summary": "forward one revision"
+       },
+       {
+        "name": "image_checkpoint",
+        "summary": "durable named checkpoint"
+       },
+       {
+        "name": "image_restore",
+        "summary": "restore a checkpoint"
+       },
+       {
+        "name": "image_history",
+        "summary": "revisions, checkpoints, ledger"
+       },
+       {
+        "name": "image_validate",
+        "summary": "reviewer checks with evidence crops (clipping, hidden/invisible text, overlaps, connections, contrast, CJK, font size, centring, zones)"
+       },
+       {
+        "name": "image_batch",
+        "summary": "many edits as one all-or-nothing revision"
+       }
+      ],
+      "permissions": {
+       "profile": "media",
+       "roots": [
+        "/home/frank/opencode/work"
+       ],
+       "network": false,
+       "units": true,
+       "gui": true,
+       "gpu": false
+      },
+      "resources": {
+       "memory": "2G",
+       "cpu": "200%",
+       "max_runtime_s": 43200,
+       "tasks": 256,
+       "tool_timeout_ms": 1800000
+      },
+      "side_effects": [
+       "writes images only inside its roots",
+       "reads images from its roots and from the output folders of the agent's other tools",
+       "starts GIMP in units opencode-capx-gimp-* (headless) or opencode-capx-gui-gimp-* (GUI on the agent screen :418)"
+      ],
+      "requires": {
+       "binaries": [
+        "~/.local/opt/gimp/3.2.8/root/AppRun"
+       ]
+      },
+      "compat": {
+       "opencode": ">=2.0.48",
+       "capkit": "1",
+       "gimp": "3.2.8"
+      },
+      "trace": true,
+      "checkpoint": "XCF revisions + content-addressed checkpoints",
+      "rollback": "undo/redo/restore; previous capability version via capability_control rollback",
+      "tests": {
+       "smoke": [
+        {
+         "name": "start",
+         "tool": "image_session",
+         "arguments": {
+          "op": "start",
+          "session": "smoke"
+         },
+         "expect": {
+          "isError": false,
+          "text_contains": [
+           "3.2.8"
+          ]
+         },
+         "timeout_s": 120
+        },
+        {
+         "name": "create",
+         "tool": "image_create",
+         "arguments": {
+          "doc": "smoke-{rand}",
+          "session": "smoke",
+          "width": 320,
+          "height": 160,
+          "background": "#ffffff",
+          "preview": 0
+         },
+         "expect": {
+          "isError": false
+         }
+        },
+        {
+         "name": "refuse-path",
+         "tool": "image_export",
+         "arguments": {
+          "doc": "nope",
+          "path": "/etc/x.png"
+         },
+         "expect": {
+          "isError": true,
+          "text_contains": [
+           "PATH_OUTSIDE_ROOTS"
+          ]
+         }
+        },
+        {
+         "name": "stop",
+         "tool": "image_session",
+         "arguments": {
+          "op": "stop",
+          "session": "smoke"
+         },
+         "expect": {
+          "isError": false
+         }
+        }
+       ],
+       "timeout_s": 180
+      },
+      "health": {
+       "tool": "image_history",
+       "arguments": {}
+      }
+     },
+     "source_sha256": "272c82e028bdd5eb612b14253e297a767e4a7e12784d26e03744df65bb43a082",
+     "capkit_sha256": "faf765ec80859c0a5440df9ea2cfb23b18a221dbf23d31bbd45a78b0feb23df9",
+     "files": {
+      ".runtime/capkit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".runtime/capkit/capctl.py": "524f52ff480d014e5d6841f67d2656384a5a0b27acaab76af4bbbaaefdc71504",
+      ".runtime/capkit/control_bar.py": "d1163a3708f6c1908e58bec37cccf7331c46fdae32fc5d917e17ab9f0c8fe103",
+      ".runtime/capkit/docengine.py": "ddc7298601e5974f1defb68ef593ec5e993d13570dc15001637dd1494bd3ba0f",
+      ".runtime/capkit/effects.py": "6057f343d661a5d6cdfe19493d335e5800655077264570df46d1e1a1b01da332",
+      ".runtime/capkit/gui.py": "2dce003cb354dbd194172bf67144b402517aa2cc250ab691a02c3506ea09f98d",
+      ".runtime/capkit/gui_host.py": "4927d3c0d7bb691c3dcde07e4bb646e2de803386a05342560e351e81ed82a609",
+      ".runtime/capkit/imageqa.py": "062c35e0b254ca90baa1167c40d06d00c4bc7ffd20717e9499322fd4c83bdb22",
+      ".runtime/capkit/launch.py": "ba80273798ba769f88327b0009b1e0d5a466c0b9ab4ef2c8c3cf9a22045a6079",
+      ".runtime/capkit/mcp_stdio.py": "290307231bc89b3a3f110b5d8a3745cb1eb388ebe1516e7ca1b5dd21c50e7aca",
+      ".runtime/capkit/mediaqa.py": "f93041e2bf3dd74ac1d165e3c2ce0aa0721bd8430c21bb4f4e696d26e14965d9",
+      ".runtime/capkit/paths.py": "24d471c06e3e30cb6d80799eea35c3d71afde3330e7d29b675f539c88ae2a1f9",
+      ".runtime/capkit/say.py": "75cf30f4a76d1edb8b6f1748b5ad2fcfdaece176def94c834e2ac602f8ec39f2",
+      ".runtime/capkit/store.py": "83b1c0e30a20528d1c9fa1136fe542bd53ccfa8c1ba79f4a58141ded308855d4",
+      ".runtime/capkit/units.py": "4b7d8717451e6faed3ad2ce95e99a4cf05c62561198450ea76d6204fe8f00c97",
+      "capability.json": "e933dded33239689a8956f17fabc5dcaefcb73f8d5a0b9af49466fe64a8ab9e4",
+      "gimp_host.py": "8297bd8a00f2eeaeaad155e1268d821fb40add0b757ebf49f90eb2bf97f03988",
+      "server.py": "9139f8c55cd5f06fc3fdc20b56d38c8b8bcbaa96fe90ce5d9a47f6d9deb0e4e3",
+      "worker_gimp.py": "8449d845ce9d2643b22b511794cce3397257e8361251c7db58332563d66c64f6"
+     },
+     "git": null,
+     "git_dirty": false,
+     "built": 1794517497.1468391,
+     "status": "retired",
+     "tier": {
+      "tier": "escalated",
+      "escalations": [
+       "units",
+       "gui"
+      ],
+      "code_exec_findings": [
+       "gimp_host.py:14 import capkit.units",
+       "gimp_host.py:43 __import__()"
+      ]
+     },
+     "test": {
+      "ok": true,
+      "report": "/home/frank/.local/share/opencode-capabilities/logs/gimp/0.1.17-272c82e028bd/test-report.json",
+      "at": 1794518242.6901932,
+      "source_sha256": "272c82e028bdd5eb612b14253e297a767e4a7e12784d26e03744df65bb43a082"
+     },
+     "activated": 1794518243.4764936
+    },
+    "0.1.18-c5f2bcc82ca3": {
+     "dir": "/home/frank/.local/share/opencode-capabilities/packages/gimp/0.1.18-c5f2bcc82ca3",
+     "manifest": {
+      "schema": "opencode.capability/v1",
+      "id": "gimp",
+      "version": "0.1.18",
+      "provenance": "first-party",
+      "description": "GIMP 3.2.8 image editing with typed tools (no code execution): documents with revisions, checkpoints, undo/redo, human takeover in a GUI session, and a reviewer-style validation of diagrams (clipping, overlaps, arrow connections, contrast, CJK fonts).",
+      "runtime": {
+       "command": [
+        "python3",
+        "-B",
+        "server.py"
+       ],
+       "language": "python"
+      },
+      "tools": [
+       {
+        "name": "image_session",
+        "summary": "start/status/switch headless⇄gui/control/screenshot/stop a GIMP session"
+       },
+       {
+        "name": "image_create",
+        "summary": "new canvas"
+       },
+       {
+        "name": "image_open",
+        "summary": "open XCF/PNG/JPEG"
+       },
+       {
+        "name": "image_inspect",
+        "summary": "layers, text, meta, revision"
+       },
+       {
+        "name": "image_layers_list",
+        "summary": "compact layer list"
+       },
+       {
+        "name": "image_layer_add",
+        "summary": "shapes, arrows, text, images, fills, groups"
+       },
+       {
+        "name": "image_layer_transform",
+        "summary": "move, opacity, mode, order, scale, rotate, recolor"
+       },
+       {
+        "name": "image_layer_delete",
+        "summary": "delete a layer"
+       },
+       {
+        "name": "image_text_edit",
+        "summary": "text, font, size, colour, box"
+       },
+       {
+        "name": "image_mask_apply",
+        "summary": "layer masks"
+       },
+       {
+        "name": "image_color_adjust",
+        "summary": "colour adjustments"
+       },
+       {
+        "name": "image_filter_apply",
+        "summary": "allow-listed GEGL filters"
+       },
+       {
+        "name": "image_snapshot",
+        "summary": "render and look"
+       },
+       {
+        "name": "image_save_native",
+        "summary": "save XCF and prove it reopens"
+       },
+       {
+        "name": "image_export",
+        "summary": "PNG/JPEG/WebP/TIFF"
+       },
+       {
+        "name": "image_undo",
+        "summary": "back one revision"
+       },
+       {
+        "name": "image_redo",
+        "summary": "forward one revision"
+       },
+       {
+        "name": "image_checkpoint",
+        "summary": "durable named checkpoint"
+       },
+       {
+        "name": "image_restore",
+        "summary": "restore a checkpoint"
+       },
+       {
+        "name": "image_history",
+        "summary": "revisions, checkpoints, ledger"
+       },
+       {
+        "name": "image_validate",
+        "summary": "reviewer checks with evidence crops (clipping, hidden/invisible text, overlaps, connections, contrast, CJK, font size, centring, zones)"
+       },
+       {
+        "name": "image_batch",
+        "summary": "many edits as one all-or-nothing revision"
+       }
+      ],
+      "permissions": {
+       "profile": "media",
+       "roots": [
+        "/home/frank/opencode/work"
+       ],
+       "network": false,
+       "units": true,
+       "gui": true,
+       "gpu": false
+      },
+      "resources": {
+       "memory": "2G",
+       "cpu": "200%",
+       "max_runtime_s": 43200,
+       "tasks": 256,
+       "tool_timeout_ms": 1800000
+      },
+      "side_effects": [
+       "writes images only inside its roots",
+       "reads images from its roots and from the output folders of the agent's other tools",
+       "starts GIMP in units opencode-capx-gimp-* (headless) or opencode-capx-gui-gimp-* (GUI on the agent screen :418)"
+      ],
+      "requires": {
+       "binaries": [
+        "~/.local/opt/gimp/3.2.8/root/AppRun"
+       ]
+      },
+      "compat": {
+       "opencode": ">=2.0.48",
+       "capkit": "1",
+       "gimp": "3.2.8"
+      },
+      "trace": true,
+      "checkpoint": "XCF revisions + content-addressed checkpoints",
+      "rollback": "undo/redo/restore; previous capability version via capability_control rollback",
+      "tests": {
+       "smoke": [
+        {
+         "name": "start",
+         "tool": "image_session",
+         "arguments": {
+          "op": "start",
+          "session": "smoke"
+         },
+         "expect": {
+          "isError": false,
+          "text_contains": [
+           "3.2.8"
+          ]
+         },
+         "timeout_s": 120
+        },
+        {
+         "name": "create",
+         "tool": "image_create",
+         "arguments": {
+          "doc": "smoke-{rand}",
+          "session": "smoke",
+          "width": 320,
+          "height": 160,
+          "background": "#ffffff",
+          "preview": 0
+         },
+         "expect": {
+          "isError": false
+         }
+        },
+        {
+         "name": "refuse-path",
+         "tool": "image_export",
+         "arguments": {
+          "doc": "nope",
+          "path": "/etc/x.png"
+         },
+         "expect": {
+          "isError": true,
+          "text_contains": [
+           "PATH_OUTSIDE_ROOTS"
+          ]
+         }
+        },
+        {
+         "name": "stop",
+         "tool": "image_session",
+         "arguments": {
+          "op": "stop",
+          "session": "smoke"
+         },
+         "expect": {
+          "isError": false
+         }
+        }
+       ],
+       "timeout_s": 180
+      },
+      "health": {
+       "tool": "image_history",
+       "arguments": {}
+      }
+     },
+     "source_sha256": "c5f2bcc82ca359f8f93539d6760ced0a1b4116e4fb066c09c6eb18d75597f8d8",
+     "capkit_sha256": "e488e5d99b2f45d4c192805e0a89e9a9dafb7ea02246de07eeb432581761ff88",
+     "files": {
+      ".runtime/capkit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".runtime/capkit/capctl.py": "794db8c910ea11938fe097bde8ab7a3fbc8d77e5e8b126a21f340ca2569b8062",
+      ".runtime/capkit/control_bar.py": "d1163a3708f6c1908e58bec37cccf7331c46fdae32fc5d917e17ab9f0c8fe103",
+      ".runtime/capkit/docengine.py": "ddc7298601e5974f1defb68ef593ec5e993d13570dc15001637dd1494bd3ba0f",
+      ".runtime/capkit/effects.py": "6057f343d661a5d6cdfe19493d335e5800655077264570df46d1e1a1b01da332",
+      ".runtime/capkit/gui.py": "2dce003cb354dbd194172bf67144b402517aa2cc250ab691a02c3506ea09f98d",
+      ".runtime/capkit/gui_host.py": "aa8889fb1c49065dd7cac8e289be30e6e7e21936533d20635fd45b9796bf4a28",
+      ".runtime/capkit/imageqa.py": "062c35e0b254ca90baa1167c40d06d00c4bc7ffd20717e9499322fd4c83bdb22",
+      ".runtime/capkit/launch.py": "ba80273798ba769f88327b0009b1e0d5a466c0b9ab4ef2c8c3cf9a22045a6079",
+      ".runtime/capkit/mcp_stdio.py": "290307231bc89b3a3f110b5d8a3745cb1eb388ebe1516e7ca1b5dd21c50e7aca",
+      ".runtime/capkit/mediaqa.py": "f93041e2bf3dd74ac1d165e3c2ce0aa0721bd8430c21bb4f4e696d26e14965d9",
+      ".runtime/capkit/paths.py": "24d471c06e3e30cb6d80799eea35c3d71afde3330e7d29b675f539c88ae2a1f9",
+      ".runtime/capkit/say.py": "75cf30f4a76d1edb8b6f1748b5ad2fcfdaece176def94c834e2ac602f8ec39f2",
+      ".runtime/capkit/store.py": "83b1c0e30a20528d1c9fa1136fe542bd53ccfa8c1ba79f4a58141ded308855d4",
+      ".runtime/capkit/units.py": "4b7d8717451e6faed3ad2ce95e99a4cf05c62561198450ea76d6204fe8f00c97",
+      "capability.json": "88c1c0334673fb713ad037d7bce1abb9890fb4ffd95002de201a4224ee3322a1",
+      "gimp_host.py": "65774b50ce43d50ffa9dd26eb00b96449359e99b4ca1d61bdc51a1befdf5253f",
+      "server.py": "d51b54862a5af87ad3adada5ced8da98f5ae5e1b4dab619a282ec4ab416bcf5b",
+      "worker_gimp.py": "8449d845ce9d2643b22b511794cce3397257e8361251c7db58332563d66c64f6"
+     },
+     "git": null,
+     "git_dirty": false,
+     "built": 1796032877.2453957,
+     "status": "active",
+     "tier": {
+      "tier": "escalated",
+      "escalations": [
+       "units",
+       "gui"
+      ],
+      "code_exec_findings": [
+       "gimp_host.py:14 import capkit.units",
+       "gimp_host.py:43 __import__()"
+      ]
+     },
+     "test": {
+      "ok": true,
+      "report": "/home/frank/.local/share/opencode-capabilities/logs/gimp/0.1.18-c5f2bcc82ca3/test-report.json",
+      "at": 1796032883.7862308,
+      "source_sha256": "c5f2bcc82ca359f8f93539d6760ced0a1b4116e4fb066c09c6eb18d75597f8d8"
+     },
+     "activated": 1796032884.0871162
+    }
+   },
+   "failures": [
+    {
+     "tool": "gimp_image_session",
+     "code": "IN_SIGHT",
+     "message": "IN_SIGHT: GIMP works in its window on the agent screen, in the user's side panel, where they see each edit and can take over; headless GIMP is not offered. Use mode 'gui' (the default) or leave mode out. A retry may fail again.",
+     "version": "0.1.18-c5f2bcc82ca3",
+     "session": "ses_dd416451cffeW89j0uwt9N7qw7",
+     "call": "toolu_01PRmEBhceHr52YUf5mNYnCM",
+     "execution": "3be20ff7-b303-4e99-93db-20f9de600f92",
+     "at": 1796033081.6597202,
+     "summary": "IN_SIGHT: GIMP works in its window on the agent screen, in the user's side panel, where they see each edit and can take over; headless GIMP is not offered. Use mode 'gui' (the default) or leave mode out. A retry may fail again."
+    }
+   ],
+   "fixes": [],
+   "lessons": [],
+   "approvals": [
+    {
+     "version": "0.1.4-d17621269ee4",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability installed at the user's request (task 2026-11-08: install GIMP/Kdenlive and connect them to OpenCode)",
+     "approved_via": "user task instruction",
+     "at": 1794155991.2633195
+    },
+    {
+     "version": "0.1.12-831081815fe8",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability installed at the user's request (task 2026-11-08: install GIMP/Kdenlive and connect them to OpenCode)",
+     "approved_via": "user task instruction",
+     "at": 1794183736.076817
+    },
+    {
+     "version": "0.1.12-831081815fe8",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability installed at the user's request (task 2026-11-08: install GIMP/Kdenlive and connect them to OpenCode)",
+     "approved_via": "user task instruction",
+     "at": 1794184530.5082235
+    },
+    {
+     "version": "0.1.13-12cc1ca2362a",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability; the same escalations as the version installed at the user's request on 2026-11-08; this version only changes which folders inputs are read from and how refusals read",
+     "approved_via": "user:现在就切",
+     "at": 1794307963.9723678
+    },
+    {
+     "version": "0.1.14-651625672552",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability; the same escalations as the version installed at the user's request on 2026-11-08; this version only changes the wording of refusals",
+     "approved_via": "user:发布并切换",
+     "at": 1794309448.663475
+    },
+    {
+     "version": "0.1.15-c78c7f35d34e",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability; the same escalations as the version installed at the user's request on 2026-11-08; this version only changes the wording of refusals",
+     "approved_via": "user:空闲时切换",
+     "at": 1794337295.0719087
+    },
+    {
+     "version": "0.1.15-c78c7f35d34e",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability; the same escalations as the version installed at the user's request on 2026-11-08; this version only changes the wording of refusals",
+     "approved_via": "user:空闲时切换",
+     "at": 1794341082.9710143
+    },
+    {
+     "version": "0.1.16-eaf1f7bd4bbc",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability; the same escalations as the version installed at the user's request on 2026-11-08; this version changes video_validate expectations and the fault stated by refusals",
+     "approved_via": "user:Go live, all three",
+     "at": 1794500806.0095398
+    },
+    {
+     "version": "0.1.17-272c82e028bd",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability; the same escalations as the version installed at the user's request on 2026-11-08; this version changes video_validate expectations and the fault stated by refusals",
+     "approved_via": "user:Go live, all three",
+     "at": 1794517499.8494265
+    },
+    {
+     "version": "0.1.17-272c82e028bd",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability; the same escalations as the version installed at the user's request on 2026-11-08; this version changes video_validate expectations and the fault stated by refusals",
+     "approved_via": "user:Go live, all three",
+     "at": 1794518242.7354445
+    },
+    {
+     "version": "0.1.18-c5f2bcc82ca3",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability; the same escalations as the version installed at the user's request; this version only shows GIMP on the agent screen (no headless sessions) and names the calling session",
+     "approved_via": "user:Yes, fix them next (Codex clean on PR 70 head 4a39545, merged to main 96d7965)",
+     "at": 1796032883.9016204
+    }
+   ],
+   "draft": "/home/frank/.local/share/opencode-capability-kernel/releases/0.1.9-331541d77762/capabilities/gimp",
+   "description": "GIMP 3.2.8 image editing with typed tools (no code execution): documents with revisions, checkpoints, undo/redo, human takeover in a GUI session, and a reviewer-style validation of diagrams (clipping, overlaps, arrow connections, contrast, CJK fonts).",
+   "consecutive_failures": 1,
+   "needs_approval": {
+    "version": "0.1.17-272c82e028bd",
+    "needs_approval_for": [
+     "units",
+     "gui",
+     "roots:/home/frank/opencode/work"
+    ],
+    "findings": [
+     "gimp_host.py:14 import capkit.units",
+     "gimp_host.py:43 __import__()"
+    ]
+   }
+  },
+  "kdenlive": {
+   "id": "kdenlive",
+   "active": "0.1.25-266a7e95ca1d",
+   "pinned": null,
+   "state": "disabled",
+   "versions": {
+    "0.1.0-0392d20f5528": {
+     "dir": "/home/frank/.local/share/opencode-capabilities/packages/kdenlive/0.1.0-0392d20f5528",
+     "manifest": {
+      "schema": "opencode.capability/v1",
+      "id": "kdenlive",
+      "version": "0.1.0",
+      "provenance": "first-party",
+      "description": "Kdenlive 26.08.3 video editing on real .kdenlive projects: media, tracks, clips (insert/trim/move/split), compositions, effects and keyframes from Kdenlive's own definitions, titles, subtitles, audio; frame snapshots and preview audits; background resumable render; every-frame/sample validation; checkpoints with media; human takeover in the Kdenlive GUI.",
+      "runtime": {
+       "command": [
+        "python3",
+        "-B",
+        "server.py"
+       ],
+       "language": "python"
+      },
+      "tools": [
+       {
+        "name": "video_project_create",
+        "summary": "new project"
+       },
+       {
+        "name": "video_project_open",
+        "summary": "open project"
+       },
+       {
+        "name": "video_project_inspect",
+        "summary": "project summary"
+       },
+       {
+        "name": "video_timeline_inspect",
+        "summary": "clips and compositions"
+       },
+       {
+        "name": "video_effect_list",
+        "summary": "Kdenlive effects/compositions with parameters"
+       },
+       {
+        "name": "video_media_import",
+        "summary": "media or colour clip"
+       },
+       {
+        "name": "video_title_create",
+        "summary": "title clip"
+       },
+       {
+        "name": "video_track_add",
+        "summary": "add track"
+       },
+       {
+        "name": "video_clip_insert",
+        "summary": "place clip"
+       },
+       {
+        "name": "video_clip_trim",
+        "summary": "trim"
+       },
+       {
+        "name": "video_clip_move",
+        "summary": "move"
+       },
+       {
+        "name": "video_clip_split",
+        "summary": "split"
+       },
+       {
+        "name": "video_clip_remove",
+        "summary": "remove"
+       },
+       {
+        "name": "video_transition_apply",
+        "summary": "composition between tracks"
+       },
+       {
+        "name": "video_effect_apply",
+        "summary": "effect with keyframes"
+       },
+       {
+        "name": "video_keyframe_edit",
+        "summary": "replace keyframes"
+       },
+       {
+        "name": "video_subtitle_add",
+        "summary": "subtitles"
+       },
+       {
+        "name": "video_audio_adjust",
+        "summary": "gain, fades, mute"
+       },
+       {
+        "name": "video_frame_snapshot",
+        "summary": "exact frames"
+       },
+       {
+        "name": "video_preview_render",
+        "summary": "low-res preview with audit"
+       },
+       {
+        "name": "video_project_save",
+        "summary": "save / save as"
+       },
+       {
+        "name": "video_render",
+        "summary": "background resumable render"
+       },
+       {
+        "name": "video_validate",
+        "summary": "every-frame/sample audit"
+       },
+       {
+        "name": "video_session",
+        "summary": "Kdenlive GUI takeover"
+       },
+       {
+        "name": "video_checkpoint",
+        "summary": "checkpoint incl. media"
+       },
+       {
+        "name": "video_restore",
+        "summary": "restore checkpoint"
+       },
+       {
+        "name": "video_undo",
+        "summary": "back one revision"
+       },
+       {
+        "name": "video_redo",
+        "summary": "forward one revision"
+       },
+       {
+        "name": "video_history",
+        "summary": "revisions, checkpoints, ledger"
+       },
+       {
+        "name": "video_batch",
+        "summary": "many edits as one all-or-nothing revision"
+       }
+      ],
+      "permissions": {
+       "profile": "media",
+       "roots": [
+        "/home/frank/opencode/work"
+       ],
+       "network": false,
+       "units": true,
+       "gui": true,
+       "gpu": false
+      },
+      "resources": {
+       "memory": "3G",
+       "cpu": "400%",
+       "max_runtime_s": 43200,
+       "tasks": 512,
+       "tool_timeout_ms": 3600000
+      },
+      "side_effects": [
+       "writes projects/renders only inside its roots",
+       "renders in units opencode-capx-render-*",
+       "Kdenlive GUI in opencode-capx-gui-kdenlive-* on :418"
+      ],
+      "requires": {
+       "binaries": [
+        "~/.local/opt/kdenlive/26.08.3/root/AppRun"
+       ]
+      },
+      "compat": {
+       "opencode": ">=2.0.48",
+       "capkit": "1",
+       "kdenlive": "26.08.3",
+       "mlt": "7.43.0"
+      },
+      "trace": true,
+      "checkpoint": "project revisions + content-addressed checkpoints including media",
+      "rollback": "undo/redo/restore; render jobs resume from finished segments",
+      "tests": {
+       "smoke": [
+        {
+         "name": "effects",
+         "tool": "video_effect_list",
+         "arguments": {
+          "query": "fade"
+         },
+         "expect": {
+          "isError": false,
+          "structured": {
+           "count": {
+            "min": 2
+           }
+          }
+         }
+        },
+        {
+         "name": "create",
+         "tool": "video_project_create",
+         "arguments": {
+          "doc": "smoke-{rand}",
+          "path": "{smoke}/smoke-{rand}.kdenlive"
+         },
+         "expect": {
+          "isError": false
+         }
+        },
+        {
+         "name": "refuse-path",
+         "tool": "video_project_create",
+         "arguments": {
+          "doc": "x-{rand}",
+          "path": "/etc/x.kdenlive"
+         },
+         "expect": {
+          "isError": true,
+          "text_contains": [
+           "PATH_OUTSIDE_ROOTS"
+          ]
+         }
+        }
+       ],
+       "timeout_s": 120
+      },
+      "health": {
+       "tool": "video_history",
+       "arguments": {}
+      }
+     },
+     "source_sha256": "0392d20f55284adce6b6d5136950b7d7acfb2b3032b38280a10d6b725b4db894",
+     "capkit_sha256": "fdb5d417a4b224943cbdc9d26604d1e426142a45619ec60364c02c3dac39bfe8",
+     "files": {
+      ".runtime/capkit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".runtime/capkit/capctl.py": "031dd455b0b7855c09a2336b5bbb9761a4c3f25fe6f55d65622d369aba85a572",
+      ".runtime/capkit/control_bar.py": "d1163a3708f6c1908e58bec37cccf7331c46fdae32fc5d917e17ab9f0c8fe103",
+      ".runtime/capkit/docengine.py": "e03cd2887f43cd7e9e46f7b48cb50203aef574fcfd8240c98045bf720f89602e",
+      ".runtime/capkit/gui.py": "2dce003cb354dbd194172bf67144b402517aa2cc250ab691a02c3506ea09f98d",
+      ".runtime/capkit/gui_host.py": "4927d3c0d7bb691c3dcde07e4bb646e2de803386a05342560e351e81ed82a609",
+      ".runtime/capkit/imageqa.py": "062c35e0b254ca90baa1167c40d06d00c4bc7ffd20717e9499322fd4c83bdb22",
+      ".runtime/capkit/launch.py": "ba80273798ba769f88327b0009b1e0d5a466c0b9ab4ef2c8c3cf9a22045a6079",
+      ".runtime/capkit/mcp_stdio.py": "58e38f8ba10922cd2af32450c4e763fdc72e9cec699d3717904e55334f575d66",
+      ".runtime/capkit/mediaqa.py": "e601573862da6cccd92fb3abdab23c333f9d0743d3396bef13bfe2e393f98601",
+      ".runtime/capkit/store.py": "49bc24d0f0223700c7a5e7fa685885c0e4468f7ca69d1ff0f18bc20a5363e73d",
+      ".runtime/capkit/units.py": "da8571a56a3f9ca2a54dc2990edd23b6a7c0dcd407e12405e3eab7f443eef050",
+      "capability.json": "5fd8b45a5bf9e0490c6d07215bcfbddf43852756e9d9cbe4a16eeaab9779f3e8",
+      "kdenlive_env.py": "9526bccdc0ff4fb096208a97d87c1437942e8fd500b5ab83da1718e672a57db1",
+      "project.py": "0ee211667ec25ee755559bca3f10d0011dea06557a6bd9bd6315dacd3ece6110",
+      "reference/reference-clips.kdenlive": "7ee75cef902849fe98ac36b55c2ba44601f3b4b17dc99dbaa6f2d4626e739de6",
+      "reference/reference-empty.kdenlive": "e98d89aad7a96c0060ec46f1752a2229f7381211f3f1c5b59fa796f3872ecac4",
+      "reference/reference-empty.kdenlive.ass": "29399e7f5af48604f48c11f608d39927638a01c858546cb9c7cbb163d0c05e57",
+      "reference/reference-subtitle.kdenlive": "e98d89aad7a96c0060ec46f1752a2229f7381211f3f1c5b59fa796f3872ecac4",
+      "reference/reference-subtitle.kdenlive.ass": "29399e7f5af48604f48c11f608d39927638a01c858546cb9c7cbb163d0c05e57",
+      "render.py": "c420b32af925ae2e760eb4213e2205feea844aabfaaaeac5b6bcf6a40a396abe",
+      "server.py": "56c88182fb8ab1f7ad3ca1b2caf1d8cd60e24fd634645d26eb9e54e3dba0332b"
+     },
+     "git": null,
+     "git_dirty": false,
+     "built": 1794155991.4464555,
+     "status": "retired",
+     "tier": {
+      "tier": "escalated",
+      "escalations": [
+       "units",
+       "gui"
+      ],
+      "code_exec_findings": [
+       "project.py:17 import subprocess",
+       "render.py:18 import subprocess",
+       "render.py:28 import capkit.units",
+       "server.py:15 import subprocess",
+       "server.py:28 import capkit.units",
+       "server.py:31 import capkit.mcp_stdio.run_child"
+      ]
+     },
+     "test": {
+      "ok": true,
+      "report": "/home/frank/.local/share/opencode-capabilities/logs/kdenlive/0.1.0-0392d20f5528/test-report.json",
+      "at": 1794155991.8970208,
+      "source_sha256": "0392d20f55284adce6b6d5136950b7d7acfb2b3032b38280a10d6b725b4db894"
+     },
+     "activated": 1794155992.0234406
+    },
+    "0.1.18-2a85f0a0bb26": {
+     "dir": "/home/frank/.local/share/opencode-capabilities/packages/kdenlive/0.1.18-2a85f0a0bb26",
+     "manifest": {
+      "schema": "opencode.capability/v1",
+      "id": "kdenlive",
+      "version": "0.1.18",
+      "provenance": "first-party",
+      "description": "Kdenlive 26.08.3 video editing on real .kdenlive projects: media, tracks, clips (insert/trim/move/split), compositions, effects and keyframes from Kdenlive's own definitions, titles, subtitles, audio; frame snapshots and preview audits; background resumable render; every-frame/sample validation; checkpoints with media; human takeover in the Kdenlive GUI.",
+      "runtime": {
+       "command": [
+        "python3",
+        "-B",
+        "server.py"
+       ],
+       "language": "python"
+      },
+      "tools": [
+       {
+        "name": "video_project_create",
+        "summary": "new project"
+       },
+       {
+        "name": "video_project_open",
+        "summary": "open project"
+       },
+       {
+        "name": "video_project_inspect",
+        "summary": "project summary"
+       },
+       {
+        "name": "video_timeline_inspect",
+        "summary": "clips and compositions"
+       },
+       {
+        "name": "video_effect_list",
+        "summary": "Kdenlive effects/compositions with parameters"
+       },
+       {
+        "name": "video_media_import",
+        "summary": "media or colour clip"
+       },
+       {
+        "name": "video_title_create",
+        "summary": "title clip"
+       },
+       {
+        "name": "video_track_add",
+        "summary": "add track"
+       },
+       {
+        "name": "video_clip_insert",
+        "summary": "place clip"
+       },
+       {
+        "name": "video_clip_trim",
+        "summary": "trim"
+       },
+       {
+        "name": "video_clip_move",
+        "summary": "move"
+       },
+       {
+        "name": "video_clip_split",
+        "summary": "split"
+       },
+       {
+        "name": "video_clip_remove",
+        "summary": "remove"
+       },
+       {
+        "name": "video_transition_apply",
+        "summary": "composition between tracks"
+       },
+       {
+        "name": "video_effect_apply",
+        "summary": "effect with keyframes"
+       },
+       {
+        "name": "video_keyframe_edit",
+        "summary": "replace keyframes"
+       },
+       {
+        "name": "video_subtitle_add",
+        "summary": "subtitles"
+       },
+       {
+        "name": "video_audio_adjust",
+        "summary": "gain, fades, mute"
+       },
+       {
+        "name": "video_frame_snapshot",
+        "summary": "exact frames"
+       },
+       {
+        "name": "video_preview_render",
+        "summary": "low-res preview with audit"
+       },
+       {
+        "name": "video_project_save",
+        "summary": "save / save as"
+       },
+       {
+        "name": "video_render",
+        "summary": "background resumable render"
+       },
+       {
+        "name": "video_validate",
+        "summary": "every-frame/sample audit"
+       },
+       {
+        "name": "video_session",
+        "summary": "Kdenlive GUI takeover"
+       },
+       {
+        "name": "video_checkpoint",
+        "summary": "checkpoint incl. media"
+       },
+       {
+        "name": "video_restore",
+        "summary": "restore checkpoint"
+       },
+       {
+        "name": "video_undo",
+        "summary": "back one revision"
+       },
+       {
+        "name": "video_redo",
+        "summary": "forward one revision"
+       },
+       {
+        "name": "video_history",
+        "summary": "revisions, checkpoints, ledger"
+       },
+       {
+        "name": "video_batch",
+        "summary": "many edits as one all-or-nothing revision"
+       }
+      ],
+      "permissions": {
+       "profile": "media",
+       "roots": [
+        "/home/frank/opencode/work"
+       ],
+       "network": false,
+       "units": true,
+       "gui": true,
+       "gpu": false
+      },
+      "resources": {
+       "memory": "3G",
+       "cpu": "400%",
+       "max_runtime_s": 43200,
+       "tasks": 512,
+       "tool_timeout_ms": 3600000
+      },
+      "side_effects": [
+       "writes projects/renders only inside its roots",
+       "renders in units opencode-capx-render-*",
+       "Kdenlive GUI in opencode-capx-gui-kdenlive-* on :418"
+      ],
+      "requires": {
+       "binaries": [
+        "~/.local/opt/kdenlive/26.08.3/root/AppRun"
+       ]
+      },
+      "compat": {
+       "opencode": ">=2.0.48",
+       "capkit": "1",
+       "kdenlive": "26.08.3",
+       "mlt": "7.43.0"
+      },
+      "trace": true,
+      "checkpoint": "project revisions + content-addressed checkpoints including media",
+      "rollback": "undo/redo/restore; render jobs resume from finished segments",
+      "tests": {
+       "smoke": [
+        {
+         "name": "effects",
+         "tool": "video_effect_list",
+         "arguments": {
+          "query": "fade"
+         },
+         "expect": {
+          "isError": false,
+          "structured": {
+           "count": {
+            "min": 2
+           }
+          }
+         }
+        },
+        {
+         "name": "create",
+         "tool": "video_project_create",
+         "arguments": {
+          "doc": "smoke-{rand}",
+          "path": "{smoke}/smoke-{rand}.kdenlive"
+         },
+         "expect": {
+          "isError": false
+         }
+        },
+        {
+         "name": "refuse-path",
+         "tool": "video_project_create",
+         "arguments": {
+          "doc": "x-{rand}",
+          "path": "/etc/x.kdenlive"
+         },
+         "expect": {
+          "isError": true,
+          "text_contains": [
+           "PATH_OUTSIDE_ROOTS"
+          ]
+         }
+        }
+       ],
+       "timeout_s": 120
+      },
+      "health": {
+       "tool": "video_history",
+       "arguments": {}
+      }
+     },
+     "source_sha256": "2a85f0a0bb264354733559ea8102dd755e13deed49c5a856aabbe1ea89f54953",
+     "capkit_sha256": "f32817bdd520f069c12c347e6968e4360a42859eabdb7b5b8cabe4c8d765f8c5",
+     "files": {
+      ".runtime/capkit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".runtime/capkit/capctl.py": "1947dbf11e8906ad00cfa7799063176211e378395cb63695ab0a506ee254929e",
+      ".runtime/capkit/control_bar.py": "d1163a3708f6c1908e58bec37cccf7331c46fdae32fc5d917e17ab9f0c8fe103",
+      ".runtime/capkit/docengine.py": "7c26425e5fda31d38bd14a261e8c3826fd94b6104fbc822d7ea5b07413be678f",
+      ".runtime/capkit/gui.py": "2dce003cb354dbd194172bf67144b402517aa2cc250ab691a02c3506ea09f98d",
+      ".runtime/capkit/gui_host.py": "4927d3c0d7bb691c3dcde07e4bb646e2de803386a05342560e351e81ed82a609",
+      ".runtime/capkit/imageqa.py": "062c35e0b254ca90baa1167c40d06d00c4bc7ffd20717e9499322fd4c83bdb22",
+      ".runtime/capkit/launch.py": "ba80273798ba769f88327b0009b1e0d5a466c0b9ab4ef2c8c3cf9a22045a6079",
+      ".runtime/capkit/mcp_stdio.py": "e612ee0c584aadf711d83cd682f4838469b66362190191b47cd523bdc597234a",
+      ".runtime/capkit/mediaqa.py": "87da35a6788724d88a892a8917d403f52c48432a87fba1593fbf2069a1a4b80d",
+      ".runtime/capkit/store.py": "49bc24d0f0223700c7a5e7fa685885c0e4468f7ca69d1ff0f18bc20a5363e73d",
+      ".runtime/capkit/units.py": "da8571a56a3f9ca2a54dc2990edd23b6a7c0dcd407e12405e3eab7f443eef050",
+      "capability.json": "bb81e4d9a4c6e4347491704e8c48dac64a9510759c115ed0aae41693705c6bc3",
+      "kdenlive_env.py": "9526bccdc0ff4fb096208a97d87c1437942e8fd500b5ab83da1718e672a57db1",
+      "project.py": "40821ebc6edfe5300d9a302fa761fa029d5a992657520a1015be06e0eed4a55d",
+      "reference/reference-clips.kdenlive": "7ee75cef902849fe98ac36b55c2ba44601f3b4b17dc99dbaa6f2d4626e739de6",
+      "reference/reference-empty.kdenlive": "e98d89aad7a96c0060ec46f1752a2229f7381211f3f1c5b59fa796f3872ecac4",
+      "reference/reference-empty.kdenlive.ass": "29399e7f5af48604f48c11f608d39927638a01c858546cb9c7cbb163d0c05e57",
+      "reference/reference-subtitle.kdenlive": "e98d89aad7a96c0060ec46f1752a2229f7381211f3f1c5b59fa796f3872ecac4",
+      "reference/reference-subtitle.kdenlive.ass": "29399e7f5af48604f48c11f608d39927638a01c858546cb9c7cbb163d0c05e57",
+      "render.py": "c420b32af925ae2e760eb4213e2205feea844aabfaaaeac5b6bcf6a40a396abe",
+      "server.py": "452bd28b3b90aa323db1be20fde6f2fe0676cb7cacae22224d7d269d89126961",
+      "vidstab.trf": "6856b880677c6614708bca7c3bf356f20ff24a91e758b220f068efcd92062068"
+     },
+     "git": null,
+     "git_dirty": false,
+     "built": 1794183736.2925897,
+     "status": "retired",
+     "tier": {
+      "tier": "escalated",
+      "escalations": [
+       "units",
+       "gui"
+      ],
+      "code_exec_findings": [
+       "project.py:17 import subprocess",
+       "render.py:18 import subprocess",
+       "render.py:28 import capkit.units",
+       "server.py:15 import subprocess",
+       "server.py:28 import capkit.units",
+       "server.py:31 import capkit.mcp_stdio.run_child"
+      ]
+     },
+     "test": {
+      "ok": true,
+      "report": "/home/frank/.local/share/opencode-capabilities/logs/kdenlive/0.1.18-2a85f0a0bb26/test-report.json",
+      "at": 1794183736.780349,
+      "source_sha256": "2a85f0a0bb264354733559ea8102dd755e13deed49c5a856aabbe1ea89f54953"
+     },
+     "activated": 1794183736.910473
+    },
+    "0.1.20-66b485f4acca": {
+     "dir": "/home/frank/.local/share/opencode-capabilities/packages/kdenlive/0.1.20-66b485f4acca",
+     "manifest": {
+      "schema": "opencode.capability/v1",
+      "id": "kdenlive",
+      "version": "0.1.20",
+      "provenance": "first-party",
+      "description": "Kdenlive 26.08.3 video editing on real .kdenlive projects: media, tracks, clips (insert/trim/move/split), compositions, effects and keyframes from Kdenlive's own definitions, titles, subtitles, audio; frame snapshots and preview audits; background resumable render; every-frame/sample validation; checkpoints with media; human takeover in the Kdenlive GUI.",
+      "runtime": {
+       "command": [
+        "python3",
+        "-B",
+        "server.py"
+       ],
+       "language": "python"
+      },
+      "tools": [
+       {
+        "name": "video_project_create",
+        "summary": "new project"
+       },
+       {
+        "name": "video_project_open",
+        "summary": "open project"
+       },
+       {
+        "name": "video_project_inspect",
+        "summary": "project summary"
+       },
+       {
+        "name": "video_timeline_inspect",
+        "summary": "clips and compositions"
+       },
+       {
+        "name": "video_effect_list",
+        "summary": "Kdenlive effects/compositions with parameters"
+       },
+       {
+        "name": "video_media_import",
+        "summary": "media or colour clip"
+       },
+       {
+        "name": "video_title_create",
+        "summary": "title clip"
+       },
+       {
+        "name": "video_track_add",
+        "summary": "add track"
+       },
+       {
+        "name": "video_clip_insert",
+        "summary": "place clip"
+       },
+       {
+        "name": "video_clip_trim",
+        "summary": "trim"
+       },
+       {
+        "name": "video_clip_move",
+        "summary": "move"
+       },
+       {
+        "name": "video_clip_split",
+        "summary": "split"
+       },
+       {
+        "name": "video_clip_remove",
+        "summary": "remove"
+       },
+       {
+        "name": "video_transition_apply",
+        "summary": "composition between tracks"
+       },
+       {
+        "name": "video_effect_apply",
+        "summary": "effect with keyframes"
+       },
+       {
+        "name": "video_keyframe_edit",
+        "summary": "replace keyframes"
+       },
+       {
+        "name": "video_subtitle_add",
+        "summary": "subtitles"
+       },
+       {
+        "name": "video_audio_adjust",
+        "summary": "gain, fades, mute"
+       },
+       {
+        "name": "video_frame_snapshot",
+        "summary": "exact frames"
+       },
+       {
+        "name": "video_preview_render",
+        "summary": "low-res preview with audit"
+       },
+       {
+        "name": "video_project_save",
+        "summary": "save / save as"
+       },
+       {
+        "name": "video_render",
+        "summary": "background resumable render"
+       },
+       {
+        "name": "video_validate",
+        "summary": "every-frame/sample audit"
+       },
+       {
+        "name": "video_session",
+        "summary": "Kdenlive GUI takeover"
+       },
+       {
+        "name": "video_checkpoint",
+        "summary": "checkpoint incl. media"
+       },
+       {
+        "name": "video_restore",
+        "summary": "restore checkpoint"
+       },
+       {
+        "name": "video_undo",
+        "summary": "back one revision"
+       },
+       {
+        "name": "video_redo",
+        "summary": "forward one revision"
+       },
+       {
+        "name": "video_history",
+        "summary": "revisions, checkpoints, ledger"
+       },
+       {
+        "name": "video_batch",
+        "summary": "many edits as one all-or-nothing revision"
+       }
+      ],
+      "permissions": {
+       "profile": "media",
+       "roots": [
+        "/home/frank/opencode/work"
+       ],
+       "network": false,
+       "units": true,
+       "gui": true,
+       "gpu": false
+      },
+      "resources": {
+       "memory": "3G",
+       "cpu": "400%",
+       "max_runtime_s": 43200,
+       "tasks": 512,
+       "tool_timeout_ms": 3600000
+      },
+      "side_effects": [
+       "writes projects/renders only inside its roots",
+       "renders in units opencode-capx-render-*",
+       "Kdenlive GUI in opencode-capx-gui-kdenlive-* on :418"
+      ],
+      "requires": {
+       "binaries": [
+        "~/.local/opt/kdenlive/26.08.3/root/AppRun"
+       ]
+      },
+      "compat": {
+       "opencode": ">=2.0.48",
+       "capkit": "1",
+       "kdenlive": "26.08.3",
+       "mlt": "7.43.0"
+      },
+      "trace": true,
+      "checkpoint": "project revisions + content-addressed checkpoints including media",
+      "rollback": "undo/redo/restore; render jobs resume from finished segments",
+      "tests": {
+       "smoke": [
+        {
+         "name": "effects",
+         "tool": "video_effect_list",
+         "arguments": {
+          "query": "fade"
+         },
+         "expect": {
+          "isError": false,
+          "structured": {
+           "count": {
+            "min": 2
+           }
+          }
+         }
+        },
+        {
+         "name": "create",
+         "tool": "video_project_create",
+         "arguments": {
+          "doc": "smoke-{rand}",
+          "path": "{smoke}/smoke-{rand}.kdenlive"
+         },
+         "expect": {
+          "isError": false
+         }
+        },
+        {
+         "name": "refuse-path",
+         "tool": "video_project_create",
+         "arguments": {
+          "doc": "x-{rand}",
+          "path": "/etc/x.kdenlive"
+         },
+         "expect": {
+          "isError": true,
+          "text_contains": [
+           "PATH_OUTSIDE_ROOTS"
+          ]
+         }
+        }
+       ],
+       "timeout_s": 120
+      },
+      "health": {
+       "tool": "video_history",
+       "arguments": {}
+      }
+     },
+     "source_sha256": "66b485f4acca590a02d8ff21874939ed6ebedfcc1f6cf55ebe5caee36991d348",
+     "capkit_sha256": "f32817bdd520f069c12c347e6968e4360a42859eabdb7b5b8cabe4c8d765f8c5",
+     "files": {
+      ".runtime/capkit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".runtime/capkit/capctl.py": "1947dbf11e8906ad00cfa7799063176211e378395cb63695ab0a506ee254929e",
+      ".runtime/capkit/control_bar.py": "d1163a3708f6c1908e58bec37cccf7331c46fdae32fc5d917e17ab9f0c8fe103",
+      ".runtime/capkit/docengine.py": "7c26425e5fda31d38bd14a261e8c3826fd94b6104fbc822d7ea5b07413be678f",
+      ".runtime/capkit/gui.py": "2dce003cb354dbd194172bf67144b402517aa2cc250ab691a02c3506ea09f98d",
+      ".runtime/capkit/gui_host.py": "4927d3c0d7bb691c3dcde07e4bb646e2de803386a05342560e351e81ed82a609",
+      ".runtime/capkit/imageqa.py": "062c35e0b254ca90baa1167c40d06d00c4bc7ffd20717e9499322fd4c83bdb22",
+      ".runtime/capkit/launch.py": "ba80273798ba769f88327b0009b1e0d5a466c0b9ab4ef2c8c3cf9a22045a6079",
+      ".runtime/capkit/mcp_stdio.py": "e612ee0c584aadf711d83cd682f4838469b66362190191b47cd523bdc597234a",
+      ".runtime/capkit/mediaqa.py": "87da35a6788724d88a892a8917d403f52c48432a87fba1593fbf2069a1a4b80d",
+      ".runtime/capkit/store.py": "49bc24d0f0223700c7a5e7fa685885c0e4468f7ca69d1ff0f18bc20a5363e73d",
+      ".runtime/capkit/units.py": "da8571a56a3f9ca2a54dc2990edd23b6a7c0dcd407e12405e3eab7f443eef050",
+      "capability.json": "d9e8030c8014285a58dfb5be5183b1b861089888a1947f8917c0e1d12e114b10",
+      "kdenlive_env.py": "9526bccdc0ff4fb096208a97d87c1437942e8fd500b5ab83da1718e672a57db1",
+      "project.py": "c170ca429d94022bd68b94137b249a2e8530f1a0be75c68fd2312d6c6f1a2d3d",
+      "reference/reference-clips.kdenlive": "7ee75cef902849fe98ac36b55c2ba44601f3b4b17dc99dbaa6f2d4626e739de6",
+      "reference/reference-empty.kdenlive": "e98d89aad7a96c0060ec46f1752a2229f7381211f3f1c5b59fa796f3872ecac4",
+      "reference/reference-empty.kdenlive.ass": "29399e7f5af48604f48c11f608d39927638a01c858546cb9c7cbb163d0c05e57",
+      "reference/reference-subtitle.kdenlive": "e98d89aad7a96c0060ec46f1752a2229f7381211f3f1c5b59fa796f3872ecac4",
+      "reference/reference-subtitle.kdenlive.ass": "29399e7f5af48604f48c11f608d39927638a01c858546cb9c7cbb163d0c05e57",
+      "render.py": "c420b32af925ae2e760eb4213e2205feea844aabfaaaeac5b6bcf6a40a396abe",
+      "server.py": "fb02341553fd942dc68c91db1aeabf10ddc1a9252680f0ee88f1da071a34b103",
+      "vidstab.trf": "6856b880677c6614708bca7c3bf356f20ff24a91e758b220f068efcd92062068"
+     },
+     "git": null,
+     "git_dirty": false,
+     "built": 1794184530.7051866,
+     "status": "retired",
+     "tier": {
+      "tier": "escalated",
+      "escalations": [
+       "units",
+       "gui"
+      ],
+      "code_exec_findings": [
+       "project.py:17 import subprocess",
+       "render.py:18 import subprocess",
+       "render.py:28 import capkit.units",
+       "server.py:15 import subprocess",
+       "server.py:28 import capkit.units",
+       "server.py:31 import capkit.mcp_stdio.run_child"
+      ]
+     },
+     "test": {
+      "ok": true,
+      "report": "/home/frank/.local/share/opencode-capabilities/logs/kdenlive/0.1.20-66b485f4acca/test-report.json",
+      "at": 1794184531.2165139,
+      "source_sha256": "66b485f4acca590a02d8ff21874939ed6ebedfcc1f6cf55ebe5caee36991d348"
+     },
+     "activated": 1794184531.3369327
+    },
+    "0.1.21-ddc089f2e600": {
+     "dir": "/home/frank/.local/share/opencode-capabilities/packages/kdenlive/0.1.21-ddc089f2e600",
+     "manifest": {
+      "schema": "opencode.capability/v1",
+      "id": "kdenlive",
+      "version": "0.1.21",
+      "provenance": "first-party",
+      "description": "Kdenlive 26.08.3 video editing on real .kdenlive projects: media, tracks, clips (insert/trim/move/split), compositions, effects and keyframes from Kdenlive's own definitions, titles, subtitles, audio; frame snapshots and preview audits; background resumable render; every-frame/sample validation; checkpoints with media; human takeover in the Kdenlive GUI.",
+      "runtime": {
+       "command": [
+        "python3",
+        "-B",
+        "server.py"
+       ],
+       "language": "python"
+      },
+      "tools": [
+       {
+        "name": "video_project_create",
+        "summary": "new project"
+       },
+       {
+        "name": "video_project_open",
+        "summary": "open project"
+       },
+       {
+        "name": "video_project_inspect",
+        "summary": "project summary"
+       },
+       {
+        "name": "video_timeline_inspect",
+        "summary": "clips and compositions"
+       },
+       {
+        "name": "video_effect_list",
+        "summary": "Kdenlive effects/compositions with parameters"
+       },
+       {
+        "name": "video_media_import",
+        "summary": "media or colour clip"
+       },
+       {
+        "name": "video_title_create",
+        "summary": "title clip"
+       },
+       {
+        "name": "video_track_add",
+        "summary": "add track"
+       },
+       {
+        "name": "video_clip_insert",
+        "summary": "place clip"
+       },
+       {
+        "name": "video_clip_trim",
+        "summary": "trim"
+       },
+       {
+        "name": "video_clip_move",
+        "summary": "move"
+       },
+       {
+        "name": "video_clip_split",
+        "summary": "split"
+       },
+       {
+        "name": "video_clip_remove",
+        "summary": "remove"
+       },
+       {
+        "name": "video_transition_apply",
+        "summary": "composition between tracks"
+       },
+       {
+        "name": "video_effect_apply",
+        "summary": "effect with keyframes"
+       },
+       {
+        "name": "video_keyframe_edit",
+        "summary": "replace keyframes"
+       },
+       {
+        "name": "video_subtitle_add",
+        "summary": "subtitles"
+       },
+       {
+        "name": "video_audio_adjust",
+        "summary": "gain, fades, mute"
+       },
+       {
+        "name": "video_frame_snapshot",
+        "summary": "exact frames"
+       },
+       {
+        "name": "video_preview_render",
+        "summary": "low-res preview with audit"
+       },
+       {
+        "name": "video_project_save",
+        "summary": "save / save as"
+       },
+       {
+        "name": "video_render",
+        "summary": "background resumable render"
+       },
+       {
+        "name": "video_validate",
+        "summary": "every-frame/sample audit"
+       },
+       {
+        "name": "video_session",
+        "summary": "Kdenlive GUI takeover"
+       },
+       {
+        "name": "video_checkpoint",
+        "summary": "checkpoint incl. media"
+       },
+       {
+        "name": "video_restore",
+        "summary": "restore checkpoint"
+       },
+       {
+        "name": "video_undo",
+        "summary": "back one revision"
+       },
+       {
+        "name": "video_redo",
+        "summary": "forward one revision"
+       },
+       {
+        "name": "video_history",
+        "summary": "revisions, checkpoints, ledger"
+       },
+       {
+        "name": "video_batch",
+        "summary": "many edits as one all-or-nothing revision"
+       }
+      ],
+      "permissions": {
+       "profile": "media",
+       "roots": [
+        "/home/frank/opencode/work"
+       ],
+       "network": false,
+       "units": true,
+       "gui": true,
+       "gpu": false
+      },
+      "resources": {
+       "memory": "3G",
+       "cpu": "400%",
+       "max_runtime_s": 43200,
+       "tasks": 512,
+       "tool_timeout_ms": 3600000
+      },
+      "side_effects": [
+       "writes projects/renders only inside its roots",
+       "copies media taken from another tool's output folder into <project folder>/media",
+       "renders in units opencode-capx-render-*",
+       "Kdenlive GUI in opencode-capx-gui-kdenlive-* on :418"
+      ],
+      "requires": {
+       "binaries": [
+        "~/.local/opt/kdenlive/26.08.3/root/AppRun"
+       ]
+      },
+      "compat": {
+       "opencode": ">=2.0.48",
+       "capkit": "1",
+       "kdenlive": "26.08.3",
+       "mlt": "7.43.0"
+      },
+      "trace": true,
+      "checkpoint": "project revisions + content-addressed checkpoints including media",
+      "rollback": "undo/redo/restore; render jobs resume from finished segments",
+      "tests": {
+       "smoke": [
+        {
+         "name": "effects",
+         "tool": "video_effect_list",
+         "arguments": {
+          "query": "fade"
+         },
+         "expect": {
+          "isError": false,
+          "structured": {
+           "count": {
+            "min": 2
+           }
+          }
+         }
+        },
+        {
+         "name": "create",
+         "tool": "video_project_create",
+         "arguments": {
+          "doc": "smoke-{rand}",
+          "path": "{smoke}/smoke-{rand}.kdenlive"
+         },
+         "expect": {
+          "isError": false
+         }
+        },
+        {
+         "name": "refuse-path",
+         "tool": "video_project_create",
+         "arguments": {
+          "doc": "x-{rand}",
+          "path": "/etc/x.kdenlive"
+         },
+         "expect": {
+          "isError": true,
+          "text_contains": [
+           "PATH_OUTSIDE_ROOTS"
+          ]
+         }
+        }
+       ],
+       "timeout_s": 120
+      },
+      "health": {
+       "tool": "video_history",
+       "arguments": {}
+      }
+     },
+     "source_sha256": "ddc089f2e6002a30f4070f740d99513c06b968fb551273d960e4320277235a84",
+     "capkit_sha256": "c65ccbfaa98b0c4b4bf6023e1e7f8937946db90b4fa3ded11c45549a2f51b0e1",
+     "files": {
+      ".runtime/capkit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".runtime/capkit/capctl.py": "b310cb57042d8d87bad08fa05311f36952ac9a74f4f6342ef6cd6533e4bfda61",
+      ".runtime/capkit/control_bar.py": "d1163a3708f6c1908e58bec37cccf7331c46fdae32fc5d917e17ab9f0c8fe103",
+      ".runtime/capkit/docengine.py": "7c26425e5fda31d38bd14a261e8c3826fd94b6104fbc822d7ea5b07413be678f",
+      ".runtime/capkit/gui.py": "2dce003cb354dbd194172bf67144b402517aa2cc250ab691a02c3506ea09f98d",
+      ".runtime/capkit/gui_host.py": "4927d3c0d7bb691c3dcde07e4bb646e2de803386a05342560e351e81ed82a609",
+      ".runtime/capkit/imageqa.py": "062c35e0b254ca90baa1167c40d06d00c4bc7ffd20717e9499322fd4c83bdb22",
+      ".runtime/capkit/launch.py": "ba80273798ba769f88327b0009b1e0d5a466c0b9ab4ef2c8c3cf9a22045a6079",
+      ".runtime/capkit/mcp_stdio.py": "5c555af05eee8e72e71eab83e13812c93f28f8a878c2142808faf95c7653821c",
+      ".runtime/capkit/mediaqa.py": "87da35a6788724d88a892a8917d403f52c48432a87fba1593fbf2069a1a4b80d",
+      ".runtime/capkit/paths.py": "15cb4528c3a2d31850f1a32c130fd8d72b5a429ed1a12eebd60a0583e99dc29f",
+      ".runtime/capkit/say.py": "75cf30f4a76d1edb8b6f1748b5ad2fcfdaece176def94c834e2ac602f8ec39f2",
+      ".runtime/capkit/store.py": "49bc24d0f0223700c7a5e7fa685885c0e4468f7ca69d1ff0f18bc20a5363e73d",
+      ".runtime/capkit/units.py": "da8571a56a3f9ca2a54dc2990edd23b6a7c0dcd407e12405e3eab7f443eef050",
+      "capability.json": "be76fc031e8a35253ac6ec15b61b167d4eb6368406afda11f56b8f8beffcbd8a",
+      "kdenlive_env.py": "9526bccdc0ff4fb096208a97d87c1437942e8fd500b5ab83da1718e672a57db1",
+      "project.py": "29a8af9193d341238fa3ba21ddcbb789eaceb6cdcf04ad4d4040e73d486d081b",
+      "reference/reference-clips.kdenlive": "7ee75cef902849fe98ac36b55c2ba44601f3b4b17dc99dbaa6f2d4626e739de6",
+      "reference/reference-empty.kdenlive": "e98d89aad7a96c0060ec46f1752a2229f7381211f3f1c5b59fa796f3872ecac4",
+      "reference/reference-empty.kdenlive.ass": "29399e7f5af48604f48c11f608d39927638a01c858546cb9c7cbb163d0c05e57",
+      "reference/reference-subtitle.kdenlive": "e98d89aad7a96c0060ec46f1752a2229f7381211f3f1c5b59fa796f3872ecac4",
+      "reference/reference-subtitle.kdenlive.ass": "29399e7f5af48604f48c11f608d39927638a01c858546cb9c7cbb163d0c05e57",
+      "render.py": "c420b32af925ae2e760eb4213e2205feea844aabfaaaeac5b6bcf6a40a396abe",
+      "server.py": "92982f5eece6658a8d9e65f99be3bb3f0e3b7e9738e00cec6d51fc9f36467a20",
+      "vidstab.trf": "6856b880677c6614708bca7c3bf356f20ff24a91e758b220f068efcd92062068"
+     },
+     "git": null,
+     "git_dirty": false,
+     "built": 1794307964.155808,
+     "status": "retired",
+     "tier": {
+      "tier": "escalated",
+      "escalations": [
+       "units",
+       "gui"
+      ],
+      "code_exec_findings": [
+       "project.py:17 import subprocess",
+       "render.py:18 import subprocess",
+       "render.py:28 import capkit.units",
+       "server.py:17 import subprocess",
+       "server.py:30 import capkit.units",
+       "server.py:33 import capkit.mcp_stdio.run_child"
+      ]
+     },
+     "test": {
+      "ok": true,
+      "report": "/home/frank/.local/share/opencode-capabilities/logs/kdenlive/0.1.21-ddc089f2e600/test-report.json",
+      "at": 1794307964.663784,
+      "source_sha256": "ddc089f2e6002a30f4070f740d99513c06b968fb551273d960e4320277235a84"
+     },
+     "activated": 1794307964.854357
+    },
+    "0.1.22-08601dc42ad3": {
+     "dir": "/home/frank/.local/share/opencode-capabilities/packages/kdenlive/0.1.22-08601dc42ad3",
+     "manifest": {
+      "schema": "opencode.capability/v1",
+      "id": "kdenlive",
+      "version": "0.1.22",
+      "provenance": "first-party",
+      "description": "Kdenlive 26.08.3 video editing on real .kdenlive projects: media, tracks, clips (insert/trim/move/split), compositions, effects and keyframes from Kdenlive's own definitions, titles, subtitles, audio; frame snapshots and preview audits; background resumable render; every-frame/sample validation; checkpoints with media; human takeover in the Kdenlive GUI.",
+      "runtime": {
+       "command": [
+        "python3",
+        "-B",
+        "server.py"
+       ],
+       "language": "python"
+      },
+      "tools": [
+       {
+        "name": "video_project_create",
+        "summary": "new project"
+       },
+       {
+        "name": "video_project_open",
+        "summary": "open project"
+       },
+       {
+        "name": "video_project_inspect",
+        "summary": "project summary"
+       },
+       {
+        "name": "video_timeline_inspect",
+        "summary": "clips and compositions"
+       },
+       {
+        "name": "video_effect_list",
+        "summary": "Kdenlive effects/compositions with parameters"
+       },
+       {
+        "name": "video_media_import",
+        "summary": "media or colour clip"
+       },
+       {
+        "name": "video_title_create",
+        "summary": "title clip"
+       },
+       {
+        "name": "video_track_add",
+        "summary": "add track"
+       },
+       {
+        "name": "video_clip_insert",
+        "summary": "place clip"
+       },
+       {
+        "name": "video_clip_trim",
+        "summary": "trim"
+       },
+       {
+        "name": "video_clip_move",
+        "summary": "move"
+       },
+       {
+        "name": "video_clip_split",
+        "summary": "split"
+       },
+       {
+        "name": "video_clip_remove",
+        "summary": "remove"
+       },
+       {
+        "name": "video_transition_apply",
+        "summary": "composition between tracks"
+       },
+       {
+        "name": "video_effect_apply",
+        "summary": "effect with keyframes"
+       },
+       {
+        "name": "video_keyframe_edit",
+        "summary": "replace keyframes"
+       },
+       {
+        "name": "video_subtitle_add",
+        "summary": "subtitles"
+       },
+       {
+        "name": "video_audio_adjust",
+        "summary": "gain, fades, mute"
+       },
+       {
+        "name": "video_frame_snapshot",
+        "summary": "exact frames"
+       },
+       {
+        "name": "video_preview_render",
+        "summary": "low-res preview with audit"
+       },
+       {
+        "name": "video_project_save",
+        "summary": "save / save as"
+       },
+       {
+        "name": "video_render",
+        "summary": "background resumable render"
+       },
+       {
+        "name": "video_validate",
+        "summary": "every-frame/sample audit"
+       },
+       {
+        "name": "video_session",
+        "summary": "Kdenlive GUI takeover"
+       },
+       {
+        "name": "video_checkpoint",
+        "summary": "checkpoint incl. media"
+       },
+       {
+        "name": "video_restore",
+        "summary": "restore checkpoint"
+       },
+       {
+        "name": "video_undo",
+        "summary": "back one revision"
+       },
+       {
+        "name": "video_redo",
+        "summary": "forward one revision"
+       },
+       {
+        "name": "video_history",
+        "summary": "revisions, checkpoints, ledger"
+       },
+       {
+        "name": "video_batch",
+        "summary": "many edits as one all-or-nothing revision"
+       }
+      ],
+      "permissions": {
+       "profile": "media",
+       "roots": [
+        "/home/frank/opencode/work"
+       ],
+       "network": false,
+       "units": true,
+       "gui": true,
+       "gpu": false
+      },
+      "resources": {
+       "memory": "3G",
+       "cpu": "400%",
+       "max_runtime_s": 43200,
+       "tasks": 512,
+       "tool_timeout_ms": 3600000
+      },
+      "side_effects": [
+       "writes projects/renders only inside its roots",
+       "copies media taken from another tool's output folder into <project folder>/media",
+       "renders in units opencode-capx-render-*",
+       "Kdenlive GUI in opencode-capx-gui-kdenlive-* on :418"
+      ],
+      "requires": {
+       "binaries": [
+        "~/.local/opt/kdenlive/26.08.3/root/AppRun"
+       ]
+      },
+      "compat": {
+       "opencode": ">=2.0.48",
+       "capkit": "1",
+       "kdenlive": "26.08.3",
+       "mlt": "7.43.0"
+      },
+      "trace": true,
+      "checkpoint": "project revisions + content-addressed checkpoints including media",
+      "rollback": "undo/redo/restore; render jobs resume from finished segments",
+      "tests": {
+       "smoke": [
+        {
+         "name": "effects",
+         "tool": "video_effect_list",
+         "arguments": {
+          "query": "fade"
+         },
+         "expect": {
+          "isError": false,
+          "structured": {
+           "count": {
+            "min": 2
+           }
+          }
+         }
+        },
+        {
+         "name": "create",
+         "tool": "video_project_create",
+         "arguments": {
+          "doc": "smoke-{rand}",
+          "path": "{smoke}/smoke-{rand}.kdenlive"
+         },
+         "expect": {
+          "isError": false
+         }
+        },
+        {
+         "name": "refuse-path",
+         "tool": "video_project_create",
+         "arguments": {
+          "doc": "x-{rand}",
+          "path": "/etc/x.kdenlive"
+         },
+         "expect": {
+          "isError": true,
+          "text_contains": [
+           "PATH_OUTSIDE_ROOTS"
+          ]
+         }
+        }
+       ],
+       "timeout_s": 120
+      },
+      "health": {
+       "tool": "video_history",
+       "arguments": {}
+      }
+     },
+     "source_sha256": "08601dc42ad3971cef46e86d9b30837c108aa2c4372d6ee826e3f3f40bc0c985",
+     "capkit_sha256": "3b520c155156580e669a8a48c3973f74ee1cc847c2a7feb9fe042246a8814948",
+     "files": {
+      ".runtime/capkit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".runtime/capkit/capctl.py": "b310cb57042d8d87bad08fa05311f36952ac9a74f4f6342ef6cd6533e4bfda61",
+      ".runtime/capkit/control_bar.py": "d1163a3708f6c1908e58bec37cccf7331c46fdae32fc5d917e17ab9f0c8fe103",
+      ".runtime/capkit/docengine.py": "de4bdc8d2a1e94f7924430a2afa648dd8078078c5412a3e34b11a421914df3b8",
+      ".runtime/capkit/gui.py": "2dce003cb354dbd194172bf67144b402517aa2cc250ab691a02c3506ea09f98d",
+      ".runtime/capkit/gui_host.py": "4927d3c0d7bb691c3dcde07e4bb646e2de803386a05342560e351e81ed82a609",
+      ".runtime/capkit/imageqa.py": "062c35e0b254ca90baa1167c40d06d00c4bc7ffd20717e9499322fd4c83bdb22",
+      ".runtime/capkit/launch.py": "ba80273798ba769f88327b0009b1e0d5a466c0b9ab4ef2c8c3cf9a22045a6079",
+      ".runtime/capkit/mcp_stdio.py": "5c555af05eee8e72e71eab83e13812c93f28f8a878c2142808faf95c7653821c",
+      ".runtime/capkit/mediaqa.py": "87da35a6788724d88a892a8917d403f52c48432a87fba1593fbf2069a1a4b80d",
+      ".runtime/capkit/paths.py": "809fa1aa496b094552d49dfed657f29cc0f145c02c0e8b3fe95d721f3bdb2a81",
+      ".runtime/capkit/say.py": "75cf30f4a76d1edb8b6f1748b5ad2fcfdaece176def94c834e2ac602f8ec39f2",
+      ".runtime/capkit/store.py": "49bc24d0f0223700c7a5e7fa685885c0e4468f7ca69d1ff0f18bc20a5363e73d",
+      ".runtime/capkit/units.py": "da8571a56a3f9ca2a54dc2990edd23b6a7c0dcd407e12405e3eab7f443eef050",
+      "capability.json": "2e8a8139f6e8b549c8a07a8764543cef918c6f1f920ea100406d083518d737cd",
+      "kdenlive_env.py": "9526bccdc0ff4fb096208a97d87c1437942e8fd500b5ab83da1718e672a57db1",
+      "project.py": "acdc4938eb606789cbdd6624192db237512e2e096f7424ad0750670550f11fcd",
+      "reference/reference-clips.kdenlive": "7ee75cef902849fe98ac36b55c2ba44601f3b4b17dc99dbaa6f2d4626e739de6",
+      "reference/reference-empty.kdenlive": "e98d89aad7a96c0060ec46f1752a2229f7381211f3f1c5b59fa796f3872ecac4",
+      "reference/reference-empty.kdenlive.ass": "29399e7f5af48604f48c11f608d39927638a01c858546cb9c7cbb163d0c05e57",
+      "reference/reference-subtitle.kdenlive": "e98d89aad7a96c0060ec46f1752a2229f7381211f3f1c5b59fa796f3872ecac4",
+      "reference/reference-subtitle.kdenlive.ass": "29399e7f5af48604f48c11f608d39927638a01c858546cb9c7cbb163d0c05e57",
+      "render.py": "c420b32af925ae2e760eb4213e2205feea844aabfaaaeac5b6bcf6a40a396abe",
+      "server.py": "92982f5eece6658a8d9e65f99be3bb3f0e3b7e9738e00cec6d51fc9f36467a20",
+      "vidstab.trf": "6856b880677c6614708bca7c3bf356f20ff24a91e758b220f068efcd92062068"
+     },
+     "git": null,
+     "git_dirty": false,
+     "built": 1794309448.820532,
+     "status": "retired",
+     "tier": {
+      "tier": "escalated",
+      "escalations": [
+       "units",
+       "gui"
+      ],
+      "code_exec_findings": [
+       "project.py:17 import subprocess",
+       "render.py:18 import subprocess",
+       "render.py:28 import capkit.units",
+       "server.py:17 import subprocess",
+       "server.py:30 import capkit.units",
+       "server.py:33 import capkit.mcp_stdio.run_child"
+      ]
+     },
+     "test": {
+      "ok": true,
+      "report": "/home/frank/.local/share/opencode-capabilities/logs/kdenlive/0.1.22-08601dc42ad3/test-report.json",
+      "at": 1794309449.318731,
+      "source_sha256": "08601dc42ad3971cef46e86d9b30837c108aa2c4372d6ee826e3f3f40bc0c985"
+     },
+     "activated": 1794337336.7972374
+    },
+    "0.1.23-0c45407d5594": {
+     "dir": "/home/frank/.local/share/opencode-capabilities/packages/kdenlive/0.1.23-0c45407d5594",
+     "manifest": {
+      "schema": "opencode.capability/v1",
+      "id": "kdenlive",
+      "version": "0.1.23",
+      "provenance": "first-party",
+      "description": "Kdenlive 26.08.3 video editing on real .kdenlive projects: media, tracks, clips (insert/trim/move/split), compositions, effects and keyframes from Kdenlive's own definitions, titles, subtitles, audio; frame snapshots and preview audits; background resumable render; every-frame/sample validation; checkpoints with media; human takeover in the Kdenlive GUI.",
+      "runtime": {
+       "command": [
+        "python3",
+        "-B",
+        "server.py"
+       ],
+       "language": "python"
+      },
+      "tools": [
+       {
+        "name": "video_project_create",
+        "summary": "new project"
+       },
+       {
+        "name": "video_project_open",
+        "summary": "open project"
+       },
+       {
+        "name": "video_project_inspect",
+        "summary": "project summary"
+       },
+       {
+        "name": "video_timeline_inspect",
+        "summary": "clips and compositions"
+       },
+       {
+        "name": "video_effect_list",
+        "summary": "Kdenlive effects/compositions with parameters"
+       },
+       {
+        "name": "video_media_import",
+        "summary": "media or colour clip"
+       },
+       {
+        "name": "video_title_create",
+        "summary": "title clip"
+       },
+       {
+        "name": "video_track_add",
+        "summary": "add track"
+       },
+       {
+        "name": "video_clip_insert",
+        "summary": "place clip"
+       },
+       {
+        "name": "video_clip_trim",
+        "summary": "trim"
+       },
+       {
+        "name": "video_clip_move",
+        "summary": "move"
+       },
+       {
+        "name": "video_clip_split",
+        "summary": "split"
+       },
+       {
+        "name": "video_clip_remove",
+        "summary": "remove"
+       },
+       {
+        "name": "video_transition_apply",
+        "summary": "composition between tracks"
+       },
+       {
+        "name": "video_effect_apply",
+        "summary": "effect with keyframes"
+       },
+       {
+        "name": "video_keyframe_edit",
+        "summary": "replace keyframes"
+       },
+       {
+        "name": "video_subtitle_add",
+        "summary": "subtitles"
+       },
+       {
+        "name": "video_audio_adjust",
+        "summary": "gain, fades, mute"
+       },
+       {
+        "name": "video_frame_snapshot",
+        "summary": "exact frames"
+       },
+       {
+        "name": "video_preview_render",
+        "summary": "low-res preview with audit"
+       },
+       {
+        "name": "video_project_save",
+        "summary": "save / save as"
+       },
+       {
+        "name": "video_render",
+        "summary": "background resumable render"
+       },
+       {
+        "name": "video_validate",
+        "summary": "every-frame/sample audit"
+       },
+       {
+        "name": "video_session",
+        "summary": "Kdenlive GUI takeover"
+       },
+       {
+        "name": "video_checkpoint",
+        "summary": "checkpoint incl. media"
+       },
+       {
+        "name": "video_restore",
+        "summary": "restore checkpoint"
+       },
+       {
+        "name": "video_undo",
+        "summary": "back one revision"
+       },
+       {
+        "name": "video_redo",
+        "summary": "forward one revision"
+       },
+       {
+        "name": "video_history",
+        "summary": "revisions, checkpoints, ledger"
+       },
+       {
+        "name": "video_batch",
+        "summary": "many edits as one all-or-nothing revision"
+       }
+      ],
+      "permissions": {
+       "profile": "media",
+       "roots": [
+        "/home/frank/opencode/work"
+       ],
+       "network": false,
+       "units": true,
+       "gui": true,
+       "gpu": false
+      },
+      "resources": {
+       "memory": "3G",
+       "cpu": "400%",
+       "max_runtime_s": 43200,
+       "tasks": 512,
+       "tool_timeout_ms": 3600000
+      },
+      "side_effects": [
+       "writes projects/renders only inside its roots",
+       "copies media taken from another tool's output folder into <project folder>/media",
+       "renders in units opencode-capx-render-*",
+       "Kdenlive GUI in opencode-capx-gui-kdenlive-* on :418"
+      ],
+      "requires": {
+       "binaries": [
+        "~/.local/opt/kdenlive/26.08.3/root/AppRun"
+       ]
+      },
+      "compat": {
+       "opencode": ">=2.0.48",
+       "capkit": "1",
+       "kdenlive": "26.08.3",
+       "mlt": "7.43.0"
+      },
+      "trace": true,
+      "checkpoint": "project revisions + content-addressed checkpoints including media",
+      "rollback": "undo/redo/restore; render jobs resume from finished segments",
+      "tests": {
+       "smoke": [
+        {
+         "name": "effects",
+         "tool": "video_effect_list",
+         "arguments": {
+          "query": "fade"
+         },
+         "expect": {
+          "isError": false,
+          "structured": {
+           "count": {
+            "min": 2
+           }
+          }
+         }
+        },
+        {
+         "name": "create",
+         "tool": "video_project_create",
+         "arguments": {
+          "doc": "smoke-{rand}",
+          "path": "{smoke}/smoke-{rand}.kdenlive"
+         },
+         "expect": {
+          "isError": false
+         }
+        },
+        {
+         "name": "refuse-path",
+         "tool": "video_project_create",
+         "arguments": {
+          "doc": "x-{rand}",
+          "path": "/etc/x.kdenlive"
+         },
+         "expect": {
+          "isError": true,
+          "text_contains": [
+           "PATH_OUTSIDE_ROOTS"
+          ]
+         }
+        }
+       ],
+       "timeout_s": 120
+      },
+      "health": {
+       "tool": "video_history",
+       "arguments": {}
+      }
+     },
+     "source_sha256": "0c45407d5594405e2d66faca176a05c790a06d59f0ac8eaeca553202bd63bbc3",
+     "capkit_sha256": "bdf0e213c266c07f036a2f6b50dc20d495084af125c784f74745b5b3859b4308",
+     "files": {
+      ".runtime/capkit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".runtime/capkit/capctl.py": "524f52ff480d014e5d6841f67d2656384a5a0b27acaab76af4bbbaaefdc71504",
+      ".runtime/capkit/control_bar.py": "d1163a3708f6c1908e58bec37cccf7331c46fdae32fc5d917e17ab9f0c8fe103",
+      ".runtime/capkit/docengine.py": "de4bdc8d2a1e94f7924430a2afa648dd8078078c5412a3e34b11a421914df3b8",
+      ".runtime/capkit/gui.py": "2dce003cb354dbd194172bf67144b402517aa2cc250ab691a02c3506ea09f98d",
+      ".runtime/capkit/gui_host.py": "4927d3c0d7bb691c3dcde07e4bb646e2de803386a05342560e351e81ed82a609",
+      ".runtime/capkit/imageqa.py": "062c35e0b254ca90baa1167c40d06d00c4bc7ffd20717e9499322fd4c83bdb22",
+      ".runtime/capkit/launch.py": "ba80273798ba769f88327b0009b1e0d5a466c0b9ab4ef2c8c3cf9a22045a6079",
+      ".runtime/capkit/mcp_stdio.py": "5c555af05eee8e72e71eab83e13812c93f28f8a878c2142808faf95c7653821c",
+      ".runtime/capkit/mediaqa.py": "87da35a6788724d88a892a8917d403f52c48432a87fba1593fbf2069a1a4b80d",
+      ".runtime/capkit/paths.py": "24d471c06e3e30cb6d80799eea35c3d71afde3330e7d29b675f539c88ae2a1f9",
+      ".runtime/capkit/say.py": "75cf30f4a76d1edb8b6f1748b5ad2fcfdaece176def94c834e2ac602f8ec39f2",
+      ".runtime/capkit/store.py": "49bc24d0f0223700c7a5e7fa685885c0e4468f7ca69d1ff0f18bc20a5363e73d",
+      ".runtime/capkit/units.py": "da8571a56a3f9ca2a54dc2990edd23b6a7c0dcd407e12405e3eab7f443eef050",
+      "capability.json": "e02192a1bf3295cb76b49ad271a447a7f1df448674a6c1e41f7fa3264874febf",
+      "kdenlive_env.py": "9526bccdc0ff4fb096208a97d87c1437942e8fd500b5ab83da1718e672a57db1",
+      "project.py": "acdc4938eb606789cbdd6624192db237512e2e096f7424ad0750670550f11fcd",
+      "reference/reference-clips.kdenlive": "7ee75cef902849fe98ac36b55c2ba44601f3b4b17dc99dbaa6f2d4626e739de6",
+      "reference/reference-empty.kdenlive": "e98d89aad7a96c0060ec46f1752a2229f7381211f3f1c5b59fa796f3872ecac4",
+      "reference/reference-empty.kdenlive.ass": "29399e7f5af48604f48c11f608d39927638a01c858546cb9c7cbb163d0c05e57",
+      "reference/reference-subtitle.kdenlive": "e98d89aad7a96c0060ec46f1752a2229f7381211f3f1c5b59fa796f3872ecac4",
+      "reference/reference-subtitle.kdenlive.ass": "29399e7f5af48604f48c11f608d39927638a01c858546cb9c7cbb163d0c05e57",
+      "render.py": "c420b32af925ae2e760eb4213e2205feea844aabfaaaeac5b6bcf6a40a396abe",
+      "server.py": "92982f5eece6658a8d9e65f99be3bb3f0e3b7e9738e00cec6d51fc9f36467a20",
+      "vidstab.trf": "6856b880677c6614708bca7c3bf356f20ff24a91e758b220f068efcd92062068"
+     },
+     "git": null,
+     "git_dirty": false,
+     "built": 1794337295.2488244,
+     "status": "retired",
+     "tier": {
+      "tier": "escalated",
+      "escalations": [
+       "units",
+       "gui"
+      ],
+      "code_exec_findings": [
+       "project.py:17 import subprocess",
+       "render.py:18 import subprocess",
+       "render.py:28 import capkit.units",
+       "server.py:17 import subprocess",
+       "server.py:30 import capkit.units",
+       "server.py:33 import capkit.mcp_stdio.run_child"
+      ]
+     },
+     "test": {
+      "ok": true,
+      "report": "/home/frank/.local/share/opencode-capabilities/logs/kdenlive/0.1.23-0c45407d5594/test-report.json",
+      "at": 1794341083.811371,
+      "source_sha256": "0c45407d5594405e2d66faca176a05c790a06d59f0ac8eaeca553202bd63bbc3"
+     },
+     "activated": 1794341084.0280552
+    },
+    "0.1.24-b1d5b5e45401": {
+     "dir": "/home/frank/.local/share/opencode-capabilities/packages/kdenlive/0.1.24-b1d5b5e45401",
+     "manifest": {
+      "schema": "opencode.capability/v1",
+      "id": "kdenlive",
+      "version": "0.1.24",
+      "provenance": "first-party",
+      "description": "Kdenlive 26.08.3 video editing on real .kdenlive projects: media, tracks, clips (insert/trim/move/split), compositions, effects and keyframes from Kdenlive's own definitions, titles, subtitles, audio; frame snapshots and preview audits; background resumable render; every-frame/sample validation; checkpoints with media; human takeover in the Kdenlive GUI.",
+      "runtime": {
+       "command": [
+        "python3",
+        "-B",
+        "server.py"
+       ],
+       "language": "python"
+      },
+      "tools": [
+       {
+        "name": "video_project_create",
+        "summary": "new project"
+       },
+       {
+        "name": "video_project_open",
+        "summary": "open project"
+       },
+       {
+        "name": "video_project_inspect",
+        "summary": "project summary"
+       },
+       {
+        "name": "video_timeline_inspect",
+        "summary": "clips and compositions"
+       },
+       {
+        "name": "video_effect_list",
+        "summary": "Kdenlive effects/compositions with parameters"
+       },
+       {
+        "name": "video_media_import",
+        "summary": "media or colour clip"
+       },
+       {
+        "name": "video_title_create",
+        "summary": "title clip"
+       },
+       {
+        "name": "video_track_add",
+        "summary": "add track"
+       },
+       {
+        "name": "video_clip_insert",
+        "summary": "place clip"
+       },
+       {
+        "name": "video_clip_trim",
+        "summary": "trim"
+       },
+       {
+        "name": "video_clip_move",
+        "summary": "move"
+       },
+       {
+        "name": "video_clip_split",
+        "summary": "split"
+       },
+       {
+        "name": "video_clip_remove",
+        "summary": "remove"
+       },
+       {
+        "name": "video_transition_apply",
+        "summary": "composition between tracks"
+       },
+       {
+        "name": "video_effect_apply",
+        "summary": "effect with keyframes"
+       },
+       {
+        "name": "video_keyframe_edit",
+        "summary": "replace keyframes"
+       },
+       {
+        "name": "video_subtitle_add",
+        "summary": "subtitles"
+       },
+       {
+        "name": "video_audio_adjust",
+        "summary": "gain, fades, mute"
+       },
+       {
+        "name": "video_frame_snapshot",
+        "summary": "exact frames"
+       },
+       {
+        "name": "video_preview_render",
+        "summary": "low-res preview with audit"
+       },
+       {
+        "name": "video_project_save",
+        "summary": "save / save as"
+       },
+       {
+        "name": "video_render",
+        "summary": "background resumable render"
+       },
+       {
+        "name": "video_validate",
+        "summary": "every-frame/sample audit"
+       },
+       {
+        "name": "video_session",
+        "summary": "Kdenlive GUI takeover"
+       },
+       {
+        "name": "video_checkpoint",
+        "summary": "checkpoint incl. media"
+       },
+       {
+        "name": "video_restore",
+        "summary": "restore checkpoint"
+       },
+       {
+        "name": "video_undo",
+        "summary": "back one revision"
+       },
+       {
+        "name": "video_redo",
+        "summary": "forward one revision"
+       },
+       {
+        "name": "video_history",
+        "summary": "revisions, checkpoints, ledger"
+       },
+       {
+        "name": "video_batch",
+        "summary": "many edits as one all-or-nothing revision"
+       }
+      ],
+      "permissions": {
+       "profile": "media",
+       "roots": [
+        "/home/frank/opencode/work"
+       ],
+       "network": false,
+       "units": true,
+       "gui": true,
+       "gpu": false
+      },
+      "resources": {
+       "memory": "3G",
+       "cpu": "400%",
+       "max_runtime_s": 43200,
+       "tasks": 512,
+       "tool_timeout_ms": 3600000
+      },
+      "side_effects": [
+       "writes projects/renders only inside its roots",
+       "copies media taken from another tool's output folder into <project folder>/media",
+       "renders in units opencode-capx-render-*",
+       "Kdenlive GUI in opencode-capx-gui-kdenlive-* on :418"
+      ],
+      "requires": {
+       "binaries": [
+        "~/.local/opt/kdenlive/26.08.3/root/AppRun"
+       ]
+      },
+      "compat": {
+       "opencode": ">=2.0.48",
+       "capkit": "1",
+       "kdenlive": "26.08.3",
+       "mlt": "7.43.0"
+      },
+      "trace": true,
+      "checkpoint": "project revisions + content-addressed checkpoints including media",
+      "rollback": "undo/redo/restore; render jobs resume from finished segments",
+      "tests": {
+       "smoke": [
+        {
+         "name": "effects",
+         "tool": "video_effect_list",
+         "arguments": {
+          "query": "fade"
+         },
+         "expect": {
+          "isError": false,
+          "structured": {
+           "count": {
+            "min": 2
+           }
+          }
+         }
+        },
+        {
+         "name": "create",
+         "tool": "video_project_create",
+         "arguments": {
+          "doc": "smoke-{rand}",
+          "path": "{smoke}/smoke-{rand}.kdenlive"
+         },
+         "expect": {
+          "isError": false
+         }
+        },
+        {
+         "name": "refuse-path",
+         "tool": "video_project_create",
+         "arguments": {
+          "doc": "x-{rand}",
+          "path": "/etc/x.kdenlive"
+         },
+         "expect": {
+          "isError": true,
+          "text_contains": [
+           "PATH_OUTSIDE_ROOTS"
+          ]
+         }
+        }
+       ],
+       "timeout_s": 120
+      },
+      "health": {
+       "tool": "video_history",
+       "arguments": {}
+      }
+     },
+     "source_sha256": "b1d5b5e4540127090f56701c79fd5fe7d5c5b0d2a24330b7f88dcb6b8cde762b",
+     "capkit_sha256": "a274059fe6e7354d9d9babda97b85aea745b1b166fc997eaf923fae3d74ff7ef",
+     "files": {
+      ".runtime/capkit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".runtime/capkit/capctl.py": "524f52ff480d014e5d6841f67d2656384a5a0b27acaab76af4bbbaaefdc71504",
+      ".runtime/capkit/control_bar.py": "d1163a3708f6c1908e58bec37cccf7331c46fdae32fc5d917e17ab9f0c8fe103",
+      ".runtime/capkit/docengine.py": "de4bdc8d2a1e94f7924430a2afa648dd8078078c5412a3e34b11a421914df3b8",
+      ".runtime/capkit/gui.py": "2dce003cb354dbd194172bf67144b402517aa2cc250ab691a02c3506ea09f98d",
+      ".runtime/capkit/gui_host.py": "4927d3c0d7bb691c3dcde07e4bb646e2de803386a05342560e351e81ed82a609",
+      ".runtime/capkit/imageqa.py": "062c35e0b254ca90baa1167c40d06d00c4bc7ffd20717e9499322fd4c83bdb22",
+      ".runtime/capkit/launch.py": "ba80273798ba769f88327b0009b1e0d5a466c0b9ab4ef2c8c3cf9a22045a6079",
+      ".runtime/capkit/mcp_stdio.py": "290307231bc89b3a3f110b5d8a3745cb1eb388ebe1516e7ca1b5dd21c50e7aca",
+      ".runtime/capkit/mediaqa.py": "f93041e2bf3dd74ac1d165e3c2ce0aa0721bd8430c21bb4f4e696d26e14965d9",
+      ".runtime/capkit/paths.py": "24d471c06e3e30cb6d80799eea35c3d71afde3330e7d29b675f539c88ae2a1f9",
+      ".runtime/capkit/say.py": "75cf30f4a76d1edb8b6f1748b5ad2fcfdaece176def94c834e2ac602f8ec39f2",
+      ".runtime/capkit/store.py": "49bc24d0f0223700c7a5e7fa685885c0e4468f7ca69d1ff0f18bc20a5363e73d",
+      ".runtime/capkit/units.py": "da8571a56a3f9ca2a54dc2990edd23b6a7c0dcd407e12405e3eab7f443eef050",
+      "capability.json": "dd01b49e959d5bf78b560785ece69ace8d2cdc9d4a2ba7c4ba4d0b1156dae7f1",
+      "kdenlive_env.py": "9526bccdc0ff4fb096208a97d87c1437942e8fd500b5ab83da1718e672a57db1",
+      "project.py": "51f56514fd35f506f6beb49d59cb432e922b3d38fb5d573cef69d79b893fc826",
+      "reference/reference-clips.kdenlive": "7ee75cef902849fe98ac36b55c2ba44601f3b4b17dc99dbaa6f2d4626e739de6",
+      "reference/reference-empty.kdenlive": "e98d89aad7a96c0060ec46f1752a2229f7381211f3f1c5b59fa796f3872ecac4",
+      "reference/reference-empty.kdenlive.ass": "29399e7f5af48604f48c11f608d39927638a01c858546cb9c7cbb163d0c05e57",
+      "reference/reference-subtitle.kdenlive": "e98d89aad7a96c0060ec46f1752a2229f7381211f3f1c5b59fa796f3872ecac4",
+      "reference/reference-subtitle.kdenlive.ass": "29399e7f5af48604f48c11f608d39927638a01c858546cb9c7cbb163d0c05e57",
+      "render.py": "c420b32af925ae2e760eb4213e2205feea844aabfaaaeac5b6bcf6a40a396abe",
+      "server.py": "7a76c8b5edf7603bbf8400c4457d95839e9f587a742b134c81a2032a183414cd",
+      "vidstab.trf": "6856b880677c6614708bca7c3bf356f20ff24a91e758b220f068efcd92062068"
+     },
+     "git": null,
+     "git_dirty": false,
+     "built": 1794500806.1905344,
+     "status": "retired",
+     "tier": {
+      "tier": "escalated",
+      "escalations": [
+       "units",
+       "gui"
+      ],
+      "code_exec_findings": [
+       "project.py:17 import subprocess",
+       "render.py:18 import subprocess",
+       "render.py:28 import capkit.units",
+       "server.py:17 import subprocess",
+       "server.py:30 import capkit.units",
+       "server.py:33 import capkit.mcp_stdio.run_child"
+      ]
+     },
+     "test": {
+      "ok": true,
+      "report": "/home/frank/.local/share/opencode-capabilities/logs/kdenlive/0.1.24-b1d5b5e45401/test-report.json",
+      "at": 1794500806.6815186,
+      "source_sha256": "b1d5b5e4540127090f56701c79fd5fe7d5c5b0d2a24330b7f88dcb6b8cde762b"
+     },
+     "activated": 1794517860.757603
+    },
+    "0.1.25-266a7e95ca1d": {
+     "dir": "/home/frank/.local/share/opencode-capabilities/packages/kdenlive/0.1.25-266a7e95ca1d",
+     "manifest": {
+      "schema": "opencode.capability/v1",
+      "id": "kdenlive",
+      "version": "0.1.25",
+      "provenance": "first-party",
+      "description": "Kdenlive 26.08.3 video editing on real .kdenlive projects: media, tracks, clips (insert/trim/move/split), compositions, effects and keyframes from Kdenlive's own definitions, titles, subtitles, audio; frame snapshots and preview audits; background resumable render; every-frame/sample validation; checkpoints with media; human takeover in the Kdenlive GUI.",
+      "runtime": {
+       "command": [
+        "python3",
+        "-B",
+        "server.py"
+       ],
+       "language": "python"
+      },
+      "tools": [
+       {
+        "name": "video_project_create",
+        "summary": "new project"
+       },
+       {
+        "name": "video_project_open",
+        "summary": "open project"
+       },
+       {
+        "name": "video_project_inspect",
+        "summary": "project summary"
+       },
+       {
+        "name": "video_timeline_inspect",
+        "summary": "clips and compositions"
+       },
+       {
+        "name": "video_effect_list",
+        "summary": "Kdenlive effects/compositions with parameters"
+       },
+       {
+        "name": "video_media_import",
+        "summary": "media or colour clip"
+       },
+       {
+        "name": "video_title_create",
+        "summary": "title clip"
+       },
+       {
+        "name": "video_track_add",
+        "summary": "add track"
+       },
+       {
+        "name": "video_clip_insert",
+        "summary": "place clip"
+       },
+       {
+        "name": "video_clip_trim",
+        "summary": "trim"
+       },
+       {
+        "name": "video_clip_move",
+        "summary": "move"
+       },
+       {
+        "name": "video_clip_split",
+        "summary": "split"
+       },
+       {
+        "name": "video_clip_remove",
+        "summary": "remove"
+       },
+       {
+        "name": "video_transition_apply",
+        "summary": "composition between tracks"
+       },
+       {
+        "name": "video_effect_apply",
+        "summary": "effect with keyframes"
+       },
+       {
+        "name": "video_keyframe_edit",
+        "summary": "replace keyframes"
+       },
+       {
+        "name": "video_subtitle_add",
+        "summary": "subtitles"
+       },
+       {
+        "name": "video_audio_adjust",
+        "summary": "gain, fades, mute"
+       },
+       {
+        "name": "video_frame_snapshot",
+        "summary": "exact frames"
+       },
+       {
+        "name": "video_preview_render",
+        "summary": "low-res preview with audit"
+       },
+       {
+        "name": "video_project_save",
+        "summary": "save / save as"
+       },
+       {
+        "name": "video_render",
+        "summary": "background resumable render"
+       },
+       {
+        "name": "video_validate",
+        "summary": "every-frame/sample audit"
+       },
+       {
+        "name": "video_session",
+        "summary": "Kdenlive GUI takeover"
+       },
+       {
+        "name": "video_checkpoint",
+        "summary": "checkpoint incl. media"
+       },
+       {
+        "name": "video_restore",
+        "summary": "restore checkpoint"
+       },
+       {
+        "name": "video_undo",
+        "summary": "back one revision"
+       },
+       {
+        "name": "video_redo",
+        "summary": "forward one revision"
+       },
+       {
+        "name": "video_history",
+        "summary": "revisions, checkpoints, ledger"
+       },
+       {
+        "name": "video_batch",
+        "summary": "many edits as one all-or-nothing revision"
+       }
+      ],
+      "permissions": {
+       "profile": "media",
+       "roots": [
+        "/home/frank/opencode/work"
+       ],
+       "network": false,
+       "units": true,
+       "gui": true,
+       "gpu": false
+      },
+      "resources": {
+       "memory": "3G",
+       "cpu": "400%",
+       "max_runtime_s": 43200,
+       "tasks": 512,
+       "tool_timeout_ms": 3600000
+      },
+      "side_effects": [
+       "writes projects/renders only inside its roots",
+       "copies media taken from another tool's output folder into <project folder>/media",
+       "renders in units opencode-capx-render-*",
+       "Kdenlive GUI in opencode-capx-gui-kdenlive-* on :418"
+      ],
+      "requires": {
+       "binaries": [
+        "~/.local/opt/kdenlive/26.08.3/root/AppRun"
+       ]
+      },
+      "compat": {
+       "opencode": ">=2.0.48",
+       "capkit": "1",
+       "kdenlive": "26.08.3",
+       "mlt": "7.43.0"
+      },
+      "trace": true,
+      "checkpoint": "project revisions + content-addressed checkpoints including media",
+      "rollback": "undo/redo/restore; render jobs resume from finished segments",
+      "tests": {
+       "smoke": [
+        {
+         "name": "effects",
+         "tool": "video_effect_list",
+         "arguments": {
+          "query": "fade"
+         },
+         "expect": {
+          "isError": false,
+          "structured": {
+           "count": {
+            "min": 2
+           }
+          }
+         }
+        },
+        {
+         "name": "create",
+         "tool": "video_project_create",
+         "arguments": {
+          "doc": "smoke-{rand}",
+          "path": "{smoke}/smoke-{rand}.kdenlive"
+         },
+         "expect": {
+          "isError": false
+         }
+        },
+        {
+         "name": "refuse-path",
+         "tool": "video_project_create",
+         "arguments": {
+          "doc": "x-{rand}",
+          "path": "/etc/x.kdenlive"
+         },
+         "expect": {
+          "isError": true,
+          "text_contains": [
+           "PATH_OUTSIDE_ROOTS"
+          ]
+         }
+        }
+       ],
+       "timeout_s": 120
+      },
+      "health": {
+       "tool": "video_history",
+       "arguments": {}
+      }
+     },
+     "source_sha256": "266a7e95ca1d023214a58892f16c79496ebe2cdabfa682dc091632f9d1dbad38",
+     "capkit_sha256": "faf765ec80859c0a5440df9ea2cfb23b18a221dbf23d31bbd45a78b0feb23df9",
+     "files": {
+      ".runtime/capkit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".runtime/capkit/capctl.py": "524f52ff480d014e5d6841f67d2656384a5a0b27acaab76af4bbbaaefdc71504",
+      ".runtime/capkit/control_bar.py": "d1163a3708f6c1908e58bec37cccf7331c46fdae32fc5d917e17ab9f0c8fe103",
+      ".runtime/capkit/docengine.py": "ddc7298601e5974f1defb68ef593ec5e993d13570dc15001637dd1494bd3ba0f",
+      ".runtime/capkit/effects.py": "6057f343d661a5d6cdfe19493d335e5800655077264570df46d1e1a1b01da332",
+      ".runtime/capkit/gui.py": "2dce003cb354dbd194172bf67144b402517aa2cc250ab691a02c3506ea09f98d",
+      ".runtime/capkit/gui_host.py": "4927d3c0d7bb691c3dcde07e4bb646e2de803386a05342560e351e81ed82a609",
+      ".runtime/capkit/imageqa.py": "062c35e0b254ca90baa1167c40d06d00c4bc7ffd20717e9499322fd4c83bdb22",
+      ".runtime/capkit/launch.py": "ba80273798ba769f88327b0009b1e0d5a466c0b9ab4ef2c8c3cf9a22045a6079",
+      ".runtime/capkit/mcp_stdio.py": "290307231bc89b3a3f110b5d8a3745cb1eb388ebe1516e7ca1b5dd21c50e7aca",
+      ".runtime/capkit/mediaqa.py": "f93041e2bf3dd74ac1d165e3c2ce0aa0721bd8430c21bb4f4e696d26e14965d9",
+      ".runtime/capkit/paths.py": "24d471c06e3e30cb6d80799eea35c3d71afde3330e7d29b675f539c88ae2a1f9",
+      ".runtime/capkit/say.py": "75cf30f4a76d1edb8b6f1748b5ad2fcfdaece176def94c834e2ac602f8ec39f2",
+      ".runtime/capkit/store.py": "83b1c0e30a20528d1c9fa1136fe542bd53ccfa8c1ba79f4a58141ded308855d4",
+      ".runtime/capkit/units.py": "4b7d8717451e6faed3ad2ce95e99a4cf05c62561198450ea76d6204fe8f00c97",
+      "capability.json": "87ca4a6bec628a810dcd13e96a0ef1c103719cbc89cf59a76f6ae33b9467a407",
+      "kdenlive_env.py": "9526bccdc0ff4fb096208a97d87c1437942e8fd500b5ab83da1718e672a57db1",
+      "project.py": "51f56514fd35f506f6beb49d59cb432e922b3d38fb5d573cef69d79b893fc826",
+      "reference/reference-clips.kdenlive": "7ee75cef902849fe98ac36b55c2ba44601f3b4b17dc99dbaa6f2d4626e739de6",
+      "reference/reference-empty.kdenlive": "e98d89aad7a96c0060ec46f1752a2229f7381211f3f1c5b59fa796f3872ecac4",
+      "reference/reference-empty.kdenlive.ass": "29399e7f5af48604f48c11f608d39927638a01c858546cb9c7cbb163d0c05e57",
+      "reference/reference-subtitle.kdenlive": "e98d89aad7a96c0060ec46f1752a2229f7381211f3f1c5b59fa796f3872ecac4",
+      "reference/reference-subtitle.kdenlive.ass": "29399e7f5af48604f48c11f608d39927638a01c858546cb9c7cbb163d0c05e57",
+      "render.py": "c420b32af925ae2e760eb4213e2205feea844aabfaaaeac5b6bcf6a40a396abe",
+      "server.py": "1253c9ae35d85fb37161f22990bcea088eca0a3799284c2f39853977f53da713",
+      "vidstab.trf": "6856b880677c6614708bca7c3bf356f20ff24a91e758b220f068efcd92062068"
+     },
+     "git": null,
+     "git_dirty": false,
+     "built": 1794517500.021588,
+     "status": "active",
+     "tier": {
+      "tier": "escalated",
+      "escalations": [
+       "units",
+       "gui"
+      ],
+      "code_exec_findings": [
+       "project.py:17 import subprocess",
+       "render.py:18 import subprocess",
+       "render.py:28 import capkit.units",
+       "server.py:17 import subprocess",
+       "server.py:30 import capkit.units",
+       "server.py:34 import capkit.mcp_stdio.run_child"
+      ]
+     },
+     "test": {
+      "ok": true,
+      "report": "/home/frank/.local/share/opencode-capabilities/logs/kdenlive/0.1.25-266a7e95ca1d/test-report.json",
+      "at": 1794518243.34353,
+      "source_sha256": "266a7e95ca1d023214a58892f16c79496ebe2cdabfa682dc091632f9d1dbad38"
+     },
+     "activated": 1794518243.5220644
+    }
+   },
+   "failures": [
+    {
+     "tool": "kdenlive_video_validate",
+     "code": "INTERNAL",
+     "message": "INTERNAL: UnidentifiedImageError: cannot identify image file '/home/frank/.local/share/opencode-capabilities/state/kdenlive/docs/proj075/validate/rev000000-1794327134/frames/0000.000.png'",
+     "version": "0.1.22-08601dc42ad3",
+     "session": "ses_e3a11e5bdffeCwQYgEyNVlnzn8",
+     "call": "call_3d165a0919b800cd",
+     "execution": "dfc9ff49-fceb-4358-9a26-c088a93620f8",
+     "at": 1794327136.9208822,
+     "summary": "INTERNAL: UnidentifiedImageError: cannot identify image file '/home/frank/.local/share/opencode-capabilities/state/kdenlive/docs/proj075/validate/rev000000-1794327134/frames/0000.000.png'"
+    },
+    {
+     "tool": "kdenlive_video_clip_insert",
+     "code": "NO_AUDIO",
+     "message": "NO_AUDIO: this clip has no audio stream",
+     "version": "0.1.23-0c45407d5594",
+     "session": "ses_e38aab407ffeAcqhPirz8caMMw",
+     "call": "call_0921af467c224777b006860b",
+     "execution": "abfa278e-d6fd-454b-b7ba-9b56edc4a830",
+     "at": 1794349031.6627052,
+     "summary": "NO_AUDIO: this clip has no audio stream"
+    }
+   ],
+   "fixes": [],
+   "lessons": [],
+   "approvals": [
+    {
+     "version": "0.1.0-0392d20f5528",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability installed at the user's request (task 2026-11-08: install GIMP/Kdenlive and connect them to OpenCode)",
+     "approved_via": "user task instruction",
+     "at": 1794155991.9405682
+    },
+    {
+     "version": "0.1.18-2a85f0a0bb26",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability installed at the user's request (task 2026-11-08: install GIMP/Kdenlive and connect them to OpenCode)",
+     "approved_via": "user task instruction",
+     "at": 1794183736.825055
+    },
+    {
+     "version": "0.1.20-66b485f4acca",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability installed at the user's request (task 2026-11-08: install GIMP/Kdenlive and connect them to OpenCode)",
+     "approved_via": "user task instruction",
+     "at": 1794184531.2574651
+    },
+    {
+     "version": "0.1.21-ddc089f2e600",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability; the same escalations as the version installed at the user's request on 2026-11-08; this version only changes which folders inputs are read from and how refusals read",
+     "approved_via": "user:现在就切",
+     "at": 1794307964.7119434
+    },
+    {
+     "version": "0.1.22-08601dc42ad3",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability; the same escalations as the version installed at the user's request on 2026-11-08; this version only changes the wording of refusals",
+     "approved_via": "user:发布并切换",
+     "at": 1794309449.3628092
+    },
+    {
+     "version": "0.1.23-0c45407d5594",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability; the same escalations as the version installed at the user's request on 2026-11-08; this version only changes the wording of refusals",
+     "approved_via": "user:空闲时切换",
+     "at": 1794337295.8122115
+    },
+    {
+     "version": "0.1.23-0c45407d5594",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability; the same escalations as the version installed at the user's request on 2026-11-08; this version only changes the wording of refusals",
+     "approved_via": "user:空闲时切换",
+     "at": 1794341083.8673239
+    },
+    {
+     "version": "0.1.24-b1d5b5e45401",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability; the same escalations as the version installed at the user's request on 2026-11-08; this version changes video_validate expectations and the fault stated by refusals",
+     "approved_via": "user:Go live, all three",
+     "at": 1794500806.7296665
+    },
+    {
+     "version": "0.1.25-266a7e95ca1d",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability; the same escalations as the version installed at the user's request on 2026-11-08; this version changes video_validate expectations and the fault stated by refusals",
+     "approved_via": "user:Go live, all three",
+     "at": 1794517500.5523593
+    },
+    {
+     "version": "0.1.25-266a7e95ca1d",
+     "escalations": [
+      "units",
+      "gui"
+     ],
+     "reason": "first-party media capability; the same escalations as the version installed at the user's request on 2026-11-08; this version changes video_validate expectations and the fault stated by refusals",
+     "approved_via": "user:Go live, all three",
+     "at": 1794518243.3888793
+    }
+   ],
+   "draft": "/home/frank/.local/share/opencode-capability-kernel/releases/0.1.6-be4db7b9a508/capabilities/kdenlive",
+   "description": "Kdenlive 26.08.3 video editing on real .kdenlive projects: media, tracks, clips (insert/trim/move/split), compositions, effects and keyframes from Kdenlive's own definitions, titles, subtitles, audio; frame snapshots and preview audits; background resumable render; every-frame/sample validation; checkpoints with media; human takeover in the Kdenlive GUI.",
+   "consecutive_failures": 0
+  },
+  "media-compare": {
+   "id": "media-compare",
+   "active": "0.1.0-e5ac77b1a15f",
+   "pinned": null,
+   "state": "disabled",
+   "versions": {
+    "0.1.0-e5ac77b1a15f": {
+     "dir": "/home/frank/.local/share/opencode-capabilities/packages/media-compare/0.1.0-e5ac77b1a15f",
+     "manifest": {
+      "schema": "opencode.capability/v1",
+      "id": "media-compare",
+      "version": "0.1.0",
+      "provenance": "first-party",
+      "description": "Measure a candidate against a reference — images (SSIM, Lab colour difference, edge F1, silhouette IoU, differing regions), video (time-aligned per-frame SSIM, missing/extra spans, scene cuts, duration, audio), audio (EBU R128 loudness, true peak, octave-band balance, tempo, offset, differing windows) and text (requirement coverage, heuristic) — and report each as an acceptance signal (protocol v1.1) with findings and diff pictures that Trace keeps as goals.",
+      "runtime": {
+       "command": [
+        "python3",
+        "-B",
+        "server.py"
+       ],
+       "language": "python"
+      },
+      "tools": [
+       {
+        "name": "compare_image",
+        "summary": "SSIM, ΔE, edge F1, silhouette IoU; differing regions; side-by-side + heatmap"
+       },
+       {
+        "name": "compare_video",
+        "summary": "time-aligned SSIM, differing spans, cuts, duration, audio; contact sheet"
+       },
+       {
+        "name": "compare_audio",
+        "summary": "LUFS, true peak, bands, tempo, offset, differing windows; spectrogram difference"
+       },
+       {
+        "name": "compare_text",
+        "summary": "requirement coverage of a spec/brief (heuristic), line diff of near copies"
+       }
+      ],
+      "permissions": {
+       "profile": "generated",
+       "roots": [],
+       "network": false,
+       "units": false,
+       "gui": false,
+       "gpu": false
+      },
+      "resources": {
+       "memory": "3G",
+       "cpu": "200%",
+       "max_runtime_s": 43200,
+       "tasks": 256,
+       "tool_timeout_ms": 1800000
+      },
+      "side_effects": [
+       "reads the files it is given (any absolute path the sandbox can see; its /tmp is private)",
+       "writes diff pictures and reports only under its state dir"
+      ],
+      "requires": {
+       "binaries": [
+        "/usr/bin/ffmpeg",
+        "/usr/bin/ffprobe"
+       ]
+      },
+      "compat": {
+       "opencode": ">=2.0.48",
+       "capkit": "1"
+      },
+      "trace": true,
+      "checkpoint": "none (read-only on its inputs)",
+      "rollback": "previous capability version via capability_control rollback",
+      "tests": {
+       "unit": [
+        "python3",
+        "-B",
+        "tests/test_compare.py"
+       ],
+       "fixtures": "the unit stage runs first and copies its synthetic media to {smoke}/fixtures, which the smoke cases compare",
+       "smoke": [
+        {
+         "name": "image-identical",
+         "tool": "compare_image",
+         "arguments": {
+          "reference": "{smoke}/fixtures/ref.png",
+          "candidate": "{smoke}/fixtures/ref.png",
+          "allow_reference_material": true
+         },
+         "expect": {
+          "isError": false,
+          "text_contains": [
+           "PASS"
+          ],
+          "structured": {
+           "pass": true,
+           "metrics.ssim": {
+            "min": 0.999
+           }
+          }
+         }
+        },
+        {
+         "name": "image-pasted",
+         "tool": "compare_image",
+         "arguments": {
+          "reference": "{smoke}/fixtures/ref.png",
+          "candidate": "{smoke}/fixtures/ref.png"
+         },
+         "expect": {
+          "isError": false,
+          "text_contains": [
+           "FAIL",
+           "pasted from the reference"
+          ],
+          "structured": {
+           "pass": false
+          }
+         }
+        },
+        {
+         "name": "image-darker",
+         "tool": "compare_image",
+         "arguments": {
+          "reference": "{smoke}/fixtures/ref.png",
+          "candidate": "{smoke}/fixtures/cand_dark_topright.png",
+          "key": "ref:smoke-{rand}",
+          "threshold": 0.95
+         },
+         "expect": {
+          "isError": false,
+          "text_contains": [
+           "FAIL",
+           "top-right",
+           "darker"
+          ],
+          "structured": {
+           "pass": false
+          }
+         }
+        },
+        {
+         "name": "video-same",
+         "tool": "compare_video",
+         "arguments": {
+          "reference": "{smoke}/fixtures/ref.mp4",
+          "candidate": "{smoke}/fixtures/cand_same.mp4"
+         },
+         "expect": {
+          "isError": false,
+          "structured": {
+           "pass": true,
+           "metrics.mean_aligned_ssim": {
+            "min": 0.9
+           }
+          }
+         },
+         "timeout_s": 180
+        },
+        {
+         "name": "audio-quieter",
+         "tool": "compare_audio",
+         "arguments": {
+          "reference": "{smoke}/fixtures/ref.wav",
+          "candidate": "{smoke}/fixtures/cand_quiet6.wav"
+         },
+         "expect": {
+          "isError": false,
+          "text_contains": [
+           "6.0 dB quieter"
+          ],
+          "structured": {
+           "pass": false,
+           "metrics.lufs_delta": {
+            "min": -6.3,
+            "max": -5.7
+           }
+          }
+         }
+        },
+        {
+         "name": "text-missing",
+         "tool": "compare_text",
+         "arguments": {
+          "reference": "- Export as PNG at 1920x1080.\n- Do not use red in the logo.\n- Include the venue address.",
+          "candidate": "Exported as PNG at 1920x1080. The logo is blue."
+         },
+         "expect": {
+          "isError": false,
+          "text_contains": [
+           "missing",
+           "heuristic"
+          ],
+          "structured": {
+           "pass": false
+          }
+         }
+        },
+        {
+         "name": "refuse-relative",
+         "tool": "compare_image",
+         "arguments": {
+          "reference": "ref.png",
+          "candidate": "{smoke}/fixtures/ref.png"
+         },
+         "expect": {
+          "isError": true,
+          "text_contains": [
+           "PATH_INVALID"
+          ]
+         }
+        }
+       ],
+       "timeout_s": 600
+      },
+      "health": {
+       "tool": "compare_text",
+       "arguments": {
+        "reference": "- the output must say hello",
+        "candidate": "hello"
+       }
+      }
+     },
+     "source_sha256": "e5ac77b1a15f195aec51b41fd2464d133a2c23e44378a7d329f3a45c83203f17",
+     "capkit_sha256": "867791c0d89c1bc0c21b23df7dd20892322d760ab2d5809f0815147609daf4a6",
+     "files": {
+      ".runtime/capkit/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".runtime/capkit/capctl.py": "1947dbf11e8906ad00cfa7799063176211e378395cb63695ab0a506ee254929e",
+      ".runtime/capkit/compare.py": "3cab2f89cda8b8992e275138aee3413f4401a26cdc432f70f8ea17e44a8787fb",
+      ".runtime/capkit/control_bar.py": "d1163a3708f6c1908e58bec37cccf7331c46fdae32fc5d917e17ab9f0c8fe103",
+      ".runtime/capkit/docengine.py": "0eb228fafb60493813ef543331730bbfa6a9b77c4ba416d14782b7d5a42f476e",
+      ".runtime/capkit/gui.py": "2dce003cb354dbd194172bf67144b402517aa2cc250ab691a02c3506ea09f98d",
+      ".runtime/capkit/gui_host.py": "4927d3c0d7bb691c3dcde07e4bb646e2de803386a05342560e351e81ed82a609",
+      ".runtime/capkit/imageqa.py": "062c35e0b254ca90baa1167c40d06d00c4bc7ffd20717e9499322fd4c83bdb22",
+      ".runtime/capkit/launch.py": "ba80273798ba769f88327b0009b1e0d5a466c0b9ab4ef2c8c3cf9a22045a6079",
+      ".runtime/capkit/mcp_stdio.py": "e612ee0c584aadf711d83cd682f4838469b66362190191b47cd523bdc597234a",
+      ".runtime/capkit/mediaqa.py": "87da35a6788724d88a892a8917d403f52c48432a87fba1593fbf2069a1a4b80d",
+      ".runtime/capkit/store.py": "49bc24d0f0223700c7a5e7fa685885c0e4468f7ca69d1ff0f18bc20a5363e73d",
+      ".runtime/capkit/units.py": "da8571a56a3f9ca2a54dc2990edd23b6a7c0dcd407e12405e3eab7f443eef050",
+      "capability.json": "39e80c0581f444d6c72fc93f53e353548d01995df604531ab4d9b66463d45261",
+      "server.py": "c462418c8f7419011d3add8f40200f2a8480189af8618c27c093faa9bc239822",
+      "tests/test_compare.py": "61ede3cf9b0203747f5d645aad9baa5e74068168449fb4a1225675a18b703ad6"
+     },
+     "git": null,
+     "git_dirty": false,
+     "built": 1794182026.7743382,
+     "status": "active",
+     "tier": {
+      "tier": "auto",
+      "escalations": []
+     },
+     "test": {
+      "ok": true,
+      "report": "/home/frank/.local/share/opencode-capabilities/logs/media-compare/0.1.0-e5ac77b1a15f/test-report.json",
+      "at": 1794182072.6014345,
+      "source_sha256": "e5ac77b1a15f195aec51b41fd2464d133a2c23e44378a7d329f3a45c83203f17"
+     },
+     "activated": 1794182077.919286
+    }
+   },
+   "failures": [],
+   "fixes": [],
+   "lessons": [],
+   "approvals": [],
+   "draft": "/home/frank/opencode/work/2026-11-08-visual-target-8991e0/source/capkernel-compare/capabilities/media-compare",
+   "description": "Measure a candidate against a reference — images (SSIM, Lab colour difference, edge F1, silhouette IoU, differing regions), video (time-aligned per-frame SSIM, missing/extra spans, scene cuts, duration, audio), audio (EBU R128 loudness, true peak, octave-band balance, tempo, offset, differing windows) and text (requirement coverage, heuristic) — and report each as an acceptance signal (protocol v1.1) with findings and diff pictures that Trace keeps as goals.",
+   "consecutive_failures": 0
+  }
+ },
+ "updated": 1796033081.6597292
+}

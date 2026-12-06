@@ -1,0 +1,7 @@
+{
+  "family": "glm-5.3",
+  "source": "https://huggingface.co/zai-org/GLM-5.3-Flash/resolve/main/tokenizer.json (identical to zai-org/GLM-5.3)",
+  "sha256": "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d",
+  "fetched": "2026-09-24",
+  "verified": "TS counter == HF tokenizers 0.23.2 on 15,185 live session texts (0 mismatches)"
+}

@@ -1,0 +1,10 @@
+{
+ "component": "oc-friction",
+ "version": "0.1.2",
+ "source_commit": "34e134091edfba222c4d8a9953927bf4e957a434",
+ "tree_sha256": "52f078fd591f2e7a7882b9dad8baa4c3bef3a64e8b47b4a7c7ac3bda1b67ac96",
+ "files": {
+  "oc_friction.py": "29a445b09f94e7bd8b4e9829d6ec99243edb3883fa4231a0b79e7f9d38c6aa15",
+  "README.md": "16f2ea6afbac87ff908a5feb55146eacc4bd8cec2d6ecec180c47eebd90f9707"
+ }
+}

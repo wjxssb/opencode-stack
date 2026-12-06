@@ -1,0 +1,1382 @@
+#!/usr/bin/env python3
+"""The user's hand in one window of the agent screen, from OpenCode's side panel: pointer, wheel, buttons with
+modifiers, keys, text in any script, the clipboard. Whatever is sent reaches that window and no other.
+
+Two ways, by what the window is:
+  a program in a screen of its own (Xephyr: every program the user opens, the sandboxes, the capability kernel's): it
+      has its own X server, so its pointer and keyboard are no one else's; input goes straight in. Only there can text
+      in any script be typed: a nested server has its own keyboard map, so a character typed on the outer screen with
+      a borrowed key arrives as another one or as nothing.
+  a window on the agent screen itself (a page of the agent's Chrome): its input arrives through the screen's one
+      pointer and keyboard (XTEST), as from the Agent 屏幕 window. The card is put on the stage first; then, with the X
+      server held so that nothing can move in between, what lies at the point (or what has the keyboard) is looked at,
+      and only if it is the card, a dialog or a menu of it, the event is sent. Else it is refused and said why.
+
+Who may act follows the card's control.json: the user while they hold it or nobody's is said to (a page without a bar),
+an agent (by: "agent") only while the agent holds it. It is asked again right before every press and every few characters,
+with the hands in hand; whoever changes it takes the hands first (changing), so nothing that was on its way arrives in the
+window of somebody else, and what the one who had it held down comes up. The shield the tiler lays over a card the agent
+holds keeps the user's input off; a refused click lights up 「我来操作」 on the card's bar (hint.json), as a click on the
+shield does. A program's own screen may stand still (nested.py): that window's input is refused then, and nobody else's.
+
+Places are in the card's own pixels, or in fractions of it (unit: "fraction"). A place on a still (still: its id) is
+acted on only while the window shows the same thing there; a window of the user's that has another size by now takes
+the still's size first, and its own again afterwards.
+"""
+import contextlib
+import math
+import os
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import card_view  # noqa: E402
+import nested  # noqa: E402
+import stage  # noqa: E402
+from agent_screens import open_display  # noqa: E402
+from card_about import MOST_SELECTED, selected_text  # noqa: E402
+from cards import Refused  # noqa: E402
+from control_bar import ACTING, read_json  # noqa: E402
+
+MODIFIERS = {"ctrl": "Control_L", "control": "Control_L", "shift": "Shift_L", "alt": "Alt_L", "meta": "Super_L",
+             "super": "Super_L", "win": "Super_L", "cmd": "Super_L", "altgr": "ISO_Level3_Shift"}
+BUTTONS = (1, 2, 3, 8, 9)            # left, middle, right, back, forward
+WHEEL = {"up": 4, "down": 5, "left": 6, "right": 7}
+MOST_TICKS = 30
+TICKS_AT_ONCE, FRAME = 3, 0.017      # of the wheel: Chrome takes the ticks of one frame together and moves a page by its
+                                     # window's height at most, however many there were
+MOST_TEXT = 20_000
+STAGE_WAIT = 3.0                     # how long a card may take to come on the stage
+FOCUS_WAIT = 1.0
+MAP_SETTLE = 0.03                    # after characters got a key: programs read the keyboard map again
+PER_KEY = 0.002                      # between typed characters: some programs drop what comes faster
+BETWEEN = 0.1                        # before keys lent earlier are lent to other characters
+HELD_BUTTON = 45.0                   # a button stays down this long after the last word of whoever pressed it
+HELD_KEY = 3.0                       # a key stays down this long unless it is pressed again (a terminal that lost the
+                                     # keyboard never says that a key came up; its repeats say that it has not)
+MARGIN = 40                          # a point this close to the visible edge of a window larger than the stage moves it
+SHIELD = b"opencode-shield"
+MEDIA_KEYS = 147                     # from this key code on there are only a multimedia keyboard's keys and F13 to F24
+HOLES = {149, 154, 168, 178, 183, 184, 189, 197, 202, 217, 219, 222, 230, 248}     # no key at all: xdotool and x11vnc
+                                     # borrow these
+HAND = 2.0                           # the shield stays aside this long at most for one act of an agent's
+TELL = 1.0                           # an agent's act that goes on is told again this often (activity.json)
+ASIDE = 1.5                          # whoever changes who holds a window waits this long for the hands at most
+UNUSED = 10.0                        # a nested screen's connection that nobody used for this long is closed: it would be
+                                     # told of every change of that screen's keyboard map
+SILENCE = 2.0                        # a nested screen that did not answer is not waited for again for this long
+CLICKS = 0.02                        # between the clicks of a double click
+PASSING = 1.0                        # the window manager has passed a click on by then, at the latest
+MOST_DEEDS = 60                      # what is remembered of what the user did in a card
+CLICKED_INTO = 30.0                  # what is typed this soon after a click into a field went into it
+RUN = {"scroll": 2.0, "typed": 5.0, "key": 2.0, "shortcut": 2.0}      # this close together it is one deed
+KEYS = {"esc": "Escape", "enter": "Return", "backspace": "BackSpace", "pageup": "Prior", "pagedown": "Next", "del": "Delete",
+        "ins": "Insert", "up": "Up", "down": "Down", "left": "Left", "right": "Right", "home": "Home", "end": "End",
+        "tab": "Tab", "space": "space", "plus": "plus", "minus": "minus", "delete": "Delete", "insert": "Insert",
+        "return": "Return", "escape": "Escape"}
+
+
+def keysym(name):
+    """The X key symbol of a name ("Return", "ctrl"'s key, "F5") or of one character; None when there is none."""
+    from Xlib import XK
+    name = KEYS.get(name.lower(), name) if len(name) > 1 else name
+    if len(name) == 1:
+        return char_keysym(name)
+    if not getattr(keysym, "loaded", False):
+        for group in ("xkb", "xf86"):
+            try:
+                XK.load_keysym_group(group)
+            except ImportError:
+                pass
+        keysym.loaded = True
+    return XK.string_to_keysym(name) or (XK.string_to_keysym(name[0].upper() + name[1:]) if name else 0) or None
+
+
+def char_keysym(char):
+    code = ord(char)
+    if char in "\n\r":
+        return 0xFF0D
+    if char == "\t":
+        return 0xFF09
+    if code == 0x1B:
+        return 0xFF1B
+    if code in (0x08, 0x7F):
+        return 0xFF08
+    if code < 0x20:
+        return None
+    return code if 0x20 <= code <= 0x7E or 0xA0 <= code <= 0xFF else 0x01000000 + code
+
+
+def lendable(row):
+    """Whether a key code may be lent: a key that has nothing on it, or only what no character needs: a media key, F13 and
+    up, or a character that was lent to it before (by a feed that is gone)."""
+    return all(symbol >= 0x01000100 or 0xFFCA <= symbol <= 0xFFE0 for symbol in row if symbol)
+
+
+def key_of(name):
+    """(the modifiers, the key symbol) of "ctrl+shift+Left", "a", "+", "ctrl++"."""
+    parts = [name] if name == "+" else name.replace("++", "+plus").split("+")
+    last = parts[-1]
+    return parts[:-1], keysym(MODIFIERS[last.lower()] if last.lower() in MODIFIERS and len(last) > 1 else last) if last else None
+
+
+def writes(symbol):
+    """Whether a key symbol is a character (also of the number pad, and one that only becomes part of one: a dead key)."""
+    return symbol is not None and (0x20 <= symbol < 0xFE00 or 0x01000000 <= symbol < 0x02000000 or
+                                   0xFE50 <= symbol <= 0xFE93 or symbol == 0xFF80 or 0xFFAA <= symbol <= 0xFFBD)
+
+
+def listed(names):
+    """The modifiers of a request."""
+    if names is not None and not (isinstance(names, (list, tuple)) and all(isinstance(name, str) for name in names)):
+        raise Refused("BAD_REQUEST", "修饰键要写成一个列表")
+    return list(names or ())
+
+
+def whole(value, name):
+    """A whole number of a request."""
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError):
+        raise Refused("BAD_REQUEST", f"这个数不对：{name}") from None
+
+
+class Away(Exception):
+    """What an act needs is not there (yet): another window on top, the keyboard elsewhere, another hand holding a button
+    down. Nothing was sent; it is tried again until its time is up, then `refusal` is the answer."""
+
+    def __init__(self, refusal):
+        super().__init__(refusal.code)
+        self.refusal = refusal
+
+
+class Held:
+    """What one client holds down, to be let go when it goes away."""
+
+    def __init__(self):
+        self.buttons, self.keys = {}, {}             # hands -> set of buttons; hands -> {keysym: (keycode, since)}
+        self.whose = {}                              # (hands, "button" or "key", which) -> (card id, "user" or "agent")
+        self.heard = time.monotonic()                # when this client last asked for anything
+
+    def holds(self, hands):
+        return bool(self.buttons.get(hands)) or bool(self.keys.get(hands))
+
+    def release(self):
+        for hands in set(self.buttons) | set(self.keys):
+            with hands.lock:
+                buttons, keys = self.buttons.pop(hands, set()), self.keys.pop(hands, {})
+                try:
+                    for button in buttons:
+                        hands.button(button, False)
+                    for code, _ in keys.values():
+                        hands.key(code, False)
+                    hands.d.sync()
+                except Exception:  # noqa: BLE001 - that screen is gone, or stands still
+                    hands.owe(buttons, [code for code, _ in keys.values()])
+                if hands.holder is self:
+                    hands.holder = None
+        self.whose.clear()
+
+    def let_go(self, button=None, symbol=None, only=None):
+        """A button, or a key, comes up wherever it is down (`only`: there)."""
+        for hands in set(self.buttons) | set(self.keys):
+            if only is not None and hands is not only:
+                continue
+            with hands.lock:
+                buttons, codes = [], []
+                if button in self.buttons.get(hands, ()):
+                    self.buttons[hands].discard(button)
+                    buttons.append(button)
+                if symbol in self.keys.get(hands, {}):
+                    codes.append(self.keys[hands].pop(symbol)[0])
+                try:
+                    for number in buttons:
+                        hands.button(number, False)
+                    for code in codes:
+                        hands.key(code, False)
+                    if hands.holder is self and not self.holds(hands):
+                        hands.holder = None
+                    if buttons or codes:
+                        hands.d.sync()
+                except Exception:  # noqa: BLE001 - that screen is gone, or stands still
+                    hands.owe(buttons, codes)
+
+    def let_go_of(self, card, who=None):
+        """What was pressed in a card (by the user, by an agent, by anybody) comes up."""
+        for (hands, kind, which), (ident, by) in list(self.whose.items()):
+            if ident == card.id and who in (None, by):
+                self.whose.pop((hands, kind, which), None)
+                self.let_go(**({"button": which} if kind == "button" else {"symbol": which}), only=hands)
+
+    def tire(self):
+        """Keys that have been down for too long come up, and buttons whose owner fell silent."""
+        if any(self.buttons.values()) and time.monotonic() - self.heard > HELD_BUTTON:
+            for button in {b for buttons in list(self.buttons.values()) for b in list(buttons)}:
+                self.let_go(button)
+        for hands, keys in list(self.keys.items()):
+            if any(time.monotonic() - since > HELD_KEY for _, since in list(keys.values())):
+                with hands.lock:
+                    tired = [(symbol, code) for symbol, (code, since) in keys.items() if time.monotonic() - since > HELD_KEY]
+                    try:
+                        for symbol, code in tired:
+                            del keys[symbol]
+                            hands.key(code, False)
+                        hands.d.sync()
+                    except Exception:  # noqa: BLE001 - that screen is gone, or stands still
+                        hands.owe((), [code for _, code in tired])
+
+
+class Hands:
+    """The pointer and keyboard of one X server, shared by every client (they are one pointer and one keyboard). `nested`: of
+    a screen in a window, whose server may stand still. `own`: nobody else's hand reaches it, so what is down when it is
+    first connected was left down by a feed that is gone."""
+
+    def __init__(self, display_name, auth, nested=False, own=True):
+        self.display_name, self.auth, self.nested, self.own = display_name, auth, nested, own
+        self.lock = threading.RLock()
+        self.holder = None                           # the client (Held) that holds a button or key down
+        self.borrowed_at = -1e9                      # when something was last typed with a lent key
+        self.d, self.used, self.silent = None, time.monotonic(), -1e9
+        self.owed = set()                            # ("button" or "key", which): comes up as soon as it can be told
+
+    def ready(self):
+        """Connected, and its X server answers (with the lock held)."""
+        self.used = time.monotonic()
+        if self.d is not None:
+            try:
+                if not (self.nested and nested.flooded(self.d)):
+                    self.d.sync()
+                    self.settle()
+                    return
+            except nested.Silent:
+                raise self.mute() from None
+            except Exception:  # noqa: BLE001 - that X server went away: is there another one?
+                pass
+            self.drop()
+        try:
+            self.connect()
+        except nested.Silent:
+            raise self.mute() from None
+        except Exception as error:  # noqa: BLE001
+            self.drop()
+            raise Refused("NO_SCREEN", "这个窗口的屏幕连不上", reason=f"{type(error).__name__}: {error}"[:120]) from None
+
+    def mute(self):
+        """Its X server does not answer: what to say. It is asked anew with the next act, over another connection."""
+        self.silent = time.monotonic()
+        self.drop()
+        return Refused("NOT_RESPONDING", "这个程序没有反应")
+
+    def connect(self):
+        if self.nested:
+            waits = 0.1 if time.monotonic() - self.silent < SILENCE else nested.ANSWER
+            self.d, self.atoms = nested.connect(self.display_name, waits), {}
+        else:
+            self.d, self.atoms = open_display(self.display_name, self.auth)
+        self.d.set_error_handler(lambda *_: None)
+        self.root = self.d.screen().root
+        self.symbols, self.lent, self.pool, self.turn = {}, {}, [], 0
+        self.stale = True
+        if self.own:
+            self.own = False                         # from now on what is down is somebody's
+            self.owed |= down_now(self.d)
+        self.settle()
+
+    def settle(self):
+        """What could not be told when it was let go comes up now."""
+        for kind, which in list(self.owed):
+            self.button(which, False) if kind == "button" else self.key(which, False)
+        if self.owed:
+            self.d.sync()
+            self.owed.clear()
+
+    def owe(self, buttons, codes):
+        """These must come up, and it cannot be said now: the connection is another one next time."""
+        self.owed |= {("button", number) for number in buttons} | {("key", code) for code in codes}
+        self.drop()
+
+    def drop(self):
+        d, self.d = self.d, None
+        if d is not None:
+            nested.close(d)
+
+    def close(self):
+        self.drop()
+
+    # ---- raw events ----------------------------------------------------------------------------------------------
+    def move(self, x, y):
+        from Xlib import X
+        from Xlib.ext import xtest
+        xtest.fake_input(self.d, X.MotionNotify, x=int(x), y=int(y))
+
+    def button(self, number, down):
+        from Xlib import X
+        from Xlib.ext import xtest
+        xtest.fake_input(self.d, X.ButtonPress if down else X.ButtonRelease, number)
+
+    def key(self, code, down):
+        from Xlib import X
+        from Xlib.ext import xtest
+        xtest.fake_input(self.d, X.KeyPress if down else X.KeyRelease, code)
+
+    # ---- the keyboard map ----------------------------------------------------------------------------------------
+    def news(self):
+        from Xlib import X
+        for _ in range(self.d.pending_events()):     # (not while there is more: a program may change its map all the time)
+            if self.d.next_event().type == X.MappingNotify:
+                self.stale = True
+
+    def map(self):
+        """{key symbol: (key code, needs shift)}, and the codes that characters without a key may borrow."""
+        self.news()
+        if not self.stale:
+            return
+        self.stale = False
+        low, high = self.d.display.info.min_keycode, self.d.display.info.max_keycode
+        rows = self.d.get_keyboard_mapping(low, high - low + 1)
+        taken = {code for row in self.d.get_modifier_mapping() for code in row if code}
+        self.symbols, pool = {}, []
+        for index, row in enumerate(rows):
+            code = low + index
+            for level, symbol in enumerate(list(row)[:2]):
+                if symbol and symbol not in self.symbols:
+                    self.symbols[symbol] = (code, level == 1)
+            if code not in taken and lendable(row):
+                pool.append(code)
+        media = [code for code in pool if code >= MEDIA_KEYS and code not in HOLES]
+        self.pool = media if len(media) >= 16 else pool
+        self.lent = {symbol: code for symbol, code in self.lent.items()
+                     if self.symbols.get(symbol, (None,))[0] == code}
+
+    def lend(self, symbols):
+        """Give keys to symbols that have none, going round the codes there are for that: those lent the longest ago are
+        taken back first. Codes next to each other are changed in one request: with every one the whole screen (the
+        window manager, every program) reads the keyboard anew, and four hundred in a row kept the window manager busy
+        for ten seconds."""
+        self.map()
+        wanted = [symbol for symbol in dict.fromkeys(symbols) if symbol not in self.symbols]
+        if not wanted:
+            return False
+        keep = {self.symbols[symbol][0] for symbol in symbols if symbol in self.symbols}      # also what an earlier feed lent
+        codes = []
+        for _ in range(len(self.pool)):
+            code = self.pool[self.turn % len(self.pool)]
+            self.turn += 1
+            if code not in keep:
+                codes.append(code)
+            if len(codes) == len(wanted):
+                break
+        if len(codes) < len(wanted):
+            raise Refused("NO_KEYS", "这个程序的键盘放不下这些字")
+        codes.sort()
+        self.symbols = {symbol: key for symbol, key in self.symbols.items() if key[0] not in codes}
+        self.lent = {symbol: code for symbol, code in self.lent.items() if code not in codes}
+        start = 0
+        for end in range(1, len(codes) + 1):
+            if end == len(codes) or codes[end] != codes[end - 1] + 1:
+                self.d.change_keyboard_mapping(codes[start], [[symbol, symbol] for symbol in wanted[start:end]])
+                start = end
+        for symbol, code in zip(wanted, codes):
+            self.lent[symbol], self.symbols[symbol] = code, (code, False)
+        self.d.sync()
+        time.sleep(MAP_SETTLE)
+        self.news()                     # our own changes are known already
+        self.stale = False
+        return True
+
+    def room(self):
+        """How many characters may borrow a key at once: half of the keys there are for that, so that those lent before
+        keep theirs while a slow program is still reading what was typed with them."""
+        self.map()
+        return max(1, len(self.pool) // 2)
+
+    def code(self, symbol):
+        self.map()
+        if symbol not in self.symbols:
+            self.lend([symbol])
+        return self.symbols[symbol]
+
+    def locked(self):
+        """Caps Lock left on would turn every letter's case."""
+        from Xlib import X
+        if self.root.query_pointer().mask & X.LockMask:
+            code = self.symbols.get(0xFFE5)
+            if code:
+                self.key(code[0], True)
+                self.key(code[0], False)
+                self.d.sync()
+
+    def modifiers(self, names):
+        codes = []
+        for name in listed(names):
+            symbol = MODIFIERS.get(str(name).lower())
+            if symbol is None:
+                raise Refused("BAD_REQUEST", f"不认识的修饰键：{name}")
+            codes.append(self.code(keysym(symbol))[0])
+        return codes
+
+    # ---- what is where -------------------------------------------------------------------------------------------
+    def top_at(self, x, y):
+        """The window on top at a point of the screen (the root's child there)."""
+        child = self.root.translate_coords(self.root, int(x), int(y)).child
+        return child.id if child else 0
+
+    def origin(self, wid):
+        at = self.root.translate_coords(self.d.create_resource_object("window", wid), 0, 0)
+        return at.x, at.y
+
+    def focus_top(self):
+        """The root's child that has the keyboard, and the window itself."""
+        focus = self.d.get_input_focus().focus
+        wid = getattr(focus, "id", 0) or 0
+        w = focus
+        for _ in range(8):
+            if wid in (0, 1) or not hasattr(w, "query_tree"):
+                return 0, wid
+            try:
+                parent = w.query_tree().parent
+            except Exception:  # noqa: BLE001 - gone
+                return 0, wid
+            if not parent or parent.id in (0, self.root.id):
+                return w.id, wid
+            w = parent
+        return 0, wid
+
+    def passed_on(self, button, action):
+        """Wait until a click is with the program. A window manager looks at every press first (to raise the window and
+        give it the keyboard) and then passes it on; until it has, the pointer stands still for everybody: a button that
+        was let go of still counts as down. The keyboard does not stand still: what is typed now would overtake the click
+        into the field it is meant for."""
+        deadline = time.monotonic() + PASSING
+        while action in ("click", "up") and button < 6 and self.root.query_pointer().mask & (0x80 << button) and \
+                time.monotonic() < deadline:
+            time.sleep(0.002)
+
+    def is_shield(self, wid):
+        from Xlib import X
+        try:
+            name = self.d.create_resource_object("window", wid).get_full_property(self.atoms["_NET_WM_NAME"],
+                                                                                  X.AnyPropertyType)
+        except Exception:  # noqa: BLE001
+            return False
+        return bool(name) and bytes(name.value) == SHIELD
+
+
+def down_now(d):
+    """What is down on a screen: {("button" or "key", which), ...}. A feed that was killed lets go of nothing."""
+    mask = d.screen().root.query_pointer().mask
+    keys = d.query_keymap()
+    return {("button", n) for n in range(1, 6) if mask & (0x80 << n)} | \
+        {("key", 8 * byte + bit) for byte, bits in enumerate(keys) for bit in range(8) if bits >> bit & 1}
+
+
+class held_server:
+    """`with held_server(d):` no other program's request reaches the X server meanwhile: what was just looked at (who
+    is on top, who has the keyboard) is still so when the event is sent."""
+
+    def __init__(self, d):
+        self.d = d
+
+    def __enter__(self):
+        self.d.grab_server()
+        self.d.sync()
+        return self
+
+    def __exit__(self, *exc):
+        self.d.ungrab_server()
+        self.d.sync()
+        return False
+
+
+class Inputs:
+    """Input into cards: one per feed."""
+
+    def __init__(self, deck, display_name, auth, stills, about=None):
+        self.deck, self.display_name, self.auth, self.stills, self.about = deck, display_name, auth, stills, about
+        self.lock, self.hands = threading.Lock(), {}
+        self.told_at_it = (None, False, 0.0)      # what user-hand.json says: (window, a button is down, when)
+        self.staged = {}                          # window -> (when it was last asked onto the stage, that request's seq)
+        self.deeds = {}                           # card id -> what the user did in it lately, oldest first
+        self.parted = {}                          # card id -> its shield, aside for an agent's press that goes on
+        self.helds = set()                        # what each client holds down
+        self.working = {}                         # card id -> how many acts of agents in it go on
+        self.noted = {}                           # card id -> (what its activity.json says, when it was written)
+
+    def begin(self):
+        """What the feed before this one left down on the agent screen comes up."""
+        try:
+            self.hands_of()
+        except Refused:                           # no screen yet: nothing is down on it
+            pass
+
+    def end(self):
+        """What anybody holds down through this feed comes up: the X servers remember it when their clients are gone."""
+        for held in list(self.helds):
+            held.release()
+
+    def tiring(self):
+        """Forever: keys nobody has said anything about for too long come up (Held.tire), and connections nobody uses go."""
+        while True:
+            time.sleep(0.5)
+            for held in list(self.helds):
+                held.tire()
+            with self.lock:
+                unused = [h for h in self.hands.values() if h.nested and h.d is not None and time.monotonic() - h.used > UNUSED]
+            for hands in unused:
+                if not any(held.holds(hands) for held in list(self.helds)) and hands.lock.acquire(blocking=False):
+                    try:
+                        if time.monotonic() - hands.used > UNUSED:
+                            hands.drop()
+                    finally:
+                        hands.lock.release()
+
+    def hands_of(self, display_name=None, own=True):
+        """The hands on a display, connected. Only who wants these hands waits for them."""
+        name = display_name or self.display_name
+        with self.lock:
+            hands = self.hands.get(name)
+            if hands is None:
+                outer = name == self.display_name
+                hands = self.hands[name] = Hands(name, self.auth if outer else "", not outer, outer or own)
+        with hands.lock:
+            hands.ready()
+        return hands
+
+    def forget(self, card):
+        """A card closed: its own screen, if it had one, is gone with it."""
+        self.staged.pop(card.wid, None)
+        self.noted.pop(card.id, None)
+        with self.lock:
+            hands = self.hands.pop(card.display, None) if card.display and card.display != self.display_name else None
+        if hands is not None:
+            hands.close()
+
+    @contextlib.contextmanager
+    def changing(self, card, who):
+        """While this lasts nothing is sent into a card; afterwards, when somebody else holds it, what whoever had it (`who`)
+        held down there comes up. A hand that cannot be had in time (its screen stands still) is not waited for."""
+        taken, deadline = [], time.monotonic() + ASIDE
+        with self.lock:
+            hands = [h for h in (self.hands.get(self.display_name), self.hands.get(card.display)) if h is not None]
+        try:
+            for one in dict.fromkeys(hands):
+                if one.lock.acquire(timeout=max(0.0, deadline - time.monotonic())):
+                    taken.append(one)
+            yield
+        finally:
+            for one in taken:
+                one.lock.release()
+        self.let_go_of(card, who)
+
+    def let_go_of(self, card, who):
+        for held in list(self.helds):
+            held.let_go_of(card, who)
+
+    def handed(self, card):
+        """A card changed hands (also by the button on its bar, which is another program): what whoever had it held down there
+        comes up. Not waited for."""
+        if any(ident == card.id for held in list(self.helds) for ident, _ in list(held.whose.values())):
+            threading.Thread(target=self.let_go_of, args=(card, {"agent": "user", "human": "agent"}.get(card.mode)),
+                             daemon=True).start()
+
+    # ---- who may ---------------------------------------------------------------------------------------------------
+    @staticmethod
+    def mode(card):
+        """Who may act in it, as its control.json says now (the list may be a moment behind)."""
+        if not card.dir:
+            return "free"
+        state = read_json(Path(card.dir) / "control.json")
+        return "unknown" if state is None else state.get("mode", "agent") if state else "free"
+
+    def allow(self, card, by, take=False):
+        mode = self.mode(card)
+        if by == "agent":
+            if card.owner != "user":
+                raise Refused("NOT_YOURS", "这个窗口有它自己的 Agent 工具", source=card.source)
+            if mode != "agent":
+                raise Refused("USER_HOLDS" if mode == "human" else "NOT_AGENTS",
+                              "用户正在操作这个窗口" if mode == "human" else "这个窗口没有交给 Agent", holder=card.holder)
+            return
+        if mode in ("human", "free"):
+            return
+        if mode == "agent" and take and self.take(card):
+            return
+        self.hint(card)
+        if mode == "agent":
+            raise Refused("AGENT_HOLDS", "Agent 正在操作这个窗口，先点「我来操作」", holder=card.holder,
+                          acting=self.acting(card))
+        raise Refused("PAUSED", "这个窗口现在谁也没有在操作，先点「我来操作」", holder=card.holder)
+
+    def acting(self, card):
+        """Whether the agent is at work in a card right now (an act of its here, or its step, activity.json)."""
+        if self.working.get(card.id):
+            return True
+        activity = (read_json(Path(card.dir) / "activity.json") if card.dir else None) or {}
+        ts = activity.get("ts")
+        return bool(activity.get("op")) and isinstance(ts, (int, float)) and time.time() - ts < ACTING
+
+    def take(self, card):
+        """The user clicks into a window the agent holds and is not at work in (the panel asks for this with `take`):
+        it is theirs from this click on. While the agent acts, only the button takes it."""
+        if not card.dir or self.acting(card):
+            return False
+        self.taker(card, "click")
+        stage.request("look")                     # the tiler takes the shield off at once
+        self.deck.fresh(card.id)                  # and the list says whose it is
+        return True
+
+    def hint(self, card):
+        """The bar of a card the agent holds points at 「我来操作」, as when its shield is clicked."""
+        if card.dir:
+            try:
+                stage.write_json(Path(card.dir) / "hint.json", {"ts": time.time(), "what": "click"})
+            except OSError:
+                pass
+
+    # ---- the stage -------------------------------------------------------------------------------------------------
+    def ask_stage(self, card, by, again=1.0, needed=False):
+        """Ask the tiler for the stage, at most once in `again` seconds. `needed`: the user acts in it and it is not
+        there; when the last request has been answered and something else went there since, it is asked for at once."""
+        now = time.monotonic()
+        asked, seq = self.staged.get(card.wid, (-1e9, 0))
+        if now - asked < again:
+            if not (needed and by == "user" and now - asked > 0.1 and stage.read_state()["handled"] >= seq):
+                return
+        entry = stage.request("select", wid=card.wid, by=by, reason="用户在 OpenCode 侧栏里操作它" if by == "user"
+                              else "the agent acts in it")
+        self.staged[card.wid] = now, entry["seq"]
+
+    def at_it(self, card, down=False):
+        """The user acts in a window of their own: an agent's wish waits that long (stage.at_it)."""
+        told, now = self.told_at_it, time.time()
+        if card.source == "panel" and ((card.wid, down) != told[:2] or now - told[2] > 0.3):
+            self.told_at_it = (card.wid, down, now)
+            try:
+                stage.write_json(stage.user_path(), {"wid": card.wid, "ts": now, "down": down})
+            except OSError:
+                pass
+
+    @staticmethod
+    def staged_now(card):
+        """Whether the card is on the stage; without a tiler (no stage was ever written) nothing covers anything."""
+        return stage.read_state()["selected"] == card.wid or not stage.state_path().exists()
+
+    def when_there(self, hands, held, card, by, act, what, there=None, seconds=STAGE_WAIT):
+        """Do `act` with the hands as soon as what it needs is there: `there(deadline)` waits for it, and while it does
+        nobody else's input waits. An act that finds it gone again (Away) is tried again until the time is up. Whose the
+        window is is asked each time, with the hands in hand: it may have changed hands meanwhile."""
+        began = time.monotonic()
+        deadline = began + seconds
+        while True:
+            if there is not None:
+                there(deadline)
+            with hands.lock:
+                try:
+                    if hands.d is None:
+                        hands.ready()
+                    if hands.holder is not None and hands.holder is not held and hands.holder.holds(hands):
+                        raise Away(Refused("BUSY", "另一只手正按着鼠标或键盘，什么也没有送进去"))
+                    self.allow(self.deck.find(card.id), by)
+                    self.note(card, by, what)
+                    try:
+                        return act()
+                    finally:
+                        if held.holds(hands):
+                            hands.holder = held
+                        elif hands.holder is held:
+                            hands.holder = None
+                except Away as away:
+                    if time.monotonic() > deadline:
+                        raise away.refusal from None
+                except nested.Silent:
+                    raise hands.mute() from None
+            time.sleep(0.02)
+
+    def on_stage(self, card, by, reached, deadline, where=None):
+        """Put a card on the stage and wait until `reached()` says it is there."""
+        while not reached():
+            if not self.staged_now(card):
+                self.ask_stage(card, by, needed=True)
+            if time.monotonic() > deadline:
+                if not self.staged_now(card):
+                    raise Refused("NOT_ON_STAGE", "这个窗口没有换到前面来，什么也没有送进去")
+                raise Refused("COVERED", "这个位置上面有另一个窗口，什么也没有送进去", **({"on_top": where()} if where else {}))
+            time.sleep(0.02)
+            self.allow(self.deck.find(card.id), by)              # closed meanwhile, or somebody else's: said so
+
+    def on_top_there(self, hands, card, by, x, y, deadline):
+        """Wait until the card, or the shield over it, is what lies at a point of it on the screen."""
+        def top():
+            return hands.top_at(*self.reach(hands, card, x, y))
+
+        def ours():
+            with hands.lock:                                     # an X connection is one thread's at a time
+                wid = top()
+                return wid in self.windows_of(self.deck.find(card.id)) or hands.is_shield(wid) and self.staged_now(card)
+
+        def where():
+            with hands.lock:
+                return self.on_top(hands, top())
+        self.on_stage(card, by, ours, deadline, where)
+
+    def on_top(self, hands, wid):
+        """What lies there instead, for whoever wonders."""
+        out = {"xid": wid}
+        try:
+            w = hands.d.create_resource_object("window", wid)
+            g = w.get_geometry()
+            out.update(box=[g.x, g.y, g.width, g.height], title=w.get_wm_name(), program=list(w.get_wm_class() or ()))
+        except Exception:  # noqa: BLE001 - gone by now
+            pass
+        popup = self.deck.popups.get(wid)
+        if popup is not None:
+            out["menu_of"] = popup.owner
+        return out
+
+    # ---- places ----------------------------------------------------------------------------------------------------
+    def place(self, card, request, size=None):
+        """The point of a request in the card's own pixels."""
+        width, height = size or card.size
+        try:
+            x, y = float(request.get("x")), float(request.get("y"))
+        except (TypeError, ValueError, OverflowError):
+            raise Refused("BAD_REQUEST", "没有说在哪个位置") from None
+        if request.get("unit") == "fraction":
+            x, y = x * width, y * height
+        if not (math.isfinite(x) and math.isfinite(y)):
+            raise Refused("BAD_REQUEST", "没有说在哪个位置")
+        return x, y
+
+    def clamp(self, card, x, y):
+        return min(max(0, int(x)), card.box[2] - 1), min(max(0, int(y)), card.box[3] - 1)
+
+    def inside(self, card, x, y):
+        if not (0 <= x < card.box[2] and 0 <= y < card.box[3]):
+            raise Refused("OUTSIDE", "这个位置不在窗口里", size=list(card.size))
+
+    def windows_of(self, card):
+        return {card.frame, card.wid, *(e.wid for e in card.extras)}
+
+    # ---- the pointer -------------------------------------------------------------------------------------------------
+    def pointer(self, request, held):
+        action = request.get("action", "move")
+        if action not in ("move", "down", "up", "click", "scroll", "drag"):
+            raise Refused("BAD_REQUEST", f"不认识的动作：{action}")
+        button = whole(request.get("button", 1) or 1, "button")
+        if button not in BUTTONS:
+            raise Refused("BAD_REQUEST", f"不认识的按键：{button}")
+        down = any(button in buttons for buttons in list(held.buttons.values()))
+        by = "agent" if request.get("by") == "agent" else "user"
+        try:
+            with self.at_work(request.get("card"), by):
+                return self.act(request, held, by, action, button)
+        except Exception:
+            # Whatever became of the window, the button comes up; one that went down for what failed does not stay down
+            if action == "up" or action in ("down", "click", "drag") and not down:
+                held.let_go(button)
+            raise
+
+    @contextlib.contextmanager
+    def at_work(self, ident, by):
+        """While an agent's act in a card lasts, it acts there."""
+        if by != "agent" or not isinstance(ident, str):
+            yield
+            return
+        with self.lock:
+            self.working[ident] = self.working.get(ident, 0) + 1
+        try:
+            yield
+        finally:
+            with self.lock:
+                self.working[ident] -= 1
+                if not self.working[ident]:
+                    del self.working[ident]
+
+    def act(self, request, held, by, action, button):
+        card = self.deck.find(request.get("card"))
+        self.allow(card, by, take=request.get("take") is True and action in ("down", "click", "drag"))
+        still = self.stills.find(request["still"], card.id) if request.get("still") else None
+        if still is not None:
+            return self.on_still(card, still, request, held, by, action, button)
+        if isinstance(request.get("selector"), str) and request.get("x") is None and self.about is not None:
+            x, y = self.about.spot(card, request["selector"])
+        else:
+            x, y = self.place(card, request)
+        hands, nested_screen = self.way(card, by)
+        pressed = held.buttons.setdefault(hands, set())
+        if action == "drag":
+            return self.drag(card, request, held, by, x, y, button)
+        if action == "scroll" and max(abs(self.ticks(request.get(way, 0))) for way in ("amount", "dx")) > TICKS_AT_ONCE:
+            return self.scroll(card, request, held, by, x, y)
+        if pressed or action == "up":
+            x, y = self.clamp(card, x, y)
+        else:
+            self.inside(card, x, y)
+        moved = action == "scroll" or action == "move" and not pressed          # nothing opens because of that
+        if by == "user":
+            self.did(card, action, x, y, button, request)
+        if action != "move":
+            self.goes_on(card)
+        guarded = not pressed and action != "up"
+
+        def strike():
+            modifiers = hands.modifiers(request.get("modifiers"))
+
+            def run():
+                self.strike(hands, card, action, button, request, modifiers, pressed)
+                if action == "down":
+                    held.whose[(hands, "button", button)] = (card.id, by)
+            if nested_screen:
+                hands.move(x, y)
+                run()
+                hands.d.sync()
+                hands.passed_on(button, action)
+            else:
+                self.on_screen(hands, card, by, x, y, run, guarded, lambda: bool(pressed),
+                               lambda: hands.passed_on(button, action), moved, action in ("down", "click"))
+        self.when_there(hands, held, card, by, strike, action, None if nested_screen or not guarded else
+                        lambda deadline: self.on_top_there(hands, card, by, x, y, deadline))
+        if nested_screen and action in ("down", "click", "scroll", "drag"):
+            self.ask_stage(card, by, again=5.0)
+        elif not nested_screen and by == "user":
+            self.at_it(card, held.holds(hands))
+        self.deck.acted(card, by, (x, y), moved)
+        self.note(card, by, action, again=0.0)
+        return {"ok": True, "at": [round(x, 1), round(y, 1)], "size": list(card.size)}
+
+    def goes_on(self, card):
+        """Somebody goes on working in a program whose closing was asked for (it asked back, and they said no): a window that
+        it puts away later is no closed program any more (card_host.py)."""
+        if card.kind == "app" and card.dir:
+            try:
+                os.unlink(Path(card.dir) / "closing")
+            except OSError:
+                pass
+
+    def drag(self, card, request, held, by, x, y, button):
+        """A whole drag in one request: pressed at the place, moved through `to` (points like x and y), let go."""
+        points = self.way_points(card, request)
+        common = {"op": "pointer", "card": card.id, "by": by, "button": button, "modifiers": request.get("modifiers")}
+        self.pointer({**common, "action": "down", "x": x, "y": y}, held)
+        try:
+            for px, py in points:
+                time.sleep(0.01)
+                self.pointer({**common, "action": "move", "x": px, "y": py}, held)
+        finally:
+            time.sleep(0.02)
+            px, py = points[-1] if points else (x, y)
+            answer = self.pointer({**common, "action": "up", "x": px, "y": py}, held)
+        return answer
+
+    def way_points(self, card, request, size=None):
+        """Where a drag goes, in the card's own pixels."""
+        path = request.get("to")
+        if not isinstance(path, list) or not 1 <= len(path) <= 2000:
+            raise Refused("BAD_REQUEST", "拖动要说拖到哪里")
+        unit = {"unit": "fraction"} if request.get("unit") == "fraction" else {}
+        return [self.place(card, {"x": p[0], "y": p[1], **unit}, size) for p in path if isinstance(p, list) and len(p) == 2]
+
+    def scroll(self, card, request, held, by, x, y):
+        """A long way with the wheel: a few ticks for every frame the program draws."""
+        left = {way: self.ticks(request.get(way, 0)) for way in ("amount", "dx")}
+        common = {"op": "pointer", "card": card.id, "by": by, "action": "scroll", "x": x, "y": y,
+                  "modifiers": request.get("modifiers")}
+        answer = None
+        while any(left.values()):
+            part = {way: max(-TICKS_AT_ONCE, min(TICKS_AT_ONCE, n)) for way, n in left.items()}
+            left = {way: n - part[way] for way, n in left.items()}
+            if answer is not None:
+                time.sleep(FRAME)
+            answer = self.pointer({**common, **part}, held)
+        return answer
+
+    def way(self, card, by):
+        """(hands, whether they are a nested screen's). The user's own programs take input on their own screen; an
+        agent's window the user was given takes it from the outer screen, where the recorder sees whose it is."""
+        if card.display and (card.source == "panel" or by == "agent"):
+            return self.hands_of(card.display, own=card.source == "panel"), True
+        return self.hands_of(), False
+
+    def strike(self, hands, card, action, button, request, modifiers, pressed):
+        for code in modifiers:
+            hands.key(code, True)
+        try:
+            if action == "down":
+                if button not in pressed:
+                    hands.button(button, True)
+                    pressed.add(button)
+            elif action == "up":
+                if button in pressed:
+                    hands.button(button, False)
+                    pressed.discard(button)
+            elif action == "click":
+                for n in range(max(1, min(3, whole(request.get("clicks", 1) or 1, "clicks")))):
+                    if n:                     # two clicks in the same millisecond are one to Chrome
+                        hands.d.sync()
+                        time.sleep(CLICKS)
+                    hands.button(button, True)
+                    hands.button(button, False)
+            elif action == "scroll":
+                down, right = self.ticks(request.get("amount", 0)), self.ticks(request.get("dx", 0))
+                for count, way in ((down, "down" if down > 0 else "up"), (right, "right" if right > 0 else "left")):
+                    for _ in range(abs(count)):
+                        hands.button(WHEEL[way], True)
+                        hands.button(WHEEL[way], False)
+        finally:
+            for code in reversed(modifiers):
+                hands.key(code, False)
+
+    @staticmethod
+    def ticks(value):
+        try:
+            return max(-MOST_TICKS, min(MOST_TICKS, int(value or 0)))
+        except (TypeError, ValueError, OverflowError):
+            return 0
+
+    def on_screen(self, hands, card, by, x, y, run, guarded, holding, passed_on, moved, presses):
+        """Act at a point of a window on the agent screen itself: only when it is this card (or a dialog or menu of it)
+        that is on top there. `moved`: nothing opens because of it; `presses`: a button goes down."""
+        card = self.deck.find(card.id)
+        sx, sy = self.reach(hands, card, x, y)
+        top = hands.top_at(sx, sy)
+        parted = self.part_shield(hands, card, top) if by == "agent" and guarded and hands.is_shield(top) and \
+            self.staged_now(card) else None
+        try:
+            with held_server(hands.d):
+                top = hands.top_at(sx, sy)
+                if guarded and top not in self.windows_of(card):
+                    if hands.is_shield(top) and self.mode(card) == "agent":
+                        self.hint(card)
+                        raise Refused("AGENT_HOLDS", "Agent 正在操作这个窗口，先点「我来操作」", holder=card.holder,
+                                      acting=self.acting(card))
+                    raise Away(Refused("COVERED", "这个位置上面有另一个窗口，什么也没有送进去", on_top=self.on_top(hands, top)))
+                if not moved:
+                    self.deck.touch(card, by, (sx, sy) if presses else None)
+                hands.move(sx, sy)
+                run()
+                hands.d.sync()
+            passed_on()
+        finally:
+            if parted is not None:
+                self.parted[card.id] = parted
+            if card.id in self.parted and not holding():
+                self.join_shield(hands, card)
+
+    def part_shield(self, hands, card, wid):
+        """The shield keeps the user's hand off a window the agent holds; for the agent's own it steps aside. The tiler
+        is told to leave it there for that long (it puts it back on top with every pass). It stays aside until the
+        window manager has passed the click on (Hands.passed_on): what it passes on goes to whatever is on top then."""
+        from Xlib import X
+        stage.write_json(stage.hand_path(), {"wid": card.wid, "until": time.time() + HAND})
+        shield = hands.d.create_resource_object("window", wid)
+        shield.configure(stack_mode=X.Below)
+        hands.d.sync()
+        return shield
+
+    def join_shield(self, hands, card):
+        from Xlib import X
+        try:
+            self.parted.pop(card.id).configure(sibling=hands.d.create_resource_object("window", card.frame),
+                                               stack_mode=X.Above)
+            hands.d.sync()
+            stage.write_json(stage.hand_path(), {})
+        except Exception:  # noqa: BLE001 - the tiler puts it back with its next pass
+            pass
+
+    def reach(self, hands, card, x, y):
+        """Where a point of the card lies on the screen. A window of the user's that is larger than the stage (it is as
+        large as the panel shows it) is moved, if need be, so that the point is on the screen."""
+        ox, oy = hands.origin(card.wid)
+        if card.owner == "user" and card.room:
+            x0, y0, x1, y1 = card.room
+            nx, ny = shifted(ox, x, card.box[2], x0, x1), shifted(oy, y, card.box[3], y0, y1)
+            if (nx, ny) != (ox, oy):
+                self.shift(hands, card, nx, ny)
+                deadline = time.monotonic() + 0.5
+                while time.monotonic() < deadline:
+                    ox, oy = hands.origin(card.wid)
+                    if (ox, oy) == (nx, ny):
+                        break
+                    time.sleep(0.004)
+        g = hands.root.get_geometry()
+        sx, sy = ox + int(x), oy + int(y)
+        if not (0 <= sx < g.width and 0 <= sy < g.height):
+            raise Refused("OUTSIDE", "这个位置不在 Agent 屏幕上", size=list(card.size))
+        return sx, sy
+
+    def shift(self, hands, card, x, y):
+        from Xlib import X, protocol
+        atom = hands.d.intern_atom("_NET_MOVERESIZE_WINDOW")
+        flags = 10 | 1 << 8 | 1 << 9 | 2 << 12                    # the window itself at x, y; asked by the user's hand
+        message = protocol.event.ClientMessage(window=card.wid, client_type=atom, data=(32, [flags, x & 0xFFFFFFFF,
+                                                                                            y & 0xFFFFFFFF, 0, 0]))
+        hands.root.send_event(message, event_mask=X.SubstructureRedirectMask | X.SubstructureNotifyMask)
+        hands.d.sync()
+
+    # ---- acting on a frozen picture ------------------------------------------------------------------------------------
+    def on_still(self, card, still, request, held, by, action, button):
+        """Act at a place of a frozen page: the window takes the still's size if it is the user's and has another one
+        by now, and nothing is sent unless it shows there what the still shows."""
+        width, height = still.size
+        x, y = self.place(card, request, (width, height))
+        if not (0 <= x < width and 0 <= y < height):
+            raise Refused("OUTSIDE", "这个位置不在画面里", size=[width, height])
+        before = card.size
+        resized = before != (width, height)
+        if resized:
+            if card.owner != "user":
+                raise Refused("CHANGED", "窗口的大小已经变了，和定格的画面对不上", size=list(card.size), still=[width, height])
+            self.resizer(card, width, height)
+        try:
+            wanted = card_view.patch(still.image, x, y)
+            deadline = time.monotonic() + (2.5 if resized else 0.6)
+            while True:
+                now = self.deck.find(card.id)
+                if now.size == (width, height) and self.still_there(now, still, wanted, x, y):
+                    break
+                if time.monotonic() > deadline:
+                    raise Refused("CHANGED", "窗口里这个位置已经和定格的画面不一样了，什么也没有送进去", size=list(now.size),
+                                  still=[width, height])
+                time.sleep(0.05)
+            plain = {k: v for k, v in request.items() if k not in ("still", "unit")}
+            if action == "drag":
+                plain["to"] = [list(point) for point in self.way_points(card, request, (width, height))]
+            answer = self.pointer({**plain, "x": x, "y": y}, held)
+            return {**answer, "still": still.id}
+        finally:
+            if resized:
+                self.resizer(card, *before)
+
+    def still_there(self, card, still, wanted, x, y):
+        """Whether the window shows at a place what a still shows there: the same element, where the program says what
+        its elements are (asked when the still was taken with its page, and now), else the same picture."""
+        page = still.page
+        if page is not None and page["accessible"] and self.about is not None:
+            same = self.about.same_at(card, page, x, y)
+            if same is not None:
+                return same
+        return not card_view.differs(wanted, card_view.patch(self.look(card), x, y))
+
+    # ---- keys and text ---------------------------------------------------------------------------------------------
+    def keyboard(self, request, held):
+        by = "agent" if request.get("by") == "agent" else "user"
+        try:
+            with self.at_work(request.get("card"), by):
+                return self.keys(request, held, by)
+        except Exception:
+            # a key that is let go of comes up whatever became of the window; one that went down for what failed, too
+            if request["op"] == "key" and request.get("action") in ("press", "release"):
+                held.let_go(symbol=key_of(str(request.get("key") or " "))[1])
+            raise
+
+    def keys(self, request, held, by):
+        card = self.deck.find(request.get("card"))
+        self.allow(card, by)
+        hands, nested_screen = self.way(card, by)
+        if request["op"] == "text":
+            if card.display and not nested_screen:
+                hands, nested_screen = self.hands_of(card.display, own=False), True      # see above: any script, only from inside
+                self.person(card)
+            text = request.get("text")
+            if not isinstance(text, str) or not text:
+                raise Refused("BAD_REQUEST", "没有要输入的文字")
+            text = text.replace("\r\n", "\n")
+            if len(text) > MOST_TEXT:
+                raise Refused("TOO_LONG", f"一次最多输入 {MOST_TEXT} 个字，用粘贴", limit=MOST_TEXT)
+            self.goes_on(card)
+            self.type(hands, held, card, by, nested_screen, text)
+        else:
+            self.press(hands, held, card, by, nested_screen, request)
+        if nested_screen:
+            self.ask_stage(card, by, again=5.0)
+        elif by == "user":
+            self.at_it(card, held.holds(hands))
+        self.deck.acted(card, by)
+        self.note(card, by, request["op"], again=0.0)
+        if by == "user":
+            self.typed(card, request)
+        return {"ok": True, "size": list(card.size)}
+
+    def keys_to(self, hands, held, card, by, nested, prepare, what):
+        """Run what `prepare()` gives (with the hands' lock held) while this card has the keyboard and nothing can take
+        it away."""
+        from Xlib import X
+
+        def act():
+            run = prepare()
+            if nested:
+                run()
+                hands.d.sync()
+            elif by == "agent":
+                if not self.staged_now(card):
+                    raise Away(Refused("NOT_ON_STAGE", "这个窗口没有换到前面来，什么也没有送进去"))
+                with held_server(hands.d):
+                    _, before = hands.focus_top()
+                    hands.d.create_resource_object("window", card.wid).set_input_focus(X.RevertToParent, X.CurrentTime)
+                    self.deck.touch(card, by)
+                    run()
+                    hands.d.sync()
+                    if before not in (0, 1):
+                        hands.d.create_resource_object("window", before).set_input_focus(X.RevertToPointerRoot, X.CurrentTime)
+            else:
+                with held_server(hands.d):
+                    if hands.focus_top()[0] not in self.windows_of(self.deck.find(card.id)):
+                        raise Away(Refused("NO_FOCUS", "键盘没有交到这个窗口，什么也没有输入"))
+                    self.deck.touch(card, by)
+                    run()
+                    hands.d.sync()
+        self.when_there(hands, held, card, by, act, what, None if nested else lambda deadline: self.keyboard_there(
+            hands, card, by, deadline))
+
+    def keyboard_there(self, hands, card, by, deadline):
+        """Wait until the card is on the stage and, for the user, has the keyboard (an agent's keys bring it along)."""
+        self.on_stage(card, by, lambda: self.staged_now(card), deadline)
+        deadline, asked = min(deadline, time.monotonic() + FOCUS_WAIT), 0.0
+        while by == "user":
+            with hands.lock:
+                if hands.focus_top()[0] in self.windows_of(self.deck.find(card.id)):
+                    return
+                if time.monotonic() > deadline:
+                    raise Refused("NO_FOCUS", "键盘没有交到这个窗口，什么也没有输入")
+                if time.monotonic() - asked > 0.3:
+                    asked = time.monotonic()
+                    self.activate(hands, card)
+            time.sleep(0.02)
+
+    def activate(self, hands, card):
+        from Xlib import X, protocol
+        message = protocol.event.ClientMessage(window=card.wid, client_type=hands.d.intern_atom("_NET_ACTIVE_WINDOW"),
+                                               data=(32, [2, X.CurrentTime, 0, 0, 0]))
+        hands.root.send_event(message, event_mask=X.SubstructureRedirectMask | X.SubstructureNotifyMask)
+        hands.d.sync()
+
+    def press(self, hands, held, card, by, nested, request):
+        """One key or chord ("ctrl+shift+Left"): pressed and let go, or only pressed, or only let go."""
+        name, action = str(request.get("key") or ""), request.get("action", "tap")
+        if action not in ("tap", "press", "release"):
+            raise Refused("BAD_REQUEST", f"不认识的动作：{action}")
+        if not name or len(name) > 80:
+            raise Refused("BAD_REQUEST", "没有说按哪个键")
+        names, symbol = key_of(name)
+        names += listed(request.get("modifiers"))
+        if symbol is None:
+            raise Refused("BAD_REQUEST", f"不认识的按键：{name}")
+        keys = held.keys.setdefault(hands, {})
+        with hands.lock:
+            if symbol in keys and action != "tap":         # it is down already
+                if action == "release":                    # it comes up, wherever the keyboard went meanwhile
+                    held.let_go(symbol=symbol, only=hands)
+                else:
+                    self.allow(self.deck.find(card.id), by)
+                    keys[symbol] = (keys[symbol][0], time.monotonic())
+                return
+        if action == "release":
+            return
+        self.goes_on(card)
+
+        def prepare():
+            code, shifted_key = hands.code(symbol)
+            codes = hands.modifiers(names)
+            if shifted_key and not any(MODIFIERS.get(n.lower()) == "Shift_L" for n in names):
+                codes = hands.modifiers(["shift"]) + codes
+
+            def run():
+                for c in codes:
+                    hands.key(c, True)
+                hands.key(code, True)
+                if action == "tap":
+                    hands.key(code, False)
+                else:
+                    keys[symbol] = (code, time.monotonic())
+                    held.whose[(hands, "key", symbol)] = (card.id, by)
+                for c in reversed(codes):
+                    hands.key(c, False)
+            return run
+        self.keys_to(hands, held, card, by, nested, prepare, "key")
+
+    def type(self, hands, held, card, by, nested, text):
+        symbols = [symbol for symbol in map(char_keysym, text) if symbol is not None]
+        at = 0
+        while at < len(symbols):
+            part = symbols[at:at + 16]                       # the server, and the hands, are held only this long at a time
+
+            def prepare(at=at, part=part):
+                hands.map()
+                hands.locked()
+                if any(symbol not in hands.symbols for symbol in part):
+                    # as many characters as there are keys for at once; the map changes only between them
+                    batch, fresh, room = [], set(), max(hands.room(), len(set(part)))
+                    for symbol in symbols[at:at + 64]:
+                        if symbol not in hands.symbols and symbol not in fresh:
+                            if len(fresh) >= room:
+                                break
+                            fresh.add(symbol)
+                        batch.append(symbol)
+                    # what was typed with the keys lent before is read by now
+                    time.sleep(max(0.0, hands.borrowed_at + BETWEEN - time.monotonic()))
+                    hands.lend(batch)
+                shift = hands.modifiers(["shift"])[0]
+                codes = [hands.symbols[symbol] for symbol in part]
+
+                def run():
+                    for code, shifted_key in codes:
+                        if shifted_key:
+                            hands.key(shift, True)
+                        hands.key(code, True)
+                        hands.key(code, False)
+                        if shifted_key:
+                            hands.key(shift, False)
+                    if any(symbol in hands.lent for symbol in part):
+                        hands.borrowed_at = time.monotonic()
+                return run
+            self.keys_to(hands, held, card, by, nested, prepare, "text")
+            time.sleep(PER_KEY * len(part))
+            at += len(part)
+
+    # ---- the clipboard ---------------------------------------------------------------------------------------------
+    def clipboard(self, request):
+        card = self.deck.find(request.get("card"))
+        by = "agent" if request.get("by") == "agent" else "user"
+        name = card.display or self.display_name
+        env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "DISPLAY": name, "LC_ALL": "C.UTF-8",
+               **({"XAUTHORITY": self.auth} if self.auth and name == self.display_name else {})}
+        action = request.get("action", "get")
+        which = "primary" if request.get("which") == "primary" else "clipboard"
+        self.allow(card, by)
+        if action == "get":
+            text, cut = selected_text(name, self.auth if name == self.display_name else "", which, 3.0, MOST_SELECTED)
+            return {"ok": True, "text": text[:1_000_000], **({"cut": True} if cut or len(text) > 1_000_000 else {})}
+        if action != "set" or not isinstance(request.get("text"), str):
+            raise Refused("BAD_REQUEST", "剪贴板：get，或 set 加 text")
+        if len(request["text"]) > 1_000_000:
+            raise Refused("TOO_LONG", "剪贴板最多 100 万字", limit=1_000_000)
+        try:
+            proc = subprocess.Popen(["xclip", "-selection", which, "-i"], env=env, stdin=subprocess.PIPE,
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            proc.stdin.write(request["text"].encode())
+            proc.stdin.close()
+            proc.wait(3)                     # it goes on in the background to hand the text out
+        except (OSError, subprocess.SubprocessError) as error:
+            raise Refused("NO_CLIPBOARD", "这台机器上没有 xclip，剪贴板用不了", reason=str(error)[:120]) from None
+        return {"ok": True}
+
+    # ---- what the user did, for whoever gets the window next ---------------------------------------------------------
+    def remember(self, card, **deed):
+        with self.lock:
+            rows = self.deeds.setdefault(card.id, [])
+            last = rows[-1] if rows else None
+            now = time.time()
+            same = last is not None and last["what"] == deed["what"] and now - last["until"] < RUN.get(deed["what"], 0) and \
+                all(last.get(k) == deed.get(k) for k in ("direction", "key", "button"))
+            if same and deed["what"] in ("scroll", "typed", "key", "shortcut"):
+                for count in ("ticks", "characters", "times"):
+                    if count in deed:
+                        last[count] += deed[count]
+                last["until"] = now
+                return None
+            rows.append({**deed, "at": now, "until": now})
+            del rows[:-MOST_DEEDS]
+            for ident in [i for i in self.deeds if i not in self.deck.cards and i != card.id]:
+                del self.deeds[ident]
+            return rows[-1]
+
+    def did(self, card, action, x, y, button, request):
+        place = {"x": round(x / max(1, card.box[2]), 4), "y": round(y / max(1, card.box[3]), 4)}
+        if action == "scroll":
+            down, right = self.ticks(request.get("amount", 0)), self.ticks(request.get("dx", 0))
+            for count, way in ((down, "down" if down > 0 else "up"), (right, "right" if right > 0 else "left")):
+                if count:
+                    self.remember(card, what="scroll", direction=way, ticks=abs(count), **place)
+        elif action in ("down", "click"):
+            deed = self.remember(card, what="click", button={1: "left", 2: "middle", 3: "right"}.get(button, str(button)),
+                                 **({"count": whole(request["clicks"], "clicks")} if request.get("clicks") else {}), **place)
+            if deed is not None and self.about is not None:
+                self.about.point_out(card, x, y, deed)
+        elif action == "drag":
+            self.remember(card, what="drag", **place)
+
+    def typed(self, card, request):
+        """That something was typed and how much, never what; a key that is no character and a shortcut by name."""
+        if request["op"] == "text":
+            deed = self.remember(card, what="typed", characters=len(request["text"]))
+        else:
+            name = str(request.get("key") or "")
+            if request.get("action", "tap") == "release":
+                return
+            held = name.split("+")[:-1] if len(name) > 1 else []
+            if any(MODIFIERS.get(h.lower()) in ("Control_L", "Alt_L", "Super_L") for h in held):
+                deed = self.remember(card, what="shortcut", key=name, times=1)
+            elif writes(key_of(name)[1]):              # also "shift+a", "altgr+q", "KP_5": a character is never told
+                deed = self.remember(card, what="typed", characters=1)
+            elif name.lower() in MODIFIERS:
+                return
+            else:
+                deed = self.remember(card, what="key", key=name, times=1)
+        if deed is not None and deed["what"] == "typed":
+            with self.lock:                       # the field they clicked into before they typed
+                click = next((d for d in reversed(self.deeds[card.id]) if d["what"] == "click"), None)
+            deed["click"] = click
+            if self.about is not None:
+                self.about.field_out(card, deed)
+
+    def deeds_of(self, card, since=0.0):
+        with self.lock:
+            rows = [dict(d) for d in self.deeds.get(card.id, ()) if d["until"] >= since]
+        for row in rows:
+            click = row.pop("click", None)
+            into = click.get("on") if click and row["at"] - click["until"] < CLICKED_INTO else None
+            if into and into.get("role") == "textbox":
+                row["field"] = into
+        return rows
+
+    # ---- what others are told ----------------------------------------------------------------------------------------
+    def note(self, card, by, action, again=TELL):
+        """An agent's step through the feed is told like any agent's (activity.json: the bar, the recorder, the list): when it
+        begins, while it goes on (every `again` seconds), when it is done."""
+        if by == "agent" and card.dir and action != "move":
+            words = {"click": "点击", "down": "按下", "up": "松开", "scroll": "滚动", "drag": "拖动", "key": "按键",
+                     "text": "输入"}.get(action, action)
+            now, (told, when) = time.monotonic(), self.noted.get(card.id, (None, -1e9))
+            if told == words and now - when < again:
+                return
+            self.noted[card.id] = (words, now)
+            try:
+                stage.write_json(Path(card.dir) / "activity.json", {"op": words, "ts": time.time()})
+            except OSError:
+                pass
+
+    def person(self, card):
+        """Input that did not come over the outer screen was the user's (agent_recorder.py)."""
+        if card.dir and card.source != "panel":
+            try:
+                stage.write_json(Path(card.dir) / "person.json", {"ts": time.time()})
+            except OSError:
+                pass
+
+    # set by the feed: how a window of the user's gets a size, how a window's pixels are read, how the user takes one
+    resizer = staticmethod(lambda card, width, height: None)
+    look = staticmethod(lambda card: None)
+    taker = staticmethod(lambda card, how: None)
+
+
+def shifted(start, at, length, low, high):
+    """Where a window larger than the room low..high begins on one axis so that its point `at` lies in the room. It
+    moves only for a point that is not visible, or is at the visible edge of a window that goes on beyond it; then it
+    shows the window's end where that end and the point fit together, so that a menu opening there turns as it would
+    at the window's own edge."""
+    room = high - low
+    if length <= room:
+        return start
+    here = start + at
+    if low + MARGIN <= here < high - MARGIN:
+        return start
+    if low <= here < high and ((here < low + MARGIN and start >= low) or (here >= high - MARGIN and start + length <= high)):
+        return start
+    if at <= room * 0.6:
+        return low
+    if length - at <= room * 0.6:
+        return high - length
+    return round(low + room / 2 - at)

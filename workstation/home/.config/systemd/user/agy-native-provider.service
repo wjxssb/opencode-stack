@@ -1,0 +1,22 @@
+[Unit]
+Description=OpenCode AGY Native provider adapter
+After=network.target
+
+[Service]
+Type=simple
+MemoryAccounting=yes
+MemoryMax=536870912
+MemoryHigh=469762048
+MemorySwapMax=67108864
+TasksMax=128
+NoNewPrivileges=yes
+KillMode=control-group
+OOMPolicy=kill
+TimeoutStopSec=10
+UMask=0077
+Restart=on-failure
+RestartSec=3
+ExecStart=/home/frank/.local/share/node-v22.16.0-linux-x64/bin/node /home/frank/.local/share/opencode-agy-native/service-labels-7e4d9434aabf7d58/gateway-main.mjs /home/frank/.local/share/opencode-agy-native/service-labels-7e4d9434aabf7d58/plan.private.json 58fdb762c52a71c416c833da8fe814749546d3e40dcc07dc8429a9f5faa7dabb f912d4fa736da83b4eaa050eef39bcf6f0040a6db3386b6e160ebf62afe6240c
+
+[Install]
+WantedBy=default.target

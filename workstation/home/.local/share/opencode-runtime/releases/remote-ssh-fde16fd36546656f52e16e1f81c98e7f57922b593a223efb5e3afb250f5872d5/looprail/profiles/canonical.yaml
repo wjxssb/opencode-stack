@@ -1,0 +1,53 @@
+# Canonical Workflow: Persistent GLM Supervisor + Disposable Qwen Worker
+name: canonical-glm-supervisor-qwen-worker
+goal: Implement the requested change per project specification.
+concurrency: 1
+ledger: true
+no_weaker_tests: true
+verify_deps: true
+agents:
+  worker:
+    adapter: opencode
+    model: local-qwen-auto/27b-dense
+    permissions:
+      raw:
+        opencode:
+        - --agent
+        - build
+  supervisor:
+    adapter: opencode
+    model: zai-coding-plan/glm-5.3-flash
+    permissions:
+      raw:
+        opencode:
+        - --agent
+        - plan
+graph:
+  implementation:
+    role: executor
+    agent: worker
+    context: fresh
+    prompt: Implement only the current structured task from the GLM Supervisor. Preserve unrelated edits.
+    timeout_ms: 600000
+  test:
+    role: tester
+    after: implementation
+    run: lr-test-runner
+    expect: exit 0
+    timeout_ms: 300000
+  audit:
+    role: critic
+    agent: supervisor
+    after: test
+    of: implementation
+    blind: true
+    prompt: Conduct independent audit of diff and real tester evidence in the same persistent supervisor session.
+    timeout_ms: 600000
+rails:
+  max_iterations: 10
+  max_cost_usd: 50
+  stall_after: 2
+  replan_limit: 3
+  max_wall_minutes: 90
+verdict:
+  policy: all-pass

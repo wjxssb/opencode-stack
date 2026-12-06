@@ -1,0 +1,8 @@
+{
+  "name": "opencode-memory",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "main": "server.mjs",
+  "description": "OpenCode Memory v2: a person-level memory (profile, preferences, habits, emotional and type patterns, facts, decisions) with grounded extraction, hybrid recall and a profile in every request."
+}

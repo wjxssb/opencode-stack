@@ -1,0 +1,15 @@
+python-docx==1.2.0
+python-pptx==1.0.2
+openpyxl==3.1.5
+# R-opt: analysis (document_analyze) + PDF operations (merge/split/rotate/
+# watermark/forms/encrypt) — CPU-only wheels
+pandas==3.0.6
+numpy==2.5.3
+matplotlib==3.11.2
+pypdf==6.19.0
+pdfplumber==0.11.10
+cryptography==50.0.1
+# v3: PDF forms on non-fillable PDFs (overlay text, CJK via CID fonts),
+# searchable-PDF text layers; qpdf bindings for repair / linearize / AES-256
+reportlab==4.4.4
+pikepdf==9.11.0

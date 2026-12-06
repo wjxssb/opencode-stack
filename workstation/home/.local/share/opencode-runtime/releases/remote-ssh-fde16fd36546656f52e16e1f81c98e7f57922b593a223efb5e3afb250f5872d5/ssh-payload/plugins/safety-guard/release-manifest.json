@@ -1,0 +1,33 @@
+{
+  "schema": "opencode.plugin.release/v1",
+  "module": "safety-guard",
+  "activated": false,
+  "mode": "installed baseline copy plus exact qualified overlays",
+  "baseline": "/home/frank/.local/share/opencode-runtime/releases/2.0.7-cache22-5331d6cc/plugins/safety-guard",
+  "baseline_manifest_sha256": null,
+  "entry": "server.js",
+  "canonical_source": "/home/frank/opencode-canonical/safety-guard",
+  "overlay_files": {
+    "server.js": "eea03fdb0d80c54ad535013cc93aa7aeed400df84c57e9942146b14a1768fab7",
+    "setup.test.mjs": "b3365c3ef93f5ef498df9088a8e82b727e2bf458f8e9f824d40fb32af432dd02"
+  },
+  "files": [
+    {
+      "path": "package.json",
+      "sha256": "d218e29ec01186542b0d85bdc6691d12514e4cdd0ba3b9cd81f253250c8d1e34",
+      "bytes": 32
+    },
+    {
+      "path": "server.js",
+      "sha256": "eea03fdb0d80c54ad535013cc93aa7aeed400df84c57e9942146b14a1768fab7",
+      "bytes": 17510
+    },
+    {
+      "path": "setup.test.mjs",
+      "sha256": "b3365c3ef93f5ef498df9088a8e82b727e2bf458f8e9f824d40fb32af432dd02",
+      "bytes": 2003
+    }
+  ],
+  "release_id": "safety-ready-6425aa8f4b0577c7",
+  "payload_sha256": "6425aa8f4b0577c77060cf7aa71930e8bc31ab3d730fdb2fedf2adae6887c034"
+}

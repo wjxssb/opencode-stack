@@ -1,0 +1,8 @@
+{
+  "source": "/home/frank/kernel-model-routing-repair-20261004/last-model",
+  "files": {
+    "server.js": "dcde16ba6ba86a81ab628fbb5d022dc22dcbf668b69f8c379b6e78c321dd86da",
+    "package.json": "ccfe58967303178e2aceab329ad5978eaef5aeb38f8298d23d913637ed730b0b",
+    "index.mjs": "fc228663519b1069ed20fd6f1656822df6e1009c018358155166b9d1bd57598a"
+  }
+}

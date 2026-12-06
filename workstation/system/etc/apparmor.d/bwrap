@@ -1,0 +1,15 @@
+# This profile allows everything and only exists to give the
+# application a name instead of having the label "unconfined".
+# Added for OpenCode Visual (2026-11-07): with kernel.apparmor_restrict_unprivileged_userns=1,
+# bwrap started from an unconfined service is moved to unprivileged_userns and loses
+# net_admin, so its --unshare-net sandbox cannot bring up loopback (PARSER_SANDBOX_UNAVAILABLE).
+
+abi <abi/4.0>,
+include <tunables/global>
+
+profile bwrap /usr/bin/bwrap flags=(unconfined) {
+  userns,
+
+  # Site-specific additions and overrides. See local/README for details.
+  include if exists <local/bwrap>
+}

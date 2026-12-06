@@ -1,0 +1,7 @@
+{
+  "run": "/home/frank/agent-memory-s-tier-20261007/production/attempt4/procedural/runs/registry-component-7cba67913d92",
+  "result": "/home/frank/agent-memory-s-tier-20261007/production/attempt4/procedural/runs/registry-component-7cba67913d92/qualification.json",
+  "status": "PASS_REAL_SDK_WRAPPER_CONTRACTS",
+  "checks": 24,
+  "model_calls": 0
+}

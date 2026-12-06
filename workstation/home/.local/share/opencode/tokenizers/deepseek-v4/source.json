@@ -1,0 +1,7 @@
+{
+  "family": "deepseek-v4",
+  "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/tokenizer.json",
+  "sha256": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+  "fetched": "2026-09-24",
+  "verified": "TS counter == HF tokenizers 0.23.2 on 15,185 live session texts (0 mismatches)"
+}

@@ -1,0 +1,81 @@
+{
+  "schema": "opencode.ssh.native-build/v2",
+  "status": "PASS_FROZEN_BUILD",
+  "binary": "/home/frank/mcp-plugin-optimization-20261021/build/native-r3/artifacts/cli-linux-x64/bin/opencode",
+  "sourceDigest": "0b539f5ab281e9864bfa9c9822a5435fc678934e7a22d85039b0531775ef060b",
+  "sourceInventory": "/home/frank/mcp-plugin-optimization-20261021/build/native-r3/source-before.json",
+  "sourceRoot": "/home/frank/mcp-plugin-optimization-20261021/core",
+  "baseCommit": "9944204b06862021ee97723d89aeef8a514c7a47",
+  "candidateGitHEAD": "fcee1ffb834f171e57f7e5224ae069bf4679b607",
+  "core": {
+    "binary_sha256": "7a673e849503b6c05400e782428727001263011bd9760a99dc671e90806053a4",
+    "source_commit": "mcp-optimization-0b539f5ab281e986",
+    "version": "2.0.29+local.mcp.20261022.1",
+    "compiled_channel": "latest"
+  },
+  "installedBase": {
+    "host": "frank",
+    "release": "/home/frank/opencode-multimodal-20261017/releases/remote-ssh-ea7f55901a633d7f64d67b951b659881269af2b53fedb6878fa63a1871dcfe0b",
+    "sourceDigest": "9944204",
+    "binarySHA256": "55402341c2828c378eb73480770c24cc1624791301f5e31c9511d4891b6600bc"
+  },
+  "sourceParent": {
+    "role": "verified_installed_binary_parent",
+    "installed": true,
+    "sourceRoot": "/home/frank/opencode-incremental-export-20261021/core",
+    "sourceDigest": "9944204",
+    "legacySourceInventory": "NOT_PROVEN_MISSING",
+    "baseCommit": "9944204b06862021ee97723d89aeef8a514c7a47",
+    "integratedMaintainedCommit": "9944204b06862021ee97723d89aeef8a514c7a47",
+    "qualification": "verified live ELF and base commit; historical full build closure NOT_PROVEN",
+    "binarySHA256": "55402341c2828c378eb73480770c24cc1624791301f5e31c9511d4891b6600bc",
+    "release": "/home/frank/opencode-multimodal-20261017/releases/remote-ssh-ea7f55901a633d7f64d67b951b659881269af2b53fedb6878fa63a1871dcfe0b"
+  },
+  "webArchive": {
+    "manifestSHA256": "7a02c923a39c7a56f70193424689e0f90649edd061dad24f03c55c91dc0dd5fc",
+    "archiveSHA256": "8a5bbc8b7718e69e0701d7671eebfa4239c0765769b51e7f8a5e436f9c274db4",
+    "files": 3054,
+    "embeddedFiles": 1611,
+    "channel": "latest",
+    "originalViteReexecuted": false
+  },
+  "webParentComparison": {
+    "basis": "legacy build sidecar; parent binary full source closure NOT_PROVEN",
+    "path": "/home/frank/opencode-incremental-export-20261021/build28/native/web-archive.json",
+    "sha256": "622800e952aec032c858e96c1006ac92e7a71e0545ff4c6149ad4dd245148727"
+  },
+  "additionalInputsSha256": "e46d39cbbf642cd162920d0830301b81d169952c744b349904cd86a78a297f06",
+  "reviewedDelta": [
+    "packages/client/src/effect/api/api.ts",
+    "packages/client/src/effect/generated/client.ts",
+    "packages/client/src/promise/generated/client.ts",
+    "packages/client/src/promise/generated/types.ts",
+    "packages/core/src/session/model-request.ts",
+    "packages/core/src/session/projector.ts",
+    "packages/core/src/session/tool-catalog.ts",
+    "packages/core/test/session-model-request-hooks.test.ts",
+    "packages/core/test/session-receipt-cleanup.test.ts",
+    "packages/core/test/session-tool-catalog.test.ts",
+    "packages/protocol/openapi.json",
+    "packages/protocol/src/groups/runtime-catalog.ts",
+    "packages/schema/src/tool-catalog.ts",
+    "packages/server/src/handlers/runtime-catalog.ts",
+    "packages/server/src/routes.ts",
+    "packages/server/src/runtime-catalog.ts",
+    "packages/server/test/runtime-catalog-session.test.ts",
+    "packages/server/test/runtime-catalog.test.ts"
+  ],
+  "reviewSHA256": "fd71c98bdb4ef20676e239942934577cde0fa8a40227acd28c9c21a5c5a8be6c",
+  "recipeSHA256": "158e4ce1c8f332dd8bbc7ab42fddea5c15d290caec7d63d9f8183ce8e49af65a",
+  "command": [
+    "/home/frank/.bun/bin/bun",
+    "run",
+    "/home/frank/mcp-plugin-optimization-20261021/build/native-r3/native-build-recipe.ts",
+    "--single",
+    "--skip-install",
+    "--outdir=/home/frank/mcp-plugin-optimization-20261021/build/native-r3/artifacts"
+  ],
+  "elapsedSeconds": 87.479,
+  "activation": "NOT_PERFORMED",
+  "behavioralQualification": "NOT_PROVEN"
+}

@@ -1,0 +1,206 @@
+{
+  "repo": "wjxssb/opencode-stack",
+  "profiles_skip": [
+    "watch",
+    "gpu-node-link"
+  ],
+  "narrow": {
+    ".local/share/engmem-local/artifacts/retrieval-models": [
+      ".local/share/engmem-local/artifacts/retrieval-models/onnx-community__Qwen3-Embedding-0.6B-ONNX",
+      ".local/share/engmem-local/artifacts/retrieval-models/Qwen__Qwen3-Embedding-0.6B-tokenizer"
+    ],
+    ".local/share/opencode-memory": [
+      "@config-refs:.local/share/opencode-memory/releases/"
+    ],
+    ".local/share/opencode-comfy": [
+      ".local/share/opencode-comfy/releases",
+      ".local/share/opencode-comfy/model-hashes"
+    ],
+    ".local/share/opencode-capabilities": [
+      ".local/share/opencode-capabilities/packages",
+      ".local/share/opencode-capabilities/registry.json",
+      ".local/share/opencode-capabilities/smoke"
+    ],
+    "local-inference-production": [
+      "local-inference-production/gateway",
+      "local-inference-production/scripts",
+      "local-inference-production/runtime-bindings",
+      "local-inference-production/qwen-models.json",
+      "local-inference-production/qwen-active.json",
+      "local-inference-production/bonsai",
+      "local-inference-production/README.md"
+    ]
+  },
+  "drop": [
+    "^\\.local/share/engmem-local/releases/1\\.0\\.0-rc7-frank-memory-(audit-20261114|dense-20261116|default-20261117)",
+    "^\\.local/share/engmem-local/lane-releases/models-v100-(lane-eeef59d91571|dense-737b6f6468b2)",
+    "^\\.local/share/engmem-local/(engine|artifacts/f4a853b4d7)",
+    "^\\.config/systemd/user/engmem-",
+    "^strata-bench/qwen4/logs",
+    "^opencode-canonical/",
+    "^\\.local/state/",
+    "^\\.local/share/opencode-peer",
+    "^\\.local/bin/opencode-peer$",
+    "^\\.bashrc$",
+    "^\\.local/share/utp",
+    "^\\.opencode/plan"
+  ],
+  "add": {
+    "gpu-host": [
+      ".local/bin/gpu-mode"
+    ],
+    "base": [
+      ".local/share/opencode-runtime/current",
+      ".local/bin/opencode",
+      ".local/bin/node",
+      ".local/share/opencode-runtime/tools",
+      "opencode/work/2026-11-01-evidence-closeout-e67645/source/core/node_modules/.bun/effect@4.0.0-rc.112/node_modules/effect",
+      ".local/share/opencode-plugins/agy-native/7e4d9434aabf7d5838001192f36f614d2e87eb32c8b173ced6520f625fba3463"
+    ]
+  },
+  "config_exclude": [
+    ".config/opencode/**.bak*",
+    ".config/opencode/**.preimage-*",
+    ".config/opencode/**.before-*",
+    ".config/opencode/**.replaced-*",
+    ".config/opencode/.audit-backup-*",
+    ".config/opencode/**.pre-*",
+    ".config/opencode/**.orig",
+    ".config/opencode/**.old",
+    ".config/opencode/**.stale-*",
+    ".config/opencode/**.prev-*",
+    ".config/opencode/**/node_modules/.cache/**",
+    ".opencode/plan",
+    ".opencode/plan/**",
+    ".opencode/**.bak*"
+  ],
+  "system_drop": [
+    "course-popups",
+    "^/etc/docker/",
+    "^/etc/logrotate\\.d/docker"
+  ],
+  "secret_drop": [
+    "engmem",
+    "utp-termcp",
+    "opencode-model-relay",
+    "opencode-media-upload",
+    "opencode-media-analysis",
+    "opencode-code-intelligence"
+  ],
+  "closure_allow": [
+    {
+      "path": ".local/state/ocsvc",
+      "note": "ocsvc history and update logs: created on first use"
+    },
+    {
+      "path": "opencode-watch",
+      "note": "OpenCode Watch: installed by watch/scripts/install-pc.sh (see docs/WATCH.md)"
+    }
+  ],
+  "exclude_all": [
+    "**.log",
+    "**/events.jsonl",
+    "**.db",
+    "**.db-wal",
+    "**.db-shm",
+    "**.sqlite",
+    "**.sqlite3",
+    "**/__pycache__/**",
+    "**.pyc",
+    "**/dl.log"
+  ],
+  "scrub": [
+    {
+      "glob": ".local/share/opencode-browser-agent/releases/*/policy/spec/policy.json",
+      "kind": "json-drop-strings",
+      "pattern": "(^|\\.)ucla\\.edu$",
+      "indent": 2,
+      "why": "the user's school sign-in and course sites: list your own"
+    },
+    {
+      "glob": ".config/opencode/**.md",
+      "kind": "regex",
+      "pattern": "Frank types his password",
+      "replace": "the user types their password",
+      "why": "the user's name"
+    },
+    {
+      "glob": ".config/opencode/**.md",
+      "kind": "regex",
+      "pattern": "\\bFrank's\\b",
+      "replace": "the user's",
+      "why": "the user's name"
+    },
+    {
+      "glob": ".config/opencode/**.md",
+      "kind": "regex",
+      "pattern": "\\bFrank\\b",
+      "replace": "the user",
+      "why": "the user's name"
+    },
+    {
+      "glob": ".config/opencode/devices.json",
+      "kind": "regex",
+      "pattern": "\"devices\": \\[[\\s\\S]*?\\n \\],",
+      "replace": "\"devices\": [],",
+      "why": "this workstation's GPU UUIDs; list your own (nvidia-smi -L)"
+    },
+    {
+      "glob": ".local/share/opencode-plugins/figures/*/remote/figgen.py",
+      "kind": "regex",
+      "pattern": "TRAINING = 'emg2qwerty'",
+      "replace": "TRAINING = 'opencode-figures-no-training-job'",
+      "why": "the user's own training job name"
+    },
+    {
+      "glob": ".local/share/cwk/releases/*/daemon.js",
+      "kind": "regex",
+      "pattern": "100\\.117\\.144\\.32",
+      "replace": "127.0.0.1",
+      "why": "the second host's tailnet address"
+    },
+    {
+      "glob": ".local/share/cwk/releases/*/daemon.js",
+      "kind": "regex",
+      "pattern": "dragonforge-baremetal",
+      "replace": "gpu-node",
+      "why": "the second host's name"
+    },
+    {
+      "glob": ".local/share/opencode-browser-agent/releases/*/policy/browser_policy.py",
+      "kind": "regex",
+      "pattern": "BruinLearn",
+      "replace": "a course site",
+      "why": "the user's school course site"
+    }
+  ],
+  "outside": {
+    "units": [
+      {
+        "match": "utp-*",
+        "note": "UTP security lab: not part of this stack"
+      },
+      {
+        "match": "opencode-watch-*",
+        "note": "OpenCode Watch: installed by watch/scripts/install-pc.sh"
+      },
+      {
+        "match": "app-dev.lizardbyte.app.Sunshine.service",
+        "note": "Sunshine (optional, for the watch): upstream package"
+      },
+      {
+        "match": "opencode-asr-link*",
+        "note": "GPU node links: gpu-node/client-links"
+      },
+      {
+        "match": "opencode-rag-link*",
+        "note": "GPU node links: gpu-node/client-links"
+      }
+    ],
+    "system": [],
+    "paths": []
+  },
+  "secret_generated": [
+    ".local/state/opencode-rag-cpu/client.token"
+  ]
+}

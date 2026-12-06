@@ -1,0 +1,53 @@
+{
+  "families": [
+    {
+      "id": "figures",
+      "tools": [
+        "figure_find",
+        "figure_add",
+        "figure_generate",
+        "figure_annotate",
+        "explainer_render"
+      ],
+      "skills": [
+        "illustrate"
+      ],
+      "words": "插图|配图|示意图|图解|图示|流程图|架构图|结构图|原理图|讲解图|画一?[张个幅]|画出|画个|可视化|图文|explainer|illustrat|diagram|infographic|visuali[sz]|flow ?chart|draw (me|a|an|the|it|this)|with (a |an |some )?(pictures?|figures?|images?|drawings?)",
+      "about": "Pictures in an answer: find one on the web, add one the user gave, generate one, mark one up, or render a step-by-step explainer."
+    },
+    {
+      "id": "documents-more",
+      "tools": [
+        "document_cite",
+        "document_convert",
+        "document_extract",
+        "document_locate",
+        "document_compare",
+        "document_verify_layout"
+      ],
+      "words": "逐字|原文引用|引用原文|出处|(转换?|另存|导出)[成为到].{0,8}(pdf|docx?|pptx?|xlsx?|epub|markdown|html|文档)|提取.{0,6}(表格|图片|插图|附件)|(对比|比较).{0,12}(文档|版本|pdf)|版式|verbatim|\\b(cite|citation|quote|convert|extract|compare|locate)\\b.{0,40}\\b(pdfs?|docx?|pptx?|xlsx?|epubs?|documents?|papers?|slides?|spreadsheets?)\\b|\\b(pdfs?|docx?|pptx?|xlsx?|epubs?|documents?|papers?)\\b.{0,40}\\b(cite|citation|quote|convert|extract|compare|layout)",
+      "about": "Further document tools: an exact quote with its place (cite), another format (convert), tables or pictures pulled out (extract), where a passage is (locate), two documents side by side (compare), a page's layout checked (verify_layout). document_read, document_analyze, document_inspect, document_search, document_status and document_author are always there."
+    },
+    {
+      "id": "web-media",
+      "tools": [
+        "web_watch",
+        "web_listen",
+        "web_download",
+        "web_unpack"
+      ],
+      "words": "视频|影片|录像|录屏|播放|直播|音频|录音|播客|歌曲|听.{0,3}(一下|听|歌|音|声)|下载.{0,12}(文件|附件|pdf|视频|音频|图片|压缩包|安装包|数据集|论文)|(文件|附件|pdf|视频|音频|图片|论文).{0,8}下载|压缩包|解压|\\b(videos?|youtube|bilibili|clips?|movies?|podcasts?|audio|listen|songs?)\\b|download.{0,30}\\b(files?|pdfs?|videos?|audio|attachments?|archives?|installers?|datasets?|papers?|images?)\\b|\\b(zip|tar|unpack|unzip|archives?)\\b",
+      "about": "A page's video looked at with its sound (watch), its sound alone (listen), a file saved after the user confirms (download), an archive looked into (unpack). The other web tools are always there."
+    },
+    {
+      "id": "web-view",
+      "tools": [
+        "web_view",
+        "web_resize",
+        "web_live_view"
+      ],
+      "words": "放大|缩小|缩放|窗口大小|分辨率|看.{0,6}(浏览器|agent ?屏幕)|显示.{0,4}浏览器|看你操作|我来操作|\\bzoom\\b|\\bresize\\b|live view|agent screen|show me the browser",
+      "about": "How the page and the agent screen are shown: zoom and layout (view), the window's size (resize), the Agent 屏幕 window opened for the user (live_view)."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "codewhale-kernel-opencode-driver",
+  "private": true,
+  "type": "module",
+  "main": "server.js"
+}

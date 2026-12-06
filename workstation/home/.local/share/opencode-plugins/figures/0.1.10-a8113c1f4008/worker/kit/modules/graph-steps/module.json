@@ -1,0 +1,242 @@
+{
+ "title": "计算图逐步变化",
+ "about": "A graph laid out for you, once or step by step: computation graphs (forward values, then gradients flowing back), pipelines, data flow, state machines, dependency graphs. No code, no coordinates: data: { nodes: [{ id, label, tone? }], edges: [{ from, to, label?, dashed? }], direction?: \"LR\"|\"TB\", steps?: [{ tones?: {id: tone}, values?: {id: \"text under the label\"}, edges?: {\"from>to\": tone}, labels?: {\"from>to\": \"text on the arrow\"}, flow?: \"back\" (highlighted arrows point backward), caption: \"title\\nexplanation\" }], legend? } or variants: { \"<name>\": { steps: [..] } } with choice. Without steps: one frame of the whole graph. Tones: blue, green, amber, red, purple, ghost.",
+ "data": {
+  "nodes": [
+   {
+    "id": "x",
+    "label": "x"
+   },
+   {
+    "id": "W1",
+    "label": "W₁",
+    "tone": "purple"
+   },
+   {
+    "id": "b1",
+    "label": "b₁",
+    "tone": "purple"
+   },
+   {
+    "id": "z1",
+    "label": "z₁ = W₁x + b₁"
+   },
+   {
+    "id": "h",
+    "label": "h = σ(z₁)"
+   },
+   {
+    "id": "W2",
+    "label": "W₂",
+    "tone": "purple"
+   },
+   {
+    "id": "b2",
+    "label": "b₂",
+    "tone": "purple"
+   },
+   {
+    "id": "yhat",
+    "label": "ŷ = W₂h + b₂ + x"
+   },
+   {
+    "id": "y",
+    "label": "y",
+    "tone": "purple"
+   },
+   {
+    "id": "L",
+    "label": "L = ½(ŷ − y)²"
+   }
+  ],
+  "edges": [
+   {
+    "from": "x",
+    "to": "z1"
+   },
+   {
+    "from": "W1",
+    "to": "z1"
+   },
+   {
+    "from": "b1",
+    "to": "z1"
+   },
+   {
+    "from": "z1",
+    "to": "h",
+    "label": "σ"
+   },
+   {
+    "from": "h",
+    "to": "yhat"
+   },
+   {
+    "from": "W2",
+    "to": "yhat"
+   },
+   {
+    "from": "b2",
+    "to": "yhat"
+   },
+   {
+    "from": "x",
+    "to": "yhat",
+    "label": "残差 +x",
+    "dashed": true
+   },
+   {
+    "from": "yhat",
+    "to": "L"
+   },
+   {
+    "from": "y",
+    "to": "L"
+   }
+  ],
+  "steps": [
+   {
+    "values": {
+     "x": "2",
+     "W1": "0.5",
+     "b1": "0",
+     "z1": "1.0000",
+     "h": "0.7311",
+     "W2": "−1",
+     "b2": "0",
+     "yhat": "1.2689",
+     "y": "1",
+     "L": "0.0362"
+    },
+    "tones": {
+     "z1": "blue",
+     "h": "blue",
+     "yhat": "blue",
+     "L": "blue"
+    },
+    "edges": {
+     "x>z1": "blue",
+     "z1>h": "blue",
+     "h>yhat": "blue",
+     "x>yhat": "blue",
+     "yhat>L": "blue"
+    },
+    "caption": "第 1 步：前向，把值送进损失\n每个框里是它的值；h 和 x 要缓存，反向会用到。"
+   },
+   {
+    "values": {
+     "x": "2",
+     "W1": "0.5",
+     "b1": "0",
+     "z1": "1.0000",
+     "h": "0.7311",
+     "W2": "−1",
+     "b2": "0",
+     "yhat": "δ = ŷ − y = 0.2689",
+     "y": "1",
+     "L": "0.0362"
+    },
+    "tones": {
+     "L": "amber",
+     "yhat": "amber"
+    },
+    "edges": {
+     "yhat>L": "amber"
+    },
+    "labels": {
+     "yhat>L": "∂L/∂ŷ"
+    },
+    "caption": "第 2 步：反向的起点 δ\n损失对输出的导数 δ = ŷ − y = 0.2689，从这里往回走。",
+    "flow": "back"
+   },
+   {
+    "values": {
+     "x": "2",
+     "W1": "0.5",
+     "b1": "0",
+     "z1": "1.0000",
+     "h": "0.7311",
+     "W2": "∇W₂ = δh = 0.1966",
+     "b2": "∇b₂ = δ = 0.2689",
+     "yhat": "δ = 0.2689",
+     "y": "1",
+     "L": "0.0362"
+    },
+    "tones": {
+     "yhat": "amber",
+     "W2": "green",
+     "b2": "green"
+    },
+    "edges": {
+     "W2>yhat": "green",
+     "b2>yhat": "green"
+    },
+    "labels": {
+     "W2>yhat": "× h",
+     "b2>yhat": "× 1"
+    },
+    "caption": "第 3 步：输出层的梯度\n∇W₂ = δ·h（误差 × 这一层的输入），∇b₂ = δ 原样通过。",
+    "flow": "back"
+   },
+   {
+    "values": {
+     "x": "2",
+     "W1": "0.5",
+     "b1": "0",
+     "z1": "δ₁ = −0.0529",
+     "h": "δW₂ = −0.2689",
+     "W2": "−1",
+     "b2": "0",
+     "yhat": "δ = 0.2689",
+     "y": "1",
+     "L": "0.0362"
+    },
+    "tones": {
+     "yhat": "amber",
+     "h": "amber",
+     "z1": "amber"
+    },
+    "edges": {
+     "h>yhat": "amber",
+     "z1>h": "amber"
+    },
+    "labels": {
+     "h>yhat": "× W₂",
+     "z1>h": "× σ′ = 0.1966"
+    },
+    "caption": "第 4 步：穿过 W₂ 和 σ\n每往回一步乘一个本地导数：δ₁ = δ · W₂ · σ′(z₁) = −0.0529。",
+    "flow": "back"
+   },
+   {
+    "values": {
+     "x": "2",
+     "W1": "∇W₁ = δ₁x = −0.1058",
+     "b1": "∇b₁ = δ₁ = −0.0529",
+     "z1": "δ₁ = −0.0529",
+     "h": "0.7311",
+     "W2": "−1",
+     "b2": "0",
+     "yhat": "1.2689",
+     "y": "1",
+     "L": "0.0362"
+    },
+    "tones": {
+     "z1": "amber",
+     "W1": "green",
+     "b1": "green"
+    },
+    "edges": {
+     "W1>z1": "green",
+     "b1>z1": "green"
+    },
+    "labels": {
+     "W1>z1": "× x",
+     "b1>z1": "× 1"
+    },
+    "caption": "第 5 步：第一层的梯度\n∇W₁ = δ₁·x，∇b₁ = δ₁；残差 +x 只改变 δ 的数值，不改变任何本地导数。",
+    "flow": "back"
+   }
+  ],
+  "legend": "紫 = 参数和输入 · 蓝 = 前向的值 · 琥珀 = 往回传的误差 · 绿 = 算出的梯度"
+ }
+}

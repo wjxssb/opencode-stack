@@ -1,0 +1,16 @@
+[Unit]
+Description=AI Stack End-to-End Health Check (vLLM, Relay, Gateway, Real Request)
+Requires=ai-stack-inference.service
+After=ai-stack-inference.service
+PartOf=ai-stack.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/ai-stack-healthcheck.sh
+TimeoutStartSec=300
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=ai-stack.target multi-user.target

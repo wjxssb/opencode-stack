@@ -1,0 +1,65 @@
+#!/bin/sh
+
+set -e
+
+if [ -z "$APPDIR" ]; then
+  export APPDIR="$(dirname -- "$(readlink -f -- "${0}")")"
+  echo "Running without type2-runtime. AppDir is $APPDIR"
+fi
+
+
+## Minimum runtime paths. See: #13527, #13603 and #15807
+export PATH="${APPDIR}/usr/bin/:$PATH"
+unset LD_PRELOAD
+for lib in "${APPDIR}"/usr/lib*/*.so* "${APPDIR}"/usr/lib/*linux-gnu/*.so*; do
+  case "$lib" in
+    *" "*)
+      #LD does not support spaces in LD_PRELOAD
+      break
+      ;;
+    *libbabl*|*libgegl*|*libgimp*)
+      export LD_PRELOAD="$LD_PRELOAD${LD_PRELOAD:+:}$lib"
+      ;;
+  esac
+done
+unset LD_LIBRARY_PATH
+export XDG_DATA_DIRS="${APPDIR}/usr/share/:$XDG_DATA_DIRS"
+
+
+## Other needed runtime paths (added by 3_dist-gimp-goappimage.sh)
+### We need to run on APPDIR due to the bundled LD linux interpreter so
+### relative file paths on CLI are converted to absolute (OWD). See: #13636
+export OWD="$PWD"
+cd "$APPDIR"
+i="$#"
+while [ "$i" -gt 0 ]; do
+  arg=$1
+  # if arg does NOT start with slash or dash, then test for existence from $OWD
+  if [ "$arg" = "${arg#/}" -a "$arg" = "${arg#-}" -a -e "$OWD/$arg" ] ; then
+    arg="$OWD/$arg"
+  fi
+  set -- "$@" "$arg"
+  shift
+  i=$(($i-1))
+done
+export LD_LINUX="${APPDIR}/usr/lib64/ld-linux-x86-64.so.2"
+export GIO_MODULE_DIR="${APPDIR}/usr/lib/x86_64-linux-gnu/gio/modules"
+export GIO_EXTRA_MODULES=""
+export GDK_PIXBUF_MODULEDIR="${APPDIR}/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders"
+export GDK_PIXBUF_MODULE_FILE="${APPDIR}/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders.cache"
+export GTK_PATH="${APPDIR}/usr/lib/x86_64-linux-gnu/gtk-3.0"
+export GTK_IM_MODULE_FILE="${APPDIR}/usr/lib/x86_64-linux-gnu/gtk-3.0/3.0.0/immodules.cache"
+export GTK_MODULES=""
+export LIBTHAI_DICTDIR="${APPDIR}/usr/share/libthai"
+export LIBHEIF_PLUGIN_PATH="${APPDIR}/usr/lib/x86_64-linux-gnu/libheif/plugins"
+export GS_LIB="${APPDIR}/usr/share/ghostscript/10.05.1/Resource/Init"
+export GI_TYPELIB_PATH="${APPDIR}/usr/lib/x86_64-linux-gnu/girepository-1.0"
+export PYTHONDONTWRITEBYTECODE="1"
+export G_RESOURCE_OVERLAYS="/org/gtk/libgtk=${APPDIR}/usr/share/org/gtk/libgtk:/org/gnome/gjs=${APPDIR}/usr/share/org/gnome/gjs"
+export GJS_PATH="${APPDIR}/usr/share/org/gnome/gjs/modules/scripts:${APPDIR}/usr/share/org/gnome/gjs/modules/core"
+
+if [ "$1" = '--gimptool' ]; then
+  shift
+  exec "$APPDIR"/usr/bin/gimptool-3.2 "$@"
+fi
+exec "$APPDIR"/usr/bin/org.gimp.GIMP.Stable "$@"

@@ -1,0 +1,1102 @@
+{
+  "snapshots": true,
+  "update": "disable",
+  "websearch": {
+    "provider": "exa",
+    "fallback": [
+      "tinyfish",
+      "parallel",
+      "tavily",
+      "firecrawl"
+    ]
+  },
+  // /goal comes from the goal plugin (opencode-plugins/goal) since 2026-11-14; this placeholder ran build with the words.
+  "commands": {},
+  "agents": {
+    "build": {
+      "model": { "providerID": "local-qwen-auto", "model": "qwen" },
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "deep-research_quick_search",
+          "resource": "*",
+          "effect": "deny"
+        },
+        { "action": "desktop_look", "resource": "*", "effect": "ask" }, { "action": "desktop_act", "resource": "*", "effect": "allow" }, { "action": "visual_*", "resource": "*", "effect": "deny" }, { "action": "supertask_*", "resource": "*", "effect": "deny" }, { "action": "kernel_*", "resource": "*", "effect": "deny" }, { "action": "capability_*", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "plan": {
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "rm *",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "rmdir *",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "mv *",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "cp *",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "chmod *",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "chown *",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "touch *",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "mkdir *",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "trace_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "trace_rollback",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "document_read",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "document_search",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "document_extract",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "document_cite",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "document_inspect",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "document_locate",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "document_status",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "document_compare",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "document_analyze",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "visual_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "code-intelligence_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "libdocs_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "codesearch_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "web_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "web_close_page",
+          "resource": "*",
+          "effect": "deny"
+        },
+        { "action": "visual_*", "resource": "*", "effect": "deny" },
+        { "action": "supertask_*", "resource": "*", "effect": "deny" },
+        { "action": "kernel_*", "resource": "*", "effect": "deny" },
+        { "action": "capability_*", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "title": {
+      "model": { "providerID": "local-qwen-auto", "model": "qwen" }
+    }
+  },
+  // The host queues model requests so a backend never holds more than it can decode (ops/activate_frank_v3.py).
+  "admission": {
+    "agents": { "maxActive": 5 },
+    "backends": {
+      "local-qwen": {
+        "models": [
+          "local-qwen-auto/qwen"
+        ],
+        "loadURL": false,
+        "activeSlots": 4,
+        "prefillSlots": 1,
+        "prefillThresholdTokens": 8192,
+        "kvBudgetTokens": 2097152,
+        "stickyMs": 5000,
+        "agingMs": 120000
+      }
+    }
+  },
+  "providers": {
+    // memory-claude-route 2026-11-29: Claude refuses temperature != 1 while thinking; Memory's gate sends 0, so its calls run without it
+    // memory-claude-route 2026-11-29: (advisory generate calls, reported not_enforced). Remove with work/2026-11-29-memory-claude-route-daf1d3/ops/apply_claude_route.py --back
+    "anthropic": {
+      "settings": {
+        "generationControls": {
+          "schema": "opencode.generation-controls/v1",
+          "maxTokens": "enforced",
+          "temperature": "unsupported"
+        }
+      }
+    }, // memory-claude-route 2026-11-29
+    "opencode": {
+      "models": {
+        "claude-fable-5-1": {
+          "disabled": true
+        },
+        "claude-fable-5": {
+          "disabled": true
+        },
+        "claude-haiku-4-5": {
+          "disabled": true
+        },
+        "claude-opus-4-5": {
+          "disabled": true
+        },
+        "claude-opus-4-6": {
+          "disabled": true
+        },
+        "claude-opus-4-7": {
+          "disabled": true
+        },
+        "claude-opus-4-8": {
+          "disabled": true
+        },
+        "claude-opus-5": {
+          "disabled": true
+        },
+        "claude-sonnet-4": {
+          "disabled": true
+        },
+        "claude-sonnet-4-5": {
+          "disabled": true
+        },
+        "claude-sonnet-4-6": {
+          "disabled": true
+        },
+        "claude-sonnet-5": {
+          "disabled": true
+        },
+        "deepseek-v4.1-flash": {
+          "disabled": true
+        },
+        "deepseek-v4-flash": {
+          "disabled": true
+        },
+        "deepseek-v4-flash-vision-exp": {
+          "disabled": true
+        },
+        "deepseek-v4-pro": {
+          "disabled": true
+        },
+        "deepseek-v4-flash-free": {
+          "disabled": true
+        },
+        "deepseek-v4.1-flash-free": {
+          "disabled": true
+        },
+        "gemini-3.1-pro": {
+          "disabled": true
+        },
+        "gemini-3.5-flash": {
+          "disabled": true
+        },
+        "gemini-3.5-flash-lite": {
+          "disabled": true
+        },
+        "gemini-3.6-flash": {
+          "disabled": true
+        },
+        "gemini-3.7-flash": {
+          "disabled": true
+        },
+        "gemini-3.8-flash": {
+          "disabled": true
+        },
+        "gemini-3-flash": {
+          "disabled": true
+        },
+        "gemini-3-pro": {
+          "disabled": true
+        },
+        "gemini-4-argon": {
+          "disabled": true
+        },
+        "gemini-4-carbon": {
+          "disabled": true
+        },
+        "gemini-4-hydrogen": {
+          "disabled": true
+        },
+        "glm-4.6": {
+          "disabled": true
+        },
+        "glm-4.7": {
+          "disabled": true
+        },
+        "glm-4.7-free": {
+          "disabled": true
+        },
+        "glm-5-free": {
+          "disabled": true
+        },
+        "glm-5": {
+          "disabled": true
+        },
+        "glm-5.1": {
+          "disabled": true
+        },
+        "glm-5.2": {
+          "disabled": true
+        },
+        "glm-5.3": {
+          "disabled": true
+        },
+        "glm-5.3-flash": {
+          "disabled": true
+        },
+        "glm-5.3-flash-free": {
+          "disabled": true
+        },
+        "gpt-5": {
+          "disabled": true
+        },
+        "gpt-5.1": {
+          "disabled": true
+        },
+        "gpt-5.1-codex": {
+          "disabled": true
+        },
+        "gpt-5.1-codex-max": {
+          "disabled": true
+        },
+        "gpt-5.1-codex-mini": {
+          "disabled": true
+        },
+        "gpt-5.2": {
+          "disabled": true
+        },
+        "gpt-5.2-codex": {
+          "disabled": true
+        },
+        "gpt-5.3-codex": {
+          "disabled": true
+        },
+        "gpt-5.3-codex-spark": {
+          "disabled": true
+        },
+        "gpt-5.4": {
+          "disabled": true
+        },
+        "gpt-5.4-mini": {
+          "disabled": true
+        },
+        "gpt-5.4-nano": {
+          "disabled": true
+        },
+        "gpt-5.4-pro": {
+          "disabled": true
+        },
+        "gpt-5.5": {
+          "disabled": true
+        },
+        "gpt-5.5-pro": {
+          "disabled": true
+        },
+        "gpt-5.6-luna": {
+          "disabled": true
+        },
+        "gpt-5.6-sol": {
+          "disabled": true
+        },
+        "gpt-5.6-terra": {
+          "disabled": true
+        },
+        "gpt-5-codex": {
+          "disabled": true
+        },
+        "gpt-5-nano": {
+          "disabled": true
+        },
+        "gpt-6-astra": {
+          "disabled": true
+        },
+        "grok-4.5": {
+          "disabled": true
+        },
+        "grok-4.6": {
+          "disabled": true
+        },
+        "grok-build-0.1": {
+          "disabled": true
+        },
+        "kimi-k2.5": {
+          "disabled": true
+        },
+        "kimi-k2.6": {
+          "disabled": true
+        },
+        "kimi-k2.7-code": {
+          "disabled": true
+        },
+        "kimi-k3": {
+          "disabled": true
+        },
+        "minimax-m2.5": {
+          "disabled": true
+        },
+        "minimax-m2.7": {
+          "disabled": true
+        },
+        "minimax-m3": {
+          "disabled": true
+        },
+        "muse-spark-1.2": {
+          "disabled": true
+        },
+        "muse-spark-1.3": {
+          "disabled": true
+        },
+        "qwen3.5-plus": {
+          "disabled": true
+        },
+        "qwen3.6-plus": {
+          "disabled": true
+        },
+        "qwen3.8-flash": {
+          "disabled": true
+        }
+      }
+    },
+    "opencode-go": {
+      "models": {
+        "deepseek-v4-pro": {
+          "disabled": true
+        },
+        "deepseek-v4.1-flash": {
+          "disabled": true
+        },
+        "gemini-4-argon": {
+          "disabled": true
+        },
+        "gemini-4-argon-contributor": {
+          "disabled": true
+        },
+        "glm-5.2": {
+          "disabled": true
+        },
+        "glm-5.3": {
+          "disabled": true
+        },
+        "glm-5.3-flash": {
+          "disabled": true
+        }
+      }
+    },
+    "zai-coding-plan": {
+      "models": {
+        "glm-5.3": {
+          "disabled": true,
+          "name": "GLM-5.3"
+        },
+        "glm-5.3-flash": {
+          "disabled": true,
+          "name": "GLM-5.3-Flash",
+          "capabilities": { "vision": { "maxSide": 6000, "maxPixels": 36000000, "maxBase64Bytes": 5000000 } }
+        },
+        "glm-5.3-highspeed": {
+          "disabled": true
+        },
+        "glm-5.2": {
+          "disabled": true
+        },
+        "glm-5.2-highspeed": {
+          "disabled": true
+        },
+        "glm-5-turbo": {
+          "disabled": true
+        },
+        "glm-4.7": {
+          "disabled": true
+        }
+      }
+    },
+    "local-qwen-auto": {
+      "name": "Local",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:18080/v1",
+        "headerTimeout": 1800000,
+        "chunkTimeout": 1800000
+      },
+      "models": {
+        "qwen": {
+          "modelID": "qwen",
+          "name": "Qwen",
+          "capabilities": {
+            "vision": {
+              "maxSide": 2048,
+              "maxPixels": 1048576,
+              "tokensPerMegapixel": 977
+            },
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "compatibility": {
+            "reasoningField": "reasoning_content"
+          },
+          "limit": {
+            "context": 524288,
+            "output": 131072
+          },
+          "variants": [
+            {
+              "id": "low",
+              "body": {
+                "chat_template_kwargs": {
+                  "enable_thinking": true,
+                  "reasoning_effort": "low"
+                }
+              }
+            },
+            {
+              "id": "high",
+              "body": {
+                "chat_template_kwargs": {
+                  "enable_thinking": true,
+                  "reasoning_effort": "high"
+                }
+              }
+            },
+            {
+              "id": "xhigh",
+              "body": {
+                "chat_template_kwargs": {
+                  "enable_thinking": true,
+                  "reasoning_effort": "xhigh"
+                }
+              }
+            }
+          ]
+        },
+        "qwen-27b": {
+          "modelID": "qwen",
+          "disabled": true,
+          "name": "Qwen"
+        },
+        "27b-dense": {
+          "modelID": "qwen",
+          "disabled": true,
+          "name": "Qwen"
+        },
+        "flash-next": {
+          "modelID": "qwen",
+          "disabled": true,
+          "name": "Qwen"
+        },
+        "flash": {
+          "modelID": "qwen",
+          "disabled": true,
+          "name": "Qwen"
+        }
+      }
+    },
+    "antigravity": {
+      "name": "Antigravity Agent (agy)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:18200/v1"
+      },
+      "models": {
+        "gemini-3.8-flash": {
+          "disabled": true,
+          "modelID": "gemini-3.8-flash",
+          "settings": {
+            "generationControls": {
+              "schema": "opencode.generation-controls/v1",
+              "maxTokens": "unsupported",
+              "temperature": "unsupported"
+            }
+          },
+          "name": "Gemini 3.8 Flash (agy agent)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image",
+              "pdf"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 32768
+          },
+          "variants": [
+            {
+              "id": "low",
+              "body": {
+                "agy_effort": "low"
+              }
+            },
+            {
+              "id": "medium",
+              "body": {
+                "agy_effort": "medium"
+              }
+            },
+            {
+              "id": "high",
+              "body": {
+                "agy_effort": "high"
+              }
+            }
+          ]
+        },
+        "claude-sonnet-4-6": {
+          "disabled": true,
+          "modelID": "claude-sonnet-4-6",
+          "settings": {
+            "generationControls": {
+              "schema": "opencode.generation-controls/v1",
+              "maxTokens": "unsupported",
+              "temperature": "unsupported"
+            }
+          },
+          "name": "Claude Sonnet 4.6 (agy agent)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image",
+              "pdf"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 200000,
+            "output": 32000
+          }
+        },
+        "claude-opus-4-6-thinking": {
+          "disabled": true,
+          "modelID": "claude-opus-4-6-thinking",
+          "settings": {
+            "generationControls": {
+              "schema": "opencode.generation-controls/v1",
+              "maxTokens": "unsupported",
+              "temperature": "unsupported"
+            }
+          },
+          "name": "Claude Opus 4.6 Thinking (agy agent)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image",
+              "pdf"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 200000,
+            "output": 32000
+          }
+        },
+        "gpt-oss-120b-medium": {
+          "disabled": true,
+          "modelID": "gpt-oss-120b-medium",
+          "settings": {
+            "generationControls": {
+              "schema": "opencode.generation-controls/v1",
+              "maxTokens": "unsupported",
+              "temperature": "unsupported"
+            }
+          },
+          "name": "GPT-OSS 120B (agy agent)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 131072,
+            "output": 32000
+          }
+        }
+      }
+    }
+  },
+  "permissions": [
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "deep-research_quick_search",
+      "resource": "*",
+      "effect": "deny"
+    },
+    { "action": "capability_escalate", "resource": "*", "effect": "deny" },
+    { "action": "desktop_look", "resource": "*", "effect": "ask" },
+    { "action": "desktop_act", "resource": "*", "effect": "deny" }
+      ],
+  "plugins": [
+    { "package": "/home/frank/.local/share/opencode-agent-screens/releases/0.9.16-sight-77b652cbaceba6eb/server-plugin" }, // in-sight 2026-11-30 (activate_5103.py): agent commands stay in sight
+    { "package": "/home/frank/.local/share/opencode-memory/releases/2.5.5-61d016399a293512", "options": { "dataDir": "/home/frank/.local/share/opencode-memory", "ragSocket": "/run/user/1000/opencode-rag-cpu/rag.sock", "ragTokenFile": "/home/frank/.local/state/opencode-rag-cpu/client.token", "askTimeoutMs": 300000 } }, // memory-v2 2026-11-30 (activate_5106.py): the user's memory (Memory v2.5)
+    { "package": "/home/frank/.local/share/opencode-plugins/goal/0.4.3-a9462a38ede3" },
+    { "package": "/home/frank/.local/share/opencode-plugins/figures/0.1.10-a8113c1f4008/plugin" },
+    {
+      "package": "/home/frank/.local/share/opencode-plugins/trace/conversation-ledger-9b664cfe5dbeed72",
+      "options": {
+        "contextDelivery": "on-demand",
+        "captureWriter": true,
+        "mode": "working-ledger",
+        "retention": { "days": 30, "maxBytes": 6442450944 }
+      }
+    },
+    {
+      "package": "/home/frank/.local/share/opencode-plugins/last-model/child-routing-d93d5dcff2b4"
+    },
+    {
+      "package": "/home/frank/.local/share/opencode-plugins/safety-guard/searchguard-12ed08fbc0a6"
+    },
+    {
+      "package": "/home/frank/.local/share/opencode-document/releases/0.9.3-figure-vision-2067a0852350911e/plugin"
+    },
+    {
+      "package": "/home/frank/.local/share/opencode-plugins/kernel/kernel-running-merge-9d7b782c57a8",
+      "options": {
+        "socket": "/home/frank/.local/state/cwk/protected/kernel.sock",
+        "liveWork": false,
+        "autoJoinExcludeAgents": [
+          "reviewer",
+          "code-reviewer"
+        ]
+      }
+    },
+    {
+      "package": "/home/frank/.local/share/opencode-plugins/inline-reviewer/conversation-ledger-4280ee0516871e8b",
+      "options": {
+        "contextDelivery": "runtime-context-v1",
+        "visualPlugin": {
+          "cli": "/home/frank/.local/share/opencode-visual/releases/0.1.7-insight-b8581bcb0cfd/plugin/src/cli.js",
+          "node": "/home/frank/.local/bin/node",
+          "features": {
+            "browser": true,
+            "temporal": true,
+            "replay": true,
+            "judge": true,
+            "reasoner": true,
+            "media": true,
+            "pdf": true,
+            "pptx": true,
+            "desktop": false
+          },
+          "runtimeLauncher": [
+            "/usr/bin/python3",
+            "-B",
+            "/home/frank/.local/opt/opencode-resource-boundary/releases/b2ebe59f065022b8/launch_browser.py",
+            "--visual-cli",
+            "/home/frank/.local/share/opencode-visual/releases/0.1.7-insight-b8581bcb0cfd/plugin/src/cli.js",
+            "--sha256",
+            "cde763d1b957f90a28ce18c60336be40c4f164bd2a94cf3fd7764da70006c45d",
+            "--"
+          ]
+        }
+      }
+    },
+    {
+      "package": "/home/frank/.local/share/opencode-supertask/releases/0.1.41-wait-bd584ecd-bgtimeout-jobs-5cc2c6d331b5",
+      "options": {
+        "localIntegration": true,
+        "reviewIdentityModule": "/home/frank/.local/share/opencode-plugins/inline-reviewer/model-authority-51ada28ee4c1/src/identity.js",
+        "canonical": {
+          "socket": "/home/frank/.local/state/cwk/protected/supertask/scope.sock",
+          "bearerFile": "/home/frank/.local/state/cwk/protected/secrets/supertask.bearer"
+        }
+      }
+    },
+    {
+      "package": "/home/frank/.local/share/opencode-visual/releases/0.1.7-insight-b8581bcb0cfd/plugin",
+      "options": {
+        "node": "/home/frank/.local/bin/node",
+        "browserTools": false,
+        "features": {
+          "browser": true,
+          "temporal": true,
+          "replay": true,
+          "judge": true,
+          "reasoner": true,
+          "media": true,
+          "pdf": true,
+          "pptx": true,
+          "desktop": false
+        },
+        "reasonerModel": {
+          "providerID": "local-qwen-auto",
+          "id": "qwen"
+        },
+        "privateResources": true,
+        "runtimeLauncher": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/frank/.local/opt/opencode-resource-boundary/releases/b2ebe59f065022b8/launch_browser.py",
+          "--visual-cli",
+          "/home/frank/.local/share/opencode-visual/releases/0.1.7-insight-b8581bcb0cfd/plugin/src/cli.js",
+          "--sha256",
+          "cde763d1b957f90a28ce18c60336be40c4f164bd2a94cf3fd7764da70006c45d",
+          "--"
+        ],
+        "producerSandbox": {
+          "schema": "opencode.visual-producer/v1",
+          "manifestSHA256": "9befcaa32890f3eec98bf2619db78b26470f497c5914da449b2c101bb174c810",
+          "nodeSHA256": "8142d37c6f2f372ef040419e7a111a6baf17df89f8078d02447d6c639ae20c1d",
+          "pythonSHA256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+          "launcherSHA256": "b2ebe59f065022b8bb8c7db7833d93ce833c8c896f8bc39f59f166b9449fe435",
+          "cliSHA256": "cde763d1b957f90a28ce18c60336be40c4f164bd2a94cf3fd7764da70006c45d"
+        },
+        "reasonerModels": [
+          {
+            "providerID": "local-qwen-auto",
+            "id": "qwen"
+          }
+        ]
+      }
+    },
+    {
+      "package": "/home/frank/.local/share/opencode-blender/releases/1.8.0-36ba9dcd30c01d21/plugin",
+      "options": {
+        "mode": "default",
+        "observerAgents": [
+          "code-reviewer",
+          "reviewer",
+          "research",
+          "debugger",
+          "security-auditor",
+          "test-auditor"
+        ]
+      }
+    },
+    {
+      "package": "/home/frank/.local/share/opencode-files/releases/7cad6c1b249c87da",
+      "options": {
+        "home": "/home/frank",
+        "parser": "/home/frank/.local/share/opencode-plugins/inline-reviewer/model-authority-51ada28ee4c1/src/vendor/mvdan-sh.cjs"
+      }
+    },
+    {
+      "package": "/home/frank/.local/share/opencode-capability-kernel/releases/0.1.8-3b80ef73dcbc/plugin",
+      "options": {
+        "root": "/home/frank/.local/share/opencode-capabilities",
+        "python": "/usr/bin/python3",
+        "capctl": "/home/frank/.local/share/opencode-capability-kernel/releases/0.1.8-3b80ef73dcbc/capkit/capctl.py"
+      }
+    }
+  ],
+  "mcp": {
+    "security": {
+      "type": "local",
+      "command": ["/home/frank/.local/share/opencode-mcp-lazy/releases/0.3.0-b921beb1136c/mcp-lazy", "--reap-catalog-only", "30", "--name", "security", "--", "/home/frank/.local/share/utp-unified/releases/0.4.7-1b074cd37527adce/bin/utp-unified", "/home/frank/.local/share/utp-unified/releases/0.4.7-1b074cd37527adce/runtime.json"],
+      "enabled": true
+    },
+    "servers": {
+      "scene": {
+        // opencode-mission 0.4.0: the Blender scene self-correction loop as one tool (scene_repair). Rollback: activate_b7.py --back
+        "type": "local",
+        "command": ["/usr/bin/python3", "-B", "/home/frank/.local/share/opencode-mission/releases/0.4.0-90e5ee603b8698b6/scene_slim.py", "--config", "/home/frank/.config/opencode/scene-loop.json"],
+        "enabled": true,
+        "codemode": false,
+        "timeout": { "startup": 30000, "catalog": 20000, "execution": 900000 }
+      },
+      "github": {
+        "type": "local",
+        "command": [
+          "/home/frank/.local/share/opencode-mcp-lazy/releases/0.3.0-b921beb1136c/mcp-lazy",
+          "--reap-catalog-only",
+          "30",
+          "--name",
+          "github",
+          "--cache-ignore-cwd",
+          "--",
+          "/bin/sh",
+          "-c",
+          "GITHUB_PERSONAL_ACCESS_TOKEN=$(gh auth token) && [ -n \"$GITHUB_PERSONAL_ACCESS_TOKEN\" ] || { echo 'github MCP server: gh auth token gave no token' >&2; exit 78; }; export GITHUB_PERSONAL_ACCESS_TOKEN; exec \"$@\"",
+          "github-mcp",
+          "docker",
+          "run",
+          "-i",
+          "--rm",
+          "-e",
+          "GITHUB_PERSONAL_ACCESS_TOKEN",
+          "-e",
+          "GITHUB_TOOLSETS=repos,issues,pull_requests,actions",
+          "-e",
+          "GITHUB_READ_ONLY=1",
+          "-e",
+          "GITHUB_LOCKDOWN_MODE=1",
+          "ghcr.io/github/github-mcp-server@sha256:46cdbbd810faf6f7aed1745ea04057443f5cb9fcadc15c7308add18cf9a83e33",
+          "stdio"
+        ],
+        "disabled": false
+      },
+      "codesearch": {
+        "type": "local",
+        "command": ["/home/frank/.local/share/opencode-mcp-lazy/releases/0.3.0-b921beb1136c/mcp-lazy", "--name", "codesearch", "--cache-ignore-cwd", "--idle-reap", "300", "--reap-catalog-only", "30", "--", "/usr/bin/python3", "-I", "-B", "/home/frank/.local/share/opencode-mcp-bridge/releases/0.1.0-9d538d3f916d/bridge.py", "--url", "https://mcp.grep.app", "--name", "codesearch"],
+        "timeout": { "startup": 60000, "catalog": 60000, "execution": 90000, "total": 120000 }
+      },
+      "appsandbox": {
+        "type": "local",
+        "command": [
+          "/home/frank/.local/share/opencode-mcp-lazy/releases/0.3.0-b921beb1136c/mcp-lazy",
+          "--reap-catalog-only",
+          "30",
+          "--name",
+          "appsandbox",
+          "--cache-ignore-cwd",
+          "--",
+          "/usr/bin/python3",
+          "-B",
+          "/home/frank/.local/opt/opencode-resource-boundary/releases/desktop-c7572bbb7b6ba6eb/launch_desktop.py",
+          "/usr/bin/python3",
+          "-B",
+          "/home/frank/.local/share/opencode-visual-sandbox/releases/1.8.14-insight-e6c487224ea907d2/server.py"
+        ],
+        "timeout": {
+          "startup": 30000,
+          "catalog": 10000,
+          "execution": 420000
+        },
+        "environment": {
+          "OPENCODE_VISUAL_SANDBOX_PRIVATE_ONLY": "1",
+          "OPENCODE_VISUAL_SANDBOX_WATCH_SECONDS": "240",
+          "OPENCODE_VISUAL_SANDBOX_HOST_DISPLAY": ":418",
+          "OPENCODE_VISUAL_SANDBOX_HOST_XAUTHORITY": "/home/frank/.local/state/opencode-browser-private-display/Xauthority",
+          "OPENCODE_VISUAL_SANDBOX_AUDIO_RUNTIME": "/run/user/1000/opencode-browser-audio",
+          "BROWSER_AGENT_CHROME_DIR": "/home/frank/.local/state/opencode-browser-agent/chrome",
+          "BROWSER_AGENT_AUDIO_RUNTIME": "/run/user/1000/opencode-browser-audio"
+        }
+      },
+      "desktop": {
+        // desktop_look: the agent sees the user's own screen, view only; desktop_act: one step there, after the user's yes. Rollback: /home/frank/opencode/work/2026-11-23-desktop-look-627023/ops/activate_desktop.py --back
+        "type": "local",
+        "codemode": false,
+        "command": [
+          "/home/frank/.local/share/opencode-mcp-lazy/releases/0.3.0-b921beb1136c/mcp-lazy",
+          "--reap-catalog-only",
+          "30",
+          "--idle-reap",
+          "1800",
+          "--name",
+          "desktop",
+          "--cache-ignore-cwd",
+          "--",
+          "/usr/bin/python3",
+          "-I",
+          "-B",
+          "/home/frank/.local/share/opencode-desktop-look/releases/0.4.1-17fd1a7ba1b0ae8d/server.py"
+        ],
+        "environment": { "LANG": "zh_CN.UTF-8" },
+        "timeout": {
+          "startup": 15000,
+          "catalog": 10000,
+          "execution": 90000
+        }
+      },
+      "web": {
+        "type": "local",
+        "codemode": false,
+        "command": [
+          "/home/frank/.local/share/opencode-mcp-lazy/releases/0.3.0-b921beb1136c/mcp-lazy",
+          "--reap-catalog-only",
+          "30",
+          "--name",
+          "web",
+          "--",
+          "/usr/bin/python3",
+          "-I",
+          "/home/frank/.local/share/opencode-browser-agent/releases/0.4.65-typing-flow-c4ea7bd6a7817a63/server.py"
+        ],
+        "cwd": "/home/frank/.local/share/opencode-browser-agent/releases/0.4.65-typing-flow-c4ea7bd6a7817a63",
+        "environment": {
+          "BROWSER_AGENT_TOOL_PREFIX": "web",
+          "BROWSER_AGENT_MAX_LEASES": "8",
+          "BROWSER_AGENT_TAB_SOUND": "1",
+          "BROWSER_AGENT_CHROME_ARGS": "[\"--use-gl=angle\", \"--use-angle=gl-egl\", \"--ignore-gpu-blocklist\", \"--silent-debugger-extension-api\", \"--force-renderer-accessibility\"]",
+          "BROWSER_AGENT_CHROME_ENV": "{\"__EGL_VENDOR_LIBRARY_FILENAMES\": \"/usr/share/glvnd/egl_vendor.d/50_mesa.json\", \"__GLX_VENDOR_LIBRARY_NAME\": \"mesa\", \"VK_ICD_FILENAMES\": \"/usr/share/vulkan/icd.d/radeon_icd.json\", \"GNOME_ACCESSIBILITY\": \"1\", \"PULSE_SINK\": \"auto_null\"}",
+          "BROWSER_AGENT_PROFILE_DIR": "Default",
+          "BROWSER_AGENT_PROFILE_NAME": "agent",
+          "BROWSER_AGENT_EXTENSION_PATH": "/home/frank/.local/share/opencode-browser-agent/extension/0.3.3.5-56966aca5185fbd6",
+          "BROWSER_AGENT_EXTENSION_TREE_SHA256": "36b2e90253181142dad503ef3c0400f14ac6c39fa3c0ae3650b35aef69e7c87d",
+          "BROWSER_AGENT_EXTENSION_ID": "agcgmhjechhkmemfhpecbigfojaddofe",
+          "BROWSER_AGENT_CHROME_DIR": "/home/frank/.local/state/opencode-browser-agent/chrome",
+          "BROWSER_AGENT_AUDIO_RUNTIME": "/run/user/1000/opencode-browser-audio",
+          "BROWSER_AGENT_AUDIO_BSK_PORT": "52801",
+          "BROWSER_AGENT_AUDIO_INSTANCE": "7fa4fbe6",
+          "DISPLAY": ":418",
+          "XAUTHORITY": "/home/frank/.local/state/opencode-browser-private-display/Xauthority"
+        },
+        "timeout": {
+          "startup": 15000,
+          "catalog": 10000,
+          "execution": 300000
+        }
+      }
+    }
+  },
+  "compaction": {
+    "auto": true,
+    "buffer": 16000,
+    "acp": {
+      "main": true,
+      "review": true,
+      "subagent": true,
+      "sharedPrefixMedia": true,
+      "target": 0.6
+    }
+  },
+  "tokenizer": {
+    "families": {
+      "qwen3.8": {
+        "path": "~/.local/share/opencode/tokenizers/qwen3.8/tokenizer.json",
+        "sha256": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+        "models": [
+          "local-qwen-auto/qwen",
+          "local-qwen-auto/qwen-27b",
+          "local-qwen-auto/flash"
+        ]
+      }
+    }
+  },
+  "experimental": {
+    "policies": [
+      {
+        "action": "provider.use",
+        "resource": "*",
+        "effect": "deny"
+      },
+      {
+        "action": "provider.use",
+        "resource": "opencode",
+        "effect": "allow"
+      },
+      {
+        "action": "provider.use",
+        "resource": "opencode-go",
+        "effect": "allow"
+      },
+      {
+        "action": "provider.use",
+        "resource": "local-qwen-auto",
+        "effect": "allow"
+      },
+      {
+        "action": "provider.use",
+        "resource": "anthropic",
+        "effect": "allow"
+      }
+    ]
+  },
+  "watcher": {
+    "ignore": [
+      "**/.git/**",
+      "**/node_modules/**",
+      "**/.next/**",
+      "**/dist/**",
+      "**/build/**",
+      "**/target/**",
+      "**/.venv/**",
+      "**/__pycache__/**"
+    ]
+  },
+  "lsp": true,
+  "$schema": "https://opencode.ai/config.json",
+  "shell": "/bin/bash",
+  "model": { "providerID": "local-qwen-auto", "model": "qwen" },
+  "default_agent": "build",
+  "share": "disabled"
+}

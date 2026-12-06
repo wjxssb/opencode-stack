@@ -1,0 +1,12 @@
+[Unit]
+Description=User Gate for AI GPU Baseline Verification
+Before=qwen-flash.service bonsai.service qwen27b.service local-model-switch.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ai-gpu-baseline-check-receipt.sh
+TimeoutStartSec=60
+RemainAfterExit=yes
+
+[Install]
+WantedBy=ai-stack.target default.target

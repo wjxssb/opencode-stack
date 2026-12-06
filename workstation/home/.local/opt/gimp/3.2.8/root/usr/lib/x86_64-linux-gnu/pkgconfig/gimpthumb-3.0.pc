@@ -1,0 +1,12 @@
+prefix=${pcfiledir}/../../..
+includedir=${prefix}/include
+libdir=${prefix}/lib/x86_64-linux-gnu
+
+Name: GIMP Thumb
+Description: GIMP Thumbnail Library
+Version: 3.2.8
+Requires: gimp-3.0, gdk-pixbuf-2.0 >= 2.32.0
+Requires.private: gegl-0.4 >= 0.4.66, gexiv2 < 0.15.0, gexiv2 >= 0.14.0, gio-2.0, glib-2.0 >= 2.70.0, gobject-2.0 >= 2.70.0
+Libs: -L${libdir} -lgimpthumb-3.0
+Libs.private: -L${libdir} -lgimpbase-3.0 -lm
+Cflags: -I${includedir}/gimp-3.0

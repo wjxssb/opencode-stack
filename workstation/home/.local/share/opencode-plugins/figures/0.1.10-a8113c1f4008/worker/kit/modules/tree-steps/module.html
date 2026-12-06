@@ -1,0 +1,61 @@
+<script>
+// A binary tree growing or changing step by step: binary search tree insertion and search, heaps.
+// data: { steps: [ { nodes: [ { id, label?, parent?, side: "L" | "R", tone? } ], path?: [id, ..], caption: "title\nexplanation" } ] }
+// The layout is computed: nodes are placed by in-order position and depth. A node's tone: blue, green, amber, red,
+// purple, ghost. `path` draws the edges along those ids in amber (the way a search went).
+// Several versions to switch between (two partition schemes, two insertion orders): data.variants instead of
+// data.steps, { "<name>": { steps: [..] }, .. } or [ { label, steps }, .. ]; data.choice names the switch.
+const DATA = window.EXPLAINER_DATA || {}
+const VARIANTS = Array.isArray(DATA.variants) ? DATA.variants.map((item, index) => ({ label: String(item.label ?? index + 1), steps: item.steps || [] }))
+  : DATA.variants && typeof DATA.variants === "object" ? Object.entries(DATA.variants).map(([label, item]) => ({ label, steps: (item && item.steps) || item || [] }))
+  : null
+const stepsOf = (values) => (VARIANTS ? (VARIANTS.find((item) => item.label === values.version) || VARIANTS[0]).steps : DATA.steps || [{}])
+// Data it cannot draw is refused by name, not drawn as one empty frame.
+if (!VARIANTS && !Array.isArray(DATA.steps))
+  throw new Error(`tree-steps needs data.steps (a list of steps) or data.variants (versions, each with steps); it got ${Array.isArray(DATA) ? "a list" : typeof DATA === "object" ? "an object with " + (Object.keys(DATA).join(", ") || "no keys") : typeof DATA}`)
+Explainer.define({
+  controls: VARIANTS ? [{ id: "version", label: DATA.choice || "版本", options: VARIANTS.map((item) => item.label) }] : [],
+  steps: (values) => Math.max(1, stepsOf(values).length),
+  render(stage, { step, values, data, kit }) {
+    const all = stepsOf(values)
+    const now = all[step] || {}
+    const clean = (list) => (list || []).map((node) => ({ ...node, id: String(node.id), parent: node.parent === undefined || node.parent === null ? undefined : String(node.parent) }))
+    const nodes = clean(now.nodes)
+    const byId = Object.fromEntries(nodes.map((node) => [node.id, node]))
+    // The layout comes from every node of every step (its last place in the tree), so a node keeps its place while
+    // the tree grows around it.
+    const union = {}
+    for (const each of all) for (const node of clean(each.nodes)) union[node.id] = node
+    const everything = Object.values(union)
+    const children = (id) => {
+      const kids = everything.filter((node) => node.parent === id)
+      return { L: kids.find((node) => node.side === "L"), R: kids.find((node) => node.side === "R") }
+    }
+    const root = everything.find((node) => node.parent === undefined || !union[node.parent])
+    const order = []
+    const depth = {}
+    const walk = (node, level) => {
+      if (!node) return
+      const kids = children(node.id)
+      walk(kids.L, level + 1)
+      order.push(node.id)
+      depth[node.id] = level
+      walk(kids.R, level + 1)
+    }
+    walk(root, 0)
+    const levels = Math.max(1, ...Object.values(depth).map((d) => d + 1))
+    const width = 800, gapX = width / Math.max(order.length, 1), gapY = 110
+    const placed = Object.fromEntries(order.filter((id) => byId[id]).map((id) => [id, { x: gapX * (order.indexOf(id) + 0.5), y: 50 + depth[id] * gapY }]))
+    const shown = order.filter((id) => byId[id])
+    const path = (now.path || []).map(String)
+    const onPath = new Set(path.slice(1).map((id, index) => `${path[index]}>${id}`))
+    const graphNodes = shown.map((id) => ({ id, label: String(byId[id].label ?? id), x: placed[id].x, y: placed[id].y, r: 30, tone: byId[id].tone || "blue" }))
+    const edges = nodes.filter((node) => node.parent && placed[node.parent] && placed[node.id]).map((node) => ({ from: node.parent, to: node.id, dashed: false, path: onPath.has(`${node.parent}>${node.id}`) }))
+    const svg = kit.graph(stage, { width, height: 50 + (levels - 1) * gapY + 60, nodes: graphNodes, edges: edges.map(({ from, to }) => ({ from, to })) })
+    // The search path in amber over the plain edges.
+    const lines = svg.querySelectorAll("path.x-edge")
+    edges.forEach((edge, index) => { if (edge.path && lines[index]) lines[index].setAttribute("style", "stroke: var(--amber-line); stroke-width: 7") })
+    return now.caption || ""
+  },
+})
+</script>

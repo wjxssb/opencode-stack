@@ -1,0 +1,10 @@
+{
+  "files": {
+    "protocols/wlr-virtual-pointer-unstable-v1.xml": "3ff6d540be0bc5228195bf072bde42117ea17945a5c2061add5d3cf97d6bb524",
+    "wayland_pointer.c": "256cf90c2265bfc19a23321ad8c0f6ad0ff4995696988dfea41c053bfb40dc20",
+    "protocols/wlr-virtual-pointer-client.h": "6adba63d29b1b02f01d54581f5d856642750a2c047250a3086003217947114a9",
+    "protocols/wlr-virtual-pointer-protocol.c": "41a1777d9ecd55190e5fec9dc0d8596e7126998c6a81fea4ffd36ca19328f667",
+    "wayland-pointer": "66476600e0d3ce6263db939cfad7f0cb7c0a9f2e216851a7dbe341efc2cd9e2e"
+  },
+  "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+}

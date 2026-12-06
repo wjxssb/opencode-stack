@@ -1,0 +1,93 @@
+{
+  "schema": "engmem.single-worker-payload/v1",
+  "status": "PREPARED_NOT_ACTIVATED",
+  "version": "1.0.0-rc7-ssh-owner-bcd5ede1b8436f08",
+  "originalInstalledRelease": "/home/frank/.local/share/engineering-memory/releases/1.0.0-rc7-f4a853b4d7",
+  "originalManifestSha256": "e7812c98790f63fa0f23ec371f71d6387f6ed9fb340de639c53a8be8d2f8c8fa",
+  "productionModuleFiles": 52,
+  "originalModuleFiles": 45,
+  "sourceSha256": "bcd5ede1b8436f08f7b3d7de007750ca2ec2b032b270db7f1379f523742760aa",
+  "delta": {
+    "engmem/bridge.py": {
+      "before": "885155715a2c4a348f4999b20ee782f107baffdf78bf81c066dae25b599b41fd",
+      "after": "ea90fb6c2a3699eb01acc64ebb0161eed404849d0caa1277355b23e1d013890a"
+    },
+    "engmem/capture.py": {
+      "before": "f45137b8c38484afcb7d584b273889276214789d8c36e1d0bfcca6fd53102ab3",
+      "after": "9048f60ba1c29a1e77b93a56ab45fd0078ff9df8a676b32c6b61b0ecb53284d8"
+    },
+    "engmem/cli.py": {
+      "before": "8506dd1035e68cc88b179885360882a2064dd9f652353f7ed09bb1e3908eed66",
+      "after": "8ce0bcf127886688ef44d80339a528377d61ed1772ec1efd751e437a112ff78b"
+    },
+    "engmem/code/provider.py": {
+      "before": "642d8df520f7328675bc83a0c21dbc0b0a07200995b3ec7edabdba716f6ae07e",
+      "after": "aea9f9a0afa59983856502a94809eb7f7444563500bba5c1a475f2cf9f92b52f"
+    },
+    "engmem/code/remote.py": {
+      "before": null,
+      "after": "2ee864d2761294b4e5ec2d33ecf045c6d695918c7724ebf7ddbf768fe26d78da"
+    },
+    "engmem/code/remote_helper.py": {
+      "before": null,
+      "after": "be24980d73641a711e71fcb95f42b816161722189d5e314287d995cdc8177167"
+    },
+    "engmem/coordinator.py": {
+      "before": "cc6ad5a86ccf3b501ef0eabc10a4013d5fd29bea8b35e27236f8574f29d24557",
+      "after": "26e3c21d0178b9f1e2a15be22f791334fbaf4e1cc9251b5fcaedd27132f4984d"
+    },
+    "engmem/deliver.py": {
+      "before": "bacdb61ddf0e6e09028e3c31d2e9edae2e1c2552af4f40eb8af9fd68640f72a9",
+      "after": "a8d3e25e2a5273fd17a7113635846ec66a906249106b1b0e2a4cdc943b713af3"
+    },
+    "engmem/job_budget.py": {
+      "before": "996241acb28a2935e351f5174ffb0a7639795d9323f6caf192ca99c5101d10ab",
+      "after": "a02ed47a21aa295571cf35ce63c3652337f70739bc019216c3eae210b15d1232"
+    },
+    "engmem/llmgate.py": {
+      "before": "5804b10a081ba992960cfaf7e725034d7fe2947d9dd8dc13d418ad01c9a4a700",
+      "after": "d0bd6c3654d40ca3df85c850382f7d2b15c17795ef1461a2343d75189a250d27"
+    },
+    "engmem/observations.py": {
+      "before": null,
+      "after": "ba06858861572c5ec33f528bea45b2ec6afb1d85dba476479403be167ac6da25"
+    },
+    "engmem/privacy.py": {
+      "before": "560ddb072efa41025f94353f59d2a21ac51c2394bc954fea8ddebf6d02a38b9d",
+      "after": "4aade3a645c0003bac0d7f2aea95828186505ae04c399bd0cc8bf975af682e32"
+    },
+    "engmem/remote_selection.py": {
+      "before": null,
+      "after": "27e519f67f4132ccea70497712c78a8ffbb4582c520f42bdca6d9e9be9f3a31b"
+    },
+    "engmem/remote_status.py": {
+      "before": null,
+      "after": "55783287d32743afe34c9e77bf80ef1874f4237b6b9672778886c2842a5ec988"
+    },
+    "engmem/retrieval.py": {
+      "before": "0c6922769a3962c3383986b9b5cb0dff7f0224bb24a6450c2e70a6016ea89359",
+      "after": "04a42477e8a6e8502f01bdec1b893c0d697407d2c89807659209b36c42ca6e02"
+    },
+    "engmem/sources/local_runtime.py": {
+      "before": null,
+      "after": "a1b86afdafc06fb7a7618d06858a81f647aebc4adcf4a7c596655e5c8a0b56f8"
+    },
+    "engmem/sources/opencode.py": {
+      "before": "14915b4fec60fcb41f942fa597c26f26f19ae6eceffb002352171453fe09273f",
+      "after": "4b3f9a20c3911226f214f5b328c36b3b85216fc2c9ec41887dac5ffd2d549569"
+    },
+    "engmem/sources/owner.py": {
+      "before": "d92926b40ab3d97c648cff94c972055755bcba32524ba53c190bdcab660c02e2",
+      "after": "e69518bbd27bad40714e07755d40994512e5b83b3f2dd954e58f57082334ef4f"
+    },
+    "engmem/sources/remote_owner.py": {
+      "before": null,
+      "after": "7075cce00ad0f8c33fc92500e73367cba2a56f2205c5af37504744ac0ef7232b"
+    }
+  },
+  "preservedExternalPythonEnvironments": true,
+  "configurationCopied": false,
+  "databaseCopied": false,
+  "epochRewritten": false,
+  "qualification": "COMPONENT_SOURCE_CHECKS_ONLY; actual remote pipeline remains a separate gate"
+}

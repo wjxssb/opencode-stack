@@ -1,0 +1,109 @@
+{
+  "schema": "opencode.rag.full-release/v1",
+  "status": "STAGED_NOT_ACTIVATED",
+  "source_commit": "272eb969727d78ebba2c3217f916440e59515990",
+  "source_tree": "de604531c09b01b9a4322538f9ca95988d3eb89a",
+  "models_added": false,
+  "files": [
+    {
+      "path": "API-1.2.md",
+      "sha256": "88210fdb6dcc8fcee50325150e8e749cfec70208cbfb50da434cc65a2b0e3015",
+      "bytes": 6327
+    },
+    {
+      "path": "PROTOCOL.md",
+      "sha256": "7ff3fc50d5582e1cc5fc3790617b6fa1146e5665c7b54df5373417847beeaa20",
+      "bytes": 9033
+    },
+    {
+      "path": "ragnode/__init__.py",
+      "sha256": "976d60c5e4357d5cf122ed72581c4f5745614fa1e978627d10f92a93cfb2e6d4",
+      "bytes": 111
+    },
+    {
+      "path": "ragnode/alignment.py",
+      "sha256": "663bfae58e3f08c38d2c119aa3f9eb980ae879ca5ebb9e32d1c2d61a982762d5",
+      "bytes": 1780
+    },
+    {
+      "path": "ragnode/arbiter.py",
+      "sha256": "e296a995382fbfbec4dc7c09872c1adf942523d5a7750cdefa7a4d71513da257",
+      "bytes": 7333
+    },
+    {
+      "path": "ragnode/client.py",
+      "sha256": "6c09f9149338f44093a583381199bbb860779a1be6ea44b99a194669a7408f36",
+      "bytes": 8026
+    },
+    {
+      "path": "ragnode/fake.py",
+      "sha256": "462b068376005928b07bdfcb85e31a09efb57561e751c56f28157cbaa3721c5d",
+      "bytes": 2629
+    },
+    {
+      "path": "ragnode/geometry.py",
+      "sha256": "4620104bbe11f9dea2d84f9dfea5dfb32d744cc5f376163b8e5e8d7b96cb642f",
+      "bytes": 1499
+    },
+    {
+      "path": "ragnode/guard.py",
+      "sha256": "a58d3cbb894cefaf38e4730973f28794a55b4e65d336a215573d7c9ff479836b",
+      "bytes": 8789
+    },
+    {
+      "path": "ragnode/models.py",
+      "sha256": "e2e8e3f56bfd6c61a823718c3feffd459a57f876795920b88865f744aae756d2",
+      "bytes": 14391
+    },
+    {
+      "path": "ragnode/native.py",
+      "sha256": "c1c495a8781ce5994a51226ce80838af5089d84b261a5127efce2369ef96949c",
+      "bytes": 3995
+    },
+    {
+      "path": "ragnode/parse.py",
+      "sha256": "3e5801522474a01eb440ebba91e0afefe3661e6d5a0a1db6eac4e3166854b1d5",
+      "bytes": 21606
+    },
+    {
+      "path": "ragnode/protocol.py",
+      "sha256": "817e8edee7c737486219861883961ad7ae473f43059168d9ba331a678ea0cc97",
+      "bytes": 8926
+    },
+    {
+      "path": "ragnode/search.py",
+      "sha256": "e1f86193378590ac4b6c9123de83634b7b34ca9fe374a92de8b0d42027689a09",
+      "bytes": 5291
+    },
+    {
+      "path": "ragnode/server.py",
+      "sha256": "9a56f9e3de3dfbcb17d57dc5f74aada71f811e432751d4672a0eb69827873152",
+      "bytes": 57415
+    },
+    {
+      "path": "ragnode/speech.py",
+      "sha256": "7e0339bfefa6b64745946e778f812bdce722d54e03c8d8bb6f62e393764b68ea",
+      "bytes": 3107
+    },
+    {
+      "path": "ragnode/thermal.py",
+      "sha256": "782cdc0a739391ae59c07040d0dc130e7d3240f6e58f6e3f8e50a2e59728b5bc",
+      "bytes": 10066
+    },
+    {
+      "path": "ragnode/vector_cache.py",
+      "sha256": "b054915413682f97ce421b1db9497861dfe0fa1623706a7b51ef908ed4d9a6c2",
+      "bytes": 5007
+    },
+    {
+      "path": "ragnode/word_geometry.py",
+      "sha256": "ae6d16d967ce0cedca96d8b1b0dedf9ac0e4dd58df15a434266bf57ce16c5e54",
+      "bytes": 495
+    },
+    {
+      "path": "ragnode/worker.py",
+      "sha256": "11c9309a398d9e3e77a468a3d46206b34e7beb155cb7f323fbfefbd12fc0463d",
+      "bytes": 8282
+    }
+  ]
+}

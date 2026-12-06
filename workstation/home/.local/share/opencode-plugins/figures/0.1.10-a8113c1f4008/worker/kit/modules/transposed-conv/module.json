@@ -1,0 +1,5 @@
+{
+ "title": "转置卷积计算模拟器",
+ "about": "Transposed convolution step by step: one input cell per step is multiplied by the kernel and added into the output; a Stride control (1 overlapping, 2 not). data: { input: number[][], kernel: number[][] }.",
+ "data": { "input": [[1, 2], [3, 4]], "kernel": [[1, 1], [1, 1]] }
+}

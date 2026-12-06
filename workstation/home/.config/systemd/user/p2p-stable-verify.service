@@ -1,0 +1,11 @@
+[Unit]
+Description=Wait for verified current-boot system P2P gate
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /home/frank/nvidia-dense-runtime/nvidia-p2p-gate.py --receipt-only --wait 90
+TimeoutStartSec=120
+RemainAfterExit=yes
+
+[Install]
+WantedBy=default.target

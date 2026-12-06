@@ -1,0 +1,122 @@
+{
+ "title": "数组逐步变化",
+ "about": "An array (or several rows) changing step by step: sorting, partitioning, binary search, two pointers. No code: data: { steps: [{ values: [..], tones: {\"index\": tone}, pointers: {\"i\": 0, \"j\": 3}, caption: \"title\\nexplanation\" }], labels?: [row names], legend?: text } or, for versions to switch between, variants: { \"Lomuto\": { steps: [..] }, \"Hoare\": { steps: [..] } } with choice: \"写法\". Tones: blue, green, amber, red, purple, ghost, blue-dim, green-dim.",
+ "data": {
+  "legend": "紫 = 主元 · 琥珀 = 正在比较 · 绿 = 已放到左边（< 主元）",
+  "steps": [
+   {
+    "values": [
+     5,
+     3,
+     8,
+     2,
+     7
+    ],
+    "tones": {
+     "4": "purple"
+    },
+    "pointers": {
+     "j": 0
+    },
+    "caption": "第 1 步：选末尾的 7 作主元\nj 从左往右扫，i 记住「小于主元」区域的右边界（开始时在最左边之外）。"
+   },
+   {
+    "values": [
+     5,
+     3,
+     8,
+     2,
+     7
+    ],
+    "tones": {
+     "0": "green",
+     "4": "purple"
+    },
+    "pointers": {
+     "i": 0,
+     "j": 1
+    },
+    "caption": "第 2 步：5 < 7\n5 留在左边区域，i 前进到 0。"
+   },
+   {
+    "values": [
+     5,
+     3,
+     8,
+     2,
+     7
+    ],
+    "tones": {
+     "0": "green",
+     "1": "green",
+     "4": "purple"
+    },
+    "pointers": {
+     "i": 1,
+     "j": 2
+    },
+    "caption": "第 3 步：3 < 7\n3 也进左边区域，i 前进到 1。"
+   },
+   {
+    "values": [
+     5,
+     3,
+     8,
+     2,
+     7
+    ],
+    "tones": {
+     "0": "green",
+     "1": "green",
+     "2": "amber",
+     "4": "purple"
+    },
+    "pointers": {
+     "i": 1,
+     "j": 2
+    },
+    "caption": "第 4 步：8 > 7\n8 留在右边，i 不动。"
+   },
+   {
+    "values": [
+     5,
+     3,
+     2,
+     8,
+     7
+    ],
+    "tones": {
+     "0": "green",
+     "1": "green",
+     "2": "green",
+     "4": "purple"
+    },
+    "pointers": {
+     "i": 2,
+     "j": 3
+    },
+    "caption": "第 5 步：2 < 7\ni 前进到 2，把 2 和 8 交换。"
+   },
+   {
+    "values": [
+     5,
+     3,
+     2,
+     7,
+     8
+    ],
+    "tones": {
+     "0": "green-dim",
+     "1": "green-dim",
+     "2": "green-dim",
+     "3": "purple",
+     "4": "blue-dim"
+    },
+    "pointers": {
+     "i": 3
+    },
+    "caption": "第 6 步：主元归位\n主元和 i+1 位置交换：左边都 < 7，右边都 > 7。"
+   }
+  ]
+ }
+}

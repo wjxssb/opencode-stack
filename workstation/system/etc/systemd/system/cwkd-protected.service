@@ -1,0 +1,50 @@
+[Unit]
+Description=CodeWhale protected Kernel: original ledger with canonical legacy workspace view
+After=local-fs.target user@1000.service
+Requires=user@1000.service
+
+[Service]
+Type=simple
+User=frank
+Group=frank
+WorkingDirectory=/home/frank/.local/state/cwk/protected
+ExecStart=/home/frank/.local/share/cwk/current/cwkd protected --root /home/frank/.local/state/cwk/protected --config host.json
+BindPaths=/home/frank/opencode-canonical/supertask:/home/frank/supertask
+PrivateMounts=yes
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+Environment=PATH=/home/frank/.local/bin:/usr/local/bin:/usr/bin:/bin
+CPUAccounting=yes
+OOMPolicy=stop
+OOMScoreAdjust=200
+NoNewPrivileges=no
+ProtectSystem=no
+ProtectHome=no
+PrivateTmp=no
+PrivateDevices=no
+PrivateUsers=no
+RestrictSUIDSGID=no
+RestrictRealtime=no
+LockPersonality=no
+ProtectKernelTunables=no
+ProtectKernelModules=no
+ProtectKernelLogs=no
+ProtectControlGroups=no
+UMask=0077
+LimitNOFILE=1048576
+LimitNPROC=232040
+LimitCORE=infinity
+KillMode=mixed
+Restart=on-failure
+CapabilityBoundingSet=cap_chown cap_dac_override cap_dac_read_search cap_fowner cap_fsetid cap_kill cap_setgid cap_setuid cap_setpcap cap_linux_immutable cap_net_bind_service cap_net_broadcast cap_net_admin cap_net_raw cap_ipc_lock cap_ipc_owner cap_sys_module cap_sys_rawio cap_sys_chroot cap_sys_ptrace cap_sys_pacct cap_sys_admin cap_sys_boot cap_sys_nice cap_sys_resource cap_sys_time cap_sys_tty_config cap_mknod cap_lease cap_audit_write cap_audit_control cap_setfcap cap_mac_override cap_mac_admin cap_syslog cap_wake_alarm cap_block_suspend cap_audit_read cap_perfmon cap_bpf cap_checkpoint_restore
+MemoryHigh=3221225472
+MemoryMax=4294967296
+MemorySwapMax=1073741824
+TasksMax=256
+MemoryAccounting=yes
+TasksAccounting=yes
+RestartSec=2
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target

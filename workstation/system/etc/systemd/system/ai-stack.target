@@ -1,0 +1,7 @@
+[Unit]
+Description=AI Dedicated Node Production Stack (Dual RTX 5070 Ti P2P 250W + Qwen27B)
+Requires=disable-acs-p2p.service ai-gpu-baseline.service ai-stack-inference.service ai-stack-healthcheck.service
+After=disable-acs-p2p.service ai-gpu-baseline.service ai-stack-inference.service ai-stack-healthcheck.service
+
+[Install]
+WantedBy=multi-user.target

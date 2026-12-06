@@ -1,0 +1,73 @@
+{
+  "spec_version": "1",
+  "browser": {
+    "policy_version": "browser-research-handoff-2026-10-19",
+    "feature_flag": true,
+    "max_audit_bytes": 10485760,
+    "help_request_timeout_ms": 120000,
+    "tiers": {
+      "tier0": {
+        "enabled": true,
+        "profile": "runtime"
+      },
+      "tier1": {
+        "enabled": true,
+        "profile": "dedicated-agent",
+        "allowed_domains": [],
+        "domain_overrides": {},
+        "public_read": true
+      },
+      "tier2": {
+        "enabled": true,
+        "profile": "user",
+        "allowed_domains": [],
+        "domain_overrides": {}
+      }
+    },
+    "sensitive_domains": {
+      "financial": [
+        "bank.example",
+        "pay.example",
+        "127.0.0.1:8777"
+      ],
+      "email": [
+        "mail.example",
+        "mail.google.com",
+        "outlook.live.com",
+        "outlook.office.com",
+        "outlook.office365.com"
+      ],
+      "admin": [
+        "admin.example",
+        "console.example"
+      ],
+      "sso": [
+        "accounts.example",
+        "accounts.google.com",
+        "duosecurity.com",
+        "login.microsoftonline.com",
+        "sso.example"
+      ],
+      "credential-management": [
+        "myaccount.google.com",
+        "passwords.example",
+        "vault.example"
+      ]
+    },
+    "authenticated_domains": {
+      "authenticated-academic": [],
+      "authenticated-normal": []
+    },
+    "action_defaults": {
+      "read": "allow",
+      "navigate": "allow",
+      "write": "ask",
+      "submit": "ask",
+      "upload": "ask",
+      "download": "ask",
+      "credential-sensitive": "human",
+      "payment": "human",
+      "destructive": "deny"
+    }
+  }
+}

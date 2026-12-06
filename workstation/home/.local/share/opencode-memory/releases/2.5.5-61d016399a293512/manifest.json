@@ -1,0 +1,30 @@
+{
+  "name": "opencode-memory",
+  "version": "2.5.5",
+  "sourceCommit": "0bd6691dc4ef1da1565ab4a0369c366464bcce1d",
+  "sourceRoot": "/home/frank/opencode/work/2026-12-05-memory-recall-audit/source/memory",
+  "sourceDigest": "61d016399a2935128917faaac40727aa13d63ec679a8d9542ad610443aa2eeda",
+  "sources": {
+    "action.mjs": "8ef989650962678d6b92fd9051d58f72bcb19b1589aae7d64b024d75cc956450",
+    "cli.mjs": "8a9a409431c4d99b187308cd38b71766073b82b7c00b693094977e62550667f7",
+    "engine.mjs": "31d795105f5526a5d88172e55d353a92d6b25ea2ebe3deb8d9a85fac7e0b07b8",
+    "extract.mjs": "ce20f0568990f8cad7b6af1607897d69de085748e2a444d5dca07bece8b555ac",
+    "feedback.mjs": "cb5f73e04cf75bdfbfadc4061fa1727d37521fbccd44e63882f3ef570d1a50f5",
+    "judge.mjs": "fddc76c281ae4a98fd1566f66be188bc41a4ad6729136ad4eb1a1dfcd3be7a20",
+    "llm.mjs": "c2c661044219bee8b2d4855dff5a23f425d9db4b9d6482f22577fccb481aefca",
+    "maintain.mjs": "4fe49b77e04017dbc02a00a825ecdc5353a0ce347f59d748505b202b8b495735",
+    "mcp.mjs": "17883c0eb28db23964929177c63fd5cec7308e4130b838871b26358b5064cb91",
+    "package.json": "2e7ecd0b43c30475a3213091640953478a1842f5a6f269a9edc829dabd6fff48",
+    "profile.mjs": "6a9d29b7e7b1c8b7501aadda1b542b439e43e45bf1a5ee6cfd4f20e5550665ee",
+    "rag.mjs": "11e29843c3824f37e98c615bd51f8f4f03ab394a1dc89492c28d95856efd5d3d",
+    "recall.mjs": "99995f554d5bc43f148e63e4b26e612d7a9dc038ebd44fabf2f7680c28b889b3",
+    "scope.mjs": "f086930beb5fe91c8807efeaba325593caf4f7629e927ce295a47784eeb45a80",
+    "segment.mjs": "3baeb11dd6f8432ab99c27f6ad5dba96012a9dbdc140fa8302436d415f755a99",
+    "server.mjs": "d727ca717c847385c045afcef51b321dd28c098d9a9c888f32360fcef79d92fc",
+    "sessions.mjs": "d627587eb732ff5eee819c999983920d1f19419ccaacc14e973a1486fa4342cb",
+    "sleep.mjs": "3db3e3d6c0a5387268ef2586ebcf86dea501a9c27f58e2d08f4155a4de353221",
+    "status.mjs": "499a2f8b091af3297a2b521b755695028ee2e2d3fe3f9fbf45399def656d05ee",
+    "store.mjs": "b7fd2250fc0bed06963da098271ef01d464bb78f4458e06486b26f0106de3df1",
+    "view.mjs": "bcc3fb24e85ac9eabb20e0aa2709c902634ec1dfedb1ec9327cdf81b5d382a57"
+  }
+}

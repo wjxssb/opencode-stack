@@ -1,0 +1,278 @@
+#!/usr/bin/env bash
+# gpu-mode: 两张 RTX 5070 Ti 在 "本地 Qwen 模型" 和 "N 卡打游戏" 之间切换
+#
+#   gpu-mode game [steam参数]  腾出显卡 → 启动 Steam → 退出 Steam 后恢复当前激活的模型
+#   gpu-mode nexus [参数]      腾出显卡 → 启动 Nexus Launcher → 退出后恢复当前激活的模型
+#   gpu-mode free              只腾出显卡 (不启动 Steam, 不会自动恢复)
+#   gpu-mode model             恢复模型服务 (先关掉 Steam), 等到模型加载完
+#   gpu-mode status            查看当前状态
+#
+# 玩完的判定: Steam 和 Nexus (含其游戏) 都退出且 STEAM_GONE 秒内没有重新起来; 任一开着就保留游戏模式。
+#
+# 腾显卡时会建 $XDG_RUNTIME_DIR/gpu-mode.gaming 标记, 当前激活模型的 drop-in
+# (ConditionPathExists=!) 让 systemd 在标记存在期间拒绝启动它 —— 不管是谁去拉起。
+# 标记在 /run 下, 重启电脑自动消失, 模型照常开机自启。
+set -u
+
+SELF=$(readlink -f "$0")
+RUN=${XDG_RUNTIME_DIR:-/run/user/$UID}
+FLAG=$RUN/gpu-mode.gaming
+LOCK=$RUN/gpu-mode.lock
+HANDOFF=$RUN/gpu-mode.handoff
+SESSION=gpu-game.service
+QWEN_SWITCH=${QWEN_SWITCH:-$HOME/.local/bin/qwen-switch}
+# OpenCode 等客户端经 gateway (18080) 和兼容端口 (18081/18094) 访问模型; 它们不占显卡, 打游戏时也不用停,
+# 但恢复时必须确保在运行 (曾经被手动停掉后只拉起了模型, OpenCode 就连不上)
+ACCESS_UNITS=(local-model-switch.service nvidia-compat@18081.service nvidia-compat@18094.service)
+GUARD=gpu-exclusive-guard.service            # 已卸载; 若以后装回来, 脚本照样处理
+STEAM_GONE=${GPU_MODE_STEAM_GONE:-30}        # Steam 消失后等多久没重新起来才算退出 (秒)
+# Steam 2026-11 的 Linux 客户端改为 steamrt64/steam; 旧客户端仍是 ubuntu12_32/steam。
+# 检测和退出必须使用同一规则，避免 Steam 仍在运行时误恢复占用显卡的模型。
+STEAM_PROCESS_PATTERN='^[^ ]*/(ubuntu12_32|steamrt64)/steam( |$)'
+# Nexus Launcher (AppImage 主进程 xodus-nexus.bin) 及其 runtime / 游戏进程
+NEXUS_APP=$HOME/.local/opt/nexus-launcher/Nexus-Launcher-0.5.1-x86_64.AppImage
+NEXUS_PROCESS_PATTERN='(/xodus-nexus\.bin( |$)|/xodus-nexus/runtimes/|/Games/Xodus Nexus/)'
+
+load_active_model() {
+    if [ -x "$QWEN_SWITCH" ] && eval "$("$QWEN_SWITCH" env 2>/dev/null)"; then
+        :
+    else
+        ACTIVE_PROFILE=qwen-flash
+        MODEL_UNIT=qwen-flash.service
+        MODEL_UNITS=(qwen-flash.service qwen-flash-watchdog.service)
+        ALL_MODEL_UNITS=(qwen-flash.service qwen-flash-watchdog.service bonsai.service bonsai-watchdog.service)
+        MODEL_URL=http://127.0.0.1:18083
+        DROPIN=$HOME/.config/systemd/user/qwen-flash.service.d/gpu-mode.conf
+        GPU_PROC_RE='strata'
+        ALL_GPU_PROC_RE='strata|llama-server'
+    fi
+    case "$ALL_GPU_PROC_RE" in
+        *ninfer-serve*) ;;
+        *) ALL_GPU_PROC_RE="${ALL_GPU_PROC_RE}|ninfer-serve" ;;
+    esac
+}
+load_active_model
+
+say()    { echo "[gpu-mode] $*"; }
+notify() { say "$*"; notify-send -a gpu-mode -i applications-games "gpu-mode" "$*" 2>/dev/null || :; }
+
+steam_back() { for _ in $(seq "$STEAM_GONE"); do sleep 1; apps_running && return 0; done; return 1; }
+steam_running() { pgrep -u "$UID" -f "$STEAM_PROCESS_PATTERN" >/dev/null; }
+nexus_running() { pgrep -u "$UID" -f "$NEXUS_PROCESS_PATTERN" >/dev/null; }
+apps_running()  { steam_running || nexus_running; }
+# 状态显示中排除启动前的短暂安装脚本检查。
+game_running()  { pgrep -u "$UID" -f '^[^ ]*/reaper SteamLaunch AppId=[0-9]+ -- ' >/dev/null; }
+session_active() { systemctl --user is-active --quiet "$SESSION"; }
+guard_present() { [ -n "$(systemctl list-unit-files "$GUARD" --no-legend 2>/dev/null)" ]; }
+model_loaded() {
+    curl -sf -m 5 "$MODEL_URL/v1/models" 2>/dev/null \
+        | python3 -c 'import json,sys; sys.exit(0 if json.load(sys.stdin).get("data") else 1)' 2>/dev/null
+}
+model_on_gpu() {
+    nvidia-smi --query-compute-apps=process_name --format=csv,noheader 2>/dev/null \
+        | grep -Eq "$ALL_GPU_PROC_RE"
+}
+
+ensure_dropin() {
+    [ -f "$DROPIN" ] && return
+    mkdir -p "${DROPIN%/*}"
+    cat > "$DROPIN" <<'EOF'
+# gpu-mode: 打游戏期间 (标记文件存在) systemd 拒绝启动模型; 标记在 /run 下, 重启即清除
+[Unit]
+ConditionPathExists=!%t/gpu-mode.gaming
+EOF
+    systemctl --user daemon-reload
+}
+
+steam_shutdown() {
+    steam_running || return 0
+    say "关闭 Steam ..."
+    steam -shutdown >/dev/null 2>&1 &
+    for _ in $(seq 60); do steam_running || return 0; sleep 1; done
+    say "Steam 仍在运行，不强制结束，也不恢复模型"
+    return 1
+}
+
+do_free() {
+    load_active_model
+    ensure_dropin
+    touch "$FLAG"
+    local stop_targets=() u
+    for u in "${ALL_MODEL_UNITS[@]}"; do
+        if systemctl --user is-active --quiet "$u" || printf '%s\n' "${MODEL_UNITS[@]}" | grep -qx "$u"; then
+            stop_targets+=("$u")
+        fi
+    done
+    (
+        flock 9
+        [ ${#stop_targets[@]} -gt 0 ] && systemctl --user stop "${stop_targets[@]}"
+        if guard_present && systemctl is-active --quiet "$GUARD"; then
+            sudo -n systemctl stop "$GUARD" || say "警告: 停不掉 $GUARD (sudo 需要密码?)"
+        fi
+    ) 9>"$LOCK"
+    for _ in $(seq 30); do
+        for u in "${stop_targets[@]}"; do
+            systemctl --user is-active --quiet "$u" && systemctl --user stop "$u"
+        done
+        model_on_gpu || break
+        sleep 1
+    done
+    if model_on_gpu; then
+        notify "失败: 30 秒后 $ACTIVE_PROFILE ($MODEL_UNIT) 仍占着显卡"; return 1
+    fi
+    say "显卡已腾空: $(nvidia-smi --query-gpu=memory.used --format=csv,noheader | paste -sd' ' | sed 's/ MiB/MiB/g')"
+}
+
+# 真正的恢复步骤; 幂等, 加锁 (手动 model 和游戏会话结束时的 ExecStopPost 可能同时到)
+do_restore() {
+    (
+        flock 9
+        load_active_model
+        # 自动恢复绝不关闭 Steam；切换监控期间也保留游戏标记和显存。
+        if [ -e "$HANDOFF" ] || apps_running; then
+            say "Steam/Nexus 仍在运行或监控正在切换，保留游戏模式"
+            exit 1
+        fi
+        others=$(nvidia-smi --query-compute-apps=pid,process_name --format=csv,noheader 2>/dev/null | grep -Ev "$ALL_GPU_PROC_RE" || :)
+        [ -n "$others" ] && say "注意: 还有别的进程占着 N 卡: $others"
+        rm -f "$FLAG"
+        if guard_present && ! systemctl is-active --quiet "$GUARD"; then
+            sudo -n systemctl start "$GUARD" || say "警告: 起不来 $GUARD"
+        fi
+        if ! systemctl --user start "${MODEL_UNITS[@]}"; then
+            touch "$FLAG"
+            say "模型 ($ACTIVE_PROFILE / $MODEL_UNIT) 启动失败，保留游戏模式标记"
+            exit 1
+        fi
+        systemctl --user start "${ACCESS_UNITS[@]}"
+    ) 9>"$LOCK"
+}
+
+cmd_model() {
+    # 只有显式选择恢复模型才请求 Steam 正常退出；超时也不强制结束。
+    steam_shutdown || { notify "Steam 仍在运行，模型未恢复"; return 1; }
+    nexus_running && { notify "Nexus 仍在运行，请先退出 Nexus，模型未恢复"; return 1; }
+    if session_active; then
+        for _ in $(seq 90); do
+            apps_running && { notify "Steam/Nexus 已重新打开，模型未恢复"; return 1; }
+            session_active || break
+            sleep 1
+        done
+        session_active && { notify "游戏监控仍在结束中，模型未强制恢复"; return 1; }
+    fi
+    do_restore || { notify "Steam 仍在运行或模型恢复失败"; return 1; }
+    load_active_model
+    if model_loaded; then notify "模型服务已在运行 ($ACTIVE_PROFILE)"; return 0; fi
+    notify "模型服务已启动 ($ACTIVE_PROFILE), 正在加载 (1-3 分钟, 期间电脑可能较卡)"
+    [ -t 1 ] || return 0
+    for i in $(seq 0 5 600); do
+        model_loaded && { [ "$i" -gt 0 ] && echo; notify "模型已加载完成 ($ACTIVE_PROFILE, ${i}s)"; return 0; }
+        systemctl --user is-active --quiet "$MODEL_UNIT" || { say "$MODEL_UNIT 没在运行:"; systemctl --user status "$MODEL_UNIT" --no-pager | head -5; return 1; }
+        printf '\r[gpu-mode] 加载中 (%s) ... %ss' "$ACTIVE_PROFILE" "$i"; sleep 5
+    done
+    echo; say "10 分钟仍未加载完, 看日志: journalctl --user -u $MODEL_UNIT -f"; return 1
+}
+
+# 按 N 卡游戏环境启动 Steam 或向运行中的 Steam 转发参数 (如 steam:// URL)
+nv_env_setup() {
+    nv_env=(
+        __NV_PRIME_RENDER_OFFLOAD=1
+        __GLX_VENDOR_LIBRARY_NAME=nvidia
+        __VK_LAYER_NV_optimus=NVIDIA_only
+        DXVK_FILTER_DEVICE_NAME="RTX 5070 Ti"
+        VKD3D_FILTER_DEVICE_NAME="RTX 5070 Ti"
+    )
+    if [ -f /etc/vulkan/icd.d/nvidia_icd.json ]; then
+        nv_env+=(
+            VK_DRIVER_FILES=/etc/vulkan/icd.d/nvidia_icd.json
+            VK_ICD_FILENAMES=/etc/vulkan/icd.d/nvidia_icd.json
+        )
+    fi
+}
+
+launch_steam() {
+    local -a nv_env; nv_env_setup
+    if ! steam_running || [ $# -gt 0 ]; then
+        env "${nv_env[@]}" steam "$@" >/dev/null 2>&1 &
+    fi
+}
+
+# Nexus: 同样的 N 卡环境; DISABLE_LSFGVK=1 让 lsfg 层不进入启动器/登录窗口/后端
+launch_nexus() {
+    local -a nv_env; nv_env_setup
+    if ! pgrep -u "$UID" -f '/xodus-nexus\.bin( |$)' >/dev/null || [ $# -gt 0 ]; then
+        ( cd "${NEXUS_APP%/*}" && env "${nv_env[@]}" DISABLE_LSFGVK=1 "$NEXUS_APP" --no-sandbox "$@" >/dev/null 2>&1 & )
+    fi
+}
+
+cmd_game() {
+    local app=${GPU_MODE_APP:-steam}
+    [ -e "$HANDOFF" ] && { notify "游戏监控切换中，请稍候"; return 1; }
+    if session_active; then
+        say "已经在游戏模式"
+        "launch_$app" "$@"
+        return 0
+    fi
+    notify "腾出显卡 ..."
+    do_free || return 1
+    local env=()
+    for v in DISPLAY XAUTHORITY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS; do [ -n "${!v:-}" ] && env+=(-E "$v"); done
+    systemd-run --user --quiet --collect --unit="$SESSION" "${env[@]}" \
+        -p ExecStopPost="$SELF _restore" -p TimeoutStopSec=180 \
+        "$SELF" _session "$app" "$@" || { notify "启动游戏会话失败, 恢复模型"; do_restore; return 1; }
+    notify "游戏模式: Steam/Nexus 打开期间保留显卡；都退出后自动恢复模型"
+}
+
+# 只监控 Steam，不以游戏进程或空闲时长作为关闭条件。
+cmd_watch() {
+    while :; do
+        # 为 Steam 自更新/重启保留宽限；Steam 已重新打开时恢复会拒绝并继续监控。
+        while apps_running || steam_back; do sleep 5; done
+        do_restore && break
+        sleep 1
+    done
+    say "游戏会话结束"
+}
+
+# 游戏会话主体 (跑在 gpu-game.service 里); 退出后 ExecStopPost 再次幂等恢复。
+cmd_session() {
+    local app=steam
+    case "${1:-}" in steam|nexus) app=$1; shift ;; esac
+    "launch_$app" "$@"
+    for _ in $(seq 90); do apps_running && break; sleep 1; done
+    cmd_watch
+}
+
+cmd_status() {
+    load_active_model
+    local mode=模型
+    [ -e "$FLAG" ] && mode=游戏
+    session_active && mode="游戏 (自动恢复会话运行中)"
+    echo "模式:      $mode"
+    echo "$ACTIVE_PROFILE: $(systemctl --user is-active "$MODEL_UNIT") ($MODEL_UNIT)$(model_loaded && echo ', 模型已加载')"
+    echo "gateway:    $(systemctl --user is-active local-model-switch.service) (OpenCode 入口 :18080)$(curl -sf -m 5 http://127.0.0.1:18080/health >/dev/null && echo ', 可用')"
+    guard_present && echo "guard:      $(systemctl is-active $GUARD)"
+    echo "Steam:      $(steam_running && echo 运行中 || echo 未运行)$(game_running && echo ', 游戏中')"
+    echo "Nexus:      $(nexus_running && echo 运行中 || echo 未运行)"
+    nvidia-smi --query-gpu=index,memory.used,memory.total,utilization.gpu --format=csv,noheader | sed 's/^/GPU /'
+    nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader | sed 's/^/  /'
+}
+
+case "${1:-status}" in
+    game|play) shift; cmd_game "$@" ;;
+    nexus)     shift; GPU_MODE_APP=nexus cmd_game "$@" ;;
+    free)      do_free ;;
+    model|restore) cmd_model ;;
+    status)    cmd_status ;;
+    _session)  shift; cmd_session "$@" ;;
+    _watch)    cmd_watch ;;
+    _restore)  if [ -e "$HANDOFF" ]; then
+                   say "游戏监控切换中，暂不恢复模型"
+               elif do_restore; then
+                   notify "Steam 已退出，模型服务已启动 ($ACTIVE_PROFILE, 加载 1-3 分钟)"
+               else
+                   say "Steam 仍在运行或模型恢复失败，未强制关闭 Steam"
+               fi ;;
+    -h|--help|help) sed -n '2,13p' "$SELF" | sed 's/^# \{0,1\}//' ;;
+    *) echo "用法: gpu-mode {game|nexus|free|model|status}" >&2; exit 2 ;;
+esac

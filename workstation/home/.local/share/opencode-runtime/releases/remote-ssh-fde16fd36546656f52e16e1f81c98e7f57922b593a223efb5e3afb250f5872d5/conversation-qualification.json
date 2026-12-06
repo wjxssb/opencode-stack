@@ -1,0 +1,81 @@
+{
+  "schema": "opencode.conversation.runtime-qualification-record/v1",
+  "sourceDigest": "d137bf114496f308c903c3393582d17aa0871cc928fd4cd963c73155b38985f9",
+  "binarySHA256": "37bbfc3fc6b45f8c74e52751c2324703ad0444fbd4a3baab9ea8959cbbd615f5",
+  "actualBuild": {
+    "binding": {
+      "path": "/home/frank/vision-framework-continuation-20261014/evidence/core-current-rebase-native-collected-v4/receipt.private.json",
+      "sha256": "8d787609695b46c784eb9a51d2544fe9987bb4acdfbb1c7d2c6160aff99f2724"
+    },
+    "index": {
+      "path": "/home/frank/vision-framework-continuation-20261014/evidence/core-current-rebase-source-collected-v4/source-inventory.private.json",
+      "sha256": "07a4c33883eee55a597a7ce86d8db1f75d4a07dd23ed678525a29ba3ab93667e"
+    },
+    "build_plan": {
+      "path": "/home/frank/vision-framework-continuation-20261014/evidence/core-current-rebase-build-prepared-v4/packet/plan.private.json",
+      "sha256": "9c03154a5227fad2f8102804c1a7a13cf3a3a26b9395052952657280e099dce0"
+    },
+    "types": {
+      "path": "/home/frank/vision-framework-continuation-20261014/evidence/core-current-rebase-types-collected-v4/receipt.private.json",
+      "sha256": "14ad071295a8e4f6613dd1e6760406324b6992c0ded3b3ebf0d4c08b2f062cc8"
+    },
+    "incremental_evidence": {
+      "path": "/home/frank/vision-framework-continuation-20261014/evidence/core-current-rebase-runtime-metadata-v7/incremental-evidence.private.json",
+      "sha256": "4f35a1018480737aee1af82ccf196bdd554a2b8413c990eec74c5b568998f89d"
+    },
+    "build_drain": {
+      "path": "/home/frank/vision-framework-continuation-20261014/evidence/core-current-rebase-native-collected-v4/raw-collection.private.json",
+      "sha256": "6fddba2046e9d169ca6030e6bf768341422a3a8a78e61e93e4538dd0c6ede9b2"
+    }
+  },
+  "actualAffectedTypes": "FRESH_TEN_PACKAGES_ELEVEN_CONFIGS_SEVEN_FOCUSED_AND_FRESH_VITE",
+  "reviewedQARecord": {
+    "raw": {
+      "path": "/home/frank/vision-framework-continuation-20261014/evidence/core-current-rebase-final-qa-v7/qa-envelope.private.json",
+      "sha256": "973549fe38e38d0f7167e75a5e9e1695d3ae73ee057ca1f0e57884189ffae144",
+      "mode": 384,
+      "size": 4691
+    },
+    "recordedSchema": "opencode.core-peripherals-runtime-qa/v1",
+    "scope": "ACTUAL_NATIVE8_TUI_CLI_IME_FRESH_WEB_AND_SDK_RAW_REVALIDATED",
+    "verified": {
+      "status": "PASS_ACTUAL_NATIVE8_TUI_CLI_IME_FRESH_WEB_AND_SDK",
+      "sourceDigest": "d137bf114496f308c903c3393582d17aa0871cc928fd4cd963c73155b38985f9",
+      "binarySHA256": "37bbfc3fc6b45f8c74e52751c2324703ad0444fbd4a3baab9ea8959cbbd615f5",
+      "NativeOriginalCases": 6,
+      "AdditionalNativeContracts": 2,
+      "actualTypeLayers": "FRESH_TEN_PACKAGES_ELEVEN_CONFIGS_SEVEN_FOCUSED_AND_FRESH_VITE",
+      "oldFailedTypePhaseRewritten": false,
+      "freshWebPage": "ACTUAL_NEW_BUNDLE_RENDER_AND_PIXELS",
+      "TUI": "REAL_ASCII_CHINESE_IME_AND_CLI_SAME_SID",
+      "externalModels": 0
+    }
+  },
+  "freshTypePackages": 10,
+  "freshTypeConfigs": 11,
+  "qaEnvelopeRevalidatedByAssembler": true,
+  "modelQualification": "NOT_CLAIMED_PLANNED_AFTER_DEPLOYMENT",
+  "activationGrant": false,
+  "databaseCompatibility": {
+    "comparedSourceFiles": 99,
+    "allByteAndModeRowsEqual": false,
+    "allOtherByteAndModeRowsEqual": true,
+    "approvedOptionalControlAndTypeOnlySourceChanges": [
+      "packages/core/src/session/inbox.ts",
+      "packages/core/src/session/sql.ts",
+      "packages/schema/src/session-inbox.ts"
+    ],
+    "SQLRuntimeAndDDLUnchanged": true,
+    "sqlTypeErasure": {
+      "path": "/home/frank/vision-framework-continuation-20261014/evidence/acp-sql-type-erasure-v1/receipt.private.json",
+      "sha256": "ea886e40817194116a512a0f17644f88232fd95453de291cbe94a7e94abb1d43"
+    },
+    "baseInventory": {
+      "path": "/home/frank/opencode-linkfix-20261015/build/v1/source-before.json",
+      "sha256": "2db2ce5dcb2e28d3c94db36059bd3b4c6467bd6f4b2e20e4494d4c00c401bcee"
+    },
+    "newMigrationIntroduced": false,
+    "actualProductionDBOpened": false,
+    "oldReaderBehaviorAfterNewSessionWrites": "NOT_TESTED"
+  }
+}

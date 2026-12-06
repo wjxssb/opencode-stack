@@ -1,0 +1,10 @@
+{
+  "name": "opencode-provider-antigravity-dynamic",
+  "version": "0.4.0-direct-defaults-candidate",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./server": "./index.js"
+  }
+}

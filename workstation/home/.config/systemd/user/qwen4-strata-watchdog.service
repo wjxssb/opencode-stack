@@ -1,0 +1,12 @@
+[Unit]
+Description=Qwen4 (Strata) watchdog: restart qwen4-strata.service when its engine is down or the server hangs
+After=qwen4-strata.service
+
+[Service]
+Type=simple
+ExecStart=/home/frank/strata-bench/qwen4/production/qwen4-strata-watchdog.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=ai-stack.target

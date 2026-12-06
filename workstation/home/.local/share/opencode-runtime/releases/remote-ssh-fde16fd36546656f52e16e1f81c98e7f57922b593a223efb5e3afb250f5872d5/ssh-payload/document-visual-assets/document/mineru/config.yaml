@@ -1,0 +1,9 @@
+model:
+  source: local
+  base_dir: /work/home/.mineru/models
+  small_backend: onnx
+  vlm:
+    engine: llama-cpp
+    server_url: ""
+    api_key: ""
+    model: ""

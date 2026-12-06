@@ -1,0 +1,127 @@
+{
+  "baseline_git_sha": "003f53fe5896002670d8d64e49e74679c23d2e0a",
+  "installed": false,
+  "kernel_loaded_baseline": {
+    "path": "/home/frank/.local/share/opencode-plugins/kernel/wait-recovery-654cb9deaca2/server.js",
+    "reproduced_from_preimage_and_unchanged_imports": true,
+    "sha256": "6cbf2abadae3806ffa57565fe1a3fdc339b63782410f278c58076c5e050282d9"
+  },
+  "kernel_runtime_closure": {
+    "src/client.ts": {
+      "baseline_sha256": "8bdb50cc521a90c17007a22932f10fee86eadba642fc5d0e067f6308c9d9dfca",
+      "changed": false,
+      "current_sha256": "8bdb50cc521a90c17007a22932f10fee86eadba642fc5d0e067f6308c9d9dfca"
+    },
+    "src/driver-opencode/execution-wait.ts": {
+      "baseline_sha256": "ef43bb6138521e5da6a60e9f6a9cf04279939a73df87bf3386c8d69b0c892880",
+      "changed": false,
+      "current_sha256": "ef43bb6138521e5da6a60e9f6a9cf04279939a73df87bf3386c8d69b0c892880"
+    },
+    "src/driver-opencode/plugin.ts": {
+      "baseline_sha256": "6c8cdbacf0e644c197c9e9dbf1fc4a949101a5752d39e96065db072abd05d1b3",
+      "changed": true,
+      "current_sha256": "1b4a936ed83a1b1a58f4d5655899494a4b80519b5eb2958a78609506931541c2"
+    },
+    "src/driver-opencode/worktrees.ts": {
+      "baseline_sha256": "e7fce8a3cdd52c7e23ad4cf64559dca9c32c543088685d85892f53b53c0e498b",
+      "changed": false,
+      "current_sha256": "e7fce8a3cdd52c7e23ad4cf64559dca9c32c543088685d85892f53b53c0e498b"
+    },
+    "src/driver-opencode/write-targets.ts": {
+      "baseline_sha256": "e36a42031c049e220cce23dcde58151514b9a794e8ec03c9038c79fb130317e0",
+      "changed": false,
+      "current_sha256": "e36a42031c049e220cce23dcde58151514b9a794e8ec03c9038c79fb130317e0"
+    },
+    "src/hierarchy.ts": {
+      "baseline_sha256": "d1bcd8ddb12cbe662d5415da8e185b1174996b912d8f6454f1788d51378bb2ea",
+      "changed": false,
+      "current_sha256": "d1bcd8ddb12cbe662d5415da8e185b1174996b912d8f6454f1788d51378bb2ea"
+    },
+    "src/operation-key.ts": {
+      "baseline_sha256": "6275a327c2fc1b2019a9b5a3cb92d2b9afe1b073af660cd1db005f0cf1e54bd1",
+      "changed": false,
+      "current_sha256": "6275a327c2fc1b2019a9b5a3cb92d2b9afe1b073af660cd1db005f0cf1e54bd1"
+    },
+    "src/protocol.ts": {
+      "baseline_sha256": "77394d73d2376f195c6c5d1e27af78695773d1d9034cfaec8b91b0c16e72f244",
+      "changed": false,
+      "current_sha256": "77394d73d2376f195c6c5d1e27af78695773d1d9034cfaec8b91b0c16e72f244"
+    },
+    "src/tools.ts": {
+      "baseline_sha256": "f6cca8a5ce558cacc6f38fdd698f14f2f0e86eeba4ab2e9449dbb60b54ec34db",
+      "changed": false,
+      "current_sha256": "f6cca8a5ce558cacc6f38fdd698f14f2f0e86eeba4ab2e9449dbb60b54ec34db"
+    }
+  },
+  "qualifications": [
+    {
+      "model_calls": 0,
+      "path": "/home/frank/opencode-wait-lifecycle-polish-20261010/evidence/kernel-driver-final-v4-components.log",
+      "sha256": "dee14378844b7d106791c85e02099efcb840aed16d45267a3c0b4ef6d05437de",
+      "status": "PASS",
+      "tests": 153
+    },
+    {
+      "model_calls": 0,
+      "path": "/home/frank/opencode-wait-lifecycle-polish-20261010/evidence/supervisor-final-v2-components.log",
+      "sha256": "7b23bd725da3559cadbfd2c4ebac4f5ac81ccbb697512cf3f2c9b04833c15b08",
+      "status": "PASS",
+      "tests": 115
+    },
+    {
+      "model_calls": 0,
+      "path": "/home/frank/opencode-wait-lifecycle-polish-20261010/evidence/kernel-recovery-focused-v8.log",
+      "sha256": "9ceb3852db9753b6eb29ceb48a798bf8cefcf330f522950f726819d8bc66d79d",
+      "status": "PASS",
+      "tests": 23
+    },
+    {
+      "exit_code": 0,
+      "path": "/home/frank/opencode-wait-lifecycle-polish-20261010/evidence/kernel-driver-final-scoped-typecheck-v6.log",
+      "scope": "DRIVER_SCOPED_TYPECHECK_ONLY",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "PASS"
+    }
+  ],
+  "schema": "kernel-supervisor-source-freeze/v1",
+  "scope": {
+    "daemon_changed": false,
+    "driver": "native availability tri-state, epoch-fenced durable terminal recovery, bounded independent actor recovery, current parent UNKNOWN progress",
+    "limitations": [
+      "pending native awaitIdle is not independent worker liveness proof",
+      "legacy records without trustworthy execution epoch stay UNKNOWN",
+      "parked unknown does not schedule a new model turn",
+      "whole Kernel typecheck is not claimed"
+    ],
+    "models_executed": 0,
+    "production_actions": 0,
+    "supervisor": "parallel coalesced per-entry sweep; identity and native terminal contracts preserved"
+  },
+  "status": "PASS_SOURCE_AND_ZERO_MODEL_COMPONENTS",
+  "supervisor_actual_closure_receipt": {
+    "path": "/home/frank/opencode-wait-lifecycle-polish-20261010/evidence/supervisor-actual-closure.json",
+    "sha256": "22a99744583125fc926bf76173870bdf27e4777f53a8bf45f326cd8d2097c995"
+  },
+  "supervisor_dependency_binding": {
+    "path": "/home/frank/opencode-wait-lifecycle-polish-20261010/evidence/supervisor-node-modules-binding.json",
+    "sha256": "66dbad085683e571dec1544b89228c8450e50df7da6a7083768ec0db8871f1c6"
+  },
+  "worktree_modified_files": {
+    "/home/frank/opencode-canonical/kernel/src/driver-opencode/plugin.ts": {
+      "after_sha256": "1b4a936ed83a1b1a58f4d5655899494a4b80519b5eb2958a78609506931541c2",
+      "before_sha256": "6c8cdbacf0e644c197c9e9dbf1fc4a949101a5752d39e96065db072abd05d1b3"
+    },
+    "/home/frank/opencode-canonical/kernel/test/driver-opencode.test.ts": {
+      "after_sha256": "f900ab95528d4c87c13955086cd7cb8a4f31989e7b88a89daa4ba0e5f3f1a915",
+      "before_sha256": "e5fb2938cbdec24d4919e20aae6a1417bf557caafc72bb7f612a6de15f43318d"
+    },
+    "/home/frank/opencode-canonical/supervisor/src/active-tracker.js": {
+      "after_sha256": "44dd660e88157aa4ef9ca2f2a50d33591ca3f5fff3d4bd990547aef4648bb25d",
+      "before_sha256": "1737afb9067c3da78624fb5d65975e54f1a7fd5f1987829051e413725869a20b"
+    },
+    "/home/frank/opencode-canonical/supervisor/tests/active-tracker.test.mjs": {
+      "after_sha256": "7d2ed73c384e96fe4fa04664706f6a36b977ab2a057127c1fd072250dbfda05d",
+      "before_sha256": "85b5dedc00074d70d18ab7416f58d54ccbf14a284a4cddccd3b2c22cb99bdf24"
+    }
+  }
+}

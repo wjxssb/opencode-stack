@@ -1,0 +1,22 @@
+{
+ "blender": "/home/frank/.local/bin/blender",
+ "plugin": "/home/frank/.local/share/opencode-blender/releases/1.8.0-36ba9dcd30c01d21/geometry",
+ "state_root": "/home/frank/.local/state/opencode-mission",
+ "poll_s": 1,
+ "look": {
+  "host": {
+   "cli": "/home/frank/.local/bin/opencode"
+  },
+  "file_uris": true,
+  "model": "session",
+  "seeing": [
+   "local-qwen-auto/qwen"
+  ],
+  "fallback": "local-qwen-auto/qwen",
+  "agent": "scene-looker",
+  "timeout_s": 600,
+  "tries": 2,
+  "variant": "low",
+  "directory": "/home/frank/.local/state/opencode-mission"
+ }
+}

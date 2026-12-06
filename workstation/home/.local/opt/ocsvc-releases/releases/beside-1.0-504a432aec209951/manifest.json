@@ -1,0 +1,11 @@
+{
+ "name": "beside-1.0-504a432aec209951",
+ "folder": "/home/frank/opencode/work/2026-11-23-storage-cleanup-85975b/build/ocsvc-releases/beside-1.0-504a432aec209951",
+ "files": {
+  "beside.py": "d550750c087332c4f5ec21e718edd790717e9c98dd1e520c5cca588232ce4639",
+  "ocsvc-beside.path": "879cbe03dad8be31a4d6e176658bd0c75a207f50e26e1a0ee6534278e0429193",
+  "ocsvc-beside.service": "d712a9ff932656865d191c4cb65d11691512c3680dbad902aaa7d386391a3abe"
+ },
+ "digest": "504a432aec209951cf1db91177ea152f2f69b844c7d903fa2dda639f310790bd",
+ "built": "2026-11-26T15:16:35-0800"
+}

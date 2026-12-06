@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+# ocsvc — safe control of the shared OpenCode background service (opencode.service).
+#
+# Why this exists: every TUI session is hosted by the opencode.service systemd
+# unit (port 29374). Running `opencode service restart|stop` or
+# `systemctl --user restart|stop opencode.service` from inside a session kills
+# the session's own host process mid-tool-call: the shell output pipe breaks
+# ("Unable to read shell output"), the recovery guard sees an interrupted tool
+# with uncertain effects and pauses the whole task ("Automatic recovery
+# paused"). The session interrupts itself.
+#
+# The action is detached and delayed. This alone does not prove that the caller
+# finished, other sessions or approvals are idle, or recovery will succeed.
+# Verify a safe activation and preserve active work before scheduling.
+set -euo pipefail
+
+unit="opencode.service"
+
+usage() {
+  cat <<'EOF'
+ocsvc — delayed OpenCode service control + drain-gated activation runner
+
+  ocsvc restart|stop       disabled: use the qualified update/rollback workflow
+  ocsvc cancel              cancel a scheduled (not yet fired) restart/stop
+  ocsvc status              show service state, uptime and port
+  ocsvc update [--wait s] [--settle s] [--authorize TEXT] -- <cmd...>
+                           run an activation command detached, after a drain
+                           (idle must hold --settle s; no admission barrier
+                           exists, so without --authorize it fails closed)
+  ocsvc update-rollback [same flags] -- <cmd... --back>
+                           same gate for the activation's rollback command
+  ocsvc update-status      print the runner's last status record
+  ocsvc update-busy        one-shot idle report (read-only)
+  ocsvc help
+
+Do not restart or stop the host inline from a session. Detaching does not
+make interruption safe: verify active sessions, approvals, rollback and
+activation readiness before scheduling. A new session may begin during delay.
+EOF
+}
+
+scheduled_units() {
+  # delayed restart/stop actions only; never touch ocsvc-update-* runners
+  systemctl --user list-units 'ocsvc-restart-*' 'ocsvc-stop-*' --no-legend --plain 2>/dev/null | awk '{print $1}'
+}
+
+case "${1:-help}" in
+  restart|stop)
+    echo "ocsvc: direct $1 is disabled: delayed execution can interrupt active sessions and approvals." >&2
+    echo "ocsvc: use the qualified update/rollback workflow; no action was scheduled." >&2
+    exit 1
+    ;;
+  cancel)
+    found=0
+    for u in $(scheduled_units); do
+      systemctl --user stop "$u" && echo "ocsvc: cancelled $u" && found=1
+    done
+    [[ $found -eq 1 ]] || echo "ocsvc: nothing scheduled"
+    ;;
+  status)
+    state="$(systemctl --user is-active "$unit" 2>/dev/null || true)"
+    since="$(systemctl --user show "$unit" -p ActiveEnterTimestamp --value 2>/dev/null)"
+    pid="$(systemctl --user show "$unit" -p MainPID --value 2>/dev/null)"
+    restarts="$(systemctl --user show "$unit" -p NRestarts --value 2>/dev/null)"
+    port="$(awk '/"port"/ {gsub(/[ ,]/,"",$2); print $2}' ~/.config/opencode/service.json 2>/dev/null || echo '?')"
+    echo "unit:     $unit (${state:-unknown})"
+    echo "up since: ${since:-?}  (restarts: ${restarts:-?})"
+    echo "main pid: ${pid:-?}   port: ${port}"
+    pend="$(scheduled_units | tr '\n' ' ')"
+    if [[ -n "$pend" ]]; then echo "pending:  $pend"; fi
+    ;;
+  update|update-rollback)
+    runner=/home/frank/.local/opt/ocsvc-update/update.py
+    copies=/home/frank/.local/opt/ocsvc-copies/db_copies.py
+    versions=/home/frank/.local/opt/ocsvc-releases/old_releases.py
+    before="$(readlink -f /home/frank/.local/share/opencode-runtime/current 2>/dev/null || true)"
+    kind="update"; [[ "$1" == "update-rollback" ]] && kind="rollback"
+    shift
+    wait_s=900; settle_s=45; authorize=""
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --wait)   wait_s="$2"; shift 2 ;;
+        --settle) settle_s="$2"; shift 2 ;;
+        --authorize) authorize="$2"; shift 2 ;;
+        --) shift; break ;;
+        *) echo "ocsvc: unknown update flag: $1" >&2; exit 2 ;;
+      esac
+    done
+    [[ $# -gt 0 ]] || { echo "ocsvc: update needs a command after --" >&2; exit 2; }
+    [[ "$wait_s" =~ ^[0-9]+$ && "$settle_s" =~ ^[0-9]+$ && "$wait_s" =~ [1-9] && "$settle_s" =~ [1-9] ]] || { echo "ocsvc: --wait/--settle must be positive integers; drain cannot be skipped" >&2; exit 2; }
+    [[ -r "$runner" ]] || { echo "ocsvc: runner missing: $runner" >&2; exit 1; }
+    if systemctl --user list-units 'ocsvc-update-*.service' --no-legend --plain 2>/dev/null | grep -q .; then
+      echo "ocsvc: an update runner is already active; check: ocsvc update-status" >&2
+      exit 1
+    fi
+    cmdjson="$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' "$@")"
+    name="ocsvc-update-${kind}-$(date +%s)-${RANDOM}"
+    id="${kind}-$(date +%Y%m%dT%H%M%S)"; since="$(date +%s)"
+    runner_args=(run --id "$id" --wait "$wait_s" --settle "$settle_s")
+    [[ -n "$authorize" ]] && runner_args+=(--authorize "$authorize")
+    runner_args+=(--cmd "$cmdjson")
+    if ! systemd-run --user --quiet --collect --unit="$name" -p RuntimeMaxSec=7200 \
+        /usr/bin/python3 "$runner" "${runner_args[@]}"; then
+      echo "ocsvc: could not schedule update runner" >&2; exit 1
+    fi
+    # A Core go-live keeps a whole copy of the session database (about 16 GB). Beside an update, not in it: a step that waits
+    # until it has passed, then leaves only the copies of the two newest go-lives. Nothing here can touch the update.
+    said=""
+    if [[ "$kind" == "update" && -n "$authorize" ]]; then
+      if [[ ! -r "$copies" ]]; then
+        said="database copies: not looked after ($copies is missing)"
+      elif ! systemd-run --user --quiet --collect --unit="ocsvc-copies-${id}" -p RuntimeMaxSec=14400 -p Nice=15 -p IOSchedulingClass=idle \
+          /usr/bin/python3 -I -B "$copies" after --id "$id" --since "$since"; then
+        said="database copies: the step that looks after them could not be scheduled; the update is not affected"
+      else
+        said="$copies"
+      fi
+    fi
+    # And the version it installs, 6.5 GiB twice. The same way: beside the update, when it has passed and a version built on the one
+    # in use before is in use, only that one and the two it can go back to stay.
+    told=""
+    if [[ "$kind" == "update" && -n "$authorize" ]]; then
+      if [[ ! -r "$versions" ]]; then
+        told="OpenCode versions: not looked after ($versions is missing)"
+      elif ! systemd-run --user --quiet --collect --unit="ocsvc-releases-${id}" -p RuntimeMaxSec=28800 -p Nice=15 -p IOSchedulingClass=idle \
+          /usr/bin/python3 -I -B "$versions" after --id "$id" --since "$since" --before "$before"; then
+        told="OpenCode versions: the step that looks after them could not be scheduled; the update is not affected"
+      else
+        told="$versions"
+      fi
+    fi
+    echo "ocsvc: ${kind} runner scheduled (detached unit ${name}); it survives the service restart."
+    if [[ -z "$authorize" ]]; then
+      echo "ocsvc: no --authorize given: the runner drains, reports READY_BARRIER_MISSING and does NOT execute."
+    fi
+    echo "ocsvc: poll with: ocsvc update-status   (log: ~/.local/state/ocsvc/)"
+    # Two lines more than callers knew, after the ones they know: what the steps will do, if they can say it soon. A caller that stops
+    # reading before must not make this fail.
+    if [[ "$said" == "$copies" ]]; then
+      said="$(timeout -k 3 20 /usr/bin/python3 -I -B "$copies" list --brief 2>/dev/null || echo 'database copies: not counted')"
+    fi
+    if [[ -n "$said" ]]; then (trap '' PIPE; echo "ocsvc: $said") 2>/dev/null || true; fi
+    if [[ "$told" == "$versions" ]]; then
+      told="$(timeout -k 3 20 /usr/bin/python3 -I -B "$versions" list --brief 2>/dev/null || echo 'OpenCode versions: not counted')"
+    fi
+    if [[ -n "$told" ]]; then (trap '' PIPE; echo "ocsvc: $told") 2>/dev/null || true; fi
+    ;;
+  update-status)
+    exec /usr/bin/python3 /home/frank/.local/opt/ocsvc-update/update.py status
+    ;;
+  update-busy)
+    exec /usr/bin/python3 /home/frank/.local/opt/ocsvc-update/update.py busy
+    ;;
+  help|-h|--help|*)
+    usage
+    ;;
+esac

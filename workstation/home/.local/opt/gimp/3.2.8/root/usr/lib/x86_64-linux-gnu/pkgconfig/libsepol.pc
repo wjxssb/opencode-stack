@@ -1,0 +1,11 @@
+prefix=${pcfiledir}/../../..
+exec_prefix=${prefix}
+libdir=${pcfiledir}/../../../lib/x86_64-linux-gnu
+includedir=${pcfiledir}/../../../include
+
+Name: libsepol
+Description: SELinux policy library
+Version: 3.8.1
+URL: http://userspace.selinuxproject.org/
+Libs: -L${libdir} -lsepol
+Cflags: -I${includedir}

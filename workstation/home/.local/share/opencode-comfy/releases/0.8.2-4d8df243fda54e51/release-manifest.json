@@ -1,0 +1,11 @@
+{
+ "component": "comfy",
+ "version": "0.8.2",
+ "digest": "4d8df243fda54e51e2f4378ae4252fb8184f68c24d03443d449ddd4d33889d67",
+ "files": {
+  "comfy_mcp.py": "8782298be7f11dbb05e5ebfbdd6c116c3f141bbbea051755af4d90561b5359a5"
+ },
+ "links": {},
+ "source": "/home/frank/opencode/work/2026-11-10-mcp-services-hardening-c99489/source/comfy-verdict",
+ "source_commit": "e06cc4d03ad4a4808335d2589de2e09d2f949c53"
+}

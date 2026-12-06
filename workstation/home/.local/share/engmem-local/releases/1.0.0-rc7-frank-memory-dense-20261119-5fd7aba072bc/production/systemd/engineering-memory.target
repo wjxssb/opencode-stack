@@ -1,0 +1,6 @@
+[Unit]
+Description=Engineering memory (Hindsight + canonical capture + recall bridge); never in OpenCode's provider path
+Wants=engineering-memory-hindsight.service engineering-memory-llm-gate.service engineering-memory-capture.service engineering-memory-deliver.service engineering-memory-bridge.service engineering-memory-backup.timer
+
+[Install]
+WantedBy=default.target

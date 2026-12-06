@@ -1,0 +1,26 @@
+{
+  "source_files": {
+    "engmem/skills/__init__.py": "9f02b378c71b760bb6351e78c277dff862981005782c74ee9205ede9fec72518",
+    "engmem/skills/extract.py": "c69693531b234d8c5111f3a6ca47bdf3c60bb8f2975207c9f18202da3ecad421",
+    "engmem/skills/ledger.py": "1c1e4d669fc0a5ccf9b72d23540ed86239c31a1841d21e843d30dd81e1d09b48",
+    "engmem/skills/packet.py": "0d9277cf028e963eb83cca69d3d0371fd1b6caa755c064054aee32c0ebc4092b",
+    "engmem/skills/registry.py": "9b7afc7ff2db9935b5b823cadfdddbe02facffae98fbe9c6635d80332fc8ed5e",
+    "engmem/skills/transport.py": "4dad8dc261dda8801c316267dbb996d3ec828316bdae306cfd2da074aaf9dcb6",
+    "production/attempt4/procedural/custom_runner.py": "b8536816009a01a6c29888747ede0fd99567651f380abf215c2c3d0da6868a88",
+    "production/attempt4/procedural/extractor-contract.txt": "90e09041ec1f7137733677bb6d370db588d69182503bce2aab9a0b0603f508fb",
+    "production/attempt4/procedural/qualify_registry_components.py": "24afc1fca08297ba4d26a544ca127e5df2297f704ef0f7d407620ec1e18879f4",
+    "production/attempt4/procedural/registry_mutation.ts": "4b791deb88dbb2f9b1df82bbf9a9872e455760e700b1dc9add2b6d8e2235afbd",
+    "production/attempt4/procedural/registry_server.ts": "cfb77e7626cc9c96573fc5016d75ddfc8c2e63d19483adaa569b7048cdca5534",
+    "production/attempt4/procedural/reme_runner.py": "bd77abe2cb9cdf9776f48873828e77d2f795538ba648a06e4efb6d9ff537b8c1",
+    "production/attempt4/procedural/sop_validator.py": "adbe70978ad9a5910cf0e418c23282f77ab9654e08794a8a198b1d251dcb971a",
+    "production/attempt4/procedural/tencent_runner.ts": "bd6cde6f1d04aab38076159258e31e554b9f22071eddef35a12278296e5bd730",
+    "tests/test_skill_packet.py": "1b57f178374b9dbffa1b974b03ed25a677f7b29095be6dc214e0bc9a153efa00",
+    "tests/test_skill_transport.py": "d6151c628f0e81bfe3a676186dc4f46e681a5d50ea4a240d7c797863a613f907",
+    "tests/test_skill_validator.py": "7e31af05ad134379f4ddabc2cfc279efbfdc313c0f75d51fb525167fe14dec8a",
+    "tests/test_skills.py": "f7a4c4d7e7c71344ff2ecfe8ab61a95cbcf98c3f813e76848d8ebbe42873b48f"
+  },
+  "qualification": "CPU_HTTP_and_real_SDK_component_only",
+  "real_post_t0_model_extraction": "NOT_TESTED",
+  "real_native_holdout": "NOT_TESTED",
+  "model_calls": 0
+}

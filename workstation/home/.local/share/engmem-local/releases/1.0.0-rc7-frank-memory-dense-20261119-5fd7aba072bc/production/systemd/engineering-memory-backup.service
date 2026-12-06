@@ -1,0 +1,16 @@
+[Unit]
+Description=Engineering memory: complete private recovery snapshot
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/share/engineering-memory/venv/bin/python -m engmem.backup
+Environment=PYTHONPATH=%h/.local/share/engineering-memory/current
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+OOMScoreAdjust=500
+NoNewPrivileges=yes
+PrivateTmp=yes
+Restart=no
+MemoryMax=400M
+Nice=15
+IOSchedulingClass=idle

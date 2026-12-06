@@ -1,0 +1,53 @@
+{
+  "schema": "opencode.ssh.provider-proxy-build/v7",
+  "status": "PASS_FROZEN_BUILD",
+  "binary": "/home/frank/opencode-ssh-repair-20261012/provider/provider-proxy-repair-v7",
+  "executableSha256": "ff59ddcbe51264330c2749a7595729ae3f021676521c3c9271751d1ac4e3f21f",
+  "compiledInputs": {
+    "/home/frank/opencode-ssh-repair-20261012/provider/proxy.ts": "59beb0a720ef3e2393e20a312dae3d272a6bdab70cf0949afa030b0e3ba767b3",
+    "/home/frank/opencode-ssh-repair-20261012/provider/websocket.ts": "e469b4a361348eb4fd7a0361493e740f616c137daafc9f575bc4b977b38ac8ae",
+    "/home/frank/opencode-ssh-repair-20261012/provider/credential-source.ts": "d040889dc4666651847023c0291613731d0471e74309bfc57d7ead019cd57e02",
+    "/home/frank/opencode-canonical/core/node_modules/.bun/ws@8.21.3/node_modules/ws/lib/websocket.js": "de5add831db49e159d3ee0adb1c5e042eba3af13166374c5584f4fc520d1e734",
+    "/home/frank/opencode-canonical/core/node_modules/.bun/ws@8.21.3/node_modules/ws/lib/permessage-deflate.js": "16a91536988a53c23047ee5882392068728a839a244178c3b09b8c54982f58b0",
+    "/home/frank/opencode-canonical/core/node_modules/.bun/ws@8.21.3/node_modules/ws/lib/event-target.js": "c45d3c6e12d170c860c0c3f1a050aa0f864d9806632b609a1e607d675aba128c",
+    "/home/frank/opencode-canonical/core/node_modules/.bun/ws@8.21.3/node_modules/ws/lib/validation.js": "41ce8e83d0d434132e1704895fedb91f6703a701b42d91c80954ab29b2845593",
+    "/home/frank/opencode-canonical/core/node_modules/.bun/ws@8.21.3/node_modules/ws/lib/sender.js": "d0791d30c3defd44dcabbddb879a901c757993fea2c00a7ffea01d53b23b4b77",
+    "/home/frank/opencode-canonical/core/node_modules/.bun/ws@8.21.3/node_modules/ws/lib/buffer-util.js": "8b0a45739132f82e25ea13163780abf547ccfe989267f3eb7abb475beec92da3",
+    "/home/frank/opencode-canonical/core/node_modules/.bun/ws@8.21.3/node_modules/ws/lib/constants.js": "391e823142b8b370e55a2fd32b022deaf03b8415c56000009674ebc86a0b4f86",
+    "/home/frank/opencode-canonical/core/node_modules/.bun/ws@8.21.3/node_modules/ws/lib/extension.js": "852564f0f6b460287043803eae732666fb5610f676874354fc89f06aa4e986ed",
+    "/home/frank/opencode-canonical/core/node_modules/.bun/ws@8.21.3/node_modules/ws/lib/receiver.js": "a6ada33c9a2d54eaf595824b821ea89ca2c6395f89aa06755c52142148274884",
+    "/home/frank/opencode-canonical/core/node_modules/.bun/ws@8.21.3/node_modules/ws/lib/limiter.js": "e0469d4b83f6ba764b15f80e1766b75c136fbff68f048f4c050f0b1c7f065f69"
+  },
+  "sourceBeforeEqualsAfter": true,
+  "metafile": "/home/frank/opencode-ssh-repair-20261012/evidence/provider-v7-metafile.json",
+  "metafileSha256": "eff8455ee3880700918d2cdb8479b15a3de78d62994307aefaabae780894abf9",
+  "tests": {
+    "HTTPAndWebSocketTests": 45,
+    "HTTPFixtureTests": 18,
+    "WSFixtureTests": 27,
+    "actualCompiledNative9Checks": 11,
+    "focusedTypecheck": "PASS",
+    "actualNative9Receipt": "/home/frank/opencode-ssh-repair-20261012/evidence/a7-actual-native-v9-ws-first.private.json",
+    "actualNative8NegativePreserved": "/home/frank/opencode-ssh-repair-20261012/evidence/a7-actual-native-v8-ws-account-order.private.json",
+    "assertions": 737,
+    "all45TestsFinalLog": "/home/frank/opencode-ssh-repair-20261012/evidence/a7-final45-tests.log"
+  },
+  "modelsCalled": 0,
+  "productionActivated": false,
+  "websocket": {
+    "protocol": "OpenResponses",
+    "maxFrameBytes": 16777216,
+    "maxBufferedBytes": 33554432,
+    "followRedirects": false,
+    "completion": "matching response.created ID and exact response.completed/incomplete/failed status per turn; socket close never inferred EOF for a turn",
+    "replay": false,
+    "backpressure": "actual upstream pause/resume and bounded downstream/queued bytes; no duplicate send",
+    "auth": "shared HTTP/WS each-turn native account resolve; account/origin/owner/source changes close existing socket before next effect"
+  },
+  "nativeIntegrationResolve": {
+    "source": "actual source PID/executable/DB FD before-and-after, no copied credential store",
+    "ownerPriority": "selected expired/invalidated owner account refuses fallback; explicit native relogin requires fresh WS",
+    "sourceNativeSHA256": "9f037dca5e40577b13e62e55d497f69461fc6f52020e9dd0341673f4e00af6a3"
+  },
+  "limits": "component/actual native auth-through-WS only; no paid account model generation; final SSH full-capability acceptance pending"
+}

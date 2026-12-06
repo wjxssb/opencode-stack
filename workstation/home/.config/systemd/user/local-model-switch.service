@@ -1,0 +1,19 @@
+[Unit]
+Description=Single NVIDIA NVFP4 Gateway with compatibility aliases
+Wants=p2p-stable-verify.service
+After=network.target p2p-stable-verify.service
+PartOf=nvidia-inference.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=/home/frank/nvidia-dense-runtime/gateway-runtime
+ExecStart=/home/frank/nvidia-dense-runtime/gateway-runtime/scripts/start-gateway
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=1200
+SendSIGKILL=no
+UMask=0077
+StandardOutput=journal
+StandardError=journal

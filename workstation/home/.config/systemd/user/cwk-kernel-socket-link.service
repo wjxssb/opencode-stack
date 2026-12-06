@@ -1,0 +1,10 @@
+[Unit]
+Description=Link $XDG_RUNTIME_DIR/cwk/kernel.sock to cwkd-protected's socket (the Kernel plugin's default path)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemd-tmpfiles --user --create %h/.config/user-tmpfiles.d/cwk-kernel-socket.conf
+RemainAfterExit=yes
+
+[Install]
+WantedBy=default.target

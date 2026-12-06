@@ -1,0 +1,64 @@
+# Terms the user says when dictating to OpenCode (from the project's own
+# documents). One per line; used as the vocabulary list in the term-recall
+# measurements and by score_private.py. Edit freely.
+OpenCode
+MCP
+Blender
+tmux
+Core
+checkpoint
+kdenlive
+V100
+Qwen
+GLM
+reviewer
+trace
+Debian
+ComfyUI
+Claude Code
+GPU
+VRAM
+CUDA
+PyTorch
+Python
+TypeScript
+Bun
+SSH
+systemd
+plugin
+TUI
+kernel
+sandbox
+Memory
+SuperTask
+Ledger
+Registry
+Receipt
+Scene Diff
+MediaArchive
+bpy
+addon
+FLUX
+GIMP
+Whisper
+ASR
+token
+session
+worker
+daemon
+socket
+rollback
+release
+manifest
+commit
+GitHub
+Linux
+kitty
+Chrome
+API
+JSON
+agent
+subagent
+Native
+journal
+RTX 5070 Ti

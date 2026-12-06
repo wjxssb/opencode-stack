@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Universal OSC 52 clipboard utility
+# Copies text to the host system clipboard via OSC 52 escape sequences.
+# Works locally, over SSH, and inside tmux / screen sessions.
+
+set -euo pipefail
+
+# Read input from stdin or file
+if [ $# -gt 0 ] && [ -f "$1" ]; then
+    input=$(cat "$1")
+else
+    input=$(cat)
+fi
+
+# Encode to base64 without newlines
+b64=$(printf '%s' "$input" | base64 | tr -d '\r\n')
+
+# Check if running inside tmux
+if [ -n "${TMUX:-}" ]; then
+    # Tmux DCS pass-through escape sequence
+    printf "\033Ptmux;\033\033]52;c;%s\007\033\\" "$b64" > /dev/tty 2>/dev/null || printf "\033Ptmux;\033\033]52;c;%s\007\033\\" "$b64"
+elif [ -n "${STY:-}" ]; then
+    # GNU screen pass-through
+    printf "\033P\033]52;c;%s\007\033\\" "$b64" > /dev/tty 2>/dev/null || printf "\033P\033]52;c;%s\007\033\\" "$b64"
+else
+    # Standard OSC 52 sequence
+    printf "\033]52;c;%s\007" "$b64" > /dev/tty 2>/dev/null || printf "\033]52;c;%s\007" "$b64"
+fi
+
+# Fallback for local desktop if xclip is available (e.g. for GNOME Terminal)
+if [ -z "${SSH_CLIENT:-}" ] && [ -z "${SSH_TTY:-}" ] && [ -n "${DISPLAY:-}" ] && command -v xclip >/dev/null 2>&1; then
+    printf '%s' "$input" | xclip -selection clipboard 2>/dev/null || true
+fi

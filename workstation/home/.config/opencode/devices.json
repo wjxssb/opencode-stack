@@ -1,0 +1,10 @@
+{
+ "schema": "opencode.devices/1",
+ "note": "DeviceRegistry: every GPU by UUID, its host, role and owner. Reserved devices are never used by media work: a job that does not fit queues, degrades or fails instead. Measured 2026-11-09.",
+ "devices": [],
+ "cpu_workers": {
+  "frank": {"roles": ["blender geometry", "control adapter", "ffmpeg", "verification"],
+            "env": {"CUDA_VISIBLE_DEVICES": "", "NVIDIA_VISIBLE_DEVICES": "void", "LIBGL_ALWAYS_SOFTWARE": "1", "GALLIUM_DRIVER": "llvmpipe"}}
+ },
+ "video": "no device: video runs on a remote backend or a future GPU that is not reserved"
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Watch for OpenCode update runners, for the steps beside an update
+
+[Path]
+# while a runner's unit is there (the service stays until it is gone), and when a runner writes its history
+PathExistsGlob=%t/systemd/transient/ocsvc-update-*.service
+PathChanged=%h/.local/state/ocsvc/update-history.jsonl
+Unit=ocsvc-beside.service
+
+[Install]
+WantedBy=default.target

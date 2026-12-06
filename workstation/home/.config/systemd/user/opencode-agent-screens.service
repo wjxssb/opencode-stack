@@ -1,0 +1,16 @@
+[Unit]
+Description=OpenCode agent screen: keeps agent windows apart and opens the one Agent 屏幕 view when an agent starts work
+After=opencode-browser-private-wm.service
+Requires=opencode-browser-private-wm.service
+PartOf=opencode-browser-private-display.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I -B /home/frank/.local/share/opencode-agent-screens/releases/0.9.17-glance-46edf495bd303534/agent_screens.py
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Restart=on-failure
+RestartSec=3
+UMask=0077
+
+[Install]
+WantedBy=opencode-browser-private-display.service

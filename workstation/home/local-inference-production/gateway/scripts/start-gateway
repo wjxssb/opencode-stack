@@ -1,0 +1,4 @@
+#!/bin/bash
+set -euo pipefail
+cd /home/frank/local-inference-production/gateway
+exec /usr/bin/flock --exclusive --nonblock --no-fork state/gateway.lock /home/frank/.local/share/node-v22.16.0-linux-x64/bin/node gateway/gateway.mjs

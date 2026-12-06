@@ -1,0 +1,20 @@
+{
+  "schema": "engmem.memory-no-unknown-replay-union/v1",
+  "status": "PREPARED_NOT_ACTIVATED",
+  "base": {
+    "root": "/home/frank/opencode-ssh-repair-20261012/build/memory/1.0.0-rc7-ssh-repair-stream-9eb572f46b9a8724",
+    "manifestSha256": "a6a46026e21831dcf668cd61414b441422034bde038017d85c19d3eb3b0882fc"
+  },
+  "runtimeModuleDelta": {
+    "engmem/deliver.py": {
+      "before": "89ca0a740af84e43661fa87dd911cacb3d24e8e006178147b268d3d407c2dcd4",
+      "after": "184346a9d6dc5190d21ca38aefdf9ea9fb7a910a202cfbb3f0da4790ff0a0f0f"
+    }
+  },
+  "memorySourceSha256": "c157d9a98d456a1e1c8bc0dd21b7738059157ea734cf8b93ef2aec708008f88c",
+  "behavior": "Attempt-specific jobs/operations cannot bypass prior unknown/unsettled/completed outcomes for the same delivery",
+  "knownFailureRetry": "Existing bounded retry remains for verified failure with no unsettled or UNKNOWN calls",
+  "immutableHistory": "Original Store, ACK, T0, namespace and every charged UNKNOWN remain untouched",
+  "qualification": "COMPONENT_ONLY; actual new owner pipeline still required",
+  "modelsCalled": 0
+}

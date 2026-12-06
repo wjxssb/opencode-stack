@@ -1,0 +1,45 @@
+# 验证记录（2026-12-05）
+
+如实记录哪些已经实测、哪些没有。
+
+## 工作站
+
+**全新 Ubuntu 24.04 虚拟机，用户 `alice`（uid 1001，家目录 `/home/alice`）**——和快照的 `/home/frank`、uid 1000 都不同，专门测换用户名：
+
+| 检查 | 结果 |
+|---|---|
+| `./install.sh`（apt → pip → 下载包并校验 → 写入 → 重定位 → 系统文件 → 模型文件 → key 清单） | 完成；193,505 个条目，`verify: 0 problems` |
+| 重定位 | 378 个文件改写为 `/home/alice`，73 个清单重新封装 |
+| 主机调整 | 5 个角色从本地模型改为 `zai-coding-plan/glm-5.3`；Kernel 普通模式；`security` MCP 关闭 |
+| 生成的口令 | OpenCode 服务密码、CPU 嵌入令牌、私有显示的 Xauthority |
+| 模型文件（Hugging Face 固定版本） | 3 个文件、4.2 GB，全部 sha256 通过 |
+| 重启后自动启动 | 16 个用户单元全部 active，没有 failed（`opencode.service` 按设计等桌面登录，手动启动后正常） |
+| OpenCode 服务 | 加载重定位后的配置；15 个代理；Kernel 插件连上 `cwk-plain` |
+| MCP | `codesearch`、`desktop`、`gimp`、`scene`、`web` 连上；`security` 关闭；`appsandbox` 等浏览器配对；`github` 等 `gh auth login` |
+| CPU 嵌入 | 模型身份校验通过，服务就绪 |
+| Ubuntu 更新 python3.12 之后 | 服务启动前自动重新核对代码助手（`60-requalify.conf`），照常启动 |
+
+**安装器单元测试**：`python3 -m unittest discover -s tools -t tools -p 'test_*.py'` → 73 个全部通过，包括新增的重定位测试
+（路径改写、两级清单重新封装、绝对符号链接、`--verify`、重复安装不产生备份、同一家目录时不改任何东西）。
+
+**没有测到的**（虚拟机没有桌面、没有你的账号）：
+- 真正的一轮模型对话（需要模型账号）；
+- 代理浏览器配对和网页操作、侧栏和代理屏幕的画面、GIMP / Kdenlive / Blender 的界面操作（需要 X11 桌面和 Google Chrome）；
+- `gpu-host` 档（需要两张 RTX 5070 Ti）；
+- Docker / `github` MCP。
+
+## GPU 节点
+
+在一次性的 `debian:trixie` 和 `ubuntu:24.04` 容器里各 51 项通过：`--dry-run` 不写任何东西、拒绝 root、普通用户安装、`--check`、
+重复安装不改动、手改的配置被备份、自定义 `--prefix`、生成的套接字和令牌能被假的 ASR 守护进程正确认证并拒绝错误令牌；shellcheck、
+`systemd-analyze verify`、源码哈希与 `SOURCES.json` 一致、隐私扫描。所有模型文件的哈希与 Hugging Face 一致（FLUX 门控，哈希取自参考机副本）。
+
+**没有测到的**：在显卡上真正创建 venv、下载模型、编译 llama.cpp、GGUF 转换、推理、`pair-workstation.sh` 的完整流程。
+
+## 手表
+
+`gateway` 的 `bun test` 37 个通过；Android 单元测试 82 个通过；游戏脚本测试（81 + 29 + 5）在独立 PID 命名空间里通过；
+`install-pc.sh` 在一次性 HOME 里安装、重复安装、备份、卸载、清除都通过；发布版 APK 用 apkanalyzer 检查过 R8 没有删掉 BouncyCastle 和
+Moonlight 的类。APK 是作者手表上实际在用的同一套代码（1.6.10）。
+
+**没有测到的**：在另一块手表上从零安装。

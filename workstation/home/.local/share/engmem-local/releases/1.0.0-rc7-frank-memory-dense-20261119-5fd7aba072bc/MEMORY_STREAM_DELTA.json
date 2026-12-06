@@ -1,0 +1,35 @@
+{
+  "schema": "engmem.memory-stream-union/v1",
+  "status": "PREPARED_NOT_ACTIVATED",
+  "base": {
+    "root": "/home/frank/opencode-ssh-repair-20261012/build/memory/1.0.0-rc7-ssh-repair-879524f054680452",
+    "manifestSha256": "aff3b980ef7256e686f8ae6778c7b8233f8f2a1d6a401cb9dca1560404bd569f"
+  },
+  "runtimeModuleDelta": {
+    "engmem/sources/owner.py": {
+      "before": "30886bf041bba47c4b480aeb3ee938f4cd969d3f8cb68c515bd857a94ba8cfa7",
+      "after": "293769cea9387754f99bb29c4236557f6913a7c7418b6a1ca9aa2f59bf326240"
+    }
+  },
+  "memorySourceSha256": "9eb572f46b9a8724072948df25ef476ef99c9a0d99e6222a6ddf8303a1f4a518",
+  "changes": [
+    "v1/v2 message and journal cursors stop on original byte/row budgets"
+  ],
+  "unchangedSemantics": [
+    "budget limits and refusal codes",
+    "original JSON values",
+    "scope/owner/epoch verification",
+    "privacy history",
+    "research bridge",
+    "shared budget accounting",
+    "stable registry selection"
+  ],
+  "test": {
+    "path": "engmem/tests/test_owner_stream_budget.py",
+    "sha256": "0d0f58db3021577eda0eb08f1a0e4fedd48fb06d0848ddd21e2014ce7cfa1738"
+  },
+  "qualification": "COMPONENT_CHECKS_ONLY; fresh actual owner pipeline qualification required",
+  "productionMutation": false,
+  "epochRewritten": false,
+  "modelsCalled": 0
+}

@@ -1,0 +1,12 @@
+{
+ "component": "goal",
+ "version": "0.4.3",
+ "source_commit": "ca400ab28a885d6784e05e4160f508fe0e8701d0",
+ "tree_sha256": "a9462a38ede3732ae71eeb8c279ba34c5779d5464f87e65e0a67379b9a9717ce",
+ "files": {
+  "goal.mjs": "563609514c0a5c53f5f3c2d0a2820246fecfbf227f96627f2ea77adb8e58f512",
+  "index.mjs": "d13882e66d5b3c3f8deb8aa286d845ebe4c0a1ea6ce1199bb74bb858d4c22508",
+  "package.json": "e17324e80da9f4c472fc0d96df8f5a49d2b358deab86c8f4ea6a14ea38ecb502",
+  "README.md": "bb32322cc2b89b057bac38fd0feca59fb26317da69301d64928cf044a2cccf58"
+ }
+}
