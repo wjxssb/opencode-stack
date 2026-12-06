@@ -1,0 +1,21 @@
+{
+  "schema": "opencode.ssh.native-build/v2",
+  "status": "CANDIDATE_STAGE_SOURCE_AND_ELF_RECORDED",
+  "sourceDigest": "265ad4d0859e5266665e07d6ecaf873071ef3fbcead45bc8ec50e724e9d59c02",
+  "sourceInventory": "/home/frank/opencode/work/2026-12-05-mcp-lifecycle/evidence/source-inventory-5.117.json",
+  "core": {
+    "binary_sha256": "ea5b69dfebc6467fe9164ea30828cce683ef10241ffcafd1c443efe3503a4861",
+    "source_commit": "599556af400ea0d44b7b32362ae93cd4921b233e",
+    "version": "2.0.48+local.mcplife.20261205.5.117",
+    "compiled_channel": "latest"
+  },
+  "recipePath": "/home/frank/opencode/work/2026-12-05-mcp-lifecycle/ops/native-recipe-5117.ts",
+  "recipeSHA256": "df2fd2b4a649916e99d7b95c7a1a593bf9787b10795e4ed432a2fd2d98b950b4",
+  "activation": "NOT_PERFORMED",
+  "behavioralQualification": "SEE_EVIDENCE_SUITES_AND_REAL_SCREENS",
+  "previous": {
+    "release": "/home/frank/.local/share/opencode-runtime/releases/remote-ssh-830eb454827e04ebb272478e38ef5f8dc15d187ab6032d424a9fbd4582b262e7",
+    "path": "source-binding.json",
+    "sha256": "c6c61a6d72e11aac3fa15920bc39768405b445e5137ba1fb8d634310056e6529"
+  }
+}

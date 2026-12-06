@@ -1,0 +1,26 @@
+{
+ "name": "desktop",
+ "version": "0.4.2",
+ "commit": "7e5219fd59e0f38bd888184481ab50d1425d349f",
+ "tree": "136aa059d35c838fc42aae0ff13ad9393e9a790ee1b71266af23d49e493c4304",
+ "files": {
+  "server.py": "b7f74a2a5630cd5b106ea37c0762131737960ec6f5d7a8a239e86bcb876e050e",
+  "look.py": "8817d0dcdac5f7bbb464d5bd2d543fe6c0954f6a4ae0074a90f4bd5cf8587cec",
+  "act.py": "d8be79de554d7417e2216d2e0ed96e5f46ceadf8aee89b5a0439c439e7c63063",
+  "hands.py": "fafb5f15e7cdc81ee562ac2f1beb9fb8e95420868304d52358677a16bf5d2c1e",
+  "apps.py": "8ecf34e7ac5f8d4008784f9bc3393fb307d139bb206f58351cea2713e7a178f5",
+  "places.py": "8b3a6e77891b981b2492741befc8096c866f000bdeffa39152503569f89cb165",
+  "screen.py": "454a941f6f192d85f534d9969f9fa1d1484ffd7a8686aea8d3a689cdf51b188d",
+  "private.py": "b8afab0b239808c8e01ec12ccd7bc0c44200ae25a98bc1fd3653614640cdafda",
+  "pictures.py": "15d068fae4ff1f9fd886cbe42e853e69f773c7aba82e0813abc04f3418f50d14",
+  "a11y.py": "af8161c1b3cc9e497d341e54a017fef08295ec99ff6c4319c54bbd21eeeefe1f",
+  "a11y_type.py": "37be7cf73cc7b74f014ff4e55aea1ab8aa08d60568086e95cc3031ae458cdcce",
+  "atspi_bus.py": "5b57b9fc2b39e6ddb8afc7ae8fadfddd7a4ba27f122143a7678d9233d3eb2f1e",
+  "clip.py": "ba541f01d2fc0b28f4f7ada943b778e18cad2dcd8d9815ad2ed113a91fa7f75f",
+  "guard.py": "5acb0be04387d32c25c20526e5801e49ae2e5d500698c362f1b7243857e4f7a7",
+  "pad.py": "3b86646620455f02ff3801af3541e0272ac987202184f3bd387b292b370c938b",
+  "README.md": "98421d164c4cfd6df7bf10e6081f0bb610e5837c256c1afce0c94a405d4a976f"
+ },
+ "builtAt": "2026-12-05T23:43:37-0800",
+ "needs": "system Python 3 with Pillow, python-xlib, PyGObject (AT-SPI)"
+}

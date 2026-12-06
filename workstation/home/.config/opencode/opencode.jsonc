@@ -728,10 +728,10 @@
   "plugins": [
     { "package": "/home/frank/.local/share/opencode-agent-screens/releases/0.9.16-sight-77b652cbaceba6eb/server-plugin" }, // in-sight 2026-11-30 (activate_5103.py): agent commands stay in sight
     { "package": "/home/frank/.local/share/opencode-memory/releases/2.5.5-61d016399a293512", "options": { "dataDir": "/home/frank/.local/share/opencode-memory", "ragSocket": "/run/user/1000/opencode-rag-cpu/rag.sock", "ragTokenFile": "/home/frank/.local/state/opencode-rag-cpu/client.token", "askTimeoutMs": 300000 } }, // memory-v2 2026-11-30 (activate_5106.py): the user's memory (Memory v2.5)
-    { "package": "/home/frank/.local/share/opencode-plugins/goal/0.4.3-a9462a38ede3" },
+    { "package": "/home/frank/.local/share/opencode-plugins/goal/0.4.4-3864b34039dd" },
     { "package": "/home/frank/.local/share/opencode-plugins/figures/0.1.10-a8113c1f4008/plugin" },
     {
-      "package": "/home/frank/.local/share/opencode-plugins/trace/conversation-ledger-9b664cfe5dbeed72",
+      "package": "/home/frank/.local/share/opencode-plugins/trace/conversation-ledger-63ee2aa76ef2d852",
       "options": {
         "contextDelivery": "on-demand",
         "captureWriter": true,
@@ -885,6 +885,17 @@
       "enabled": true
     },
     "servers": {
+      "draw": {
+        // mcp-excalidraw-server 2.2.0 (MIT): a canvas the agent draws on, reads back, screenshots and exports
+        // (.excalidraw / PNG / SVG). Watch it at http://127.0.0.1:3271 (user unit opencode-excalidraw-canvas.service). 2026-12-05 MCP lifecycle round.
+        "type": "local",
+        "command": ["/home/frank/.local/share/opencode-mcp-lazy/releases/0.3.0-b921beb1136c/mcp-lazy", "--reap-catalog-only", "30", "--name", "draw", "--cache-ignore-cwd", "--", "/home/frank/.local/share/node-v22.16.0-linux-x64/bin/node", "/home/frank/.local/share/opencode-excalidraw/releases/2.2.0-04d3f8218e9f534c/dist/index.js"],
+        "environment": {
+          "PORT": "3271", "HOST": "127.0.0.1", "EXPRESS_SERVER_URL": "http://127.0.0.1:3271", "EXCALIDRAW_NO_AUTOSTART": "1",
+          "EXCALIDRAW_DATA_DIR": "/home/frank/.local/share/opencode-excalidraw/canvas", "EXCALIDRAW_EXPORT_DIR": "/home/frank", "LOG_FILE_PATH": "/home/frank/.local/state/opencode-excalidraw/mcp.log"
+        },
+        "timeout": { "startup": 30000, "catalog": 20000, "execution": 120000 }
+      },
       "scene": {
         // opencode-mission 0.4.0: the Blender scene self-correction loop as one tool (scene_repair). Rollback: activate_b7.py --back
         "type": "local",
@@ -978,7 +989,7 @@
           "/usr/bin/python3",
           "-I",
           "-B",
-          "/home/frank/.local/share/opencode-desktop-look/releases/0.4.1-17fd1a7ba1b0ae8d/server.py"
+          "/home/frank/.local/share/opencode-desktop-look/releases/0.4.2-136aa059d35c838f/server.py"
         ],
         "environment": { "LANG": "zh_CN.UTF-8" },
         "timeout": {
@@ -999,9 +1010,9 @@
           "--",
           "/usr/bin/python3",
           "-I",
-          "/home/frank/.local/share/opencode-browser-agent/releases/0.4.65-typing-flow-c4ea7bd6a7817a63/server.py"
+          "/home/frank/.local/share/opencode-browser-agent/releases/0.4.66-card-voices-22843561ceaccef7/server.py"
         ],
-        "cwd": "/home/frank/.local/share/opencode-browser-agent/releases/0.4.65-typing-flow-c4ea7bd6a7817a63",
+        "cwd": "/home/frank/.local/share/opencode-browser-agent/releases/0.4.66-card-voices-22843561ceaccef7",
         "environment": {
           "BROWSER_AGENT_TOOL_PREFIX": "web",
           "BROWSER_AGENT_MAX_LEASES": "8",

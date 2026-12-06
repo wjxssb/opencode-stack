@@ -1,0 +1,18 @@
+{
+ "files": {
+  "bin/bsk": "701523eab77a5f881e3c844ed792456bad96d75ccefa538831caeec699a5ff80",
+  "bin/whisper-cli": "5bfd119f51d65db16a90c7f05b58eae1dc47cdcd9691685d525f0413ad4a1427",
+  "deploy/opencode-browser-audio-pipewire.service": "1633cba69eadfb96fcd3107c4395092dbcf040929ca0f7099c507c05bd8910cf",
+  "deploy/opencode-browser-audio-policy.service": "7f0e05ee2c9793af0d940d0477b622a8f37be4a2fb56e619dcb5f9982e485a0e",
+  "deploy/opencode-browser-audio-pulse.service": "98fb8487aa86c1fe8562bb1f398d2494169add698efa8f5f7d0bea664dc4d5dd",
+  "deploy/opencode-browser-isolated-bsk.service": "1a99b5a22d4cf865c9f77edbf299e7ce47789a8c6dea602be5a97d704a718ad7",
+  "deploy/pair-browser.py": "67007f45e7b9da3832c2484c62e7e613e8239e5646008cea2a02b1e6d87cab3b",
+  "deploy/pair-extension-pipe.mjs": "030c6045c401a9c276326bfc216ecb2b8af3e1d21f315a4e9c627437aebe782e",
+  "deploy/prepare-audio-runtime.py": "d43e344b3fe67f454b4736b4a58a0349bed349fbe8721aa81454fd8bf9444822",
+  "policy/browser_policy.py": "d452036c1d8f303504bb82eea9618cc900036488fb783eb944398b2a13d8c2f7",
+  "policy/spec/policy.json": "bb8eaaaeb1ed042a1adde4b4be039662aa9d4ab58cfe451fa9378991a96c2ca5",
+  "server.py": "a3432489600521b43c31e3da7c7d5f8a07fb85faa2b70a69d326ac29745a2e23",
+  "watch_page.js": "cd2c0dae54ac77155b265d34303e134380ccf0125e5ea6ddb4676fa13a447b20"
+ },
+ "manifest_sha256": "22843561ceaccef7fc71521816dc107317513015356797e8d31ed962657ca4a6"
+}

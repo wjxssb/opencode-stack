@@ -3,7 +3,7 @@
 这份文档按「你会用到的东西」介绍整套环境：每样东西是什么、怎么用、背后是哪个组件、依赖什么、没有依赖时会怎样。
 安装见 [WORKSTATION.md](WORKSTATION.md)、[GPU-NODE.md](GPU-NODE.md)、[WATCH.md](WATCH.md)。
 
-> 版本以快照为准（2026-12-05）：Core `2.0.48+local.previewflash.20261205.5.116`，各插件的版本是目录名里的那一段（例如
+> 版本以快照为准（2026-12-06）：Core `2.0.48+local.mcplife.20261205.5.117`，各插件的版本是目录名里的那一段（例如
 > `opencode-memory/releases/2.5.4-…`）。完整的组件与文件清单在 `workstation/manifest/components.json` 和 `workstation/manifest/index/`。
 
 ---
@@ -30,6 +30,13 @@
 - `read` / `grep` / `glob` / `edit` / `write` 的结果更精确（总行数、原因、编辑片段、格式化提示）；大文件按名称报告而不是被截断。
 - `checkpoint`：在删除或大改之前给用户授权的目录做快照，可以恢复。
 - MCP 懒加载（`opencode-mcp-lazy`）：重量级 MCP 只在第一次用到时启动，闲置后回收；本地 MCP 启动串行化并自动重试。
+- 新装的 MCP 自动进入 Trace（回执记服务器、工具、调用的代理）、执行日志、变更记录、上下文压缩和目标；每个 MCP 服务器可设
+  `roots: false` 或列出目录，不再把权限范围静默放大到工作目录。
+- 视觉核对：`read` 的 `image:{compare:"<另一张图>"}` 把两张图放进同一画框、同一网格并排，给差异图、逐格差异和亮度分带；
+  附件、截图、渲染、导出都有路径或 `media:` 句柄，可以再看、可以对照。网页里放大一张旧截图会标明 `stale_capture`。
+- 绘图：`draw` MCP（Excalidraw，本地），画布在 http://127.0.0.1:3271 实时可看（用户单元 `opencode-excalidraw-canvas`，
+  只接受本机来源的请求）。
+- 卡片和通知分清「谁做、谁说」：卡片里「你」是用户、按钮是用户的话；宿主的续写、恢复、重复提醒不当作用户的话。
 - 同一个服务也服务 SSH 远端：`opencode-remote-pack` 把精简运行时装到另一台机器，模型请求可经本机转发。
 
 **命令**：`/research`、`/deepresearch`、`/review`、`/review-subtask`、`/security-review`、`/debug`、`/verify`、`/doc`、`/files`、

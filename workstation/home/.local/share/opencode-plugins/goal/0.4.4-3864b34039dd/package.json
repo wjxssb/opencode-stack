@@ -1,0 +1,7 @@
+{
+  "name": "opencode-goal",
+  "version": "0.4.4",
+  "private": true,
+  "type": "module",
+  "exports": "./index.mjs"
+}

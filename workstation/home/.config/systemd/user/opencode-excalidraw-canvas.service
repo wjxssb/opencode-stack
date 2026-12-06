@@ -1,0 +1,20 @@
+[Unit]
+Description=OpenCode drawing canvas (mcp-excalidraw-server 2.2.0) on 127.0.0.1:3271
+Documentation=file:///home/frank/opencode/work/2026-12-05-mcp-lifecycle/deliverables/REPORT.md
+
+[Service]
+Type=simple
+Environment=PORT=3271
+Environment=HOST=127.0.0.1
+Environment=EXCALIDRAW_DATA_DIR=/home/frank/.local/share/opencode-excalidraw/canvas
+Environment=LOG_FILE_PATH=/home/frank/.local/state/opencode-excalidraw/canvas.log
+Environment=XDG_STATE_HOME=/home/frank/.local/state
+ExecStart=/home/frank/.local/share/node-v22.16.0-linux-x64/bin/node --import /home/frank/.local/share/opencode-excalidraw/guard/loopback-guard-5a8324d5cf7b.mjs /home/frank/.local/share/opencode-excalidraw/releases/2.2.0-04d3f8218e9f534c/dist/server.js
+Restart=on-failure
+RestartSec=5
+MemoryMax=1G
+MemorySwapMax=0
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target
