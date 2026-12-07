@@ -84095,6 +84095,16 @@
     "e742b85382e34d90593909a5e28cebd7203d5775ab318b998a237e36b47ba65b",
     "64823233ab59b1de00cef1d5f4d9e1361c6d83cc9e2e040922da981240868194"
    ]
+  },
+  {
+   "name": "pack-d295f91fe6873200.tar.zst",
+   "release": "stack-20261206-5",
+   "sha256": "05d88e18ef96085afb0500eeee6dd03d8fade98a46ad1dcfcf1793c2b7a593fe",
+   "size": 115104995,
+   "blobs": [
+    "f945d1be5ee248fbf17e4cbafdee3bc6297ad260ce887da1723e7e91f7a6ddc8",
+    "6573097cee21cc22ebca0842ac9c02314f516e68cae88eed5fe1ebd6d235fdb0"
+   ]
   }
  ]
 }
