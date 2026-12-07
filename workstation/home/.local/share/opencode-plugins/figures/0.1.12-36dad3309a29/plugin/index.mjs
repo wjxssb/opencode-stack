@@ -632,6 +632,8 @@ export default {
               ...variant.steps.map((caption, index) => `  ${index + 1}. ${caption.split("\n")[0] || "(no caption)"}`),
             ]),
             ...(answer.problems.length ? ["Problems the page reported (fix them and render again):", ...answer.problems.map((line) => `  ${line}`)] : []),
+            // Fixed by the renderer, so nothing to render again for: said so the next module is written right.
+            ...(answer.repaired || []),
             reviewed(answer),
             answer.problems.length
               ? notReady("a person will look at every step and option, and the problems above are what they would see wrong (hidden, faint, cut-off or tiny text, lines through nodes)")

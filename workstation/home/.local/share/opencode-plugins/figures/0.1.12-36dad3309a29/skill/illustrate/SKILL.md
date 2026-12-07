@@ -256,22 +256,29 @@ Write your own markup and `<style>` only for what neither can show.
 - `kit.row(parent, props?)`, `kit.col(parent, props?)` — a horizontal group (children spread across the width) and
   a vertical one; both return the new element. `kit.label(parent, text)`, `kit.note(parent, text)`.
 - `kit.grid(parent, { values, size, gap, title, tone, text, pop })` — a matrix of rounded cells. `values` is a 2-D
-  array; `size` the cell edge in px; `tone(r, c, v)` returns a tone for that cell; `text(r, c, v)` what it shows
-  (default the value); `pop(r, c, v)` true for cells that should animate in on the live page.
+  array (a flat array is one row); `size` the cell edge in px; `tone(r, c, v)` returns a tone for that cell; `text(r, c, v)` what it shows
+  (default the value); `pop(r, c, v)` true for cells that should animate in on the live page. `tone`, `text` and
+  `pop` may also be one value for every cell (`tone: "green"`).
 - `kit.graph(parent, { width, height, nodes, edges })` — a node-link diagram in coordinates you give (it scales to
   the stage). For a graph whose places you would have to work out, use the `graph-steps` module instead: placing
   boxes by hand is where overlapping boxes and labels came from. `nodes: [{ id, x, y, label, tone, shape: "circle" | "box", r, w, h, tag, tagTone }]` (`tag`: text
   under the node, a string or an array of lines). `edges: [[from, to] | { from, to, dashed, label, curve }]`.
 - `kit.h(tag, props, ...children)` and `kit.s(tag, props, ...children)` build any HTML or SVG element
-  (`props.text`, `props.class`, `props.style` as an object, `on…` handlers; everything else is an attribute).
+  (`props.text`, `props.class`, `props.style` as an object, `on…` handlers; everything else is an attribute). They
+  only make it: put it somewhere (`row.append(kit.h(...))`, or as a child of another `kit.h`).
 
 Tones: `blue` (the thing being read or the active input), `blue-dim` (inputs not active now), `green` (what this
 step wrote), `green-dim` (written by earlier steps), `amber` (under comparison, pending), `red` (wrong, removed),
-`purple` (a second kind of thing), `ghost` (gone or not yet there). No tone = neutral. In graphs: `blue`, `green`,
-`amber`, `red`, `purple`, `ghost`.
+`purple` (a second kind of thing), `ghost` (gone or not yet there). No tone = neutral. Graph nodes take the same
+tones.
 
 CSS variables for your own markup: `--text`, `--muted`, `--faint`, `--line`, `--card`, `--raised`, `--cell`, and
-per colour `--blue`, `--blue-soft`, `--blue-line`, `--blue-deep` (likewise green, amber, red, purple).
+per colour `--blue`, `--blue-soft`, `--blue-line`, `--blue-deep` (likewise green, amber, red, purple). `--X-soft` is
+a quiet background that the page's text reads on, and `--X-deep` a text colour of that hue that reads on it, in
+either theme.
+
+Text in a script is inside string quotes: for quotation marks inside the text write 「」 or “”, not `"` in a
+`"…"` string (it ends the string; the renderer makes such quotes curly when that is all that is wrong, and says so).
 
 ### A complete small module
 

@@ -36,7 +36,22 @@
     note(fill(set(SVG_TAGS.has(tag) && tag !== "title" ? document.createElementNS(SVG, tag) : document.createElement(tag), props), children))
   const s = (tag, props, ...children) => note(fill(set(document.createElementNS(SVG, tag), props), children))
   const into = (parent, node) => (parent ? parent.appendChild(node) : node)
-  let graphWarned = false, looseWarned = false, crossWarned = false
+  let graphWarned = false, looseWarned = false, crossWarned = false, strayWarned = false
+  // A per-cell option is a function of (r, c, v) or one value for every cell (seen 2026-12-07: tone: "green" failed
+  // with "tone is not a function" and cost a round).
+  const perCell = (option) => (typeof option === "function" ? option : option === undefined || option === null ? undefined : () => option)
+  const TONES = { grid: ["blue", "blue-dim", "green", "green-dim", "amber", "red", "purple", "ghost"], graph: ["blue", "blue-dim", "green", "green-dim", "amber", "red", "purple", "ghost"] }
+  const toneWarned = new Set()
+  // A tone the kit does not know draws plain: said once per name, with the ones it knows.
+  const known = (where, tone) => {
+    if (tone === undefined || tone === null || tone === false || tone === "") return undefined
+    const name = String(tone)
+    if (!TONES[where].includes(name) && !toneWarned.has(where + name)) {
+      toneWarned.add(where + name)
+      console.warn(`kit.${where}: tone "${name}" is not one of ${TONES[where].join(", ")}; it is drawn plain`)
+    }
+    return name
+  }
 
   const kit = {
     h, s,
@@ -48,11 +63,15 @@
     label: (parent, text) => into(parent, h("div", { class: "x-label", text })),
     note: (parent, text) => into(parent, h("div", { class: "x-note", text })),
     /**
-     * A matrix of rounded cells. values: 2-D array. tone(r, c, v): "blue" | "blue-dim" | "green" | "green-dim" |
-     * "amber" | "red" | "purple" | "ghost" | undefined (plain). text(r, c, v): what the cell shows (default v).
-     * pop(r, c, v): true for a cell that should animate in on the page. size: cell edge in px; gap in px.
+     * A matrix of rounded cells. values: 2-D array (a flat array is one row). tone(r, c, v): "blue" | "blue-dim" |
+     * "green" | "green-dim" | "amber" | "red" | "purple" | "ghost" | undefined (plain). text(r, c, v): what the cell
+     * shows (default v). pop(r, c, v): true for a cell that should animate in on the page. tone, text and pop may
+     * also be one value for every cell. size: cell edge in px; gap in px.
      */
     grid(parent, { values, size = 72, gap = 8, tone, text, pop, title, font }) {
+      tone = perCell(tone), text = perCell(text), pop = perCell(pop)
+      if (!Array.isArray(values)) throw new Error(`kit.grid: values must be an array of rows (or one flat row), not ${values === null ? "null" : typeof values}`)
+      values = values.some((row) => Array.isArray(row)) ? values.map((row) => [].concat(row)) : [values]
       const box = h("div", { class: "x-col", style: { gap: "0" } })
       if (title) kit.label(box, title)
       const columns = Math.max(...values.map((row) => row.length))
@@ -63,7 +82,7 @@
           grid.append(
             h("div", {
               class: `x-cell${pop && pop(r, c, value) ? " x-pop" : ""}`,
-              "data-tone": tone ? tone(r, c, value) : undefined,
+              "data-tone": tone ? known("grid", tone(r, c, value)) : undefined,
               style: { width: `${size}px`, height: `${size}px`, fontSize: `${font || Math.round(size * 0.42)}px` },
               text: shown === undefined || shown === null ? "" : shown,
             }),
@@ -76,7 +95,7 @@
     /**
      * A node-link diagram on a width x height canvas (SVG units; it scales to the stage's width).
      * nodes: [{ id, x, y, label = id, tone = "blue", shape = "circle" | "box", r = 36, w, h, tag, tagTone }]
-     *   tag: text under the node (a string, or several lines as an array). tones: blue green amber red purple ghost.
+     *   tag: text under the node (a string, or several lines as an array). tones: the grid's (blue blue-dim green green-dim amber red purple ghost).
      * edges: [[fromId, toId] | { from, to, dashed, label, curve }]  (curve: pixels the line bows upward)
      */
     graph(parent, { width = 800, height = 300, nodes = [], edges = [] }) {
@@ -130,7 +149,7 @@
       }
       for (const node of nodes) {
         const r = node.r || 36
-        const group = s("g", { class: "x-node", "data-tone": node.tone || "blue" })
+        const group = s("g", { class: "x-node", "data-tone": known("graph", node.tone) || "blue" })
         if (node.shape === "box") {
           const w = node.w || 150, hh = node.h || 64
           group.append(s("rect", { x: node.x - w / 2, y: node.y - hh / 2, width: w, height: hh, rx: 14 }))
@@ -161,14 +180,28 @@
     state.step = Math.max(0, Math.min(total - 1, state.step))
     page.stage.replaceChildren()
     const built = (made = [])
-    let caption
+    // What render() put on the page and took off again (graph-steps measures text in a hidden box) was meant to go.
+    const watch = new MutationObserver(() => {})
+    watch.observe(document.documentElement, { childList: true, subtree: true })
+    let caption, removed
     try {
       caption = state.module.render(page.stage, { step: state.step, steps: total, values: { ...state.values }, data: window.EXPLAINER_DATA ?? {}, kit })
     } finally {
       made = null
+      removed = new Set(watch.takeRecords().flatMap((record) => [...record.removedNodes]))
+      watch.disconnect()
     }
-    const loose = built.filter((node) => !node.parentNode && (node.childElementCount || node.textContent.trim()))
-    if (loose.length && !page.stage.childElementCount && !page.stage.textContent.trim()) {
+    const loose = built.filter((node) => !node.parentNode && !removed.has(node) && (node.childElementCount || node.textContent.trim()))
+    if (loose.length && (page.stage.childElementCount || page.stage.textContent.trim())) {
+      // Built and never put anywhere while the rest is on the stage (seen 2026-12-07: chips made with kit.h for a
+      // row that stayed empty; the frames came out "drawn small" and the model went looking for why).
+      if (!strayWarned) {
+        strayWarned = true
+        const names = [...new Set(loose.map((node) => `<${node.tagName.toLowerCase()}${typeof node.className === "string" && node.className.trim() ? "." + node.className.trim().split(/\s+/)[0] : ""}>`))].slice(0, 3).join(", ")
+        const sample = loose.map((node) => node.textContent.replace(/\s+/g, " ").trim()).find(Boolean)
+        console.warn(`render() built ${loose.length} element${loose.length === 1 ? "" : "s"} (${names}${sample ? `, "${sample.slice(0, 24)}"` : ""}) and never put ${loose.length === 1 ? "it" : "them"} on the page, so ${loose.length === 1 ? "it is" : "they are"} not shown: kit.h only makes an element; append it (parent.append(kit.h(...))) or pass it as a child (kit.h("div", {}, child))`)
+      }
+    } else if (loose.length) {
       page.stage.append(...loose)
       if (!looseWarned) {
         looseWarned = true

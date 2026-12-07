@@ -249,6 +249,97 @@ def _skip_regex(code: str, i: int) -> int:
     return j
 
 
+# What may stand right after a string literal in a script: space, an operator, punctuation that ends an expression.
+# A quote inside a string that is followed by anything else (a CJK character, full-width punctuation, a letter or a
+# digit) cannot have ended the string: it is a quotation mark of the text.
+_AFTER_LITERAL = set(' \t\r\n,;)]}+-*/%:.?=!&|<>^~') | {''}
+_KEYWORDS_AFTER_LITERAL = ('in', 'instanceof', 'of')
+
+
+def _straight_quotes(source: str) -> tuple[str, list[str]]:
+    """The module with quotation marks of the text written as straight quotes inside a string ("…"丢失物体"…") made
+    curly, so the string no longer ends there; and the quoted words, to say what changed. Seen 2026-12-07: a module
+    stopped parsing at 丢失物体在画面哪个方位, quoted with ASCII " inside a "…" caption. Only scripts are read, and the
+    caller uses the result only when it compiles where the module did not."""
+    fixed, said = [], []
+    last = 0
+    for match in re.finditer(r'(<script\b[^>]*>)(.*?)(</script\s*>)', source, re.S | re.I):
+        code, changed = _straight_quotes_in(match.group(2), said)
+        fixed.append(source[last:match.start(2)] + code)
+        last = match.end(2)
+    fixed.append(source[last:])
+    return ''.join(fixed), said
+
+
+def _straight_quotes_in(code: str, said: list[str]) -> tuple[str, bool]:
+    out, i, last, changed = [], 0, '', False
+    while i < len(code):
+        c = code[i]
+        if c.isspace():
+            out.append(c); i += 1
+        elif code.startswith('//', i) or code.startswith('/*', i):
+            end = code.find('\n', i) if code[i + 1] == '/' else code.find('*/', i + 2)
+            end = len(code) if end < 0 else end + (0 if code[i + 1] == '/' else 2)
+            out.append(code[i:end]); i = end
+        elif c in '"\'':
+            j, inner, opened = i + 1, [], True
+            body = [c]
+            while j < len(code) and code[j] != '\n':
+                ch = code[j]
+                if ch == '\\':
+                    body.append(code[j:j + 2]); j += 2; continue
+                if ch == c:
+                    after = code[j + 1] if j + 1 < len(code) else ''
+                    word = re.match(r'[A-Za-z_$][\w$]*', code[j + 1:])
+                    if after in _AFTER_LITERAL or (word and word.group(0) in _KEYWORDS_AFTER_LITERAL):
+                        break  # this one ends the string
+                    before = code[j - 1] if j > i + 1 else ''
+                    if c == "'" and before.isalpha() and after.isalpha() and before.isascii() and after.isascii():
+                        mark = '’'  # it's, don't
+                    else:
+                        mark = ('“' if opened else '”') if c == '"' else ('‘' if opened else '’')
+                        opened = not opened
+                    body.append(mark); inner.append(j); j += 1; changed = True
+                    continue
+                body.append(ch); j += 1
+            text = ''.join(body)
+            if inner:
+                words = re.findall(r'[“‘][^”’]*[”’]', text) or [text[1:25]]
+                said.extend(words)
+            out.append(text + (code[j] if j < len(code) and code[j] == c else ''))
+            i = j + (1 if j < len(code) and code[j] == c else 0)
+            last = 'x'
+        elif c == '`':
+            # template text keeps any quote; its ${…} parts are code, read on until the closing backtick
+            j = i + 1
+            while j < len(code) and code[j] != '`':
+                j += 2 if code[j] == '\\' else 1
+            out.append(code[i:j + 1]); i = j + 1; last = 'x'
+        elif c == '/' and last in _REGEX_AFTER:
+            j = _skip_regex(code, i); out.append(code[i:j]); i = j; last = 'x'
+        elif c.isalnum() or c in '_$':
+            j = i
+            while j < len(code) and (code[j].isalnum() or code[j] in '_$'):
+                j += 1
+            out.append(code[i:j]); last = code[i:j]; i = j
+        else:
+            out.append(c); last = c; i += 1
+    return ''.join(out), changed
+
+
+class _Repaired(Exception):
+    """Raised inside a render to run it again with the module whose quotes were repaired."""
+    def __init__(self, source: str, said: list[str]):
+        super().__init__('repaired')
+        self.source, self.said = source, said
+
+
+def _step_context(step: int, variant: dict) -> str:
+    """Where in the steps render() was: an array indexed by step and one step too short read as "undefined is not
+    iterable" with no number to compare (seen 2026-12-04)."""
+    return f'\nrender() was called with step = {step} (counted from 0) of {variant["steps"]} steps for these options.'
+
+
 def _module_lines(problems: list[str], document: str, source: str) -> list[str]:
     """The page's own problem lines, with a page line number turned into the module's line and its text."""
     def mapped(problem: str) -> str:
@@ -524,6 +615,19 @@ def _review(frames: list[dict], variants: int, animation: bool) -> dict:
 
 def render(session: str, title: str | None = None, source: str | None = None, module: str | None = None, data=None,
            save_as: str | None = None, about: str | None = None, theme: str = 'dark', name: str | None = None) -> dict:
+    try:
+        return _render(session, title, source, module, data, save_as, about, theme, name)
+    except _Repaired as repaired:
+        # A library module is never rewritten: the repaired one renders as a module of the call's own.
+        made = _render(session, title, repaired.source, None, data, save_as, about, theme, name or module, fixed_quotes=False)
+        shown = ', '.join(repaired.said[:4]) + (f' and {len(repaired.said) - 4} more' if len(repaired.said) > 4 else '')
+        made['repaired'] = [f'Quotation marks inside strings were written as straight quotes, which end a string: they were made curly ({shown}). '
+                            'Write 「」 or “” for quotation marks inside text, or escape them (\\").']
+        return made
+
+
+def _render(session: str, title: str | None, source: str | None, module: str | None, data, save_as: str | None,
+            about: str | None, theme: str, name: str | None, fixed_quotes: bool = True) -> dict:
     meta: dict = {}
     if isinstance(data, str) and data.strip()[:1] in ('{', '['):
         # A model sends nested JSON as a string (seen: array-steps got its variants as one string, drew one empty
@@ -572,9 +676,15 @@ def render(session: str, title: str | None = None, source: str | None = None, mo
                 # A script that does not parse never runs, and the page only knows Explainer.define was not called.
                 syntax = _syntax_errors(browser, source) if 'never called Explainer.define' in str(error) else []
                 problems = _module_lines(browser.problems(), document, source)
+                if syntax and fixed_quotes:
+                    repaired, said = _straight_quotes(source)
+                    if said and repaired != source and not _syntax_errors(browser, repaired):
+                        raise _Repaired(repaired, said)
                 if syntax:
                     cut = closing_notes and 'end of input' in syntax[-1]
                     hint = ['The module stops in the middle of its script: it was cut off. Send it again complete; a shorter one (kit.grid, kit.graph) is less likely to be cut.'] if cut else []
+                    if re.search(r'["\'][\u3000-\u9fff\uff00-\uffef]|[\u3000-\u9fff\uff00-\uffef]["\']', syntax[0]):
+                        hint.append('A straight quote (" or \') inside a string of the same quote ends it: write 「」 or “” for quotation marks inside text, or escape them.')
                     raise FigureError('\n'.join([f'The module does not parse: {syntax[0]}', *syntax[1:], *hint, *problems]))
                 raise FigureError('\n'.join([str(error) + _module_line(document, source, error.line), *problems]))
             variants = described['variants']
@@ -590,7 +700,7 @@ def render(session: str, title: str | None = None, source: str | None = None, mo
                         heights.append(browser.evaluate(f'Explainer.show({json.dumps(variant["values"])}, {step})')['height'])
                     except FigureError as error:
                         label = _label(variant['values'], described['controls'])
-                        raise FigureError(f'Step {step + 1}{" (" + label + ")" if label else ""}: {error}{_module_line(document, source, error.line)}')
+                        raise FigureError(f'Step {step + 1}{" (" + label + ")" if label else ""}: {error}{_module_line(document, source, error.line)}{_step_context(step, variant)}')
             # A step taller than a frame can be was cut at the frame's end without a word: what stood below was gone (and its
             # texts crashed the legibility check). It is refused, with its size and what makes it fit.
             for index, value in enumerate(heights):
@@ -609,7 +719,7 @@ def render(session: str, title: str | None = None, source: str | None = None, mo
                         shown = browser.evaluate(f'Explainer.show({json.dumps(variant["values"])}, {step}, {tallest})')
                     except FigureError as error:
                         label = _label(variant['values'], described['controls'])
-                        raise FigureError(f'Step {step + 1}{" (" + label + ")" if label else ""}: {error}{_module_line(document, source, error.line)}')
+                        raise FigureError(f'Step {step + 1}{" (" + label + ")" if label else ""}: {error}{_module_line(document, source, error.line)}{_step_context(step, variant)}')
                     done += 1
                     if done % 6 == 0 and done < total:
                         store.progress(f'rendered {done} of {total} frames')

@@ -3,12 +3,19 @@
   --page: #0b0b0d; --card: #111114; --line: #2a2a2f; --raised: #1c1c21;
   --text: #ededf1; --muted: #9c9ca6; --faint: #6a6a74;
   --cell: #24272d; --cell-text: #f3f3f6;
-  --blue: #5b84cf; --blue-ink: #ffffff; --blue-dim: #56627b; --blue-dim-ink: #b4c8f0; --blue-soft: #dfe7fb; --blue-line: #5d80e6; --blue-deep: #2f3fa0;
-  --green: #5a7c6b; --green-ink: #ffffff; --green-dim: #3d4f47; --green-dim-ink: #8fbaa2; --green-soft: #dcf5e6; --green-line: #5fae88; --green-deep: #2f6b4f;
-  --amber: #b98a3c; --amber-ink: #ffffff; --amber-soft: #fbeed3; --amber-line: #d9a441; --amber-deep: #7a5410;
-  --red: #b85c5c; --red-ink: #ffffff; --red-soft: #fbe1e1; --red-line: #e06c6c; --red-deep: #8f2f2f;
-  --purple: #7d6bc2; --purple-ink: #ffffff; --purple-soft: #e8e2fb; --purple-line: #8f7be0; --purple-deep: #4a3a99;
+  --blue: #5b84cf; --blue-ink: #ffffff; --blue-dim: #56627b; --blue-dim-ink: #b4c8f0; --blue-node: #dfe7fb; --blue-node-ink: #2f3fa0; --blue-line: #5d80e6;
+  --green: #5a7c6b; --green-ink: #ffffff; --green-dim: #3d4f47; --green-dim-ink: #8fbaa2; --green-node: #dcf5e6; --green-node-ink: #2f6b4f; --green-line: #5fae88;
+  --amber: #b98a3c; --amber-ink: #ffffff; --amber-node: #fbeed3; --amber-node-ink: #7a5410; --amber-line: #d9a441;
+  --red: #b85c5c; --red-ink: #ffffff; --red-node: #fbe1e1; --red-node-ink: #8f2f2f; --red-line: #e06c6c;
+  --purple: #7d6bc2; --purple-ink: #ffffff; --purple-node: #e8e2fb; --purple-node-ink: #4a3a99; --purple-line: #8f7be0;
   --edge: #f1f1f4;
+  /* For your own markup: --X-soft is a quiet background of that colour and --X-deep the text that reads on it, in
+     either theme (2026-12-07: chips on a pastel --green-soft kept the page's light text, 1.0:1 in dark). */
+  --blue-soft: color-mix(in srgb, var(--blue) 30%, var(--card)); --blue-deep: #a9c0ef;
+  --green-soft: color-mix(in srgb, var(--green) 30%, var(--card)); --green-deep: #a3d6bb;
+  --amber-soft: color-mix(in srgb, var(--amber) 30%, var(--card)); --amber-deep: #efc98a;
+  --red-soft: color-mix(in srgb, var(--red) 30%, var(--card)); --red-deep: #f0a8a8;
+  --purple-soft: color-mix(in srgb, var(--purple) 30%, var(--card)); --purple-deep: #c3b6f2;
   --radius: 18px;
   font-family: "Inter", "Ubuntu Sans", "Noto Sans CJK SC", "Noto Sans", system-ui, sans-serif;
 }
@@ -16,6 +23,11 @@ html[data-theme="light"] {
   --page: #f4f4f6; --card: #ffffff; --line: #dcdce2; --raised: #ececf1;
   --text: #17171b; --muted: #5d5d68; --faint: #8b8b96;
   --cell: #e9eaee; --cell-text: #1b1b20; --edge: #2a2a30;
+  --blue-soft: #dfe7fb; --blue-deep: #2f3fa0;
+  --green-soft: #dcf5e6; --green-deep: #2f6b4f;
+  --amber-soft: #fbeed3; --amber-deep: #7a5410;
+  --red-soft: #fbe1e1; --red-deep: #8f2f2f;
+  --purple-soft: #e8e2fb; --purple-deep: #4a3a99;
   --blue-dim: #c9d4ea; --blue-dim-ink: #3f63a6; --green-dim: #cfe1d8; --green-dim-ink: #3d6f56;
 }
 * { box-sizing: border-box; }
@@ -69,16 +81,20 @@ svg.x-graph { display: block; width: 100%; height: auto; overflow: visible; }
 .x-graph .x-node text { font-size: 30px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
 .x-graph .x-tag { font-size: 26px; text-anchor: middle; fill: var(--text); }
 .x-graph .x-edge-label { font-size: 20px; text-anchor: middle; fill: var(--muted); }
-.x-graph [data-tone="blue"] circle, .x-graph [data-tone="blue"] rect { fill: var(--blue-soft); stroke: var(--blue-line); }
-.x-graph [data-tone="blue"] text { fill: var(--blue-deep); }
-.x-graph [data-tone="green"] circle, .x-graph [data-tone="green"] rect { fill: var(--green-soft); stroke: var(--green-line); }
-.x-graph [data-tone="green"] text { fill: var(--green-deep); }
-.x-graph [data-tone="amber"] circle, .x-graph [data-tone="amber"] rect { fill: var(--amber-soft); stroke: var(--amber-line); }
-.x-graph [data-tone="amber"] text { fill: var(--amber-deep); }
-.x-graph [data-tone="red"] circle, .x-graph [data-tone="red"] rect { fill: var(--red-soft); stroke: var(--red-line); }
-.x-graph [data-tone="red"] text { fill: var(--red-deep); }
-.x-graph [data-tone="purple"] circle, .x-graph [data-tone="purple"] rect { fill: var(--purple-soft); stroke: var(--purple-line); }
-.x-graph [data-tone="purple"] text { fill: var(--purple-deep); }
+.x-graph [data-tone="blue"] circle, .x-graph [data-tone="blue"] rect { fill: var(--blue-node); stroke: var(--blue-line); }
+.x-graph [data-tone="blue"] text { fill: var(--blue-node-ink); }
+.x-graph [data-tone="green"] circle, .x-graph [data-tone="green"] rect { fill: var(--green-node); stroke: var(--green-line); }
+.x-graph [data-tone="green"] text { fill: var(--green-node-ink); }
+.x-graph [data-tone="amber"] circle, .x-graph [data-tone="amber"] rect { fill: var(--amber-node); stroke: var(--amber-line); }
+.x-graph [data-tone="amber"] text { fill: var(--amber-node-ink); }
+.x-graph [data-tone="red"] circle, .x-graph [data-tone="red"] rect { fill: var(--red-node); stroke: var(--red-line); }
+.x-graph [data-tone="red"] text { fill: var(--red-node-ink); }
+.x-graph [data-tone="purple"] circle, .x-graph [data-tone="purple"] rect { fill: var(--purple-node); stroke: var(--purple-line); }
+.x-graph [data-tone="purple"] text { fill: var(--purple-node-ink); }
+.x-graph [data-tone="blue-dim"] circle, .x-graph [data-tone="blue-dim"] rect { fill: var(--blue-dim); stroke: color-mix(in srgb, var(--blue-line) 60%, transparent); }
+.x-graph [data-tone="blue-dim"] text { fill: var(--blue-dim-ink); }
+.x-graph [data-tone="green-dim"] circle, .x-graph [data-tone="green-dim"] rect { fill: var(--green-dim); stroke: color-mix(in srgb, var(--green-line) 60%, transparent); }
+.x-graph [data-tone="green-dim"] text { fill: var(--green-dim-ink); }
 .x-graph [data-tone="ghost"] circle, .x-graph [data-tone="ghost"] rect { fill: none; stroke: var(--faint); stroke-dasharray: 6 8; }
 .x-graph [data-tone="ghost"] text { fill: var(--faint); }
 .x-graph .x-tag[data-tone="green"] { fill: var(--green-line); }

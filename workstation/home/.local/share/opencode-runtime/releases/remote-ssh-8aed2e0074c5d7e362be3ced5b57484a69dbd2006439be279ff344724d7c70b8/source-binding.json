@@ -1,0 +1,21 @@
+{
+  "schema": "opencode.ssh.native-build/v2",
+  "status": "CANDIDATE_STAGE_SOURCE_AND_ELF_RECORDED",
+  "sourceDigest": "4a91e60b061fce096d904e05487e6d74a359af9ccfa0598217e1b5a32dec9d36",
+  "sourceInventory": "/home/frank/opencode/work/2026-12-07-diagram-quote-flash/evidence/source-inventory-5.124.json",
+  "core": {
+    "binary_sha256": "ac2e183cde1230b1421a12a1d016a5511d1ec30a9933674ab8c86fc57ab10d59",
+    "source_commit": "0eb87d09becc31f092da42c4cdfd4961402e0334",
+    "version": "2.0.48+local.quoteflash.20261207.5.124",
+    "compiled_channel": "latest"
+  },
+  "recipePath": "/home/frank/opencode/work/2026-12-07-diagram-quote-flash/ops/native-recipe-5124.ts",
+  "recipeSHA256": "f9e3e5fc3fdd9686312772edce761d79e8e455d8c2bf02c14596a1d914d5f8ce",
+  "activation": "NOT_PERFORMED",
+  "behavioralQualification": "SEE_EVIDENCE_SUITES_AND_REAL_SCREENS",
+  "previous": {
+    "release": "/home/frank/.local/share/opencode-runtime/releases/remote-ssh-1cbb40974cfcf0117fdcb0630c9e6018968fa87caa807ac260e45b32dda049fb",
+    "path": "source-binding.json",
+    "sha256": "f40275d0aeafe1f4911fd8fe089868d1b81d2f523f08bad3aedea6e4d3a4fde5"
+  }
+}

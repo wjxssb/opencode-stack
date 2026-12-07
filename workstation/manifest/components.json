@@ -114,7 +114,7 @@
    "paths": [
     ".local/bin/opencode",
     ".local/share/opencode-runtime/current",
-    ".local/share/opencode-runtime/releases/remote-ssh-1cbb40974cfcf0117fdcb0630c9e6018968fa87caa807ac260e45b32dda049fb",
+    ".local/share/opencode-runtime/releases/remote-ssh-8aed2e0074c5d7e362be3ced5b57484a69dbd2006439be279ff344724d7c70b8",
     ".local/share/opencode-runtime/tools",
     ".local/share/opencode/tokenizers"
    ],
@@ -215,7 +215,7 @@
     ".local/share/opencode-mcp-lazy/releases/0.3.0-b921beb1136c",
     ".local/share/opencode-mission/releases/0.4.0-90e5ee603b8698b6",
     ".local/share/opencode-plugins/agy-native/7e4d9434aabf7d5838001192f36f614d2e87eb32c8b173ced6520f625fba3463",
-    ".local/share/opencode-plugins/figures/0.1.11-e2483f716550",
+    ".local/share/opencode-plugins/figures/0.1.12-36dad3309a29",
     ".local/share/opencode-plugins/goal/0.5.0-37c0eb32e8bf",
     ".local/share/opencode-plugins/inline-reviewer/conversation-ledger-4280ee0516871e8b",
     ".local/share/opencode-plugins/inline-reviewer/model-authority-51ada28ee4c1",
