@@ -22,7 +22,7 @@
   "--max-context",
   "524288",
   "--kv",
-  "q4_0",
+  "k8v4",
   "--kv-resident",
   "49152",
   "--prefill",
