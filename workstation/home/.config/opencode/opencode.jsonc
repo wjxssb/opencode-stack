@@ -726,7 +726,7 @@
     { "action": "desktop_act", "resource": "*", "effect": "deny" }
       ],
   "plugins": [
-    { "package": "/home/frank/.local/share/opencode-agent-screens/releases/0.9.16-sight-77b652cbaceba6eb/server-plugin" }, // in-sight 2026-11-30 (activate_5103.py): agent commands stay in sight
+    { "package": "/home/frank/.local/share/opencode-agent-screens/releases/0.9.18-aimguard-d7a8087745b33058/server-plugin" }, // in-sight 2026-11-30 (activate_5103.py): agent commands stay in sight
     { "package": "/home/frank/.local/share/opencode-memory/releases/2.5.5-61d016399a293512", "options": { "dataDir": "/home/frank/.local/share/opencode-memory", "ragSocket": "/run/user/1000/opencode-rag-cpu/rag.sock", "ragTokenFile": "/home/frank/.local/state/opencode-rag-cpu/client.token", "askTimeoutMs": 300000 } }, // memory-v2 2026-11-30 (activate_5106.py): the user's memory (Memory v2.5)
     { "package": "/home/frank/.local/share/opencode-plugins/goal/0.5.0-37c0eb32e8bf" },
     { "package": "/home/frank/.local/share/opencode-plugins/figures/0.1.10-a8113c1f4008/plugin" },
@@ -964,7 +964,7 @@
           "/home/frank/.local/opt/opencode-resource-boundary/releases/desktop-c7572bbb7b6ba6eb/launch_desktop.py",
           "/usr/bin/python3",
           "-B",
-          "/home/frank/.local/share/opencode-visual-sandbox/releases/1.8.17-vision-check-2996cd29e370f1a9/server.py"
+          "/home/frank/.local/share/opencode-visual-sandbox/releases/1.8.18-aim-gate-9fa67c29a0f577e1/server.py"
         ],
         "timeout": {
           "startup": 30000,
@@ -998,7 +998,7 @@
           "/usr/bin/python3",
           "-I",
           "-B",
-          "/home/frank/.local/share/opencode-desktop-look/releases/0.4.3-64defad609c7215d/server.py"
+          "/home/frank/.local/share/opencode-desktop-look/releases/0.4.4-1a0a2ac4efdde210/server.py"
         ],
         "environment": { "LANG": "zh_CN.UTF-8" },
         "timeout": {

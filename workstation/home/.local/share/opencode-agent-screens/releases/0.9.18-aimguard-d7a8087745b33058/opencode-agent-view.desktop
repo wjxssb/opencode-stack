@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Agent 屏幕
+Name[en]=Agent screen
+Comment=看 OpenCode agent 在它自己的屏幕上每一步操作；每个窗口上方的条可「我来操作」接管、「交还 Agent」交回；在窗口里打字或连点两下也会让它停手，单击、滚动、鼠标经过不会。关掉窗口不会影响 agent。
+Comment[en]=Watch every step the agent takes on its own screen; take over or hand back with the bar above each window (typing or two clicks in a window also stop the agent; a single click, a scroll or the mouse passing over do not). Closing it never affects the agent.
+Exec=/home/frank/.local/bin/opencode-agent-view
+Icon=video-display
+Terminal=false
+Categories=Utility;Network;
+Keywords=opencode;agent;browser;vnc;live;help;control;操作;实时;
+StartupNotify=false
