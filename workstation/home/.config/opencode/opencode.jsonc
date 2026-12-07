@@ -729,7 +729,7 @@
     { "package": "/home/frank/.local/share/opencode-agent-screens/releases/0.9.19-aimguard-edfa4e25a2ceb76c/server-plugin" }, // in-sight 2026-11-30 (activate_5103.py): agent commands stay in sight
     { "package": "/home/frank/.local/share/opencode-memory/releases/2.5.5-61d016399a293512", "options": { "dataDir": "/home/frank/.local/share/opencode-memory", "ragSocket": "/run/user/1000/opencode-rag-cpu/rag.sock", "ragTokenFile": "/home/frank/.local/state/opencode-rag-cpu/client.token", "askTimeoutMs": 300000 } }, // memory-v2 2026-11-30 (activate_5106.py): the user's memory (Memory v2.5)
     { "package": "/home/frank/.local/share/opencode-plugins/goal/0.5.0-37c0eb32e8bf" },
-    { "package": "/home/frank/.local/share/opencode-plugins/figures/0.1.10-a8113c1f4008/plugin" },
+    { "package": "/home/frank/.local/share/opencode-plugins/figures/0.1.11-e2483f716550/plugin" },
     {
       "package": "/home/frank/.local/share/opencode-plugins/trace/conversation-ledger-63ee2aa76ef2d852",
       "options": {

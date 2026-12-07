@@ -25,16 +25,37 @@ blank line before and after:
 - Show a found picture only if it shows what the answer is about. If the search finds nothing that does, say so in
   one sentence and draw the thing as an explainer instead; never present a picture of something else as the thing.
 
-## Which tool
+## Which picture: choose by the shape of the idea
 
-| The explanation needs | Use |
-|---|---|
-| A graph in the answer: a computation graph, a pipeline, data flow, a state machine, dependencies, a sequence of calls | a ```` ```mermaid ```` block (no tool): the terminal lays it out |
-| The same graph stepped through (a forward pass, then the gradients flowing back), or as a picture | `explainer_render { module: "graph-steps", data }`: nodes, edges and what each step shows, no code and no coordinates |
-| A mechanism to step through, a small worked example, a before/after of an operation, anything that must be exact | `explainer_render` |
-| A real thing: a photo, a published diagram, a map, a paper's figure | `figure_find` (the pictures on the web pages and in the PDFs about it; Wikimedia Commons fills in), then `figure_add { pick }` (or `{ choose }` to let the user pick); a picture its site will not hand over: the agent browser, below |
-| An evocative or illustrative picture nobody has drawn yet; a changed version of an existing picture | `figure_generate` |
-| To point at parts of a picture, number them, hide something, crop or correct it | `figure_annotate` |
+Decide first what the reader has to see, then take the form that shows exactly that. A flow chart is the right
+picture only for order and dependency; most other ideas look wrong as boxes in a line. Several forms are open to you,
+mix them in one answer when the explanation has several parts (a diagram for the structure, then a stepped explainer
+for the one step that is hard), and say in a sentence what to look at in each.
+
+| The idea is about | Show it as | With |
+|---|---|---|
+| Order, dependency, data flow, a pipeline, calls between parts | a flow chart or sequence diagram | ```` ```mermaid ```` `flowchart LR`/`TD`, `sequenceDiagram` (no tool) |
+| States and what moves between them | a state diagram | ```` ```mermaid ```` `stateDiagram-v2` |
+| Events in time, phases, a schedule, a branch history | a timeline, a Gantt chart, a commit graph | ```` ```mermaid ```` `timeline`, `gantt`, `gitGraph` |
+| The same graph changing (a forward pass, then the gradients flowing back; a token moving through a pipeline) | a stepped graph | `explainer_render { module: "graph-steps", data }` |
+| Space and geometry: boxes that overlap, regions, coordinates, distances, vectors and angles, receptive fields, anchors, a crop | the shapes drawn where they are, on axes when position matters | `explainer_render` with your own module: `kit.s("svg")` with `rect`, `circle`, `line`, `path`, `text` at the data's own coordinates (computed in code, scaled to `kit.width`); steps and option pills for the parts and the thresholds (IoU and NMS: the overlap filled, then the threshold switched) |
+| Arrays, matrices, grids, tensors, memory, attention or confusion matrices, quantization buckets | cells, coloured by value or role | `array-steps` for an array changing; `kit.grid` in a module for matrices (`tone` by value is a heat map) |
+| Trees and hierarchies | a tree | `tree-steps`; a static hierarchy as ```` ```mermaid ```` `flowchart TD` |
+| Numbers against numbers: a curve, a distribution, a trade-off, a learning-rate schedule, a before/after measure | a plot with labelled axes | a module drawing the plot in SVG from the numbers (compute the points in code; ticks and labels on the axes) |
+| An algorithm or operation on a small worked example | the example, step by step | `array-steps`, `tree-steps`, `graph-steps`, or your own module; a library module if one covers it (`list: true`) |
+| Motion: a wave, a pendulum, an orbit, an easing curve | an animation | a module with `play` |
+| Options compared on several properties | a table | a Markdown table (no tool) |
+| A formula and where its parts come from | the formula, then its parts | LaTeX (`$…$`, `$$…$$`, `\underbrace{…}_{…}`), and a diagram beside it if the parts flow into each other |
+| A real thing: a device, a place, a paper's figure, a screenshot | the real picture | `figure_find` then `figure_add { pick }` (or `{ choose }` to let the user pick); a picture its site will not hand over: the agent browser, below |
+| Parts of a picture: where to look, what is which | the picture marked up | `figure_annotate` (numbered pins, boxes, arrows, spotlight) |
+| An evocative scene nobody has drawn; a changed version of a picture | a generated picture | `figure_generate` |
+
+Placing graph nodes by hand is what goes wrong (overlapping boxes, labels on lines): for a graph, let `graph-steps`
+or Mermaid place them. Placing shapes by their own coordinates is right when the coordinates are the content: a
+box at (x1, y1, x2, y2), a point on a curve. Compute every coordinate and value in code, never by eye.
+
+When the user asks for a kind of picture, make that kind. When a sentence or a short list says it as clearly, write
+the sentence: one good figure beats three.
 
 A picture the user attached is named in the conversation by a handle, `media:<hash>`. Pass that handle as `image`,
 `source` or a reference. The original is never changed: every tool writes a new file. `figure_add` with no
