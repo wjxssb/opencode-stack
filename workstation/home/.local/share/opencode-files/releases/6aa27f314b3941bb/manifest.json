@@ -1,0 +1,178 @@
+{
+  "entries": {
+    "AGENTS.md": {
+      "sha256": "726289318eda40dca29d6c288f472f1348d00a6b89bd137295c4b44c9d0daa2d",
+      "mode": "0444"
+    },
+    "ARCHITECTURE.md": {
+      "sha256": "ec8c92bbfad0ba85d3ef5dcbe50e29013240fb250db5a8ee6589f9d5bc3a757d",
+      "mode": "0444"
+    },
+    "AUTHORITY.md": {
+      "sha256": "d9808b9d8ddaa369ccfd1f13ac3166f4034b9f6491e66822b69a105206a0862b",
+      "mode": "0444"
+    },
+    "OPERATIONS.md": {
+      "sha256": "cb663ef05fdbb39879434856f4e2b1daf2320e1bfb157ac59683a625b5ecaece",
+      "mode": "0444"
+    },
+    "POLICY.md": {
+      "sha256": "a5c17a53966094864121f856217e31b875631e67c77b822ab03cf4ff7ce26520",
+      "mode": "0444"
+    },
+    "README.md": {
+      "sha256": "fb33bbb83b99f4873b5e4229017f07280656aa45afa3b62ccb5b5f1b29a11a93",
+      "mode": "0444"
+    },
+    "bridge.js": {
+      "sha256": "8297f915adf91557427b222304df3b1fd203d736452d50885fb92bd54981d49c",
+      "mode": "0444"
+    },
+    "bridge.test.mjs": {
+      "sha256": "7c0063027113eec82f373aaf35f200e85d10892fb689fca63ede9cc298c80311",
+      "mode": "0444"
+    },
+    "control.py": {
+      "sha256": "e3e056176e539a8f47f330c35364af497cf2a57583b7a5212f9f0fe9bceaaa61",
+      "mode": "0444"
+    },
+    "control.schema.json": {
+      "sha256": "6b36732c6db775547e89c29e1336dcf7df0e74c5955facb9dc2943ee53a3c77f",
+      "mode": "0444"
+    },
+    "deep-research.md": {
+      "sha256": "0fc8b238087ed3bf4fccf647a890d1695fb9935740847296b003bb67c5d45b1b",
+      "mode": "0444"
+    },
+    "files.py": {
+      "sha256": "19f440bd253280e0c22e222e7b75e4f24ef3cbc50b5bb4dcac9890f181b0373d",
+      "mode": "0755"
+    },
+    "handoff.py": {
+      "sha256": "475cef80d06ae3c0f36d29a9107150971b7464859810ccb92d5882703215aa86",
+      "mode": "0444"
+    },
+    "handoff.schema.json": {
+      "sha256": "0fcefb949b82969c8eae32f2a6dcc3e4b991e7440ab93052c0914863c69b4086",
+      "mode": "0444"
+    },
+    "native-lock.js": {
+      "sha256": "921275edb88a83614d798a7da5a6a137d21c1fc88f2a709537e10142bf8a1a5e",
+      "mode": "0444"
+    },
+    "native-lock.test.mjs": {
+      "sha256": "0dfa317caa78ed7699e262d4e1e3193a112992ead8e7224bd1fe01dcf6652501",
+      "mode": "0444"
+    },
+    "package.json": {
+      "sha256": "b68930c515869ab157264da6f1f35c95a5b1ddb0fd63f61c641b60e198c14885",
+      "mode": "0444"
+    },
+    "policy.js": {
+      "sha256": "9eef1c18754d2813f9a7a9ea55f766941214f6c007e342625080f8bec56b348a",
+      "mode": "0444"
+    },
+    "policy.test.mjs": {
+      "sha256": "ceaef8741ba23aa3c2a7e7590d919c62679dd9fc739fcccd7c15279f6d794a6a",
+      "mode": "0444"
+    },
+    "release.py": {
+      "sha256": "88e765a6135a934c943319a49d8cc4e6b4435ef8bb2ad9c1f0acb38337638aea",
+      "mode": "0444"
+    },
+    "research-evidence.md": {
+      "sha256": "65e9f8b1bf9346ddfedf2ec1f80bf3bdc1907b7148f09e60fc550bc51f6edb11",
+      "mode": "0444"
+    },
+    "research_evidence.py": {
+      "sha256": "f4e975952a212574408699b8ae40b234355df7c411a8b8b1966e5cfbe70fe7d6",
+      "mode": "0444"
+    },
+    "server.js": {
+      "sha256": "784c9c65ae5f1959e9c32d03f5b5d0c2bb91110efd4c3298d77bb27bec34da7a",
+      "mode": "0444"
+    },
+    "server.test.mjs": {
+      "sha256": "1595bb3f43ec564d02b6bb21818963f3750d4dcfff66ba4ffb5c1e12cf2bca29",
+      "mode": "0444"
+    },
+    "test_admission.py": {
+      "sha256": "36818d2c500c5b3944e917d158741ea8a1c3ec21bffa664446987f65819e9561",
+      "mode": "0444"
+    },
+    "test_control.py": {
+      "sha256": "8d9f1fdce5aeabdeeb54997ba8dc15dc0d8d7f138f9b338d7571c81a006a8922",
+      "mode": "0444"
+    },
+    "test_doctor.py": {
+      "sha256": "6518ae985d954e5587551622fd70f040340f6963b22b9deda1faa6b7071c2afc",
+      "mode": "0444"
+    },
+    "test_files.py": {
+      "sha256": "0bdf73af2452a57b147fdd294adc78c555c0bea4bd5cd5d9c3b2c9bd13593fa9",
+      "mode": "0444"
+    },
+    "test_handoff.py": {
+      "sha256": "0c6566db838136f1d886614b64e007b73ba0553a3c0ce43c98f359fa108f8639",
+      "mode": "0444"
+    },
+    "test_release.py": {
+      "sha256": "9343d1610a6a14dbb21f3dc236316215d685ff0faa2c892f4b277e38dd25fd3c",
+      "mode": "0444"
+    },
+    "test_research_evidence.py": {
+      "sha256": "caf7b6440e1951b3de2bd97226c3ab8f48ac2b8a6f8d41dd97d366f64fe0c3ad",
+      "mode": "0444"
+    },
+    "test_resume.py": {
+      "sha256": "11a7c87df6421fc5eaed3519935a0818e489ed20138b87dcb3fee7151ee9f8c7",
+      "mode": "0444"
+    },
+    "test_structure.py": {
+      "sha256": "f14444d72d4015f0dcd7a8be22e041305bc33557dd3e0b693fa97a8399f2b86a",
+      "mode": "0444"
+    }
+  },
+  "effect": "/home/frank/opencode/work/2026-11-01-evidence-closeout-e67645/source/core/node_modules/.bun/effect@4.0.0-rc.112/node_modules/effect",
+  "parser": "/home/frank/.local/share/opencode-plugins/inline-reviewer/model-authority-51ada28ee4c1/src/vendor/mvdan-sh.cjs",
+  "files": {
+    "AGENTS.md": "726289318eda40dca29d6c288f472f1348d00a6b89bd137295c4b44c9d0daa2d",
+    "ARCHITECTURE.md": "ec8c92bbfad0ba85d3ef5dcbe50e29013240fb250db5a8ee6589f9d5bc3a757d",
+    "AUTHORITY.md": "d9808b9d8ddaa369ccfd1f13ac3166f4034b9f6491e66822b69a105206a0862b",
+    "OPERATIONS.md": "cb663ef05fdbb39879434856f4e2b1daf2320e1bfb157ac59683a625b5ecaece",
+    "POLICY.md": "a5c17a53966094864121f856217e31b875631e67c77b822ab03cf4ff7ce26520",
+    "README.md": "fb33bbb83b99f4873b5e4229017f07280656aa45afa3b62ccb5b5f1b29a11a93",
+    "bridge.js": "8297f915adf91557427b222304df3b1fd203d736452d50885fb92bd54981d49c",
+    "bridge.test.mjs": "7c0063027113eec82f373aaf35f200e85d10892fb689fca63ede9cc298c80311",
+    "control.py": "e3e056176e539a8f47f330c35364af497cf2a57583b7a5212f9f0fe9bceaaa61",
+    "control.schema.json": "6b36732c6db775547e89c29e1336dcf7df0e74c5955facb9dc2943ee53a3c77f",
+    "deep-research.md": "0fc8b238087ed3bf4fccf647a890d1695fb9935740847296b003bb67c5d45b1b",
+    "files.py": "19f440bd253280e0c22e222e7b75e4f24ef3cbc50b5bb4dcac9890f181b0373d",
+    "handoff.py": "475cef80d06ae3c0f36d29a9107150971b7464859810ccb92d5882703215aa86",
+    "handoff.schema.json": "0fcefb949b82969c8eae32f2a6dcc3e4b991e7440ab93052c0914863c69b4086",
+    "native-lock.js": "921275edb88a83614d798a7da5a6a137d21c1fc88f2a709537e10142bf8a1a5e",
+    "native-lock.test.mjs": "0dfa317caa78ed7699e262d4e1e3193a112992ead8e7224bd1fe01dcf6652501",
+    "package.json": "b68930c515869ab157264da6f1f35c95a5b1ddb0fd63f61c641b60e198c14885",
+    "policy.js": "9eef1c18754d2813f9a7a9ea55f766941214f6c007e342625080f8bec56b348a",
+    "policy.test.mjs": "ceaef8741ba23aa3c2a7e7590d919c62679dd9fc739fcccd7c15279f6d794a6a",
+    "release.py": "88e765a6135a934c943319a49d8cc4e6b4435ef8bb2ad9c1f0acb38337638aea",
+    "research-evidence.md": "65e9f8b1bf9346ddfedf2ec1f80bf3bdc1907b7148f09e60fc550bc51f6edb11",
+    "research_evidence.py": "f4e975952a212574408699b8ae40b234355df7c411a8b8b1966e5cfbe70fe7d6",
+    "server.js": "784c9c65ae5f1959e9c32d03f5b5d0c2bb91110efd4c3298d77bb27bec34da7a",
+    "server.test.mjs": "1595bb3f43ec564d02b6bb21818963f3750d4dcfff66ba4ffb5c1e12cf2bca29",
+    "test_admission.py": "36818d2c500c5b3944e917d158741ea8a1c3ec21bffa664446987f65819e9561",
+    "test_control.py": "8d9f1fdce5aeabdeeb54997ba8dc15dc0d8d7f138f9b338d7571c81a006a8922",
+    "test_doctor.py": "6518ae985d954e5587551622fd70f040340f6963b22b9deda1faa6b7071c2afc",
+    "test_files.py": "0bdf73af2452a57b147fdd294adc78c555c0bea4bd5cd5d9c3b2c9bd13593fa9",
+    "test_handoff.py": "0c6566db838136f1d886614b64e007b73ba0553a3c0ce43c98f359fa108f8639",
+    "test_release.py": "9343d1610a6a14dbb21f3dc236316215d685ff0faa2c892f4b277e38dd25fd3c",
+    "test_research_evidence.py": "caf7b6440e1951b3de2bd97226c3ab8f48ac2b8a6f8d41dd97d366f64fe0c3ad",
+    "test_resume.py": "11a7c87df6421fc5eaed3519935a0818e489ed20138b87dcb3fee7151ee9f8c7",
+    "test_structure.py": "f14444d72d4015f0dcd7a8be22e041305bc33557dd3e0b693fa97a8399f2b86a"
+  },
+  "sha256": "6aa27f314b3941bb69efa00eceaa1a35c43716c3caa3e77f3876ff1128aae4c0",
+  "source": "/home/frank/opencode/work/2026-12-22-goal/tmp/files-src-4107995",
+  "contract": 2,
+  "native_core": "unchanged",
+  "packaging_contract": "content-and-mode/v1"
+}

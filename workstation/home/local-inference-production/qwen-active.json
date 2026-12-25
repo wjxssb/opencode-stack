@@ -13,5 +13,5 @@
     "strata"
   ],
   "dropin": "/home/frank/.config/systemd/user/qwen4-strata.service.d/gpu-mode.conf",
-  "updated_at": "2026-12-03T23:23:06-0800"
+  "updated_at": "2026-12-19T08:53:30-0800"
 }

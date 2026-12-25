@@ -1,0 +1,12 @@
+{
+ "name": "kernel",
+ "sourceCommit": "2b85face0f202127a02d6ccd6dfa105ef06b4a04",
+ "sourceDigest": "59fa9c8c1df5909ce5904fce14e88236b96c3f559c5fea9a3480e460b877a254",
+ "sources": {
+  "kernel-client.js": "0d9cef8eea9d72149f8b1a894a29586d6cfece5b01552ba3b037b6a79facb288",
+  "package.json": "00c8fa690144ed1c2e8f4a071e4a312ffaeb29138b04765cbf25572a4b6350ea",
+  "server.js": "aceee56c5e528a2e41730746f10faf07d7141f6e541d4b302c077628d90f8f90",
+  "sidebar.ts": "ba804ec2e76ed931b1c0c14cb37945d8a532fc0a45dfd966bdf775f8381adf35",
+  "tui.tsx": "9d7b782c57a80c9a6a97675b6a9565965e5c65e755c36656602903efe835beea"
+ }
+}

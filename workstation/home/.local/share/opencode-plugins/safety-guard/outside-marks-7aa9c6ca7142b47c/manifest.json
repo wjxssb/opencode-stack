@@ -1,0 +1,16 @@
+{
+ "name": "guard",
+ "version": "outside-marks",
+ "sourceCommit": "26ae729283166b77d5e3cc663345b0f143b4356d",
+ "sourceRoot": "/home/frank/opencode/work/2026-12-22-panel-devices/source/guard",
+ "previous": "/home/frank/.local/share/opencode-plugins/safety-guard/searchguard-12ed08fbc0a6",
+ "sourceDigest": "7aa9c6ca7142b47cb9417e01e3669a7a44f791bbb10e6f89f6edaaf1b65fb481",
+ "sources": {
+  "database-guard.test.mjs": "c7bc00fd9e0c177cdf0b90214b638aaf8c7330a5fc48b07f8f414971905f7b06",
+  "e2.test.mjs": "8a779cb0934ce49667cccdb4ef321ce7ccb44d8d2ffffd89b0f70c3adbd9c78f",
+  "package.json": "d218e29ec01186542b0d85bdc6691d12514e4cdd0ba3b9cd81f253250c8d1e34",
+  "server.js": "f7e264d947eec20ed8d0ab0e2aee0f74cc1170f50ec5da50ce05bd16862ddad3",
+  "setup.test.mjs": "fd01ec781e743eabc3154861826ce6b340b55d771cd98fb4bb96118fd44733c9",
+  "web-influence.test.mjs": "579fb5367f8fe52ea479e4310641573402a5d8636024cb202a8749d6298a016c"
+ }
+}

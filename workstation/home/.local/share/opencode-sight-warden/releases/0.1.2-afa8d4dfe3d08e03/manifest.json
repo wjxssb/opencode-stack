@@ -1,0 +1,11 @@
+{
+ "version": "0.1.2",
+ "commit": "ef72e294450f5a71e194a25372cb96e8cd615de4",
+ "files": {
+  "run_tests.sh": "e5f3fce4d5739dd799b0a9d73e67f6787d9cda043b51b852318d07b5d06a2ae5",
+  "test_warden.py": "f67f4d1c5e4d5d98d8dae08f869874e4d1505f92be56c1653a8d9d5ec580d533",
+  "warden.py": "791d4bed0070c701d4586937c8513b5e6b3ffc71582fad446f5f689339d503be"
+ },
+ "previous": "/home/frank/.local/share/opencode-sight-warden/releases/0.1.1-05dceeede41293f6",
+ "tree": "afa8d4dfe3d08e03c9db68a27f107884f3f6befbb326e74899f3d24645558197"
+}

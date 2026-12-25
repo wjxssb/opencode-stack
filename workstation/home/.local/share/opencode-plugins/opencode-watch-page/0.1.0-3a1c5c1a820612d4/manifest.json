@@ -1,0 +1,21 @@
+{
+ "name": "opencode-watch-page",
+ "version": "0.1.0",
+ "sourceCommit": "c6365aef77e0d46aeb1c66a3aed6a4614ef7f621",
+ "sourceRoot": "/home/frank/opencode/work/2026-12-22-panel-devices/source/watch",
+ "sourceDigest": "3a1c5c1a820612d470cd40744cf99731c540b6cf056cb39fa5fc0ee9e3cf4d22",
+ "sources": {
+  "package.json": "c3106911f696decde87ec366639e319ae9ba4ee7f209f4bc2a31a7cf23aa0bf0",
+  "server.js": "91db11f2cc527f8d6e00976f783c558e465e35a7432df6a8f2b359a55b0ee258",
+  "service.js": "f5ff08898503f40383d97e098f2158f3919fd53099e0d2fd9d96ffec368fa817",
+  "watch/adb.py": "486a6cb12eb0d58773440587ba3dd89bf5287594d904d4509655bfe830fde380",
+  "watch/apk.py": "ab854d99b8e231097674e8a0f1d57e7bf0e0654d0c91aaead1d3f146ebdbcadb",
+  "watch/apps.py": "59598a8a37485f486f7c4b535be97a6fe4a2e24a31f9d97dc0dfb661a3c80fe9",
+  "watch/helper.dex": "2c0bcc10efedc0403de0f52054062a0d2c7887d42b46ca3e705b50304b9b1b90",
+  "watch/link.py": "2329025fd11fc96677f09cde5d7a49d2f5d14b9850998d142d419972a6006798",
+  "watch/main.py": "819fb87e5fe6a089bd47567307ea3cefa8a39f67c1bc7d1547f65ffe7c55a24e",
+  "watch/picture.py": "fe150151f139785d1dfa9f6c331629007af2653d510d1b2e676414b7d130a6d1",
+  "watch/screen.py": "fa567fb80491489b0c41b225df5d4d6d113a1fd970cdaee2bc3bb816d8a799a1",
+  "watch/video.py": "d5b57531d832e2dbf1cce50c6af79c0860e0e10d2ec4e4ba7d3cae3587690fae"
+ }
+}

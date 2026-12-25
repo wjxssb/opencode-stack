@@ -12,7 +12,7 @@
       "skills": [
         "illustrate"
       ],
-      "words": "插图|配图|示意图|图解|图示|流程图|架构图|结构图|原理图|讲解图|画一?[张个幅]|画出|画个|可视化|图文|explainer|illustrat|diagram|infographic|visuali[sz]|flow ?chart|draw (me|a|an|the|it|this)|with (a |an |some )?(pictures?|figures?|images?|drawings?)",
+      "words": "^(?![^]*\\b((react|vue|svelte|angular|d3)(\\.?js)?|(chart|node|next)\\.?js|(type|java)script|matplotlib|seaborn|plotly|ggplot)\\b((?<=\\b(in|using|with) [\\w.]+)|(?<!(for|of|about) (\\w+ )?[\\w.]+)(?= (\\w+ )?(app|compon|dash|pag|chart|plot|heat|hist))))[^]*?(([插配]|示意|流程|[架结]构|原理|讲解|[折曲]线|柱状|条形|散点|直方|饼|热力?|矩阵|几何|分布|对比)图|图[解示]|坐标[图系]|时间轴|画[一两二三四五六七八九十几\\d]*[张个幅只条头棵朵座辆架份]|(^\\s*|帮我|给我|替我|请|麻烦|能不能|可以|你来?|我想要?你?)\\s*画(?![面质布风廊家展册])|画出|可视化|图文|动画演示|白板|标注.{0,4}(图|照片)|(图|照片).{0,6}标注|打码|局部放大|explainer|illustrat|diagram|infograph|visuali[sz]|\\bplot (an?|my|th\\w+|its?|how|what)\\b|\\b((make|draw|create|build|give|show|render|display)( me| us)? ([a-z]+ ){0,2}|(bar|line|pie|area|scatter|flow|org) ?)(plots?|charts?|heat ?maps?|histograms?)\\b(?! ?(compon|widget|modul|class|hook|lib|config))|\\b(plots|charts?|heat ?maps?|histograms?) (of|showing|comparing)\\b|\\b(plot|show|display|graph|chart|render)\\b.{0,30}\\b(curve|confusion matrix|attention (map|matri|weight))|\\b(annotate|mark up|redact|pixelate) (th\\w+|my|an?) (pictur|imag|screensh|photo)|excalidraw|whiteboard|(^\\s*|\\b(please|you|and|like)( to)? )(draw|sketch|paint)( me| us)? ((th(e|is|at)|it) )?(?!(th(e|is|at)|its?|on|in|to|with|and|(call|order|loop|event|perf\\w*|frame|text|bound\\w*|pixel|func\\w*|method|button|screen|ui|bug|tool)s?|time (is|was|of))\\b)\\w|with (an? |some )?(pictur|figur|imag|drawing|plot|chart)|\\b(generate|create|make|design|find|search|look up|show|get|want|need|c(an|ould) i have|(woul|')d like)( me)? ((?!docker|container|disk|vm|base|boot|system|iso|os|app|release)[a-z-]+ ){0,3}(image|picture|photo|drawing|sketch|logo|icon|wallpaper|poster|portrait|banner)(e?s)?\\b(?! ?(c(ach|om(pr|pon)|lass|ol)|p(roc|ipe|ath|ars)|u(pl|rl)|r(egis|esiz)|s(ize|tor|erv|upp)|f(ormat|ile|ield)|e(ndp|nco)|d(ata|eco)|b(uild|ucket)|tag|load|optim|api|handl|model|thumb))|((生成|给我|我?想要?|想看|[找搜查]).{0,12}(图[片像]|照片|插[画图]|配图)|[一几两][张幅个].{0,8}(图|照片|画(?![面质布风])))(?![片像]?(上传|加载|压缩|接口|路径|格式|缓存|组件)|的?(遍历|算法|结构|论|搜索))|\\b(an?|some) (picture|photo|drawing)s? of\\b)",
       "about": "Pictures in an answer: find one on the web, add one the user gave, generate one, mark one up, or render a step-by-step explainer."
     },
     {
@@ -48,6 +48,29 @@
       ],
       "words": "放大|缩小|缩放|窗口大小|分辨率|看.{0,6}(浏览器|agent ?屏幕)|显示.{0,4}浏览器|看你操作|我来操作|\\bzoom\\b|\\bresize\\b|live view|agent screen|show me the browser",
       "about": "How the page and the agent screen are shown: zoom and layout (view), the window's size (resize), the Agent 屏幕 window opened for the user (live_view)."
+    },
+    {
+      "id": "capability-creator",
+      "tools": [
+        "capability_create",
+        "capability_build_test",
+        "capability_activate",
+        "capability_control",
+        "capability_record",
+        "capability_escalate"
+      ],
+      "about": "Give this project a tool it lacks, kept for later sessions: connect an MCP server that exists here, or wrap a CLI or API in one you write (create, build_test, activate), then fix, roll back or share it (control). capability_inspect, always there, says what already exists."
+    },
+    {
+      "id": "self-change",
+      "tools": [
+        "self_change"
+      ],
+      "skills": [
+        "self-improve"
+      ],
+      "words": "[给为把帮让]?(你|它|opencode)?自己.{0,8}(加|装|写|做|造|改|修|优化|升级|更新|换|扩展|进化|完善)|自我?(改进|优化|升级|进化|扩展|修复|更新|完善)|自改|自优化|(加|装|写|做|造|开发|新建|接|连|换|升级|更新|修|改|删|去掉|停用).{0,16}(插件|plugin|mcp)|(插件|plugin|mcp).{0,10}(加|装|写|做|接|连|换|升级|更新|修|改|坏|报错|没反应)|opencode.{0,24}(加|改|修|优化|升级|更新|换|扩展|定制|设置|配置|界面|侧边栏|主题|快捷键)|(加|改|修|优化|升级|更新|扩展|定制|配置).{0,16}opencode|\\b(self[- ]?(improv|chang|extend|updat|modif|evol))|\\b(improve|extend|update|change|fix|customi[sz]e|configure|restyle) (yourself|opencode)|\\b(add|install|write|build|make|create|fix|update|replace|remove|connect)\\b.{0,24}\\b(plugin|mcp)\\b",
+      "about": "Change this OpenCode itself, with a way back: its plugins, MCP servers, tools, agents, settings, windows, code and version. The self-improve skill has the way."
     }
   ]
 }

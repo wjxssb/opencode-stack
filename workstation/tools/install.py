@@ -61,7 +61,11 @@ HOST_GENERATED = {
 # OpenCode's own service settings: a password that only local clients use, with the fields the clients need to find
 # the service (written as JSON; the home path is the snapshot's, which this setup always has)
 # Tokens a local service and its local clients share (both read the same file): made fresh on a new host.
-LOCAL_TOKENS = ['.local/state/opencode-rag-cpu/client.token']
+LOCAL_TOKENS = [
+    '.local/state/opencode-rag-cpu/client.token',
+    '.local/state/opencode-voice/cpu.token',
+    '.local/state/opencode-media/gateway.token',
+]
 
 SERVICE_FILES = {
     '.config/opencode/service.json': lambda home, token: {

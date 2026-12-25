@@ -1,0 +1,33 @@
+<script>
+// A matrix coloured by value, step by step: attention, a confusion matrix, a kernel's weights, a DP table, a
+// quantisation grid. Drawn with kit.heatmap: names of rows and columns, each number in a colour that reads on its
+// cell, and a scale bar.
+// data: { values: [[…], …], rows: [names], cols: [names], tone: blue | green | amber | red | purple | diverging,
+//         min, max, digits, legend, steps: [{ values?, mark: [[r, c], …], caption }] }
+// A step without values keeps the matrix of the step before it. Versions: data.variants + data.choice.
+const DATA = window.EXPLAINER_DATA || {}
+const VERSIONS = kit.versions(DATA)
+const VARIANTS = VERSIONS && VERSIONS.list
+const versionOf = (values) => (VERSIONS ? VERSIONS.of(values) : DATA)
+const stepsOf = (values) => kit.list("steps", versionOf(values).steps, [{}])
+if (!Array.isArray(DATA.values) && !VARIANTS && !(Array.isArray(DATA.steps) && DATA.steps.some((item) => Array.isArray(item.values))))
+  throw new Error(`heatmap-steps needs data.values (a 2-D list of numbers), values in its steps, or data.variants; it got ${typeof DATA === "object" ? "an object with " + (Object.keys(DATA).join(", ") || "no keys") : typeof DATA}`)
+Explainer.define({
+  controls: VERSIONS ? [VERSIONS.control(DATA.choice)] : [],
+  steps: (values) => Math.max(1, stepsOf(values).length),
+  render(stage, { step, values, kit }) {
+    const version = versionOf(values)
+    const all = stepsOf(values)
+    // a step's values replace the matrix from there on; a null is a lost matrix for kit.heatmap to name, not "keep the last"
+    let matrix = version.values !== undefined ? version.values : DATA.values
+    for (let i = 0; i <= step; i++) if ((all[i] || {}).values !== undefined) matrix = all[i].values
+    const now = all[step] || {}
+    // only what a version leaves out comes from data: its null is a lost number for the kit to name, not a gap (review codex-12, finding 3)
+    const pick = (key) => (version[key] !== undefined ? version[key] : DATA[key])
+    const map = kit.heatmap(stage, { values: matrix, rows: pick("rows"), cols: pick("cols"), tone: pick("tone") || "blue", min: pick("min"), max: pick("max"),
+      digits: pick("digits"), mark: now.mark || [], title: now.title })
+    if (DATA.legend) kit.note(map, DATA.legend)
+    return now.caption || ""
+  },
+})
+</script>

@@ -3265,6 +3265,10 @@ class Vision:
     sends the same picture again (every turn, with most clients) encodes it once."""
 
     cache_batches = 0   # requests inside batch(): their encoded files stay until they copied them
+    # What the encoded pictures may take on the disk together (vision.cache_mib): 8 KB per image token, so 4 GiB is one whole 524,288-token context of
+    # pictures.  By bytes, not by a count: conversations that send more pictures between them than the count ask for all of them, in the same order, at
+    # every step, so each one had just been dropped and all were encoded again (64 before: minutes per step on the CPU reader).
+    cache_bytes = 4096 << 20
 
     @staticmethod
     def work_dir() -> Path:
@@ -3309,6 +3313,8 @@ class Vision:
         # first picture and stops after elastic_idle_s without one; while it runs, the engine's expert cache keeps
         # elastic_mib of VRAM free for it (Service._vision_up / _vision_idle_down)
         self.max_tokens = self.token_limit(cfg)
+        if cfg.get("cache_mib") is not None:
+            self.cache_bytes = int(cfg["cache_mib"]) << 20
         self.elastic = cfg.get("elastic") is True
         self.elastic_mib = self.elastic_ask_mib(cfg, self.max_tokens)
         self.elastic_idle_s = float(cfg.get("elastic_idle_s") or 120)
@@ -3572,8 +3578,9 @@ class Vision:
         try:
             with self.lock:
                 self._ensure_dir()
-                return all(hashlib.sha256(self.normalize(src if isinstance(src, bytes) else self.load(src))).hexdigest()[:32] in self.cache
-                           for src in sources)
+                hits = (self.cache.get(hashlib.sha256(self.normalize(src if isinstance(src, bytes) else self.load(src))).hexdigest()[:32])
+                        for src in sources)
+                return all(hit and hit[0].is_file() for hit in hits)
         except (ValueError, OSError):
             return False                                # encode() says what is wrong with it
 
@@ -3672,11 +3679,17 @@ class Vision:
         im.save(out, format="PNG")
         return out.getvalue()
 
-    def _trim_cache(self):
-        """The caller holds self.lock; keep at most 64 images once no batch still needs their paths."""
-        while len(self.cache) > 64:
-            old = next(iter(self.cache))
-            self.cache.pop(old)[0].unlink(missing_ok=True)
+    def _trim_cache(self, keep=()):
+        """The caller holds self.lock and no batch still needs the paths: down to cache_bytes, the least recently used first, never a file in `keep`."""
+        held = {str(p) for p in keep}
+        sizes = {key: path.stat().st_size if path.is_file() else 0 for key, (path, _) in self.cache.items()}
+        total = sum(sizes.values())
+        for old, size in sizes.items():
+            if total <= self.cache_bytes:
+                break
+            if str(self.cache[old][0]) not in held:
+                self.cache.pop(old)[0].unlink(missing_ok=True)
+                total -= size
 
 
     @contextlib.contextmanager
@@ -3694,7 +3707,7 @@ class Vision:
 
     def encode_all(self, sources: list, cancel=None) -> list[tuple[Path, int]]:
         """encode() for every image of one request: the files of this request's earlier images are never evicted to
-        make room for a later one (#1072: with more than 64 unique images the first was deleted before the request
+        make room for a later one (#1072: with more unique images than the cache holds the first was deleted before the request
         had read it).  `cancel` (#1999): a request whose client left does not encode its next pictures."""
         out: list[tuple[Path, int]] = []
         for src in sources:
@@ -3712,9 +3725,10 @@ class Vision:
             if self._ensure_dir() and self.alive():
                 self.restart()              # #5755: that reader's cwd is the removed folder, so the file written below is
                                             # invisible to it and every picture would fail until the server is restarted
-            if key in self.cache:
-                self.cache[key] = self.cache.pop(key)                  # most recently used last
-                return self.cache[key]
+            hit = self.cache.pop(key, None)
+            if hit and hit[0].is_file():                               # a temp cleaner takes a file nobody read for weeks: that picture is encoded again
+                self.cache[key] = hit                                  # most recently used last
+                return hit
             if self.proc is None or self.proc.stdin is None:           # an elastic encoder not started yet, or one that was unloaded
                 raise ValueError("the picture reader is not running")
             img, out = self.dir / f"{key}.img", self.dir / f"{key}.sve"
@@ -3742,12 +3756,7 @@ class Vision:
             self.cache[key] = (out, int(line.split()[1]))
             self.warn_if_over_limit(self.cache[key][1])
             if not self.cache_batches:
-                held = {str(p) for p in keep} | {str(out)}
-                for old in list(self.cache):                           # oldest first, but never one still in use
-                    if len(self.cache) <= 64:
-                        break
-                    if str(self.cache[old][0]) not in held:
-                        self.cache.pop(old)[0].unlink(missing_ok=True)
+                self._trim_cache([*keep, out])
             return self.cache[key]
 
     def warn_if_over_limit(self, tokens: int) -> None:

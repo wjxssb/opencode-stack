@@ -1,0 +1,9 @@
+{
+ "files": {
+  "plugin/discovery.js": "36bcd76617f9b4f6b5a553f58fd8eb741ba73fe3482cd974de5bfa63de4040d4",
+  "plugin/index.js": "a3b1e1f92c1d20e10814ea40ffa7c3dd9a6752b21299664441d4fb3e02add971",
+  "plugin/package.json": "53e3e4175fe7cc7862bbf37837919ef5c19748bc4241d7323a10538564c7b2f5"
+ },
+ "protocol": 1,
+ "schema": "opencode.capability-kernel-host/v1"
+}

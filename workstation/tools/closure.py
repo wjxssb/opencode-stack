@@ -84,6 +84,12 @@ class Closure:
                 root = c
                 break
         if root is None:
+            parts = r.split('/')
+            for i, seg in enumerate(parts[:-2]):
+                if seg in ('releases', 'extension', 'versions', 'candidates'):
+                    return '/'.join(parts[:i + 2])
+            if len(parts) > 5 and parts[:3] == ['.local', 'share', 'opencode-plugins']:
+                return '/'.join(parts[:5])
             root = r
         # Narrow a broad component (a whole product folder) to the one release that is referenced.
         tail = r[len(root):].lstrip('/').split('/') if r != root else []

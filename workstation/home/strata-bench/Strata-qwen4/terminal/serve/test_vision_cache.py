@@ -1,4 +1,4 @@
-"""#1072: image cache entries live until prepare() copies them, then return to the 64-entry bound.
+"""#1072: image cache entries live until prepare() copies them, then return to the cache's bound in bytes.
 
 The real Vision cache and Service run against an in-memory ENC pipe; no GPU, model or network is needed.
     python -m unittest serve.test_vision_cache -v
@@ -16,6 +16,7 @@ from serve import server
 from serve.frontend import ChatTemplate
 
 ROOT = Path(__file__).resolve().parents[1]
+RECORD = 32                 # bytes of one encoded picture here (record())
 
 
 def picture(i):
@@ -72,11 +73,13 @@ class TrackedLock:
 
 class VisionCacheLifetime(unittest.TestCase):
     @contextlib.contextmanager
-    def service(self):
+    def service(self, room=64):
+        """`room`: how many encoded pictures the cache has room for."""
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             v = server.Vision.__new__(server.Vision)
             v.dir, v.lock, v.cache, v.cache_batches = root, threading.RLock(), {}, 0
+            v.cache_bytes = room * RECORD
             v.stopped = False
             pipe = EncoderPipe(root)
             v.proc = SimpleNamespace(stdin=pipe, stdout=pipe, poll=lambda: None)
@@ -104,7 +107,7 @@ class VisionCacheLifetime(unittest.TestCase):
 
     def assert_idle(self, svc, v):
         self.assertEqual(v.cache_batches, 0)
-        self.assertLessEqual(len(v.cache), 64)
+        self.assertLessEqual(sum(p.stat().st_size for p in v.dir.glob("*.sve")), v.cache_bytes)
         self.assertEqual(len(list(v.dir.glob("*.sve"))), len(v.cache))
         self.assertEqual(list(v.dir.glob("*.img")), [])
         # A different thread must be able to acquire both locks after every exit, including BaseException.
@@ -266,6 +269,68 @@ class VisionCacheLifetime(unittest.TestCase):
             self.assertTrue(combined.exists())
             gen.close()
             self.assertFalse(combined.exists())
+            self.assert_idle(svc, v)
+
+    def test_two_conversations_with_100_pictures_encode_only_the_new_one(self):
+        # Both conversations send all their pictures at every step (58 and 42 at first, one more each time).  Tool pictures (a screenshot
+        # per step) go through the encoder once before the prompt's own turn, so both ways in are covered.
+        def ask(svc, pipe, values, tool):
+            before = pipe.calls
+            if tool:
+                svc.prepare([{"role": "user", "content": "play"}] +
+                            [{"role": "tool", "content": [{"type": "image", "source": str(i)}]} for i in values],
+                            None, {"enable_thinking": False})
+            else:
+                self.prepare(svc, values)
+            self.assertEqual(svc.embeddings.path.read_bytes(), b"".join(record(picture(i)) for i in values))
+            svc.drop_embeddings()
+            return pipe.calls - before
+
+        for tool in (False, True):
+            with self.subTest(tool=tool), self.service() as (svc, v, pipe):
+                del v.cache_bytes                                       # the default room
+                a, b = list(range(58)), list(range(1000, 1042))
+                self.assertEqual([ask(svc, pipe, a, tool), ask(svc, pipe, b, tool)], [58, 42])
+                for step in range(1, 6):
+                    a.append(58 + step)
+                    b.append(1042 + step)
+                    self.assertEqual([ask(svc, pipe, a, tool), ask(svc, pipe, b, tool)], [1, 1], f"step {step}")
+                self.assert_idle(svc, v)
+
+    def test_room_is_counted_in_bytes_and_the_least_recently_used_goes_first(self):
+        with self.service(room=3) as (svc, v, pipe):
+            for i in (0, 1, 2, 0, 3):                                   # 0 is used again, so 1 is the oldest when 3 needs room
+                v.encode(str(i))
+            self.assertEqual(pipe.calls, 4)
+            v.encode("0")
+            self.assertEqual(pipe.calls, 4)
+            v.encode("1")
+            self.assertEqual(pipe.calls, 5)
+            self.assertEqual(len(v.cache), 3)
+            next(iter(v.cache.values()))[0].write_bytes(b"x" * RECORD * 3)   # one file as large as the whole room
+            v.encode("9")
+            self.assertEqual(len(v.cache), 3)                           # only that one had to go
+            self.assert_idle(svc, v)
+
+    def test_cache_mib_sets_the_room(self):
+        cfg = {"exe": "e", "mmproj": "m", "model": "t"}
+        for value, room in ((None, 4096 << 20), (512, 512 << 20)):
+            v = server.Vision({**cfg, "cache_mib": value}, lazy=True)
+            self.addCleanup(v.shutdown)
+            self.assertEqual(v.cache_bytes, room)
+
+    def test_a_file_taken_by_a_temp_cleaner_is_encoded_again(self):
+        with self.service() as (svc, v, pipe):
+            self.prepare(svc, [0, 1])
+            svc.drop_embeddings()
+            sources = [str(i) for i in (0, 1)]
+            self.assertTrue(v.all_cached(sources))
+            next(iter(v.cache.values()))[0].unlink()
+            self.assertFalse(v.all_cached(sources))
+            self.prepare(svc, [0, 1])
+            self.assertEqual(svc.embeddings.path.read_bytes(), record(picture(0)) + record(picture(1)))
+            self.assertEqual(pipe.calls, 3)
+            svc.drop_embeddings()
             self.assert_idle(svc, v)
 
     def test_no_run_drop_and_direct_encode_remain_bounded(self):

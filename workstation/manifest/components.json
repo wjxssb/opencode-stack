@@ -13,7 +13,7 @@
     ".local/opt/opencode-resource-boundary/releases/desktop-c7572bbb7b6ba6eb",
     ".local/share/opencode-browser-agent/extension",
     ".local/share/opencode-browser-agent/releases/0.4.43-process-audio-isolation-82a3867040fa6c8c",
-    ".local/share/opencode-browser-agent/releases/0.4.67-hold-sight-4a73d3eee65d832c",
+    ".local/share/opencode-browser-agent/releases/0.4.78-next-37131b3bf72a31b3",
     ".local/share/opencode-browser-agent/whisper"
    ],
    "exclude": [
@@ -71,6 +71,7 @@
    "paths": [
     ".config/opencode",
     ".config/opencode-browser-private-display/openbox-rc.xml",
+    ".config/opencode-media/gateway.json",
     ".opencode"
    ],
    "exclude": [
@@ -114,7 +115,7 @@
    "paths": [
     ".local/bin/opencode",
     ".local/share/opencode-runtime/current",
-    ".local/share/opencode-runtime/releases/remote-ssh-8aed2e0074c5d7e362be3ced5b57484a69dbd2006439be279ff344724d7c70b8",
+    ".local/share/opencode-runtime/releases/remote-ssh-799a84147072b4cf324d2addb5c5b69a1097e700457e67a7079a49c708279a2d",
     ".local/share/opencode-runtime/tools",
     ".local/share/opencode/tokenizers"
    ],
@@ -159,7 +160,7 @@
     ".local/share/engmem-local/releases/1.0.0-rc7-frank-memory-dense-20261119-5fd7aba072bc",
     ".local/share/engmem-local/venv",
     ".local/share/opencode-memory-backup/backup.py",
-    ".local/share/opencode-memory/releases/2.5.5-61d016399a293512"
+    ".local/share/opencode-memory/releases/2.10.5-8d0e8785ceb21684"
    ],
    "exclude": [
     "**.log",
@@ -182,6 +183,13 @@
    "group": "other",
    "title": "Other runtime files the stack uses",
    "paths": [
+    ".local/share/opencode-excalidraw/guard/loopback-guard-5a8324d5cf7b.mjs",
+    ".local/share/opencode-excalidraw/releases/2.2.0-04d3f8218e9f534c",
+    ".local/share/opencode-media/current",
+    ".local/share/opencode-media/releases/gw-01477d374537",
+    ".local/share/opencode-media/voice/voice-7787f339603f",
+    ".local/share/opencode-qa/releases/0.3.1-area-584bbab0d24a0155",
+    ".local/share/opencode-sight-warden/releases/0.1.2-afa8d4dfe3d08e03",
     "opencode/work/2026-11-01-evidence-closeout-e67645/source/core/node_modules/.bun/effect@4.0.0-rc.112/node_modules/effect"
    ],
    "exclude": [
@@ -200,39 +208,41 @@
   {
    "id": "plugins",
    "group": "plugins",
-   "title": "OpenCode plugins: Trace, inline reviewer, safety guard, last model, goal, figures, visual, Kernel client, mission, MCP lazy loader and bridge, drawing canvas (Excalidraw MCP)",
+   "title": "OpenCode plugins: Trace, inline reviewer, safety guard, last model, goal, figures, visual, Kernel client, mission, MCP lazy loader and bridge",
    "paths": [
     ".local/opt/oc-friction/releases/0.1.2-52f078fd591f",
-    ".local/opt/oc-try/releases/0.1.3-67a0afcc6b13",
+    ".local/opt/oc-try/current",
+    ".local/opt/oc-try/releases/0.2.0-d3a78ee82fac",
     ".local/share/opencode-agy-native/service-labels-7e4d9434aabf7d58",
     ".local/share/opencode-brand/releases/1.0.3-startup-8469b538c31d5643",
     ".local/share/opencode-document/author",
     ".local/share/opencode-document/bin",
     ".local/share/opencode-document/current",
-    ".local/share/opencode-document/releases/0.9.3-figure-vision-2067a0852350911e",
-    ".local/share/opencode-files/releases/7cad6c1b249c87da",
+    ".local/share/opencode-document/releases/0.9.4-area-768082c3142e52c1",
+    ".local/share/opencode-files/releases/6aa27f314b3941bb",
     ".local/share/opencode-mcp-bridge/releases/0.1.0-9d538d3f916d",
     ".local/share/opencode-mcp-lazy/releases/0.3.0-b921beb1136c",
     ".local/share/opencode-mission/releases/0.4.0-90e5ee603b8698b6",
     ".local/share/opencode-plugins/agy-native/7e4d9434aabf7d5838001192f36f614d2e87eb32c8b173ced6520f625fba3463",
-    ".local/share/opencode-plugins/figures/0.1.12-36dad3309a29",
-    ".local/share/opencode-plugins/goal/0.5.0-37c0eb32e8bf",
+    ".local/share/opencode-plugins/figures/0.1.13-5582835ed502",
     ".local/share/opencode-plugins/inline-reviewer/conversation-ledger-4280ee0516871e8b",
     ".local/share/opencode-plugins/inline-reviewer/model-authority-51ada28ee4c1",
-    ".local/share/opencode-plugins/kernel/kernel-running-merge-9d7b782c57a8",
+    ".local/share/opencode-plugins/kernel/kernel-late-answer-59fa9c8c1df5",
     ".local/share/opencode-plugins/last-model/child-routing-d93d5dcff2b4",
+    ".local/share/opencode-plugins/live/0.1.4-c069083ca56d1ad0",
+    ".local/share/opencode-plugins/opencode-capability-kernel/0.2.16-next-9c3527d84e050fbf",
+    ".local/share/opencode-plugins/opencode-goal/0.7.0-90f1392be4f83d2e",
+    ".local/share/opencode-plugins/opencode-trace/0.2.1-d9a4a985e156",
+    ".local/share/opencode-plugins/opencode-visual/0.1.10-area-f9f63ded57a7c4d5",
+    ".local/share/opencode-plugins/opencode-watch-page/0.1.0-3a1c5c1a820612d4",
+    ".local/share/opencode-plugins/safety-guard/outside-marks-7aa9c6ca7142b47c",
     ".local/share/opencode-plugins/safety-guard/searchguard-12ed08fbc0a6",
-    ".local/share/opencode-plugins/trace/conversation-ledger-63ee2aa76ef2d852",
     ".local/share/opencode-remote-pack/releases/0.2.2-754a3587b26a",
     ".local/share/opencode-replay/releases",
-    ".local/share/opencode-visual-sandbox/releases/1.8.18-aim-gate-9fa67c29a0f577e1",
+    ".local/share/opencode-visual-sandbox/releases/1.11.1-next-71a04de459375d76",
     ".local/share/opencode-visual/deps",
-    ".local/share/opencode-visual/releases/0.1.7-insight-b8581bcb0cfd",
-    ".local/share/opencode-voice/releases/0.5.1-subtract-0524a8a5ae55fce1",
-    ".local/share/opencode-excalidraw/releases/2.2.0-04d3f8218e9f534c",
-    ".local/share/opencode-qa/releases/0.3.0-1d1672b7b9c537a6",
-    ".local/share/opencode-excalidraw/guard",
-    ".local/share/opencode-sight-warden/releases/0.1.1-05dceeede41293f6"
+    ".local/share/opencode-voice/releases/0.8.3-ground-94406ad1dc22942e",
+    ".local/share/opencode-voice/releases/asr-cpu-03a7114599528e6a"
    ],
    "exclude": [
     "**.log",
@@ -256,7 +266,7 @@
     ".local/bin/opencode-agent-view",
     ".local/bin/vncviewer",
     ".local/share/opencode-agent-screens",
-    ".local/share/opencode-desktop-look/releases/0.4.4-1a0a2ac4efdde210"
+    ".local/share/opencode-desktop-look/releases/0.4.5-area-b575ad85850ede69"
    ],
    "exclude": [
     "**.log",
@@ -328,19 +338,24 @@
     ".config/systemd/user/default.target.wants/cwk-kernel-socket-link.service",
     ".config/systemd/user/default.target.wants/cwkd-protected.service",
     ".config/systemd/user/default.target.wants/ocsvc-beside.path",
+    ".config/systemd/user/default.target.wants/opencode-asr-cpu.service",
     ".config/systemd/user/default.target.wants/opencode-browser-agent-bsk.service",
     ".config/systemd/user/default.target.wants/opencode-browser-audio-pipewire.service",
     ".config/systemd/user/default.target.wants/opencode-browser-audio-policy.service",
     ".config/systemd/user/default.target.wants/opencode-browser-audio-pulse.service",
     ".config/systemd/user/default.target.wants/opencode-browser-isolated-bsk.service",
     ".config/systemd/user/default.target.wants/opencode-browser-private-display.service",
+    ".config/systemd/user/default.target.wants/opencode-excalidraw-canvas.service",
+    ".config/systemd/user/default.target.wants/opencode-media-gateway.service",
     ".config/systemd/user/default.target.wants/opencode-rag-cpu.service",
+    ".config/systemd/user/default.target.wants/opencode-sight-warden.service",
     ".config/systemd/user/graphical-session.target.wants/opencode.service",
     ".config/systemd/user/logcap.service",
     ".config/systemd/user/logcap.timer",
     ".config/systemd/user/ocsvc-beside.path",
     ".config/systemd/user/ocsvc-beside.service",
     ".config/systemd/user/opencode-agent-screens.service",
+    ".config/systemd/user/opencode-asr-cpu.service",
     ".config/systemd/user/opencode-browser-agent-bsk.service",
     ".config/systemd/user/opencode-browser-audio-pipewire.service",
     ".config/systemd/user/opencode-browser-audio-policy.service",
@@ -350,22 +365,24 @@
     ".config/systemd/user/opencode-browser-private-display.service.wants/opencode-agent-screens.service",
     ".config/systemd/user/opencode-browser-private-display.service.wants/opencode-browser-private-wm.service",
     ".config/systemd/user/opencode-browser-private-wm.service",
+    ".config/systemd/user/opencode-excalidraw-canvas.service",
+    ".config/systemd/user/opencode-media-gateway.service",
     ".config/systemd/user/opencode-memory-backup.service",
     ".config/systemd/user/opencode-memory-backup.timer",
+    ".config/systemd/user/opencode-oc-try.service",
+    ".config/systemd/user/opencode-oc-try.timer",
     ".config/systemd/user/opencode-rag-cpu.service",
     ".config/systemd/user/opencode-rag-cpu.service.d",
+    ".config/systemd/user/opencode-sight-warden.service",
     ".config/systemd/user/opencode-stack-heal.service",
     ".config/systemd/user/opencode-stack-heal.timer",
     ".config/systemd/user/opencode.service",
     ".config/systemd/user/opencode.service.d",
     ".config/systemd/user/timers.target.wants/logcap.timer",
     ".config/systemd/user/timers.target.wants/opencode-memory-backup.timer",
+    ".config/systemd/user/timers.target.wants/opencode-oc-try.timer",
     ".config/systemd/user/timers.target.wants/opencode-stack-heal.timer",
-    ".config/user-tmpfiles.d/cwk-kernel-socket.conf",
-    ".config/systemd/user/opencode-excalidraw-canvas.service",
-    ".config/systemd/user/default.target.wants/opencode-excalidraw-canvas.service",
-    ".config/systemd/user/opencode-sight-warden.service",
-    ".config/systemd/user/default.target.wants/opencode-sight-warden.service"
+    ".config/user-tmpfiles.d/cwk-kernel-socket.conf"
    ],
    "exclude": [
     "**.log",
@@ -537,6 +554,14 @@
   {
    "path": ".local/state/opencode-desktop",
    "note": "computer use state"
+  },
+  {
+   "path": ".local/share/opencode-services/code-intelligence/state",
+   "note": "code index (rebuilt on demand)"
+  },
+  {
+   "path": ".local/share/opencode-services/code-intelligence/gateway-state",
+   "note": "code intelligence gateway state"
   },
   {
    "path": ".local/share/opencode-document",
@@ -1650,6 +1675,10 @@
    "note": "Memory's profile of the user, derived from memory.db"
   },
   {
+   "path": ".local/state/opencode-memory",
+   "note": "Memory v2.5 runtime status (status.json: the pick, its last calls, embedder and reranker, rewritten every few seconds; read by the TUI's Memory chip); a new host writes its own"
+  },
+  {
    "path": "strata-bench/qwen4/conversation-spill",
    "note": "Qwen4 engine's conversation SSD tier (--conversation-spill-dir, since 2026-12-04 13:33 PST): parked conversations of the user's sessions, written at QUIT and read back after a restart; a cache the engine creates, a new host starts with an empty one"
   }
@@ -1921,6 +1950,14 @@
   {
    "path": ".local/state/opencode-excalidraw",
    "note": "drawing MCP and canvas logs; created on first start"
+  },
+  {
+   "path": ".local/state/opencode-voice/cpu.token",
+   "note": "local CPU speech recognition token; generated by install.py for this host"
+  },
+  {
+   "path": ".local/state/opencode-media/gateway.token",
+   "note": "local media gateway token; generated by install.py for this host"
   }
  ],
  "outside": {
@@ -1943,6 +1980,10 @@
    },
    {
     "match": "opencode-rag-link*",
+    "note": "GPU node links: gpu-node/client-links"
+   },
+   {
+    "match": "opencode-media-link*",
     "note": "GPU node links: gpu-node/client-links"
    }
   ],

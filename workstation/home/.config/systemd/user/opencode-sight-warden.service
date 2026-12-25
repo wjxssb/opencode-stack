@@ -4,7 +4,7 @@ Documentation=file:///home/frank/opencode/work/2026-12-06-hold-sight/deliverable
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/python3 -I -B /home/frank/.local/share/opencode-sight-warden/releases/0.1.1-05dceeede41293f6/warden.py
+ExecStart=/usr/bin/python3 -I -B /home/frank/.local/share/opencode-sight-warden/releases/0.1.2-afa8d4dfe3d08e03/warden.py
 Restart=always
 RestartSec=2
 MemoryMax=128M

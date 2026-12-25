@@ -1,0 +1,20 @@
+{
+ "title": "坐标上的数与形",
+ "about": "Numbers and shapes on axes, step by step (kit.plot draws axes, ticks, legend and places labels off every line): curves, distributions, ROC/PR, schedules, and geometry at its own coordinates (detection boxes and their IoU, vectors, regions). data: { x: { label, domain, log }, y: {…}, series: [{ id, label, points: [[x, y], …] computed in code, kind: line|points|area|step|bars, tone, dashed }], shapes: [{ id, type: rect (x1,y1,x2,y2) | point (x,y) | arrow (from,to) | hline (y) | vline (x) | polygon (points) | text (x,y,text) | overlap (of: [rectId, rectId]; label may say {iou} {area} {union}, computed by the kit), tone, label, dashed }], equal: true for geometry, down: true for image coordinates (y downward), steps: [{ show: [ids], tones: { id: tone }, shapes: [extra], caption: \"title\\nexplanation\" }] }; variants + choice for versions to switch between.",
+ "data": {
+  "x": { "label": "x (px)", "domain": [0, 200] },
+  "y": { "label": "y (px)", "domain": [0, 140] },
+  "equal": true,
+  "down": true,
+  "shapes": [
+   { "id": "gt", "type": "rect", "x1": 20, "y1": 20, "x2": 120, "y2": 100, "tone": "green", "label": "真值框" },
+   { "id": "pred", "type": "rect", "x1": 70, "y1": 50, "x2": 180, "y2": 125, "tone": "blue", "label": "预测框" },
+   { "id": "iou", "type": "overlap", "of": ["gt", "pred"], "tone": "amber", "label": "交集 {area} · IoU = {iou}" }
+  ],
+  "steps": [
+   { "show": ["gt"], "caption": "真值框\n标注给出的框：(20, 20) 到 (120, 100)，面积 8000。" },
+   { "show": ["gt", "pred"], "caption": "预测框\n模型给出的框：(70, 50) 到 (180, 125)，面积 8250。" },
+   { "show": ["gt", "pred", "iou"], "caption": "交并比\n交集 50 × 50 = 2500，并集 8000 + 8250 − 2500 = 13750，IoU = 2500 / 13750 ≈ 0.18：低于 0.5，不算命中。" }
+  ]
+ }
+}

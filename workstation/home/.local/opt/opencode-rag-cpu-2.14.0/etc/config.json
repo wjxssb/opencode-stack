@@ -3,7 +3,7 @@
  "token_file": "/home/frank/.local/state/opencode-rag-cpu/client.token",
  "ragnode": "/home/frank/.local/opt/opencode-rag-cpu-2.14.0/rag-node-272eb969727d",
  "threads": 8,
- "dtype": "float32",
+ "dtype": "bfloat16",
  "embedder": {
   "id": "qwen3-embedding-0.6b",
   "path": "/home/frank/.local/opt/opencode-rag-cpu-2.14.0/models/Qwen_Qwen3-Embedding-0.6B",

@@ -291,8 +291,14 @@ def build_gateway_config(existing: dict | None, profile_cfg: dict, registry: dic
                 base[k] = existing[k]
     gw_model = profile_cfg["gateway_model"]
     aliases = {}
-    for a in profile_cfg.get("aliases", []):
-        if a != gw_model and a != profile_cfg["backend_model"]:
+    alias_candidates = [
+        registry.get("public_model", "local"),
+        "local",
+        "qwen",
+        *profile_cfg.get("aliases", []),
+    ]
+    for a in alias_candidates:
+        if a and a != gw_model and a != profile_cfg["backend_model"]:
             aliases[a] = gw_model
     base["defaultModel"] = gw_model
     base["models"] = {
@@ -363,7 +369,7 @@ def migrate_model_state_file(path: Path, profile_cfg: dict, registry: dict) -> s
         unified_key = f"{provider}/{public_model}"
         chosen = variants.get(unified_key)
         if chosen is None:
-            for m in ("qwen-27b", "flash", "flash-next", "27b-dense"):
+            for m in ("qwen", "qwen-27b", "flash", "flash-next", "27b-dense"):
                 if f"{provider}/{m}" in variants:
                     chosen = variants[f"{provider}/{m}"]
                     break
@@ -500,7 +506,23 @@ def update_gateway_dropin_desc(path: Path) -> None:
         atomic_write(path, updated, mode=0o644)
 
 
-def gpu_procs_matching(patterns: list[str]) -> list[str]:
+def unit_pids(units: list[str]) -> set[str]:
+    pids: set[str] = set()
+    for unit in units:
+        res = run_cmd("systemctl", "--user", "show", "-p", "ControlGroup", "--value", unit, check=False)
+        cg = (res.stdout or "").strip().lstrip("/")
+        if cg:
+            cg_procs = Path("/sys/fs/cgroup") / cg / "cgroup.procs"
+            if cg_procs.exists():
+                pids.update(p.strip() for p in cg_procs.read_text(encoding="utf-8").splitlines() if p.strip())
+        res_main = run_cmd("systemctl", "--user", "show", "-p", "MainPID", "--value", unit, check=False)
+        pid = (res_main.stdout or "").strip()
+        if pid and pid != "0":
+            pids.add(pid)
+    return pids
+
+
+def gpu_procs_matching(patterns: list[str], exclude_pids: set[str] | None = None) -> list[str]:
     if not patterns:
         return []
     res = subprocess.run(
@@ -510,7 +532,17 @@ def gpu_procs_matching(patterns: list[str]) -> list[str]:
     if res.returncode != 0:
         return []
     regex = re.compile("|".join(re.escape(p) for p in patterns))
-    return [line.strip() for line in res.stdout.splitlines() if line.strip() and regex.search(line)]
+    excluded = exclude_pids or set()
+    out: list[str] = []
+    for line in res.stdout.splitlines():
+        s = line.strip()
+        if not s or not regex.search(s):
+            continue
+        pid = s.split(",", 1)[0].strip()
+        if pid in excluded:
+            continue
+        out.append(s)
+    return out
 
 
 def wait_model_ready(cfg: dict, timeout_s: int = 300) -> None:
@@ -611,7 +643,14 @@ def cmd_status(registry: dict) -> int:
     return 0
 
 
-def cmd_switch(registry: dict, requested: str, dry_run: bool, no_wait: bool, wait_s: int) -> int:
+def cmd_switch(
+    registry: dict,
+    requested: str,
+    dry_run: bool,
+    no_wait: bool,
+    wait_s: int,
+    sync_opencode: bool = False,
+) -> int:
     target_name = resolve_profile_name(registry, requested)
     cfg = registry["models"][target_name]
     paths = registry["paths"]
@@ -627,7 +666,11 @@ def cmd_switch(registry: dict, requested: str, dry_run: bool, no_wait: bool, wai
     bank_path = Path(paths["engmem_bank_config"])
     scene_path = Path(paths["scene_loop_config"])
 
-    new_opencode = rewrite_opencode_jsonc(opencode_path.read_text(encoding="utf-8"), cfg, registry)
+    new_opencode = (
+        rewrite_opencode_jsonc(opencode_path.read_text(encoding="utf-8"), cfg, registry)
+        if sync_opencode
+        else None
+    )
     existing_gw = json.loads(gw_path.read_text(encoding="utf-8")) if gw_path.exists() else None
     new_gw = json.dumps(build_gateway_config(existing_gw, cfg, registry), indent=2, ensure_ascii=False) + "\n"
     new_gate = rewrite_engmem_config(gate_path, cfg, registry)
@@ -642,6 +685,7 @@ def cmd_switch(registry: dict, requested: str, dry_run: bool, no_wait: bool, wai
             "unit": cfg["unit"],
             "port": cfg["port"],
             "gaming": gaming,
+            "sync_opencode": sync_opencode,
             "pin_change": pin_preview,
             "gateway_default_model": cfg["gateway_model"],
         }, indent=2, ensure_ascii=False))
@@ -656,6 +700,7 @@ def cmd_switch(registry: dict, requested: str, dry_run: bool, no_wait: bool, wai
         run_cmd("systemctl", "--user", "stop", "local-model-switch.service", check=False, timeout=180)
 
         # 1. Stop and disable all other local Qwen units so only one backend owns VRAM + boot target.
+        target_pids = unit_pids(cfg["units"])
         for other_name, other_cfg in registry["models"].items():
             if other_name == target_name:
                 continue
@@ -664,10 +709,10 @@ def cmd_switch(registry: dict, requested: str, dry_run: bool, no_wait: bool, wai
             run_cmd("systemctl", "--user", "stop", *stop_units, check=False, timeout=180)
             deadline = time.monotonic() + 30
             while time.monotonic() < deadline:
-                if not gpu_procs_matching(other_cfg.get("gpu_processes", [])):
+                if not gpu_procs_matching(other_cfg.get("gpu_processes", []), exclude_pids=target_pids):
                     break
                 time.sleep(1)
-            leftovers = gpu_procs_matching(other_cfg.get("gpu_processes", []))
+            leftovers = gpu_procs_matching(other_cfg.get("gpu_processes", []), exclude_pids=target_pids)
             if leftovers:
                 raise RuntimeError(f"Other backend GPU process still present after stop: {leftovers}")
 
@@ -679,10 +724,11 @@ def cmd_switch(registry: dict, requested: str, dry_run: bool, no_wait: bool, wai
         run_cmd("systemctl", "--user", "daemon-reload")
         run_cmd("systemctl", "--user", "enable", *cfg["units"])
 
-        # 3. Write unified runtime configs atomically.
+        # 3. Write unified runtime configs atomically (keep OpenCode frontend opencode.jsonc untouched by default).
         write_active_pointer(registry, target_name, cfg)
         atomic_write(gw_path, new_gw, mode=0o644)
-        atomic_write(opencode_path, new_opencode, mode=0o600)
+        if new_opencode is not None:
+            atomic_write(opencode_path, new_opencode, mode=0o600)
         if new_scene is not None:
             atomic_write(scene_path, new_scene, mode=0o600)
         state_files = [Path(paths["model_state"]), *Path(paths["ssh_clients_dir"]).glob("**/model.json")]
@@ -728,6 +774,11 @@ def main() -> int:
     p_sw.add_argument("--dry-run", action="store_true", help="Validate and preview without stopping services")
     p_sw.add_argument("--no-wait", action="store_true", help="Do not wait for model weights to finish loading")
     p_sw.add_argument("--wait-timeout", type=int, default=300, help="Seconds to wait for /v1/models readiness")
+    p_sw.add_argument(
+        "--sync-opencode",
+        action="store_true",
+        help="Also rewrite OpenCode frontend opencode.jsonc (disabled by default so backend switches leave OpenCode intact)",
+    )
 
     argv = sys.argv[1:]
     if argv and argv[0] not in ("list", "status", "env", "switch", "-h", "--help"):
@@ -740,7 +791,14 @@ def main() -> int:
         return cmd_env(registry)
     if args.cmd == "status":
         return cmd_status(registry)
-    return cmd_switch(registry, args.target, args.dry_run, args.no_wait, args.wait_timeout)
+    return cmd_switch(
+        registry,
+        args.target,
+        args.dry_run,
+        args.no_wait,
+        args.wait_timeout,
+        sync_opencode=args.sync_opencode,
+    )
 
 
 if __name__ == "__main__":

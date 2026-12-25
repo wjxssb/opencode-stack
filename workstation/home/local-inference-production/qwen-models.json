@@ -1,9 +1,10 @@
 {
  "version": 1,
  "public_provider": "local-qwen-auto",
- "public_model": "qwen",
- "public_name": "Qwen",
+ "public_model": "local",
+ "public_name": "Local",
  "legacy_disabled_models": [
+  "qwen",
   "qwen-27b",
   "27b-dense",
   "flash-next",
@@ -46,6 +47,7 @@
    "checkpoint": "SC117/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-abliterated-GGUF IQ3_XXS @2b89cf3f7f2d9cb84275439e2c0cda83db15d32f",
    "dropin": "/home/frank/.config/systemd/user/qwen-flash.service.d/gpu-mode.conf",
    "aliases": [
+    "local",
     "qwen",
     "flash",
     "flash-next",
@@ -172,6 +174,7 @@
    "checkpoint": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf sha256 e0fc5f3d",
    "dropin": "/home/frank/.config/systemd/user/bonsai.service.d/gpu-mode.conf",
    "aliases": [
+    "local",
     "qwen",
     "flash",
     "flash-next",
@@ -264,6 +267,7 @@
    "checkpoint": "RadixArk/Qwen4-35B-A3B-NVFP4 @7d83fac3c8f038eebf69d6373e332853fb5001a7",
    "dropin": "/home/frank/.config/systemd/user/qwen4-strata.service.d/gpu-mode.conf",
    "aliases": [
+    "local",
     "qwen",
     "qwen4",
     "qwen4-35b-a3b-nvfp4",

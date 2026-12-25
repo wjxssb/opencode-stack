@@ -1,0 +1,10 @@
+prefix=/home/frank/opencode/work/2026-12-08-media-perception-gateway-00e181/build/wemm-cpu/install
+exec_prefix=/home/frank/opencode/work/2026-12-08-media-perception-gateway-00e181/build/wemm-cpu/install
+libdir=/home/frank/opencode/work/2026-12-08-media-perception-gateway-00e181/build/wemm-cpu/install/lib
+includedir=/home/frank/opencode/work/2026-12-08-media-perception-gateway-00e181/build/wemm-cpu/install/include
+
+Name: llama
+Description: Port of Facebook's LLaMA model in C/C++
+Version: 0.7.0-dev
+Libs: -L${libdir} -lggml -lggml-base -lllama
+Cflags: -I${includedir}

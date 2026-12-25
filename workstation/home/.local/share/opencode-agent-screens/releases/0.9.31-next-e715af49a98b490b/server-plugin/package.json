@@ -1,0 +1,6 @@
+{
+  "name": "opencode-in-sight",
+  "private": true,
+  "type": "module",
+  "main": "server.js"
+}

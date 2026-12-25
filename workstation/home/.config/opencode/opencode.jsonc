@@ -13,8 +13,15 @@
   // /goal comes from the goal plugin (opencode-plugins/goal) since 2026-11-14; this placeholder ran build with the words.
   "commands": {},
   "agents": {
+    "chat": {
+      "mode": "primary",
+      "hidden": true,
+      "legacyBuildAlias": true,
+      "description": "旧聊天入口：与 build 是同一个通用 agent（2.7.0 起不再分开）",
+      "permissions": [{"action":"*","resource":"*","effect":"deny"}]
+    },
     "build": {
-      "model": { "providerID": "local-qwen-auto", "model": "qwen" },
+      "model": { "providerID": "local-qwen-auto", "model": "local" },
       "permissions": [
         {
           "action": "*",
@@ -26,7 +33,7 @@
           "resource": "*",
           "effect": "deny"
         },
-        { "action": "desktop_look", "resource": "*", "effect": "ask" }, { "action": "desktop_act", "resource": "*", "effect": "allow" }, { "action": "visual_*", "resource": "*", "effect": "deny" }, { "action": "supertask_*", "resource": "*", "effect": "deny" }, { "action": "kernel_*", "resource": "*", "effect": "deny" }, { "action": "capability_*", "resource": "*", "effect": "deny" }
+        { "action": "desktop_look", "resource": "*", "effect": "ask" }, { "action": "desktop_act", "resource": "*", "effect": "allow" }, { "action": "visual_*", "resource": "*", "effect": "deny" }, { "action": "supertask_*", "resource": "*", "effect": "deny" }, { "action": "kernel_*", "resource": "*", "effect": "deny" }
       ]
     },
     "plan": {
@@ -173,7 +180,7 @@
       ]
     },
     "title": {
-      "model": { "providerID": "local-qwen-auto", "model": "qwen" }
+      "model": { "providerID": "local-qwen-auto", "model": "local" }
     }
   },
   // The host queues model requests so a backend never holds more than it can decode (ops/activate_frank_v3.py).
@@ -182,7 +189,7 @@
     "backends": {
       "local-qwen": {
         "models": [
-          "local-qwen-auto/qwen"
+          "local-qwen-auto/local"
         ],
         "loadURL": false,
         "activeSlots": 4,
@@ -293,36 +300,6 @@
           "disabled": true
         },
         "gemini-4-hydrogen": {
-          "disabled": true
-        },
-        "glm-4.6": {
-          "disabled": true
-        },
-        "glm-4.7": {
-          "disabled": true
-        },
-        "glm-4.7-free": {
-          "disabled": true
-        },
-        "glm-5-free": {
-          "disabled": true
-        },
-        "glm-5": {
-          "disabled": true
-        },
-        "glm-5.1": {
-          "disabled": true
-        },
-        "glm-5.2": {
-          "disabled": true
-        },
-        "glm-5.3": {
-          "disabled": true
-        },
-        "glm-5.3-flash": {
-          "disabled": true
-        },
-        "glm-5.3-flash-free": {
           "disabled": true
         },
         "gpt-5": {
@@ -448,44 +425,11 @@
         },
         "gemini-4-argon-contributor": {
           "disabled": true
-        },
-        "glm-5.2": {
-          "disabled": true
-        },
-        "glm-5.3": {
-          "disabled": true
-        },
-        "glm-5.3-flash": {
-          "disabled": true
         }
       }
     },
     "zai-coding-plan": {
       "models": {
-        "glm-5.3": {
-          "disabled": true,
-          "name": "GLM-5.3"
-        },
-        "glm-5.3-flash": {
-          "disabled": true,
-          "name": "GLM-5.3-Flash",
-          "capabilities": { "vision": { "maxSide": 6000, "maxPixels": 36000000, "maxBase64Bytes": 5000000 } }
-        },
-        "glm-5.3-highspeed": {
-          "disabled": true
-        },
-        "glm-5.2": {
-          "disabled": true
-        },
-        "glm-5.2-highspeed": {
-          "disabled": true
-        },
-        "glm-5-turbo": {
-          "disabled": true
-        },
-        "glm-4.7": {
-          "disabled": true
-        }
       }
     },
     "local-qwen-auto": {
@@ -497,14 +441,14 @@
         "chunkTimeout": 1800000
       },
       "models": {
-        "qwen": {
-          "modelID": "qwen",
-          "name": "Qwen",
+        "local": {
+          "modelID": "local",
+          "name": "Local",
           "capabilities": {
             "vision": {
               "maxSide": 2048,
               "maxPixels": 1048576,
-              "tokensPerMegapixel": 977
+              "tokensPerMegapixel": 977, "grid": 32
             },
             "tools": true,
             "input": [
@@ -552,25 +496,30 @@
             }
           ]
         },
-        "qwen-27b": {
-          "modelID": "qwen",
+        "qwen": {
+          "modelID": "local",
           "disabled": true,
-          "name": "Qwen"
+          "name": "Local"
+        },
+        "qwen-27b": {
+          "modelID": "local",
+          "disabled": true,
+          "name": "Local"
         },
         "27b-dense": {
-          "modelID": "qwen",
+          "modelID": "local",
           "disabled": true,
-          "name": "Qwen"
+          "name": "Local"
         },
         "flash-next": {
-          "modelID": "qwen",
+          "modelID": "local",
           "disabled": true,
-          "name": "Qwen"
+          "name": "Local"
         },
         "flash": {
-          "modelID": "qwen",
+          "modelID": "local",
           "disabled": true,
-          "name": "Qwen"
+          "name": "Local"
         }
       }
     },
@@ -726,12 +675,13 @@
     { "action": "desktop_act", "resource": "*", "effect": "deny" }
       ],
   "plugins": [
-    { "package": "/home/frank/.local/share/opencode-agent-screens/releases/0.9.19-aimguard-edfa4e25a2ceb76c/server-plugin" }, // in-sight 2026-11-30 (activate_5103.py): agent commands stay in sight
-    { "package": "/home/frank/.local/share/opencode-memory/releases/2.5.5-61d016399a293512", "options": { "dataDir": "/home/frank/.local/share/opencode-memory", "ragSocket": "/run/user/1000/opencode-rag-cpu/rag.sock", "ragTokenFile": "/home/frank/.local/state/opencode-rag-cpu/client.token", "askTimeoutMs": 300000 } }, // memory-v2 2026-11-30 (activate_5106.py): the user's memory (Memory v2.5)
-    { "package": "/home/frank/.local/share/opencode-plugins/goal/0.5.0-37c0eb32e8bf" },
-    { "package": "/home/frank/.local/share/opencode-plugins/figures/0.1.12-36dad3309a29/plugin" },
+    { "package": "/home/frank/.local/share/opencode-agent-screens/releases/0.9.31-next-e715af49a98b490b/server-plugin" }, // in-sight 2026-11-30 (activate_5103.py): agent commands stay in sight
+    { "package": "/home/frank/.local/share/opencode-memory/releases/2.10.5-8d0e8785ceb21684", "options": { "localModelRecovery": true, "dataDir": "/home/frank/.local/share/opencode-memory", "ragSocket": "/run/user/1000/opencode-rag-cpu/rag.sock", "ragTokenFile": "/home/frank/.local/state/opencode-rag-cpu/client.token", "askTimeoutMs": 300000, "companionRetrieval": true, "companionIsolation": true, "companionMaintenance": true, "companionFollowup": false, "engineeringPrivateAccess": false } }, // memory-v2 2026-11-30 (activate_5106.py): the user's memory (Memory 2.10.1, verified local model recovery)
+    {"package": "/home/frank/.local/share/opencode-plugins/live/0.1.4-c069083ca56d1ad0", "options": {"gateway": "http://127.0.0.1:18470", "tokenFile": "/home/frank/.local/state/opencode-media/gateway.token"}}, // opencode-live 2026-12-12 (release/activate_uacmc.py): Live voice + watch bridge
+    { "package": "/home/frank/.local/share/opencode-plugins/opencode-goal/0.7.0-90f1392be4f83d2e" },
+    { "package": "/home/frank/.local/share/opencode-plugins/figures/0.1.13-5582835ed502/plugin" },
     {
-      "package": "/home/frank/.local/share/opencode-plugins/trace/conversation-ledger-63ee2aa76ef2d852",
+      "package": "/home/frank/.local/share/opencode-plugins/opencode-trace/0.2.1-d9a4a985e156",
       "options": {
         "contextDelivery": "on-demand",
         "captureWriter": true,
@@ -743,13 +693,13 @@
       "package": "/home/frank/.local/share/opencode-plugins/last-model/child-routing-d93d5dcff2b4"
     },
     {
-      "package": "/home/frank/.local/share/opencode-plugins/safety-guard/searchguard-12ed08fbc0a6"
+      "package": "/home/frank/.local/share/opencode-plugins/safety-guard/outside-marks-7aa9c6ca7142b47c"
     },
     {
-      "package": "/home/frank/.local/share/opencode-document/releases/0.9.3-figure-vision-2067a0852350911e/plugin"
+      "package": "/home/frank/.local/share/opencode-document/releases/0.9.4-area-768082c3142e52c1/plugin"
     },
     {
-      "package": "/home/frank/.local/share/opencode-plugins/kernel/kernel-running-merge-9d7b782c57a8",
+      "package": "/home/frank/.local/share/opencode-plugins/kernel/kernel-late-answer-59fa9c8c1df5",
       "options": {
         "socket": "/home/frank/.local/state/cwk/protected/kernel.sock",
         "liveWork": false,
@@ -764,7 +714,7 @@
       "options": {
         "contextDelivery": "runtime-context-v1",
         "visualPlugin": {
-          "cli": "/home/frank/.local/share/opencode-visual/releases/0.1.7-insight-b8581bcb0cfd/plugin/src/cli.js",
+          "cli": "/home/frank/.local/share/opencode-plugins/opencode-visual/0.1.10-area-f9f63ded57a7c4d5/plugin/src/cli.js",
           "node": "/home/frank/.local/bin/node",
           "features": {
             "browser": true,
@@ -782,7 +732,7 @@
             "-B",
             "/home/frank/.local/opt/opencode-resource-boundary/releases/b2ebe59f065022b8/launch_browser.py",
             "--visual-cli",
-            "/home/frank/.local/share/opencode-visual/releases/0.1.7-insight-b8581bcb0cfd/plugin/src/cli.js",
+            "/home/frank/.local/share/opencode-plugins/opencode-visual/0.1.10-area-f9f63ded57a7c4d5/plugin/src/cli.js",
             "--sha256",
             "cde763d1b957f90a28ce18c60336be40c4f164bd2a94cf3fd7764da70006c45d",
             "--"
@@ -802,7 +752,7 @@
       }
     },
     {
-      "package": "/home/frank/.local/share/opencode-visual/releases/0.1.7-insight-b8581bcb0cfd/plugin",
+      "package": "/home/frank/.local/share/opencode-plugins/opencode-visual/0.1.10-area-f9f63ded57a7c4d5/plugin",
       "options": {
         "node": "/home/frank/.local/bin/node",
         "browserTools": false,
@@ -819,7 +769,7 @@
         },
         "reasonerModel": {
           "providerID": "local-qwen-auto",
-          "id": "qwen"
+          "id": "local"
         },
         "privateResources": true,
         "runtimeLauncher": [
@@ -827,14 +777,14 @@
           "-B",
           "/home/frank/.local/opt/opencode-resource-boundary/releases/b2ebe59f065022b8/launch_browser.py",
           "--visual-cli",
-          "/home/frank/.local/share/opencode-visual/releases/0.1.7-insight-b8581bcb0cfd/plugin/src/cli.js",
+          "/home/frank/.local/share/opencode-plugins/opencode-visual/0.1.10-area-f9f63ded57a7c4d5/plugin/src/cli.js",
           "--sha256",
           "cde763d1b957f90a28ce18c60336be40c4f164bd2a94cf3fd7764da70006c45d",
           "--"
         ],
         "producerSandbox": {
           "schema": "opencode.visual-producer/v1",
-          "manifestSHA256": "9befcaa32890f3eec98bf2619db78b26470f497c5914da449b2c101bb174c810",
+          "manifestSHA256": "a3a633be8e904523ec140277c42c88915497614b268b0bf7fe6091b407aa2ec4",
           "nodeSHA256": "8142d37c6f2f372ef040419e7a111a6baf17df89f8078d02447d6c639ae20c1d",
           "pythonSHA256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
           "launcherSHA256": "b2ebe59f065022b8bb8c7db7833d93ce833c8c896f8bc39f59f166b9449fe435",
@@ -843,7 +793,7 @@
         "reasonerModels": [
           {
             "providerID": "local-qwen-auto",
-            "id": "qwen"
+            "id": "local"
           }
         ]
       }
@@ -863,20 +813,25 @@
       }
     },
     {
-      "package": "/home/frank/.local/share/opencode-files/releases/7cad6c1b249c87da",
+      "package": "/home/frank/.local/share/opencode-files/releases/6aa27f314b3941bb",
       "options": {
         "home": "/home/frank",
         "parser": "/home/frank/.local/share/opencode-plugins/inline-reviewer/model-authority-51ada28ee4c1/src/vendor/mvdan-sh.cjs"
       }
     },
     {
-      "package": "/home/frank/.local/share/opencode-capability-kernel/releases/0.1.8-3b80ef73dcbc/plugin",
+      "package": "/home/frank/.local/share/opencode-plugins/opencode-capability-kernel/0.2.16-next-9c3527d84e050fbf/plugin",
       "options": {
         "root": "/home/frank/.local/share/opencode-capabilities",
         "python": "/usr/bin/python3",
-        "capctl": "/home/frank/.local/share/opencode-capability-kernel/releases/0.1.8-3b80ef73dcbc/capkit/capctl.py"
+        "capctl": "/home/frank/.local/share/opencode-plugins/opencode-capability-kernel/0.2.16-next-9c3527d84e050fbf/capkit/capctl.py",
+        // Media Perception Gateway (2026-12-08): the media tools are sent once a turn mentions audio/video/music/film
+        // or a media file (capability manifests cannot declare intent yet; see the media work package docs/OPERATIONS.md)
+        "intent": { "media": "\\.(mp4|mkv|webm|mov|avi|m4v|ogv|mp3|wav|flac|ogg|opus|m4a|aac|wma)\\b|\\bmedia_|\\b(videos?|audio|songs?|music|films?|movies?|footage|recordings?|podcasts?|soundtrack|lyrics|clips?)\\b|视频|音频|歌曲|这首|首歌|唱的|音乐|电影|影片|录音|播客|配乐|旋律|声音|画面里|镜头|片段里|听一下|听听|看一下这个视频|字幕" }
       }
-    }
+    },
+    { "package": "/home/frank/.local/opt/oc-try/releases/0.2.0-d3a78ee82fac/plugin" },
+    { "package": "/home/frank/.local/share/opencode-plugins/opencode-watch-page/0.1.0-3a1c5c1a820612d4" }
   ],
   "mcp": {
     "security": {
@@ -890,7 +845,7 @@
         // timeline and anomalies, audio events + speech (whisper.cpp CPU), A/V sync, pixel/stroke measurement, web scene
         // audit (fake clock, fixed views, three.js intersections, SVG overlaps; visible Chrome on the agent display :418).
         "type": "local",
-        "command": ["/home/frank/.local/share/opencode-mcp-lazy/releases/0.3.0-b921beb1136c/mcp-lazy", "--reap-catalog-only", "30", "--idle-reap", "900", "--name", "qa", "--cache-ignore-cwd", "--", "/usr/bin/python3", "-B", "/home/frank/.local/share/opencode-qa/releases/0.3.0-1d1672b7b9c537a6/server.py"],
+        "command": ["/home/frank/.local/share/opencode-mcp-lazy/releases/0.3.0-b921beb1136c/mcp-lazy", "--reap-catalog-only", "30", "--idle-reap", "900", "--name", "qa", "--cache-ignore-cwd", "--", "/usr/bin/python3", "-B", "/home/frank/.local/share/opencode-qa/releases/0.3.1-area-584bbab0d24a0155/server.py"],
         "environment": { "QA_DISPLAY": ":418", "QA_XAUTHORITY": "/home/frank/.local/state/opencode-browser-private-display/Xauthority" },
         "timeout": { "startup": 30000, "catalog": 20000, "execution": 600000 }
       },
@@ -908,7 +863,7 @@
       "scene": {
         // opencode-mission 0.4.0: the Blender scene self-correction loop as one tool (scene_repair). Rollback: activate_b7.py --back
         "type": "local",
-        "command": ["/usr/bin/python3", "-B", "/home/frank/.local/share/opencode-mission/releases/0.4.0-90e5ee603b8698b6/scene_slim.py", "--config", "/home/frank/.config/opencode/scene-loop.json"],
+        "command": ["/home/frank/.local/share/opencode-mcp-lazy/releases/0.3.0-b921beb1136c/mcp-lazy", "--reap-catalog-only", "30", "--idle-reap", "900", "--name", "scene", "--cache-ignore-cwd", "--", "/usr/bin/python3", "-B", "/home/frank/.local/share/opencode-mission/releases/0.4.0-90e5ee603b8698b6/scene_slim.py", "--config", "/home/frank/.config/opencode/scene-loop.json"],
         "enabled": true,
         "codemode": false,
         "timeout": { "startup": 30000, "catalog": 20000, "execution": 900000 }
@@ -964,7 +919,7 @@
           "/home/frank/.local/opt/opencode-resource-boundary/releases/desktop-c7572bbb7b6ba6eb/launch_desktop.py",
           "/usr/bin/python3",
           "-B",
-          "/home/frank/.local/share/opencode-visual-sandbox/releases/1.8.18-aim-gate-9fa67c29a0f577e1/server.py"
+          "/home/frank/.local/share/opencode-visual-sandbox/releases/1.11.1-next-71a04de459375d76/server.py"
         ],
         "timeout": {
           "startup": 30000,
@@ -998,7 +953,7 @@
           "/usr/bin/python3",
           "-I",
           "-B",
-          "/home/frank/.local/share/opencode-desktop-look/releases/0.4.4-1a0a2ac4efdde210/server.py"
+          "/home/frank/.local/share/opencode-desktop-look/releases/0.4.5-area-b575ad85850ede69/server.py"
         ],
         "environment": { "LANG": "zh_CN.UTF-8" },
         "timeout": {
@@ -1019,9 +974,9 @@
           "--",
           "/usr/bin/python3",
           "-I",
-          "/home/frank/.local/share/opencode-browser-agent/releases/0.4.67-hold-sight-4a73d3eee65d832c/server.py"
+          "/home/frank/.local/share/opencode-browser-agent/releases/0.4.78-next-37131b3bf72a31b3/server.py"
         ],
-        "cwd": "/home/frank/.local/share/opencode-browser-agent/releases/0.4.67-hold-sight-4a73d3eee65d832c",
+        "cwd": "/home/frank/.local/share/opencode-browser-agent/releases/0.4.78-next-37131b3bf72a31b3",
         "environment": {
           "BROWSER_AGENT_TOOL_PREFIX": "web",
           "BROWSER_AGENT_MAX_LEASES": "8",
@@ -1030,8 +985,8 @@
           "BROWSER_AGENT_CHROME_ENV": "{\"__EGL_VENDOR_LIBRARY_FILENAMES\": \"/usr/share/glvnd/egl_vendor.d/50_mesa.json\", \"__GLX_VENDOR_LIBRARY_NAME\": \"mesa\", \"VK_ICD_FILENAMES\": \"/usr/share/vulkan/icd.d/radeon_icd.json\", \"GNOME_ACCESSIBILITY\": \"1\", \"PULSE_SINK\": \"auto_null\"}",
           "BROWSER_AGENT_PROFILE_DIR": "Default",
           "BROWSER_AGENT_PROFILE_NAME": "agent",
-          "BROWSER_AGENT_EXTENSION_PATH": "/home/frank/.local/share/opencode-browser-agent/extension/0.3.3.5-56966aca5185fbd6",
-          "BROWSER_AGENT_EXTENSION_TREE_SHA256": "36b2e90253181142dad503ef3c0400f14ac6c39fa3c0ae3650b35aef69e7c87d",
+          "BROWSER_AGENT_EXTENSION_PATH": "/home/frank/.local/share/opencode-browser-agent/extension/0.3.3.11-df4de36ca74fa1d1",
+          "BROWSER_AGENT_EXTENSION_TREE_SHA256": "df4de36ca74fa1d123ac2072414df309dcbca5e31a5144b7b224ac52be09d95d",
           "BROWSER_AGENT_EXTENSION_ID": "agcgmhjechhkmemfhpecbigfojaddofe",
           "BROWSER_AGENT_CHROME_DIR": "/home/frank/.local/state/opencode-browser-agent/chrome",
           "BROWSER_AGENT_AUDIO_RUNTIME": "/run/user/1000/opencode-browser-audio",
@@ -1065,6 +1020,7 @@
         "path": "~/.local/share/opencode/tokenizers/qwen3.8/tokenizer.json",
         "sha256": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
         "models": [
+          "local-qwen-auto/local",
           "local-qwen-auto/qwen",
           "local-qwen-auto/qwen-27b",
           "local-qwen-auto/flash"
@@ -1116,7 +1072,7 @@
   "lsp": true,
   "$schema": "https://opencode.ai/config.json",
   "shell": "/bin/bash",
-  "model": { "providerID": "local-qwen-auto", "model": "qwen" },
+  "model": { "providerID": "local-qwen-auto", "model": "local" },
   "default_agent": "build",
   "share": "disabled"
 }

@@ -15,10 +15,10 @@
   ],
   "profiles": {
     "base": {
-      "units": "^(opencode(\\.service$|-(?!watch|asr-link|rag-link|deb-))|cwk|agy|ocsvc|logcap)",
+      "units": "^(opencode(\\.service$|-(?!watch|asr-link|rag-link|media-link|deb-))|cwk|agy|ocsvc|logcap)",
       "skip_units": [
         "^opencode-watch",
-        "^opencode-(asr|rag)-link",
+        "^opencode-(asr|rag|media)-link",
         "^opencode-deb-",
         "^app-dev\\.lizardbyte",
         "^(ai-|qwen|nvidia|p2p|local-model|bonsai)"
@@ -55,7 +55,7 @@
       ]
     },
     "gpu-node-link": {
-      "units": "^opencode-(asr|rag)-link|^opencode-deb-",
+      "units": "^opencode-(asr|rag|media)-link|^opencode-deb-",
       "seeds": []
     },
     "watch": {

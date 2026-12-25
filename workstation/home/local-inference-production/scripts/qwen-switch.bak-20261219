@@ -1,0 +1,747 @@
+#!/usr/bin/env python3
+"""Unified local Qwen backend switcher & registry query tool.
+
+Single source of truth: /home/frank/local-inference-production/qwen-models.json
+Active pointer:         /home/frank/local-inference-production/qwen-active.json
+"""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+import re
+import secrets
+import shlex
+import stat
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+REGISTRY_PATH = Path("/home/frank/local-inference-production/qwen-models.json")
+GATEWAY_DEFAULTS = {
+    "host": "127.0.0.1",
+    "port": 18080,
+    "drainTimeoutMs": 300000,
+    "startupTimeoutMs": 900000,
+    "stopTimeoutMs": 180000,
+    "releaseTimeoutMs": 90000,
+    "vramToleranceMiB": 512,
+    "singleBackend": True,
+    "startupDefault": True,
+    "maxAutomaticRecoveries": 3,
+    "automaticRecoveryWindowMs": 300000,
+}
+
+
+def load_registry(path: Path = REGISTRY_PATH) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def runtime_dir() -> Path:
+    return Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+
+
+def atomic_write(path: Path, data: str | bytes, mode: int = 0o644) -> None:
+    payload = data.encode("utf-8") if isinstance(data, str) else data
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.name}.{secrets.token_hex(8)}.tmp")
+    try:
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, mode)
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp, path)
+        dir_fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(dir_fd)
+        finally:
+            os.close(dir_fd)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def run_cmd(*args: str, check: bool = True, timeout: int = 60) -> subprocess.CompletedProcess:
+    return subprocess.run(args, check=check, timeout=timeout, capture_output=True, text=True)
+
+
+def resolve_profile_name(registry: dict, requested: str) -> str:
+    req = requested.strip().lower()
+    for name, cfg in registry["models"].items():
+        candidates = {name.lower(), cfg["gateway_model"].lower(), cfg["backend_model"].lower()}
+        candidates.update(a.lower() for a in cfg.get("selector_aliases", []))
+        if req in candidates:
+            return name
+    known = ", ".join(registry["models"].keys())
+    raise SystemExit(f"Unknown model profile {requested!r}. Available: {known}")
+
+
+def read_active_name(registry: dict) -> str:
+    pointer = Path(registry["paths"]["active_pointer"])
+    if pointer.exists():
+        try:
+            data = json.loads(pointer.read_text(encoding="utf-8"))
+            name = data.get("profile")
+            if name in registry["models"]:
+                return name
+        except Exception:
+            pass
+    gw_path = Path(registry["paths"]["gateway_config"])
+    if gw_path.exists():
+        try:
+            gw_model = json.loads(gw_path.read_text(encoding="utf-8")).get("defaultModel")
+            for name, cfg in registry["models"].items():
+                if cfg["gateway_model"] == gw_model:
+                    return name
+        except Exception:
+            pass
+    return next(iter(registry["models"]))
+
+
+# --- JSONC surgical parser / editor -------------------------------------------
+
+def _scan_string(text: str, pos: int) -> int:
+    pos += 1
+    while pos < len(text):
+        if text[pos] == "\\":
+            pos += 2
+        elif text[pos] == '"':
+            return pos + 1
+        else:
+            pos += 1
+    raise ValueError("Unterminated string literal in JSONC")
+
+
+def _skip_ws_and_comments(text: str, pos: int) -> int:
+    n = len(text)
+    while pos < n:
+        ch = text[pos]
+        if ch in " \t\r\n":
+            pos += 1
+        elif text.startswith("//", pos):
+            nl = text.find("\n", pos)
+            pos = n if nl == -1 else nl + 1
+        elif text.startswith("/*", pos):
+            end = text.find("*/", pos + 2)
+            if end == -1:
+                raise ValueError("Unterminated block comment in JSONC")
+            pos = end + 2
+        else:
+            break
+    return pos
+
+
+def _scan_balanced(text: str, pos: int) -> int:
+    opener = text[pos]
+    closer = "}" if opener == "{" else "]"
+    depth = 0
+    while pos < len(text):
+        ch = text[pos]
+        if ch == '"':
+            pos = _scan_string(text, pos)
+        elif text.startswith("//", pos):
+            nl = text.find("\n", pos)
+            pos = len(text) if nl == -1 else nl + 1
+        elif text.startswith("/*", pos):
+            end = text.find("*/", pos + 2)
+            pos = len(text) if end == -1 else end + 2
+        elif ch == opener:
+            depth += 1
+            pos += 1
+        elif ch == closer:
+            depth -= 1
+            pos += 1
+            if depth == 0:
+                return pos
+        else:
+            pos += 1
+    raise ValueError(f"Unbalanced {opener!r} in JSONC")
+
+
+def _find_property_span(text: str, obj_start: int, obj_end: int, key_name: str) -> tuple[int, int]:
+    pos = _skip_ws_and_comments(text, obj_start + 1)
+    while pos < obj_end - 1:
+        if text[pos] != '"':
+            if text[pos] == ",":
+                pos = _skip_ws_and_comments(text, pos + 1)
+                continue
+            break
+        key_end = _scan_string(text, pos)
+        key = json.loads(text[pos:key_end])
+        colon = _skip_ws_and_comments(text, key_end)
+        if text[colon] != ":":
+            raise ValueError(f"Expected ':' after key {key!r}")
+        val_start = _skip_ws_and_comments(text, colon + 1)
+        ch = text[val_start]
+        if ch in "{[":
+            val_end = _scan_balanced(text, val_start)
+        elif ch == '"':
+            val_end = _scan_string(text, val_start)
+        else:
+            p = val_start
+            while p < obj_end - 1 and text[p] not in ",}] \t\r\n/":
+                p += 1
+            val_end = p
+        if key == key_name:
+            return val_start, val_end
+        nxt = _skip_ws_and_comments(text, val_end)
+        if nxt < obj_end - 1 and text[nxt] == ",":
+            pos = _skip_ws_and_comments(text, nxt + 1)
+        else:
+            break
+    raise KeyError(key_name)
+
+
+def _find_path_span(text: str, keys: list[str]) -> tuple[int, int]:
+    start = _skip_ws_and_comments(text, 0)
+    end = _scan_balanced(text, start)
+    for key in keys:
+        start, end = _find_property_span(text, start, end, key)
+    return start, end
+
+
+def _replace_jsonc_value(text: str, keys: list[str], value: object, indent_spaces: int) -> str:
+    start, end = _find_path_span(text, keys)
+    pad = " " * indent_spaces
+    formatted = json.dumps(value, indent=2, ensure_ascii=False)
+    lines = formatted.splitlines()
+    if len(lines) > 1:
+        formatted = lines[0] + "\n" + "\n".join(pad + line for line in lines[1:])
+    return text[:start] + formatted + text[end:]
+
+
+def validate_jsonc(text: str) -> dict:
+    """Strip JSONC comments and parse strictly enough to guarantee valid JSONC."""
+    out = []
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch == '"':
+            end = _scan_string(text, i)
+            out.append(text[i:end])
+            i = end
+        elif text.startswith("//", i):
+            nl = text.find("\n", i)
+            i = n if nl == -1 else nl
+        elif text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            if end == -1:
+                raise ValueError("Unterminated comment")
+            i = end + 2
+        else:
+            out.append(ch)
+            i += 1
+    cleaned = re.sub(r",(\s*[}\]])", r"\1", "".join(out))
+    return json.loads(cleaned)
+
+
+def rewrite_opencode_jsonc(text: str, profile_cfg: dict, registry: dict) -> str:
+    provider = registry["public_provider"]
+    public_model = registry["public_model"]
+    public_name = registry["public_name"]
+    legacy_ids = [m for m in registry.get("legacy_disabled_models", []) if m != public_model]
+
+    # 1. admission.backends -> single local-qwen entry
+    admission_backends = {
+        "local-qwen": {
+            "models": [f"{provider}/{public_model}"],
+            **profile_cfg["admission"],
+        }
+    }
+    text = _replace_jsonc_value(text, ["admission", "backends"], admission_backends, indent_spaces=4)
+
+    # 2. providers.local-qwen-auto.models -> single enabled "qwen" ("Qwen") + disabled legacy redirects
+    models_obj = {
+        public_model: {
+            "modelID": public_model,
+            "name": public_name,
+            **profile_cfg["opencode_model"],
+        }
+    }
+    for legacy in legacy_ids:
+        models_obj[legacy] = {
+            "modelID": public_model,
+            "disabled": True,
+            "name": public_name,
+        }
+    text = _replace_jsonc_value(text, ["providers", provider, "models"], models_obj, indent_spaces=6)
+
+    # 3. tokenizer.families["qwen3.8"].models -> include unified + legacy IDs
+    tok_models = [f"{provider}/{public_model}", *(f"{provider}/{m}" for m in legacy_ids if m in ("flash", "qwen-27b"))]
+    text = _replace_jsonc_value(text, ["tokenizer", "families", "qwen3.8", "models"], tok_models, indent_spaces=8)
+
+    # 4. Rewrite agent/top-level/visual selections referencing legacy local-qwen-auto models -> qwen
+    for legacy in legacy_ids:
+        pat_model = rf'("providerID"\s*:\s*"{re.escape(provider)}"\s*,\s*"(?:model|id)"\s*:\s*)"{re.escape(legacy)}"'
+        text = re.sub(pat_model, rf'\1"{public_model}"', text)
+
+    validate_jsonc(text)
+    return text
+
+
+def build_gateway_config(existing: dict | None, profile_cfg: dict, registry: dict) -> dict:
+    base = dict(GATEWAY_DEFAULTS)
+    if existing:
+        for k in GATEWAY_DEFAULTS:
+            if k in existing:
+                base[k] = existing[k]
+    gw_model = profile_cfg["gateway_model"]
+    aliases = {}
+    for a in profile_cfg.get("aliases", []):
+        if a != gw_model and a != profile_cfg["backend_model"]:
+            aliases[a] = gw_model
+    base["defaultModel"] = gw_model
+    base["models"] = {
+        gw_model: {
+            "name": profile_cfg["description"],
+            "service": profile_cfg["unit"],
+            "port": profile_cfg["port"],
+            "alias": profile_cfg["backend_model"],
+            "engine": profile_cfg["engine"],
+            "context": profile_cfg["opencode_model"]["limit"]["context"],
+            "input": profile_cfg["opencode_model"]["capabilities"]["input"],
+            "prepareMedia": profile_cfg.get("prepare_media", False),
+            "checkpoint": profile_cfg["checkpoint"],
+        }
+    }
+    base["aliases"] = aliases
+    base["singleBackend"] = True
+    base["startupDefault"] = True
+    return base
+
+
+def rewrite_scene_loop(path: Path, registry: dict) -> str | None:
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    ref = f"{registry['public_provider']}/{registry['public_model']}"
+    look = data.get("look")
+    if isinstance(look, dict):
+        look["seeing"] = [ref]
+        look["fallback"] = ref
+    return json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+
+
+def migrate_model_state_file(path: Path, profile_cfg: dict, registry: dict) -> str | None:
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    provider = registry["public_provider"]
+    public_model = registry["public_model"]
+    legacy = set(registry.get("legacy_disabled_models", []))
+    target_variants = [v["id"] for v in profile_cfg["opencode_model"].get("variants", []) if isinstance(v, dict)]
+    default_variant = "high" if "high" in target_variants else (target_variants[-1] if target_variants else None)
+
+    def remap_entry(entry: dict) -> None:
+        if isinstance(entry, dict) and entry.get("providerID") == provider and entry.get("modelID") in legacy:
+            entry["modelID"] = public_model
+
+    for key in ("recent", "favorite"):
+        items = data.get(key)
+        if isinstance(items, list):
+            seen = set()
+            deduped = []
+            for item in items:
+                remap_entry(item)
+                sig = (item.get("providerID"), item.get("modelID")) if isinstance(item, dict) else item
+                if sig not in seen:
+                    seen.add(sig)
+                    deduped.append(item)
+            data[key] = deduped
+
+    agents = data.get("agent")
+    if isinstance(agents, dict):
+        for entry in agents.values():
+            remap_entry(entry)
+
+    variants = data.get("variant")
+    if isinstance(variants, dict):
+        unified_key = f"{provider}/{public_model}"
+        chosen = variants.get(unified_key)
+        if chosen is None:
+            for m in ("qwen-27b", "flash", "flash-next", "27b-dense"):
+                if f"{provider}/{m}" in variants:
+                    chosen = variants[f"{provider}/{m}"]
+                    break
+        if chosen is None or (target_variants and chosen not in target_variants):
+            chosen = _remap_variant(chosen, target_variants) or default_variant
+        if chosen:
+            variants[unified_key] = chosen
+
+    return json.dumps(data, separators=(",", ":"), ensure_ascii=False)
+
+
+def _remap_variant(variant: str | None, target_variants: list[str]) -> str | None:
+    if not target_variants:
+        return variant
+    if variant in target_variants:
+        return variant
+    mapping = {
+        "xhigh": "high",
+        "max": "high",
+        "medium": "high",
+        "high": "xhigh",
+        "none": "low",
+    }
+    mapped = mapping.get(variant or "")
+    if mapped in target_variants:
+        return mapped
+    return "high" if "high" in target_variants else target_variants[0]
+
+
+def rewrite_engmem_config(path: Path, profile_cfg: dict, registry: dict) -> str:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    provider = registry["public_provider"]
+    public_model = registry["public_model"]
+    sel = data["llm_gate"]["selection"]
+    sel["routes"][provider]["shared"] = dict(profile_cfg["engmem"])
+    fams = sel.get("tokenizer_families", {})
+    sample_tok = next(iter(fams.values()), None)
+    unified_ref = f"{provider}/{public_model}"
+    if sample_tok and unified_ref not in fams:
+        fams[unified_ref] = dict(sample_tok)
+    return json.dumps(data, ensure_ascii=False)
+
+
+def sync_memory_pin(profile_cfg: dict, registry: dict, dry_run: bool = False) -> str | None:
+    paths = registry["paths"]
+    pin_path = Path(paths["memory_pin"])
+    auth_path = Path(paths["memory_authority"])
+    if not pin_path.exists() or not auth_path.exists():
+        return None
+    auth = json.loads(auth_path.read_text(encoding="utf-8"))
+    reg_path = Path(auth["registry"])
+    lock_path = pin_path.with_name(pin_path.name + ".lock")
+    target_variants = [v["id"] for v in profile_cfg["opencode_model"].get("variants", []) if isinstance(v, dict)]
+    provider = registry["public_provider"]
+    unified_ref = f"{provider}/{registry['public_model']}"
+
+    fd = os.open(lock_path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        pin = json.loads(pin_path.read_text(encoding="utf-8"))
+        model = pin.get("model")
+        if not isinstance(model, str) or not model.startswith(provider + "/"):
+            return None
+        ref, has_hash, variant = model.partition("#")
+        new_variant = _remap_variant(variant if has_hash else None, target_variants)
+        new_model = f"{unified_ref}#{new_variant}" if new_variant else unified_ref
+        reg = json.loads(reg_path.read_text(encoding="utf-8"))
+        owner_epoch = reg["owner"]["epoch"]["id"]
+        if model == new_model and pin.get("ownerEpoch") == owner_epoch:
+            return None
+        if dry_run:
+            return f"{model} -> {new_model}"
+        payload = {
+            "schema": "opencode.memory-pin/v1",
+            "ownerID": auth["ownerID"],
+            "ownerEpoch": owner_epoch,
+            "generation": secrets.token_hex(16),
+            "model": new_model,
+        }
+        atomic_write(pin_path, json.dumps(payload, sort_keys=True) + "\n", mode=0o600)
+        for mirror_str in paths.get("memory_mirrors", []):
+            mirror = Path(mirror_str)
+            if mirror.exists():
+                mdata = json.loads(mirror.read_text(encoding="utf-8"))
+                mdata["model"] = new_model
+                atomic_write(mirror, json.dumps(mdata, ensure_ascii=False), mode=0o600)
+        return f"{model} -> {new_model}"
+    finally:
+        os.close(fd)
+
+
+def validate_unit_exists(unit_name: str) -> Path:
+    unit_path = Path.home() / ".config/systemd/user" / unit_name
+    if not unit_path.exists() or (unit_path.is_symlink() and unit_path.resolve() == Path("/dev/null")):
+        raise RuntimeError(f"Systemd unit missing or masked: {unit_path}")
+    return unit_path
+
+
+def ensure_unit_installable(unit_name: str) -> None:
+    unit_path = validate_unit_exists(unit_name)
+    text = unit_path.read_text(encoding="utf-8")
+    if "[Install]" not in text:
+        text = text.rstrip() + "\n\n[Install]\nWantedBy=ai-stack.target\n"
+        atomic_write(unit_path, text, mode=0o644)
+
+
+def ensure_gpu_mode_dropins(units: list[str], extra_dropin: Path | None = None) -> None:
+    targets = [Path.home() / f".config/systemd/user/{u}.d/gpu-mode.conf" for u in units]
+    if extra_dropin and extra_dropin not in targets:
+        targets.append(extra_dropin)
+    content = (
+        "# gpu-mode: while gaming flag exists, systemd refuses to start model; cleared on reboot\n"
+        "[Unit]\n"
+        "ConditionPathExists=!%t/gpu-mode.gaming\n"
+    )
+    for dropin_path in targets:
+        if dropin_path.exists() and "ConditionPathExists=!%t/gpu-mode.gaming" in dropin_path.read_text(encoding="utf-8"):
+            continue
+        atomic_write(dropin_path, content, mode=0o644)
+
+
+def update_gateway_dropin_desc(path: Path) -> None:
+    if not path.exists():
+        return
+    text = path.read_text(encoding="utf-8")
+    updated = re.sub(
+        r"^Description=.*$",
+        "Description=Production Gateway (Unified Local Qwen)",
+        text,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    if updated != text:
+        atomic_write(path, updated, mode=0o644)
+
+
+def gpu_procs_matching(patterns: list[str]) -> list[str]:
+    if not patterns:
+        return []
+    res = subprocess.run(
+        ["nvidia-smi", "--query-compute-apps=pid,process_name", "--format=csv,noheader"],
+        capture_output=True, text=True, timeout=10,
+    )
+    if res.returncode != 0:
+        return []
+    regex = re.compile("|".join(re.escape(p) for p in patterns))
+    return [line.strip() for line in res.stdout.splitlines() if line.strip() and regex.search(line)]
+
+
+def wait_model_ready(cfg: dict, timeout_s: int = 300) -> None:
+    url = cfg["url"].rstrip("/")
+    target_id = cfg["backend_model"]
+    unit = cfg["unit"]
+    deadline = time.monotonic() + timeout_s
+    last_err = "not started"
+    while time.monotonic() < deadline:
+        st = run_cmd("systemctl", "--user", "is-active", unit, check=False).stdout.strip()
+        if st == "failed":
+            logs = run_cmd("journalctl", "--user", "-u", unit, "-n", "25", "--no-pager", check=False).stdout
+            raise RuntimeError(f"{unit} entered failed state:\n{logs}")
+        try:
+            with urllib.request.urlopen(url + "/health", timeout=5) as r:
+                if r.status != 200:
+                    raise RuntimeError(f"/health HTTP {r.status}")
+            with urllib.request.urlopen(url + "/v1/models", timeout=5) as r:
+                payload = json.loads(r.read().decode("utf-8"))
+            ids = [m.get("id") for m in payload.get("data", []) if isinstance(m, dict)]
+            if target_id in ids:
+                return
+            last_err = f"/v1/models returned {ids!r}, waiting for {target_id!r}"
+        except Exception as exc:
+            last_err = str(exc)
+        time.sleep(2)
+    raise RuntimeError(f"Timed out after {timeout_s}s waiting for {unit} ({last_err})")
+
+
+def write_active_pointer(registry: dict, profile_name: str, cfg: dict) -> None:
+    payload = {
+        "profile": profile_name,
+        "unit": cfg["unit"],
+        "units": cfg["units"],
+        "port": cfg["port"],
+        "url": cfg["url"],
+        "gateway_model": cfg["gateway_model"],
+        "backend_model": cfg["backend_model"],
+        "gpu_processes": cfg["gpu_processes"],
+        "dropin": cfg["dropin"],
+        "updated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+    }
+    atomic_write(Path(registry["paths"]["active_pointer"]), json.dumps(payload, indent=2) + "\n")
+
+
+def cmd_list(registry: dict) -> int:
+    active = read_active_name(registry)
+    for name, cfg in registry["models"].items():
+        mark = "*" if name == active else " "
+        state = run_cmd("systemctl", "--user", "is-active", cfg["unit"], check=False).stdout.strip()
+        enabled = run_cmd("systemctl", "--user", "is-enabled", cfg["unit"], check=False).stdout.strip()
+        aliases = ", ".join(cfg.get("selector_aliases", []))
+        print(f"{mark} {name:<12} port={cfg['port']} unit={cfg['unit']} [{state}/{enabled}] aliases=({aliases})")
+        print(f"    {cfg['description']}")
+    return 0
+
+
+def cmd_env(registry: dict) -> int:
+    active = read_active_name(registry)
+    cfg = registry["models"][active]
+    all_units = []
+    all_procs = []
+    for m in registry["models"].values():
+        for u in m["units"]:
+            if u not in all_units:
+                all_units.append(u)
+        for p in m.get("gpu_processes", []):
+            if p not in all_procs:
+                all_procs.append(p)
+    print(f"ACTIVE_PROFILE={shlex.quote(active)}")
+    print(f"ACTIVE_DESC={shlex.quote(cfg['description'])}")
+    print(f"MODEL_UNIT={shlex.quote(cfg['unit'])}")
+    print("MODEL_UNITS=(" + " ".join(shlex.quote(u) for u in cfg["units"]) + ")")
+    print("ALL_MODEL_UNITS=(" + " ".join(shlex.quote(u) for u in all_units) + ")")
+    print(f"MODEL_URL={shlex.quote(cfg['url'])}")
+    print(f"DROPIN={shlex.quote(cfg['dropin'])}")
+    print(f"GPU_PROC_RE={shlex.quote('|'.join(cfg['gpu_processes']))}")
+    print(f"ALL_GPU_PROC_RE={shlex.quote('|'.join(all_procs))}")
+    return 0
+
+
+def cmd_status(registry: dict) -> int:
+    active = read_active_name(registry)
+    cfg = registry["models"][active]
+    unit_state = run_cmd("systemctl", "--user", "is-active", cfg["unit"], check=False).stdout.strip()
+    wd_state = run_cmd("systemctl", "--user", "is-active", cfg["units"][-1], check=False).stdout.strip()
+    gaming = (runtime_dir() / "gpu-mode.gaming").exists()
+    print(f"active_profile: {active}")
+    print(f"description:    {cfg['description']}")
+    print(f"service:        {cfg['unit']} ({unit_state}), watchdog={wd_state}")
+    print(f"gaming_flag:    {gaming}")
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:18080/switch/status", timeout=3) as r:
+            gw = json.loads(r.read().decode("utf-8"))
+        print(f"gateway:        state={gw.get('state')} active_model={gw.get('active_model')} active_requests={gw.get('active_requests')}")
+    except Exception as exc:
+        print(f"gateway:        unreachable ({exc})")
+    return 0
+
+
+def cmd_switch(registry: dict, requested: str, dry_run: bool, no_wait: bool, wait_s: int) -> int:
+    target_name = resolve_profile_name(registry, requested)
+    cfg = registry["models"][target_name]
+    paths = registry["paths"]
+
+    # Validate target unit files cleanly before making changes (read-only during --dry-run).
+    for unit in cfg["units"]:
+        validate_unit_exists(unit)
+
+    gaming = (runtime_dir() / "gpu-mode.gaming").exists()
+    opencode_path = Path(paths["opencode_config"])
+    gw_path = Path(paths["gateway_config"])
+    gate_path = Path(paths["engmem_gate_config"])
+    bank_path = Path(paths["engmem_bank_config"])
+    scene_path = Path(paths["scene_loop_config"])
+
+    new_opencode = rewrite_opencode_jsonc(opencode_path.read_text(encoding="utf-8"), cfg, registry)
+    existing_gw = json.loads(gw_path.read_text(encoding="utf-8")) if gw_path.exists() else None
+    new_gw = json.dumps(build_gateway_config(existing_gw, cfg, registry), indent=2, ensure_ascii=False) + "\n"
+    new_gate = rewrite_engmem_config(gate_path, cfg, registry)
+    new_bank = rewrite_engmem_config(bank_path, cfg, registry)
+    new_scene = rewrite_scene_loop(scene_path, registry)
+
+    if dry_run:
+        pin_preview = sync_memory_pin(cfg, registry, dry_run=True)
+        print(json.dumps({
+            "action": "dry-run",
+            "target": target_name,
+            "unit": cfg["unit"],
+            "port": cfg["port"],
+            "gaming": gaming,
+            "pin_change": pin_preview,
+            "gateway_default_model": cfg["gateway_model"],
+        }, indent=2, ensure_ascii=False))
+        return 0
+
+    lock_path = runtime_dir() / "qwen-switch.lock"
+    fd = os.open(lock_path, os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+
+        # Stop gateway first so its recover() loop cannot restart the outgoing backend mid-cutover.
+        run_cmd("systemctl", "--user", "stop", "local-model-switch.service", check=False, timeout=180)
+
+        # 1. Stop and disable all other local Qwen units so only one backend owns VRAM + boot target.
+        for other_name, other_cfg in registry["models"].items():
+            if other_name == target_name:
+                continue
+            stop_units = list(reversed(other_cfg["units"]))
+            run_cmd("systemctl", "--user", "disable", *other_cfg["units"], check=False)
+            run_cmd("systemctl", "--user", "stop", *stop_units, check=False, timeout=180)
+            deadline = time.monotonic() + 30
+            while time.monotonic() < deadline:
+                if not gpu_procs_matching(other_cfg.get("gpu_processes", [])):
+                    break
+                time.sleep(1)
+            leftovers = gpu_procs_matching(other_cfg.get("gpu_processes", []))
+            if leftovers:
+                raise RuntimeError(f"Other backend GPU process still present after stop: {leftovers}")
+
+        # 2. Ensure target unit install stanza, gpu-mode drop-ins (service + watchdog), and boot target enablement.
+        for unit in cfg["units"]:
+            ensure_unit_installable(unit)
+        ensure_gpu_mode_dropins(cfg["units"], Path(cfg["dropin"]))
+        update_gateway_dropin_desc(Path(paths["gateway_dropin_desc"]))
+        run_cmd("systemctl", "--user", "daemon-reload")
+        run_cmd("systemctl", "--user", "enable", *cfg["units"])
+
+        # 3. Write unified runtime configs atomically.
+        write_active_pointer(registry, target_name, cfg)
+        atomic_write(gw_path, new_gw, mode=0o644)
+        atomic_write(opencode_path, new_opencode, mode=0o600)
+        if new_scene is not None:
+            atomic_write(scene_path, new_scene, mode=0o600)
+        state_files = [Path(paths["model_state"]), *Path(paths["ssh_clients_dir"]).glob("**/model.json")]
+        for sf in state_files:
+            updated_sf = migrate_model_state_file(sf, cfg, registry)
+            if updated_sf is not None:
+                mode = sf.stat().st_mode & 0o777
+                atomic_write(sf, updated_sf, mode=mode)
+        atomic_write(gate_path, new_gate, mode=0o600)
+        atomic_write(bank_path, new_bank, mode=0o600)
+        pin_change = sync_memory_pin(cfg, registry, dry_run=False)
+
+        # 4. Start backend (unless gaming holds GPUs), then start gateway & restart EngMem services.
+        if gaming:
+            print(f"[qwen-switch] gaming flag active; switched configs & boot target to {target_name}, leaving GPU free.")
+            run_cmd("systemctl", "--user", "start", "local-model-switch.service")
+        else:
+            run_cmd("systemctl", "--user", "reset-failed", *cfg["units"], check=False)
+            run_cmd("systemctl", "--user", "start", *cfg["units"])
+            run_cmd("systemctl", "--user", "start", "local-model-switch.service")
+            if not no_wait:
+                print(f"[qwen-switch] waiting for {cfg['unit']} on port {cfg['port']}...", flush=True)
+                wait_model_ready(cfg, timeout_s=wait_s)
+
+        run_cmd("systemctl", "--user", "restart", "engmem-local-gate.service", "engmem-local-frank-capture.service", "engmem-local-frank-deliver.service")
+
+        print(f"[qwen-switch] active profile is now {target_name} ({cfg['unit']}, port {cfg['port']})")
+        if pin_change:
+            print(f"[qwen-switch] updated Memory pin: {pin_change}")
+    finally:
+        os.close(fd)
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="qwen-switch", description="Switch active local Qwen backend cleanly.")
+    sub = parser.add_subparsers(dest="cmd")
+    sub.add_parser("list", help="List available Qwen model profiles")
+    sub.add_parser("status", help="Show active profile, service, and gateway status")
+    sub.add_parser("env", help="Emit shell assignments for gpu-mode and tooling")
+    p_sw = sub.add_parser("switch", help="Switch active local Qwen model profile")
+    p_sw.add_argument("target", help="Profile name or alias (e.g. qwen-flash, bonsai)")
+    p_sw.add_argument("--dry-run", action="store_true", help="Validate and preview without stopping services")
+    p_sw.add_argument("--no-wait", action="store_true", help="Do not wait for model weights to finish loading")
+    p_sw.add_argument("--wait-timeout", type=int, default=300, help="Seconds to wait for /v1/models readiness")
+
+    argv = sys.argv[1:]
+    if argv and argv[0] not in ("list", "status", "env", "switch", "-h", "--help"):
+        argv = ["switch", *argv]
+    args = parser.parse_args(argv or ["status"])
+    registry = load_registry()
+    if args.cmd == "list":
+        return cmd_list(registry)
+    if args.cmd == "env":
+        return cmd_env(registry)
+    if args.cmd == "status":
+        return cmd_status(registry)
+    return cmd_switch(registry, args.target, args.dry_run, args.no_wait, args.wait_timeout)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

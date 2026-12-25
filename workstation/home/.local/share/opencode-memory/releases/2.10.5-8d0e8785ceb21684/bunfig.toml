@@ -1,0 +1,3 @@
+[test]
+# Every test runs with the live-database guard on: store.open() refuses ~/.local/share/opencode-memory/*.
+preload = ["./test/_live-db-guard.mjs"]

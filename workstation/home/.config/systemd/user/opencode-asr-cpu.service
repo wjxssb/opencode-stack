@@ -1,0 +1,14 @@
+[Unit]
+Description=OpenCode local speech recognition
+[Service]
+WorkingDirectory=/home/frank/.local/share/opencode-voice/releases/asr-cpu-03a7114599528e6a
+Environment=PYTHONPATH=/home/frank/.local/share/opencode-media/voice/voice-7787f339603f/site CUDA_VISIBLE_DEVICES= OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -B -m asrnode.server --config /home/frank/.local/share/opencode-voice/releases/asr-cpu-03a7114599528e6a/cpu.json
+RuntimeDirectory=opencode-asr-cpu
+RuntimeDirectoryMode=0700
+UMask=0077
+MemoryMax=3G
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=default.target

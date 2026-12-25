@@ -1,0 +1,24 @@
+{
+ "from": "tree-sitter-language-pack 1.21.3 (its prebuilt parsers for linux x86_64)",
+ "files": {
+  "libtree_sitter_bash.so": "c34ab6c9abdd530c55115acb13e60f13aec40e94eb825b1fbb0e09432b07fdbf",
+  "libtree_sitter_c.so": "03be54bfe63944b3462d08b0e2069ffc339046fdcfe3fcb304108df284a8a528",
+  "libtree_sitter_cpp.so": "511f4cb6afc4189da88c23eb2fc684a7297f05842627d8dfbc84f718173e6385",
+  "libtree_sitter_css.so": "1ed3a71316d1363987bb467ae7de2246dce482f219c1bd9fdcf7a658779df79a",
+  "libtree_sitter_go.so": "582e52d3b1803642b641db038b6c40f467c27244f8cfeda93e8e953b27a6e87c",
+  "libtree_sitter_html.so": "ab29c52deb865f78220ab084fb7b1a2aca131203da3746048ab084140472376e",
+  "libtree_sitter_java.so": "38d7debeacab7eb5be73fff12cff9c14ce4162baaa80e165ac9d18076874e380",
+  "libtree_sitter_javascript.so": "c636e7aca772dfcafaef6fbdfbf194dc0fa63607fd1588a2081dbdaf33294038",
+  "libtree_sitter_json.so": "8e44debe3f89057328a3db45fb5cbb98ddb41f4bcfca82a2a1aa268301a579d4",
+  "libtree_sitter_kotlin.so": "40abf2de70b5b67912e204c65d5d2b3e5135865d2f234db1f221d0c46162a4c1",
+  "libtree_sitter_lua.so": "a002b1d98e325acfbf9aa37165976afa80b76aaf8d667ac5a126d68873bf2c5a",
+  "libtree_sitter_python.so": "0a39a054ae5e50132fbf969697e3e5932a9d5636db3e4810b829c95d8019a281",
+  "libtree_sitter_rust.so": "fe0ef376e1927c8a77002e84b54ee21a88f42d33058e16e4b9fe3565969825bf",
+  "libtree_sitter_sql.so": "c1aebe2536405e5164636379d7811e42dc1b016900c0e7a05aed024f138e638c",
+  "libtree_sitter_swift.so": "fe1ae1e9e065c74a5f24f9c7acf40d91f86e74fcb22aeb927358a1d3e4a3355a",
+  "libtree_sitter_toml.so": "5f8d30848b7ef7c755e2eff8762613b39449c0854156d43959927e8bb0d488d1",
+  "libtree_sitter_tsx.so": "ef44143187f5804cabe5031f2c00d6eefa11862c9caa41e467f2cb4c9ba3ca3e",
+  "libtree_sitter_typescript.so": "5afc27fbe28f53e72a43911085f7fd9c10820dd284bd2dc755b19589e1dcba6a",
+  "libtree_sitter_yaml.so": "a92954ac986b929a169858b814c8b395ed31ffa925eadbeb7d036bd5ae170570"
+ }
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCode Media</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <b>OpenCode Media</b>
+  <span id="v100" class="v100" title="V100 worker">V100 …</span>
+</header>
+<main>
+  <aside id="lib">
+    <div id="drop" class="drop">拖入文件或 <label class="link">选择<input id="file" type="file" hidden multiple accept="audio/*,video/*,.mkv,.webm,.ogg,.ogv,.flac"></label></div>
+    <form id="addform"><input id="addref" placeholder="本机路径或 http(s) 链接"><button>添加</button></form>
+    <div id="uploads"></div>
+    <ul id="assets"></ul>
+  </aside>
+  <section id="stage">
+    <div id="empty" class="muted">选择左侧的媒体，或拖入新文件。</div>
+    <div id="viewer" hidden>
+      <div class="title"><span id="aname"></span> <span id="ameta" class="muted"></span></div>
+      <div id="playerbox"><video id="player" controls preload="metadata"></video><div id="cropbox" hidden></div></div>
+      <div id="tl"><div id="tlcover"></div><div id="tllanes"></div><div id="tlsel" hidden></div><div id="tlhead"></div></div>
+      <div class="tlhint muted">点击时间线跳转；按住 Shift 拖动选择片段；在画面上按住 Alt 拖动框选区域做高清局部复查。</div>
+      <div class="actions">
+        <button data-kind="overview">整体理解</button>
+        <button data-kind="listen">只听声音</button>
+        <button data-kind="detail">复查选区</button>
+        <span id="selinfo" class="muted"></span>
+      </div>
+      <form id="askform"><input id="question" placeholder="就当前选区（或全片）提问，例如：火车的声音是从哪一刻开始的？"><button>提问</button></form>
+    </div>
+  </section>
+  <aside id="side">
+    <h4>任务</h4><ul id="jobs"></ul>
+    <h4>证据</h4><div id="evidence" class="muted">点击时间线上的条目查看证据。</div>
+    <h4>搜索</h4><form id="searchform"><input id="sq" placeholder="在所有媒体的时间线中搜索"></form><ul id="hits"></ul>
+  </aside>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

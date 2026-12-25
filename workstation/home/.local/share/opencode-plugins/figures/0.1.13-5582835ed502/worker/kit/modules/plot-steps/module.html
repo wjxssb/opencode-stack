@@ -1,0 +1,35 @@
+<script>
+// Numbers on axes, step by step: curves, distributions, schedules, and shapes at their own coordinates (boxes, IoU,
+// vectors, regions). Drawn with kit.plot, so the axes, ticks, legend and label places are worked out.
+// data: { x: { label, domain, log, ticks }, y: { … }, series: [{ id, label, points: [[x, y], …], kind, tone, dashed }],
+//         shapes: [{ id, type: "rect" | "point" | "arrow" | "hline" | "vline" | "polygon" | "text" | "overlap", … }],
+//         equal, down, legend, height,
+//         steps: [{ show: [ids shown in this step], tones: { id: tone }, shapes: [extra shapes], caption }] }
+// A series or shape without an id is in every step. Without steps, one frame of everything.
+// Versions to switch between: data.variants { "<name>": { steps: […], series?, shapes? } } and data.choice.
+const DATA = window.EXPLAINER_DATA || {}
+const VERSIONS = kit.versions(DATA)
+const VARIANTS = VERSIONS && VERSIONS.list
+const versionOf = (values) => (VERSIONS ? VERSIONS.of(values) : DATA)
+const stepsOf = (values) => kit.list("steps", versionOf(values).steps, [{}])
+if (!Array.isArray(DATA.series) && !Array.isArray(DATA.shapes) && !VARIANTS)
+  throw new Error(`plot-steps needs data.series (curves: [{ points: [[x, y], …] }]) or data.shapes (boxes, points, arrows); it got ${typeof DATA === "object" ? "an object with " + (Object.keys(DATA).join(", ") || "no keys") : typeof DATA}`)
+Explainer.define({
+  controls: VERSIONS ? [VERSIONS.control(DATA.choice)] : [],
+  steps: (values) => Math.max(1, stepsOf(values).length),
+  render(stage, { step, values, kit }) {
+    const version = versionOf(values)
+    const now = stepsOf(values)[step] || {}
+    const shown = Array.isArray(now.show) ? new Set(now.show.map(String)) : null
+    const visible = (item) => item.id === undefined || !shown || shown.has(String(item.id))
+    const tone = (item) => ({ ...item, tone: (now.tones || {})[item.id] ?? item.tone })
+    const series = kit.list("series", version.series !== undefined ? version.series : DATA.series).filter(visible).map(tone)
+    // a shape a step does not show is still there for what refers to it (an overlap names two boxes), not painted
+    const shapes = [...kit.list("shapes", version.shapes !== undefined ? version.shapes : DATA.shapes).map((item) => (visible(item) ? tone(item) : { ...item, hidden: true })), ...kit.list("step shapes", now.shapes)]
+    kit.plot(stage, { x: DATA.x === undefined ? {} : DATA.x, y: DATA.y === undefined ? {} : DATA.y, series, shapes, equal: !!DATA.equal, down: !!DATA.down, legend: DATA.legend === undefined ? undefined : !!DATA.legend,
+      height: DATA.height === undefined ? 460 : DATA.height, title: now.title })
+    if (DATA.note) kit.note(stage, DATA.note)
+    return now.caption || ""
+  },
+})
+</script>

@@ -9,7 +9,7 @@
       }
     },
     {
-      "package": "/home/frank/.local/share/opencode-voice/releases/0.5.1-subtract-0524a8a5ae55fce1/tui-plugin"
+      "package": "/home/frank/.local/share/opencode-voice/releases/0.8.3-ground-94406ad1dc22942e/tui-plugin", "options": {"remote": {"tier": "cpu", "socket": "/run/user/1000/opencode-asr-cpu/asr.sock", "tokenFile": "/home/frank/.local/state/opencode-voice/cpu.token"}}
     }
   ],
   "scroll": {

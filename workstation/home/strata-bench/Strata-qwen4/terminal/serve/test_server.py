@@ -6972,13 +6972,14 @@ class VisionArgs(unittest.TestCase):
 
 
 class VisionCacheEviction(unittest.TestCase):
-    """#1072: the cache of encoded images keeps 64; a request's own images are never evicted for a later one."""
+    """#1072: the cache of encoded images has a bound; a request's own images are never evicted for a later one."""
 
     def make(self, d):
         import serve.server as server
         v = server.Vision.__new__(server.Vision)
         v.dir, v.cache, v.lock = d, {}, threading.RLock()
         v.cache_batches = 0
+        v.cache_bytes = 64                                # room for 64 of the Pipe's one-byte files
         v.load = lambda src: src
 
         class Pipe:
@@ -6999,7 +7000,7 @@ class VisionCacheEviction(unittest.TestCase):
         v.normalize = staticmethod(lambda data: data)
         return v
 
-    def test_one_request_with_more_than_64_images_keeps_all_its_files(self):
+    def test_one_request_with_more_images_than_the_cache_holds_keeps_all_its_files(self):
         with tempfile.TemporaryDirectory() as t:
             d = Path(t)
             v = self.make(d)

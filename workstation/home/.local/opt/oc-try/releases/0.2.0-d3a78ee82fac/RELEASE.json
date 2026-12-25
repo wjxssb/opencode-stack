@@ -1,0 +1,14 @@
+{
+ "name": "oc-try",
+ "version": "0.2.0",
+ "commit": "e773d11b096701124414cbee7f5764540ee178b6",
+ "clean": true,
+ "files": {
+  "oc_try.py": "89e9614fc50b787ca900bb9e49ec50ee5e4b654eb925b53f509678c69277c64b",
+  "oc_core.py": "55c390884aead649c92a526c02338029789b5aedcb1a3a802559e715dcaae3a4",
+  "test_oc_try.py": "a7a56c3968829926238b4560db49bb21f0d1327d7beff738ea2ad94a7871e58d",
+  "README.md": "fa2497daa075e24db336a9d7f4ecedf230169349baf6db2a42b9edb867820441",
+  "plugin/index.mjs": "6ac9e0583e8d2b93dd8c732682840722fd85c5c13b3a98da7b094fe776790abe",
+  "plugin/package.json": "72391f39762d621c7b77c50633b6abf728ff6ab7aff433ec9482f04492552d07"
+ }
+}

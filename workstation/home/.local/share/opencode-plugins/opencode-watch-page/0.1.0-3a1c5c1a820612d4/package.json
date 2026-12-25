@@ -1,0 +1,8 @@
+{
+  "name": "opencode-watch-page",
+  "version": "0.1.0",
+  "description": "The user's Wear OS watch as a page of OpenCode's side panel",
+  "private": true,
+  "type": "module",
+  "exports": { "./server": "./server.js" }
+}

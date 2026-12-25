@@ -1,0 +1,12 @@
+{
+  "name": "opencode-live",
+  "version": "0.1.4",
+  "sourceCommit": "3cc9c6f50fd9bfd0897fe0f870c8569212e03473",
+  "sourceRoot": "/home/frank/opencode/work/2026-12-12-uacmc/source/live-uacmc",
+  "sourceDigest": "c069083ca56d1ad0a37290e2bf8aabc5b61c7e81fe9e0ba2bd1a26fd54ab4246",
+  "sources": {
+    "index.mjs": "ebcd06b182c5968dafc5970d6ea5c13fe88a0fb162fa181eb6573318a6ba3585",
+    "live.mjs": "7c7cfdce77693fa49f972cd0307eda85e107fff9601823aafed2ea4d6b64b779",
+    "package.json": "87c1c949262ee95cf90ff950b5fe38eedaf13edf2b5a6438fefe51d4d6f67343"
+  }
+}

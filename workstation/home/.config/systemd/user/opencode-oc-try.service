@@ -1,0 +1,10 @@
+[Unit]
+Description=OpenCode: learn which set of its files works, go back to it when it stops answering
+Documentation=file:///home/frank/.local/opt/oc-try/current/README.md
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /home/frank/.local/opt/oc-try/current/oc_try.py tend --state-dir /home/frank/.local/state/oc-try
+Nice=5
+MemoryMax=2G
+TimeoutStartSec=600

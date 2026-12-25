@@ -1,0 +1,68 @@
+{
+ "title": "按值着色的矩阵",
+ "about": "A matrix coloured by value, step by step (kit.heatmap: row and column names, numbers in a colour that reads on each cell, a scale bar): attention weights, confusion matrices, kernels, DP tables, quantisation grids. data: { values: [[…]], rows: [names], cols: [names], tone: blue|green|amber|red|purple|diverging, min, max, digits, legend, steps: [{ values? (else the step before's), mark: [[r, c], …] outlined, caption: \"title\\nexplanation\" }] }; variants + choice for versions to switch between. Keep a panel at 12 × 12 or less; show a slice of a larger one.",
+ "data": {
+  "values": [
+   [
+    0.62,
+    0.23,
+    0.15
+   ],
+   [
+    0.18,
+    0.47,
+    0.35
+   ],
+   [
+    0.09,
+    0.31,
+    0.6
+   ]
+  ],
+  "rows": [
+   "我",
+   "爱",
+   "猫"
+  ],
+  "cols": [
+   "我",
+   "爱",
+   "猫"
+  ],
+  "tone": "blue",
+  "min": 0,
+  "max": 1,
+  "legend": "每行是一个词看向各词的注意力，行和为 1。",
+  "steps": [
+   {
+    "caption": "注意力矩阵\n行 = 发出查询的词，列 = 被看的词；颜色越深权重越大。"
+   },
+   {
+    "mark": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "caption": "「我」这一行\n0.62 + 0.23 + 0.15 = 1：「我」主要看自己。"
+   },
+   {
+    "mark": [
+     [
+      2,
+      2
+     ]
+    ],
+    "caption": "「猫」看自己最多\n权重 0.60，是全表第二大的值。"
+   }
+  ]
+ }
+}

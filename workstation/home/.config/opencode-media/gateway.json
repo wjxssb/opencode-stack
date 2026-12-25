@@ -1,0 +1,24 @@
+{
+ "listen": "127.0.0.1",
+ "port": 18470,
+ "socket": "/run/user/1000/opencode-media/gateway.sock",
+ "data_dir": "~/.local/share/opencode-media/data",
+ "token_file": "~/.local/state/opencode-media/gateway.token",
+ "worker_socket": "/run/user/1000/opencode-media-link/worker.sock",
+ "worker_token_file": "~/.local/state/opencode-media/worker.token",
+ "prepare_runner": "~/.local/share/opencode-media/current/engine/bin/wemm-native",
+ "audio_header": "~/.local/share/opencode-media/current/engine/wemm-9b-audio-head.gguf",
+ "profile": "wemm-9b",
+ "path_roots": [
+  "~",
+  "/mnt/storage",
+  "/media"
+ ],
+ "lookahead": 2,
+ "prepare_workers": 2,
+ "session_hold_s": 180,
+ "voice": {
+  "models": "/home/frank/.local/share/opencode-media/voice/voice-7787f339603f/models",
+  "site": "/home/frank/.local/share/opencode-media/voice/voice-7787f339603f/site"
+ }
+}

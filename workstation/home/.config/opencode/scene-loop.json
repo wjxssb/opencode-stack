@@ -10,9 +10,9 @@
   "file_uris": true,
   "model": "session",
   "seeing": [
-   "local-qwen-auto/qwen"
+   "local-qwen-auto/local"
   ],
-  "fallback": "local-qwen-auto/qwen",
+  "fallback": "local-qwen-auto/local",
   "agent": "scene-looker",
   "timeout_s": 600,
   "tries": 2,

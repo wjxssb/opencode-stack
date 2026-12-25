@@ -1,0 +1,23 @@
+[Unit]
+Description=OpenCode Media Gateway (intake, preparation, jobs, timeline, web page on 127.0.0.1:18470)
+After=network.target opencode-media-link.service
+Wants=opencode-media-link.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/opencode-media/current/gateway
+ExecStart=/usr/bin/python3 -B -m mediagw.server --config %h/.config/opencode-media/gateway.json
+Environment=PYTHONUNBUFFERED=1
+RuntimeDirectory=opencode-media
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=restart
+UMask=0077
+MemoryMax=8G
+CPUQuota=800%
+Nice=5
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

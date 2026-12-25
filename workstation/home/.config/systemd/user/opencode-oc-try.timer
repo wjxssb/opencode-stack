@@ -1,0 +1,10 @@
+[Unit]
+Description=OpenCode: looked after every two minutes
+
+[Timer]
+OnBootSec=90
+OnUnitInactiveSec=120
+AccuracySec=15
+
+[Install]
+WantedBy=timers.target
