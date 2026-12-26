@@ -72,7 +72,7 @@ cd opencode-stack/gpu-node && ./install.sh
 
 完整说明（每个组件是什么、怎么用、靠什么实现、依赖什么）在 [docs/FEATURES.md](docs/FEATURES.md)。概要：
 
-- **Core**：OpenCode 的 fork，原生编译（版本 `2.0.48+local.fusion.5.296`）。终端里排版 LaTeX 公式和 Mermaid 图、图片预览、
+- **Core**：OpenCode 的 fork，原生编译（版本 `2.0.48+local.fusion.5.297`）。终端里排版 LaTeX 公式和 Mermaid 图、图片预览、
   会话侧栏（Kernel 的后台任务、子代理、研究、审查）、上下文占用、底栏状态点、可靠的长时间后台命令、MCP 懒加载和自愈、
   沙箱化的 shell（bwrap + seccomp 变更记录 `trc-exec`）。
 - **插件**：Trace（工作账本、变更证据）、行内审查（`/review`）、安全防护（拒绝危险写入，保护数据库）、
@@ -128,5 +128,5 @@ cd opencode-stack/gpu-node && ./install.sh
 
 ## 来源
 
-快照取自作者自己的工作站（2026-12-25，Core `5.296` / Watch `v1.6.21`），文件逐字节与那台机器一致，只有 [docs/PRIVACY.md](docs/PRIVACY.md) 列出的替换。
+快照取自作者自己的工作站（2026-12-25，Core `5.297` / Watch `v1.6.21`），文件逐字节与那台机器一致，只有 [docs/PRIVACY.md](docs/PRIVACY.md) 列出的替换。
 OpenCode 上游：<https://github.com/sst/opencode>。各组件自带的第三方软件保留各自的许可证。

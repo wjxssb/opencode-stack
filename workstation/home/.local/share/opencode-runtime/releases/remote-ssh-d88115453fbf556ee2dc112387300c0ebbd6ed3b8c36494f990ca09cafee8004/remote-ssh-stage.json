@@ -1,0 +1,28 @@
+{
+  "schema": "opencode.remote-ssh.stage/v1",
+  "status": "STAGED_NOT_ACTIVATED",
+  "base": {
+    "release": "/home/frank/.local/share/opencode-runtime/releases/remote-ssh-75356ca11d8af1f44497be984b9afa8156f5f13b97375fdb07b4caa42a21d335",
+    "digest": "75356ca11d8af1f44497be984b9afa8156f5f13b97375fdb07b4caa42a21d335",
+    "stageSha256": "fceb34b9eb5bca758b5c882d97b5ae5943aa0ea6d5ebe342ecdb55e1704e77de"
+  },
+  "core": {
+    "binary_sha256": "5c9f15091eecc69f04aab43cb423b8cdd731661648c6c591d1d1f67ee9918c03",
+    "source_commit": "f5ed2d3e850edfd80efc4a0f63994697e5b5750e",
+    "version": "2.0.48+local.fusion.5.297",
+    "build": "f5ed2d3-v3-harness"
+  },
+  "sourceDigest": "16bbbcc6b3c38a1e596a96869eb4b2eda0d0a81ac3b54d9868da91a31ce4c25f",
+  "sourceBinding": {
+    "path": "source-binding.json",
+    "sha256": "d6a86c4c3a832e1abc495d87ed910179c16f83f53c2830ce8aa6e2dc0aca00ef"
+  },
+  "authoritativeManifest": "ssh-release-manifest.json",
+  "historicalManifests": [
+    "release-manifest.json",
+    "source-binding.base.json"
+  ],
+  "legacyManifestPolicy": "Retained historical assembly evidence; ssh-release-manifest.json inventories this release",
+  "activation": "NOT_PERFORMED",
+  "behavioralQualification": "NOT_PROVEN"
+}
