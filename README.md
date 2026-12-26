@@ -38,7 +38,7 @@ flowchart LR
 
 ## 最快的开始
 
-只装工作站时，需下载约 5.74 GiB 的发布包和 4.17 GiB 的模型文件。安装时建议预留约 40 GB 空间。
+只装工作站时，需下载约 5.62 GiB 的发布包和 4.17 GiB 的模型文件。安装时建议预留约 40 GB 空间。
 
 ```bash
 git clone --recurse-submodules https://github.com/wjxssb/opencode-stack.git
