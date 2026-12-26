@@ -84198,6 +84198,16 @@
     "fc472f50f25770a685dc1b4e89fce799d347afc7850106c5748bb643894d7057",
     "bf02cba1a31f514fcfafd4eaca69e7b45968af8efb64b764e2a476bee569aed7"
    ]
+  },
+  {
+   "name": "pack-94c2e15e88d7f617.tar.zst",
+   "release": "stack-20261225-4",
+   "sha256": "5c45d025e56a1afbc157e91941411fa5c093c2639dc2d8bdefd1752f8982e5bf",
+   "size": 117500721,
+   "blobs": [
+    "fbdb0e98c9318e0a35399c4009e66e58ce9618f8658af2154e21eaffb147a9f3",
+    "db5a91a2a796b36a3e79f85622f6d048919c2f78e803bc94a803b07a4c542bc6"
+   ]
   }
  ]
 }
