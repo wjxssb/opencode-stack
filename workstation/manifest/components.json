@@ -115,7 +115,7 @@
    "paths": [
     ".local/bin/opencode",
     ".local/share/opencode-runtime/current",
-    ".local/share/opencode-runtime/releases/remote-ssh-799a84147072b4cf324d2addb5c5b69a1097e700457e67a7079a49c708279a2d",
+    ".local/share/opencode-runtime/releases/remote-ssh-a89a7ce4ee4b936fa6461652826d80a935b5a6be5d74054b21f6a56180e2dcdf",
     ".local/share/opencode-runtime/tools",
     ".local/share/opencode/tokenizers"
    ],
