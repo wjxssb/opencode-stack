@@ -11,14 +11,13 @@ assert root.resolve() == root and not root.is_relative_to(normal) and (root.stat
 env = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "DBUS_SESSION_BUS_ADDRESS", "XDG_RUNTIME_DIR", "SHOT")}
 env.update(GTK_USE_PORTAL="0", NO_AT_BRIDGE="1")
 children = []
-# The folder chooser is xdg-desktop-portal-gtk's GTK 3 dialog. With GTK's default startup-mode 'recent' it opens on
-# Recent, where a typed folder path does not enable Select, so Load unpacked never returns. Give the portal its own
-# GSettings (keyfile backend in a private XDG_CONFIG_HOME) so the dialog behaves the same on every host, whatever the
-# user's dconf says.
+# Use the same GTK file chooser settings for Chrome and for any portal started on the private D-Bus session.
+# In GTK's Recent view, typing a folder path can leave Select disabled.
 settings = Path(tempfile.mkdtemp(prefix="pair-browser-gsettings-"))
 (settings / "glib-2.0/settings").mkdir(parents=True)
 (settings / "glib-2.0/settings/keyfile").write_text(
     "[org/gtk/settings/file-chooser]\nstartup-mode='cwd'\nlocation-mode='path-bar'\n")
+env.update(GSETTINGS_BACKEND="keyfile", XDG_CONFIG_HOME=str(settings))
 try:
     rf, wf = os.pipe()
     children.append(subprocess.Popen(["/usr/bin/Xvfb", "-displayfd", str(wf), "-screen", "0", "1280x900x24", "-nolisten", "tcp"],
@@ -35,7 +34,8 @@ try:
     children.append(subprocess.Popen(["/usr/bin/openbox"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
     time.sleep(1)
     helper = Path(__file__).with_name("install_isolated_extension.mjs")
-    sys.exit(subprocess.run(["/home/frank/.local/bin/node", str(helper), "/usr/bin/google-chrome", str(root), "Default",
+    node = Path.home() / ".local/bin/node"
+    sys.exit(subprocess.run([str(node), str(helper), "/usr/bin/google-chrome", str(root), "Default",
                              extension, expected, "gui"], env=env, timeout=180).returncode)
 finally:
     for p in reversed(children):

@@ -4,7 +4,9 @@
 #   pypdf, reportlab  document-author-pdf skill
 #   pymupdf    PDF geometry in the document/RAG helpers
 #   onnxruntime  document embedding script
+#   opencv-python-headless  QA media analysis
 numpy==2.5.4
+opencv-python-headless==5.1.0.95
 pypdf==7.1.0
 reportlab==5.1.0
 pymupdf==2.1
