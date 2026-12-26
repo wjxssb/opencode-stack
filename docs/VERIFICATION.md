@@ -49,4 +49,5 @@ Moonlight 的类。APK 是作者手表上实际在用的同一套代码（1.6.10
 - **参考机候选版验收**（2026-12-25）：Core / server / tui / codemode / sandbox / screens（711 项：708 过、3 跳过）/ 2 小时长稳 / 演练 / 本地模型实测全部在参考机跑通并正式启用 Core `2.0.48+local.fusion.5.290`。
 - **安装器单元测试**：`python3 -m unittest discover -s tools -t tools -p 'test_*.py'` → 73 个全部通过。
 - **发布快照与隐私扫描**：`snapshot.py --tag stack-20261225` → 27,358 个进 git 的文件、84,050 个去重二进制块（仅 1 个新包）、21 个已知密钥值零命中、14 个脱敏文件检查通过、闭合校验全部通过。
-- **没有重新测到的**：`2026-12-25` 快照未在新虚拟机上重新跑一遍从零 `./install.sh`（沿用 2026-12-05 实测通过的安装与重定位器，新增本地 CPU 语音/媒体网关令牌由 `LOCAL_TOKENS` 生成）。
+- **全新安装**：在 QEMU Ubuntu 24.04.5 上，以 `/home/stackaudit`（UID 1105）从 GitHub 克隆并运行 `./install.sh`。完成 11 个正式发布包的下载和哈希校验，重定位 431 个文件并重新封装 85 个清单，`verify: 200959 entries, 0 problems`。三个外置模型通过固定版本的 SHA-256 校验。
+- **首次浏览器配对**：在同一虚拟机用全新的隔离 Chrome 配置验证。配对工具从安装用户的目录找 Node，给 Chrome 和文件选择器使用相同的私有 GTK 设置，并自动启动私有显示和窗口管理器。配对后 `--check` 返回 `files_consistent: true` 和 `paired: true`。

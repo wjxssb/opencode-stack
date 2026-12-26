@@ -9,7 +9,7 @@ profile is a browser profile, so the snapshot does not carry it: on a new machin
 refuses every page (AUDIO_BROWSER_BINDING_UNQUALIFIED) until BROWSER_AGENT_AUDIO_INSTANCE names the one BrowserSkill
 instance that connected from it. Steps (each one is skipped when it is already true):
   0. The agent state directory exists, owned by you, mode 0700 (the audio units and the isolated daemon refuse any
-     other mode); the four isolated audio/daemon user units are started when their checks fail.
+     other mode). Start the private display and window manager, and start the isolated audio/daemon units when their checks fail.
   1. Load unpacked: Chrome's own Developer mode flow on a private Xvfb display (nothing appears on your screen), so
      Chrome records the extension persistently in the agent profile; then a headless start verifies it stays loaded.
   2. The profile carries the name the configuration requires (BROWSER_AGENT_PROFILE_NAME); Chrome names a new
@@ -37,6 +37,7 @@ CONFIG = HOME / '.config/opencode/opencode.jsonc'
 HELPERS = Path(__file__).resolve().parent / 'browser'
 UNITS = ('opencode-browser-audio-pipewire.service', 'opencode-browser-audio-policy.service',
          'opencode-browser-audio-pulse.service', 'opencode-browser-isolated-bsk.service')
+DISPLAY_UNITS = ('opencode-browser-private-display.service', 'opencode-browser-private-wm.service')
 
 # Read-only qualification with the configured environment (instance included). Prints one JSON line.
 QUALIFY = r'''
@@ -214,10 +215,10 @@ def ensure_state(env):
     return notes
 
 
-def start_units():
+def start_units(units):
     if not subprocess.run(['sh', '-c', 'command -v systemctl'], capture_output=True).stdout:
         return 'systemctl not available'
-    r = subprocess.run(['systemctl', '--user', 'start', *UNITS], capture_output=True, text=True, timeout=60)
+    r = subprocess.run(['systemctl', '--user', 'start', *units], capture_output=True, text=True, timeout=60)
     return 'started' if r.returncode == 0 else ('start failed: ' + r.stderr.strip()[-300:])
 
 
@@ -302,7 +303,7 @@ def main():
               'process), then run this again.')
         return 1
     if live.get('code') in ('AUDIO_PROCESS_ISOLATION_UNQUALIFIED', 'AUDIO_BSK_ISOLATION_UNQUALIFIED', 'QUALIFY_FAILED'):
-        notes.append('audio units: ' + start_units())
+        notes.append('audio units: ' + start_units(UNITS))
         for _ in range(40):
             boundary = qualify(release, env, 'boundary')
             if boundary['live'] == 'boundary-ok':
@@ -312,6 +313,11 @@ def main():
             print('AUDIO_BOUNDARY_UNAVAILABLE', boundary.get('code'), boundary.get('why', ''))
             print('check: systemctl --user status ' + ' '.join(UNITS))
             return 1
+
+    display = start_units(DISPLAY_UNITS)
+    if display != 'started':
+        print('PRIVATE_DISPLAY_UNAVAILABLE', display)
+        return 1
 
     if not state['extension_loaded']:
         ok, detail = helper(env, 'gui')
