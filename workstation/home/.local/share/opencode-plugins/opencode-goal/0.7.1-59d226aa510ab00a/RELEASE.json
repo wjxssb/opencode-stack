@@ -1,0 +1,16 @@
+{
+ "component": "goal",
+ "version": "0.7.1",
+ "source_commit": "19a2f57f521561a17b82980b423f2377d095911f",
+ "tree_rule": "sha256 of '<sha256>  <path>\\n' per file, sorted by path",
+ "files": {
+  "README.md": "3da7d8df406d600627258d3032a77b2552fd9fb600bbbb55ea2ef76a5fad66c0",
+  "evidence.mjs": "7a0a840198d988478365242fcad1211645d4b4355867ee0cb2219de032a0828d",
+  "goal.mjs": "9cfa3a5558292f532ed2929965e79a4fd1db3228f28e915e1b133f22d114d811",
+  "index.mjs": "4c77329663a46ea56177f9e8391a3782a38116729e0775d9d43a085430501159",
+  "package.json": "d20bc767e34f0dcc64a9539876dc193990fc6ba93b935f091db82a4bdbd82d5c",
+  "purge.mjs": "2bc445eebdde9cab033bddb962d7d9841566cfaab1bd2ff44a7cac782d9001d6"
+ },
+ "previous": "/home/frank/.local/share/opencode-plugins/opencode-goal/0.7.0-90f1392be4f83d2e",
+ "tree": "59d226aa510ab00a4f9d007f407a6c65bd7699e9b3151074f7cb95d0cdc0aa67"
+}

@@ -6,7 +6,7 @@ PartOf=opencode-browser-private-display.service
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/python3 -I -B /home/frank/.local/share/opencode-agent-screens/releases/0.9.31-next-e715af49a98b490b/agent_screens.py
+ExecStart=/usr/bin/python3 -I -B /home/frank/.local/share/opencode-agent-screens/releases/0.9.32-close-2744fc52eb1ec341/agent_screens.py
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 Restart=on-failure
 RestartSec=3

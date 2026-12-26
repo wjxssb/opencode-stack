@@ -13,7 +13,7 @@
     ".local/opt/opencode-resource-boundary/releases/desktop-c7572bbb7b6ba6eb",
     ".local/share/opencode-browser-agent/extension",
     ".local/share/opencode-browser-agent/releases/0.4.43-process-audio-isolation-82a3867040fa6c8c",
-    ".local/share/opencode-browser-agent/releases/0.4.78-next-37131b3bf72a31b3",
+    ".local/share/opencode-browser-agent/releases/0.4.79-close-f4ff0b40075d989a",
     ".local/share/opencode-browser-agent/whisper"
    ],
    "exclude": [
@@ -115,7 +115,7 @@
    "paths": [
     ".local/bin/opencode",
     ".local/share/opencode-runtime/current",
-    ".local/share/opencode-runtime/releases/remote-ssh-13293b1d36268ededa307fcd4066c91277685dc2ab65f593123ff3dd66796854",
+    ".local/share/opencode-runtime/releases/remote-ssh-2dc00643318989d02ddb7427cf93a9fdd268adbd164493ad42973ebc5749d7b0",
     ".local/share/opencode-runtime/tools",
     ".local/share/opencode/tokenizers"
    ],
@@ -230,8 +230,8 @@
     ".local/share/opencode-plugins/kernel/kernel-late-answer-59fa9c8c1df5",
     ".local/share/opencode-plugins/last-model/child-routing-d93d5dcff2b4",
     ".local/share/opencode-plugins/live/0.1.4-c069083ca56d1ad0",
-    ".local/share/opencode-plugins/opencode-capability-kernel/0.2.16-next-9c3527d84e050fbf",
-    ".local/share/opencode-plugins/opencode-goal/0.7.0-90f1392be4f83d2e",
+    ".local/share/opencode-plugins/opencode-capability-kernel/0.2.17-close-204d006c861d9cfe",
+    ".local/share/opencode-plugins/opencode-goal/0.7.1-59d226aa510ab00a",
     ".local/share/opencode-plugins/opencode-trace/0.2.1-d9a4a985e156",
     ".local/share/opencode-plugins/opencode-visual/0.1.10-area-f9f63ded57a7c4d5",
     ".local/share/opencode-plugins/opencode-watch-page/0.1.0-3a1c5c1a820612d4",

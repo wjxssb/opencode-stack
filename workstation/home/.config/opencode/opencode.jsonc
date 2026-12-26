@@ -675,10 +675,10 @@
     { "action": "desktop_act", "resource": "*", "effect": "deny" }
       ],
   "plugins": [
-    { "package": "/home/frank/.local/share/opencode-agent-screens/releases/0.9.31-next-e715af49a98b490b/server-plugin" }, // in-sight 2026-11-30 (activate_5103.py): agent commands stay in sight
+    { "package": "/home/frank/.local/share/opencode-agent-screens/releases/0.9.32-close-2744fc52eb1ec341/server-plugin" }, // in-sight 2026-11-30 (activate_5103.py): agent commands stay in sight
     { "package": "/home/frank/.local/share/opencode-memory/releases/2.10.5-8d0e8785ceb21684", "options": { "localModelRecovery": true, "dataDir": "/home/frank/.local/share/opencode-memory", "ragSocket": "/run/user/1000/opencode-rag-cpu/rag.sock", "ragTokenFile": "/home/frank/.local/state/opencode-rag-cpu/client.token", "askTimeoutMs": 300000, "companionRetrieval": true, "companionIsolation": true, "companionMaintenance": true, "companionFollowup": false, "engineeringPrivateAccess": false } }, // memory-v2 2026-11-30 (activate_5106.py): the user's memory (Memory 2.10.1, verified local model recovery)
     {"package": "/home/frank/.local/share/opencode-plugins/live/0.1.4-c069083ca56d1ad0", "options": {"gateway": "http://127.0.0.1:18470", "tokenFile": "/home/frank/.local/state/opencode-media/gateway.token"}}, // opencode-live 2026-12-12 (release/activate_uacmc.py): Live voice + watch bridge
-    { "package": "/home/frank/.local/share/opencode-plugins/opencode-goal/0.7.0-90f1392be4f83d2e" },
+    { "package": "/home/frank/.local/share/opencode-plugins/opencode-goal/0.7.1-59d226aa510ab00a" },
     { "package": "/home/frank/.local/share/opencode-plugins/figures/0.1.13-5582835ed502/plugin" },
     {
       "package": "/home/frank/.local/share/opencode-plugins/opencode-trace/0.2.1-d9a4a985e156",
@@ -820,11 +820,11 @@
       }
     },
     {
-      "package": "/home/frank/.local/share/opencode-plugins/opencode-capability-kernel/0.2.16-next-9c3527d84e050fbf/plugin",
+      "package": "/home/frank/.local/share/opencode-plugins/opencode-capability-kernel/0.2.17-close-204d006c861d9cfe/plugin",
       "options": {
         "root": "/home/frank/.local/share/opencode-capabilities",
         "python": "/usr/bin/python3",
-        "capctl": "/home/frank/.local/share/opencode-plugins/opencode-capability-kernel/0.2.16-next-9c3527d84e050fbf/capkit/capctl.py",
+        "capctl": "/home/frank/.local/share/opencode-plugins/opencode-capability-kernel/0.2.17-close-204d006c861d9cfe/capkit/capctl.py",
         // Media Perception Gateway (2026-12-08): the media tools are sent once a turn mentions audio/video/music/film
         // or a media file (capability manifests cannot declare intent yet; see the media work package docs/OPERATIONS.md)
         "intent": { "media": "\\.(mp4|mkv|webm|mov|avi|m4v|ogv|mp3|wav|flac|ogg|opus|m4a|aac|wma)\\b|\\bmedia_|\\b(videos?|audio|songs?|music|films?|movies?|footage|recordings?|podcasts?|soundtrack|lyrics|clips?)\\b|视频|音频|歌曲|这首|首歌|唱的|音乐|电影|影片|录音|播客|配乐|旋律|声音|画面里|镜头|片段里|听一下|听听|看一下这个视频|字幕" }
@@ -974,9 +974,9 @@
           "--",
           "/usr/bin/python3",
           "-I",
-          "/home/frank/.local/share/opencode-browser-agent/releases/0.4.78-next-37131b3bf72a31b3/server.py"
+          "/home/frank/.local/share/opencode-browser-agent/releases/0.4.79-close-f4ff0b40075d989a/server.py"
         ],
-        "cwd": "/home/frank/.local/share/opencode-browser-agent/releases/0.4.78-next-37131b3bf72a31b3",
+        "cwd": "/home/frank/.local/share/opencode-browser-agent/releases/0.4.79-close-f4ff0b40075d989a",
         "environment": {
           "BROWSER_AGENT_TOOL_PREFIX": "web",
           "BROWSER_AGENT_MAX_LEASES": "8",
