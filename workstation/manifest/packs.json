@@ -84218,6 +84218,16 @@
     "1e081cba82d287a3999e09e41ef124c24ec6fbec122af324aca5666ac7b6e0b9",
     "2c397ad8c14708a10ccce3a107cd14eb430f71186cd021c465253997d04c7c7b"
    ]
+  },
+  {
+   "name": "pack-313d1afed4f01a8b.tar.zst",
+   "release": "stack-20261225-6",
+   "sha256": "9973606c196ec06b9951a375a31c5eeee66f5d247855574e0e86a0214f4a0acf",
+   "size": 117528302,
+   "blobs": [
+    "b82d871ce4d5ccfe4a023a999a3990f402f6d4dc505e8eb51253dc1cd2149bf0",
+    "eb50d166ec0bf4e57ad5daddbbc20c054c8e5d5808e0560b54842b2bd1e044a7"
+   ]
   }
  ]
 }

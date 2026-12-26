@@ -1,0 +1,22 @@
+{
+  "schema": "opencode.ssh.native-build/v2",
+  "status": "PASS_BUILD_SOURCE_UNCHANGED",
+  "binary": "/home/frank/.codex/worktrees/core-incremental-20261225/core.build/cca02e06ea24/dist/cli-linux-x64/bin/opencode",
+  "sourceDigest": "41a60876bcbc81ec8ac8f9061378fe8169dee2f4ffcf0eb880a98a391b129d1b",
+  "sourceInventory": "/home/frank/opencode/work/2026-12-25-core-incremental/build/release/core/stage-20261225T222607/source.json",
+  "source": {
+    "path": "/home/frank/.codex/worktrees/core-incremental-20261225/core",
+    "repository": "/home/frank/opencode/source/core/.git"
+  },
+  "core": {
+    "binary_sha256": "b82d871ce4d5ccfe4a023a999a3990f402f6d4dc505e8eb51253dc1cd2149bf0",
+    "source_commit": "cca02e06ea2415caef645161863c9d3918f15fb3",
+    "version": "2.0.48+local.fusion.5.296",
+    "build": "cca02e0-v3-harness"
+  },
+  "previous": {
+    "release": "/home/frank/.local/share/opencode-runtime/releases/remote-ssh-3dfd8799c3d9806b8028e417972e70f5c534045a9873a596df3ef2d19384d2c0",
+    "path": "source-binding.json",
+    "sha256": "22dd9314ccede1ce6121bc14faf661b6e4763d3f07920039c9e3554e7f2b7549"
+  }
+}
