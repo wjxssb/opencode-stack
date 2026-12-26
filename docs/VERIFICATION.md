@@ -51,3 +51,4 @@ Moonlight 的类。APK 是作者手表上实际在用的同一套代码（1.6.10
 - **发布快照与隐私扫描**：`snapshot.py --tag stack-20261225` → 27,358 个进 git 的文件、84,050 个去重二进制块（仅 1 个新包）、21 个已知密钥值零命中、14 个脱敏文件检查通过、闭合校验全部通过。
 - **全新安装**：在 QEMU Ubuntu 24.04.5 上，以 `/home/stackaudit`（UID 1105）从 GitHub 克隆并运行 `./install.sh`。完成 11 个正式发布包的下载和哈希校验，重定位 431 个文件并重新封装 85 个清单，`verify: 200959 entries, 0 problems`。三个外置模型通过固定版本的 SHA-256 校验。
 - **首次浏览器配对**：在同一虚拟机用全新的隔离 Chrome 配置验证。配对工具从安装用户的目录找 Node，给 Chrome 和文件选择器使用相同的私有 GTK 设置，并自动启动私有显示和窗口管理器。配对后 `--check` 返回 `files_consistent: true` 和 `paired: true`。
+- **重启与 QA**：虚拟机重启后，侧栏、浏览器私有显示、语音、媒体网关、CPU 检索和普通模式 Kernel 自动启动。按无桌面的验证流程启动 Core，确认本机 API、插件和已配对的浏览器。安装清单补齐 QA 使用的 OpenCV 后，`qa` MCP 连通，并用 `media_probe` 正确读出本地测试图的尺寸。GitHub MCP 需要单独授权账号。
