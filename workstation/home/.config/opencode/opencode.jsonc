@@ -836,7 +836,7 @@
   "mcp": {
     "security": {
       "type": "local",
-      "command": ["/home/frank/.local/share/opencode-mcp-lazy/releases/0.3.0-b921beb1136c/mcp-lazy", "--reap-catalog-only", "30", "--name", "security", "--", "/home/frank/.local/share/utp-unified/releases/0.4.7-1b074cd37527adce/bin/utp-unified", "/home/frank/.local/share/utp-unified/releases/0.4.7-1b074cd37527adce/runtime.json"],
+      "command": ["/home/frank/.local/share/opencode-mcp-lazy/releases/0.3.0-b921beb1136c/mcp-lazy", "--reap-catalog-only", "30", "--name", "security", "--", "/home/frank/.local/share/utp-unified/releases/0.4.8-1286961a3e150d87/bin/utp-unified", "/home/frank/.local/share/utp-unified/releases/0.4.8-1286961a3e150d87/runtime.json"],
       "enabled": true
     },
     "servers": {
