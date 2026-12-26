@@ -663,7 +663,7 @@ class Installer:
                     if sf.ident(fst) != sf.ident(st):
                         raise sf.TreeChanged(f'{r["p"]} was replaced while installing')
                     have = sha_fd(fd)
-                    if have != r['h'] and have == self.adjusted().get(r['p'], {}).get('after'):
+                    if have != r['h'] and have == self.adjusted_from(r):
                         self.counts['present'] += 1
                         return 'ok'  # rewritten for this host on purpose (relocation, host adjustment)
                     if fst.st_size == r['z'] and have == r['h']:
@@ -1354,8 +1354,8 @@ class Installer:
                         same = sf.ident(fst) == sf.ident(st) and sha_fd(fd) == r['h']
                     finally:
                         os.close(fd)
-            if not same and r['p'] in self.adjusted():
-                same = sha_of(self.base / r['p']) == self.adjusted()[r['p']]['after']
+            if not same and self.adjusted_from(r):
+                same = sha_of(self.base / r['p']) == self.adjusted_from(r)
             if not same:
                 self.problems.append(f'content {r["p"]}')
                 bad += 1
@@ -1371,6 +1371,18 @@ class Installer:
             except (FileNotFoundError, ValueError, sf.UnsafePath):
                 self._adjusted = {}
         return self._adjusted
+
+    def adjusted_from(self, r):
+        """What row r's file became when it was changed for this host, or None. Only a change made from the bytes this
+        snapshot has counts: a file changed from an earlier snapshot's bytes is an old file, however it was changed."""
+        x = self.adjusted().get(r['p'])
+        return x['after'] if x and x.get('before') == r['h'] else None
+
+    def captured_as(self, rel, now, record):
+        """The captured bytes' hash to record for a file about to be changed: `now` where it still is as captured."""
+        if getattr(self, '_captured', None) is None:
+            self._captured = {r['p']: r['h'] for r in self.rows if r['t'] in ('f', 'h')}
+        return now if self._captured.get(rel) == now else (record or {}).get('before', now)
 
     def kernel_is_fresh(self):
         """No protected Kernel state on this host. It is never in the snapshot: the canonical cutover made it on the
@@ -1396,7 +1408,7 @@ class Installer:
         with os.fdopen(fd, 'w') as handle:
             handle.write(new)
         os.replace(tmp, path)
-        first = self.adjusted().get(rel, {}).get('before', before)
+        first = self.captured_as(rel, before, self.adjusted().get(rel))
         record = [x for x in self.adjusted().values() if x['path'] != rel] + [{
             'path': rel, 'before': first, 'after': after, 'at': STAMP, 'why': '; '.join(why)}]
         self.write_state('host-adjustments.json', (json.dumps(record, ensure_ascii=False, indent=1) + '\n').encode())
@@ -1467,7 +1479,7 @@ class Installer:
                 n += 1
                 continue
             self._replace_bytes(path, final[p])
-            first = records.get(p, {}).get('before', hashlib.sha256(cur).hexdigest())
+            first = self.captured_as(p, hashlib.sha256(cur).hexdigest(), records.get(p))
             records[p] = {'path': p, 'before': first, 'after': hashlib.sha256(final[p]).hexdigest(), 'at': STAMP,
                           'why': f'relocated from {old} (uid {self.snap["uid"]}) to {new} (uid {os.getuid()})'
                                  + ('; resealed hashes of relocated files' if r.get('seal') else '')}
@@ -1664,6 +1676,20 @@ class Installer:
                         'ExecStartPre=-/usr/bin/python3 -I %h/.local/share/opencode-setup/requalify-host.py\n'
                         'EnvironmentFile=-%h/.config/environment.d/60-opencode-code-helper.conf\n')
         log(f'opencode.service re-pins the code helper to this host before every start ({drop})')
+
+    def capabilities(self):
+        """GIMP's, Kdenlive's and the media tools: built, tested and switched on here by the capability kernel, whose record
+        belongs to one machine and is never in the snapshot. Needs the user's systemd (their programs run as its units)."""
+        if self.a.dry_run or self.a.skip_services or not self.exists('.config/opencode/opencode.jsonc'):
+            return
+        if self.only and not self.only & {'capabilities', 'plugins'}:
+            return
+        tool = oc.REPO / 'tools/setup-capabilities.py'
+        log('desktop program tools (GIMP, Kdenlive, media), built and tested on this machine:')
+        r = subprocess.run([sys.executable, '-I', str(tool)], check=False)
+        if r.returncode != 0:
+            self.problems.append('some desktop program tools are not on (the reason is above): when it is dealt with, run '
+                                 'python3 -I tools/setup-capabilities.py')
 
     def relocate_system_bytes(self, b):
         """/etc and /usr/local files for this user: home path, /run/user/<uid>, user@<uid>.service."""
@@ -1898,6 +1924,7 @@ class Installer:
                         r = subprocess.run([sys.executable, '-I', str(oc.REPO / 'tools/requalify-host.py')], check=False)
                         if r.returncode != 0:
                             self.problems.append('tools/requalify-host.py failed; OpenCode may refuse to start on this host')
+                        self.capabilities()
                         log('agent browser pairing:')
                         r = subprocess.run([sys.executable, '-I', str(oc.REPO / 'tools/pair-browser.py'), '--check'],
                                            check=False, stdout=subprocess.DEVNULL)

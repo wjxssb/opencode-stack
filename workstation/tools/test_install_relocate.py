@@ -14,7 +14,8 @@ OLD = '/home/fixture-user'
 NEW = '/home/someone-else'
 
 
-def entries():
+def entries(newer=b''):
+    """`newer`: the same files as a later snapshot has them, with that in the unit."""
     rows, git, pack = it.default_entries()
 
     def f(p, data, **extra):
@@ -24,7 +25,7 @@ def entries():
         return it.sha(data)
 
     unit = (f'[Service]\nExecStart={OLD}/app/bin/tool --sock /run/user/{os.getuid()}/x.sock\n'
-            f'Environment=KEEP={OLD}x/not-a-home\n').encode()
+            f'Environment=KEEP={OLD}x/not-a-home\n').encode() + newer
     h_unit = f('app/unit.service', unit, rl=1)
     manifest = f'{{"files": {{"app/unit.service": "{h_unit}"}}}}\n'.encode()
     h_manifest = f('app/lib/manifest.json', manifest, seal=[h_unit])
@@ -69,6 +70,27 @@ class Relocate(unittest.TestCase):
         after = it.snapshot_tree(self.t)
         for p in ('app/unit.service', 'app/lib/manifest.json', 'app/lib/top.json'):
             self.assertEqual(before[p][3], after[p][3], p)
+
+    def test_a_newer_snapshot_replaces_what_the_older_one_had_rewritten(self):
+        self.assertEqual(self.install().returncode, 0)
+        later = tempfile.mkdtemp(prefix='ocsetup-relocate-')
+        self.addCleanup(rmtree, later)
+        self.fx = {**it.build(later, home=OLD, entries=entries(b'Environment=NEWER=1\n')), 'target': self.t}
+        v = self.install('--verify')
+        self.assertEqual(v.returncode, 1, 'the older files must not pass for the newer ones')
+        self.assertIn('content app/unit.service', v.stdout + v.stderr)
+        for _ in range(2):  # the second time everything is in place
+            r = self.install()
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            unit = (self.t / 'app/unit.service').read_bytes()
+            self.assertIn(b'NEWER=1', unit)
+            self.assertIn(f'ExecStart={NEW}/app/bin/tool'.encode(), unit)
+            manifest = (self.t / 'app/lib/manifest.json').read_bytes()
+            self.assertIn(it.sha(unit).encode(), manifest)
+            self.assertIn(it.sha(manifest).encode(), (self.t / 'app/lib/top.json').read_bytes())
+            self.assertEqual(self.install('--verify').returncode, 0)
+        kept = [p for p in it.snapshot_tree(self.t) if 'before-opencode-setup' in p]
+        self.assertEqual(len(kept), 3, kept)
 
     def test_same_home_changes_nothing(self):
         r = it.run_installer(self.fx, '--as-home', OLD, '--skip-system', '--skip-services')

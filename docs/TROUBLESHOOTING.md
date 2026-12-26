@@ -12,6 +12,18 @@
 
 **中途断了**：直接再运行 `./install.sh`，会续装；或 `python3 -I tools/install.py --rollback` 撤销。
 
+**没有画画（`gimp_*`）、视频（`kdenlive_*`）或媒体工具**：`stack-20261225` 到 `stack-20261226-3` 的安装脚本漏了启用它们的一步。更新仓库后再运行一次
+`./install.sh`，或只补这一步：
+
+```bash
+python3 -I tools/setup-capabilities.py
+```
+
+关掉的不会自动打开，点名才会：`python3 -I tools/setup-capabilities.py kdenlive`。
+
+**升级以后插件还是旧的**：`stack-20261226-3` 及更早的安装脚本，会把自己改写过的旧文件（包括 `opencode.jsonc`）当成已经装好。更新仓库后再运行一次
+`./install.sh`。旧的 `opencode.jsonc` 会改名为 `opencode.jsonc.before-opencode-setup-<时间>` 保留，你自己加的设置要从里面搬过来。
+
 ## 启动
 
 **`opencode` 连不上服务**：

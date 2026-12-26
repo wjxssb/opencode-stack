@@ -38,6 +38,8 @@ cd opencode-stack/workstation && ./install.sh
    - 运行 `tools/requalify-host.py`：代码助手核对本机 python / node / 系统库的哈希，不一致时为这台机器生成一份新的核对清单
      （不改发布目录本身）；并给 `opencode.service` 加一个 drop-in，**每次启动前自动重新核对**——Ubuntu 更新 python3.12 / libc 之后
      服务不会因此拒绝启动；
+   - 运行 `tools/setup-capabilities.py`：用随包的源码在这台机器上构建、测试并启用 GIMP、Kdenlive 和媒体工具（约半分钟）。GIMP 和 Kdenlive
+     作为你会话里的程序运行，不在工具的沙箱里；运行安装脚本就表示同意这一点；
    - 最后整体校验一遍。
 4. **大文件**：超过单个 Release 附件上限的模型（记忆用的 Qwen3-Embedding ONNX 权重约 2 GB）从 Hugging Face 的固定版本下载并核对 sha256
    （[manifest/externals.json](../workstation/manifest/externals.json)）。
@@ -60,6 +62,12 @@ python3 -I tools/pair-browser.py --check
 ```
 
 返回 0 = 已配对且实时验证通过；2 = 文件一致但代理浏览器没在运行，未实时验证。
+
+GIMP、Kdenlive 和媒体工具有没有启用（没启用时会说原因，去掉 `--check` 再运行一次就会补上）：
+
+```bash
+python3 -I tools/setup-capabilities.py --check
+```
 
 开始用：
 
@@ -118,7 +126,8 @@ python3 -I tools/install.py --verify
 
 | 部分 | 新机器上 |
 |---|---|
-| OpenCode、插件、MCP、文档、Blender、GIMP、Kdenlive | 正常 |
+| OpenCode、插件、MCP、文档、Blender | 正常 |
+| GIMP、Kdenlive、媒体工具 | 安装的最后一步在这台机器上构建并启用；分析声音和视频内容还需要 GPU 节点 |
 | 记忆 | 正常，从空开始积累 |
 | Kernel / SuperTask | 普通模式（`cwk-plain.service`），侧栏和后台任务可用；SuperTask 的规范模式不可用 |
 | 代理浏览器 | 配对后可用；站点授权列表是空的 |

@@ -1,6 +1,0 @@
-{
- "token": "bf43177df60ea248",
- "kernel": "0.2.14",
- "at": 1797599006.5466945,
- "what": "Exclusion of older capability kernels (capctl admission): they serve what ROOT/registry.json says, and this directory says nothing. Their registry is kept unchanged as registry.json.fenced. `capctl admission --release` of the kernel that laid it puts it back; nothing else should."
-}

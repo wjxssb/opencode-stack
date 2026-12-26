@@ -1,7 +1,7 @@
 {
  "schema": "opencode-setup/snapshot-v1",
- "tag": "stack-20261226-3",
- "created_at": "2026-12-26T11:32:37+00:00",
+ "tag": "stack-20261226-4",
+ "created_at": "2026-12-26T11:45:19+00:00",
  "host": "reference-workstation",
  "repo": "wjxssb/opencode-stack",
  "home": "/home/frank",
@@ -17,7 +17,7 @@
  },
  "counts": {
   "browser": 449,
-  "capabilities": 32539,
+  "capabilities": 32000,
   "config": 7971,
   "core": 98824,
   "kernel": 75,
@@ -32,8 +32,8 @@
   "gpu-host-units": 26,
   "system": 24
  },
- "git_files": 27449,
- "git_bytes": 417154643,
+ "git_files": 26994,
+ "git_bytes": 409408287,
  "blobs": 84050,
  "blob_bytes": 12106550556,
  "packs_needed": [

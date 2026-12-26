@@ -17,8 +17,6 @@
    ".local/share/opencode-comfy/model-hashes"
   ],
   ".local/share/opencode-capabilities": [
-   ".local/share/opencode-capabilities/packages",
-   ".local/share/opencode-capabilities/registry.json",
    ".local/share/opencode-capabilities/smoke"
   ],
   "local-inference-production": [
