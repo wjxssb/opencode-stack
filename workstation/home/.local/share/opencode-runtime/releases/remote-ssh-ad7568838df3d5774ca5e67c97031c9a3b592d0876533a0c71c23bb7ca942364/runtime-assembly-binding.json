@@ -1,11 +1,11 @@
 {
   "schema": "opencode.conversation.runtime-assembly-binding/v3",
   "baseDigest": "0e3928d3acad4ecbe533a6330d6c96a4e157d06258fff3d15fe76b32f8f9a7f3",
-  "sourceDigest": "bce78e37328578f709cd2dd501e10b345b39bdaf92fc5fc0ebf1e37b7c2aeec3",
-  "nativeSha256": "401fa80e5b8fb84a39b6f6ae09943723d2c7cf1fbb1ba3a73b59128e80651a60",
+  "sourceDigest": "932fd153004bf3440a9067aca040d26d72e94cec948756e17711e9e97876e071",
+  "nativeSha256": "7b2786f207981d4901089e26b04997b281e7c965c60f54fcf9975a96889a4bbb",
   "sourceRootMapping": {
     "status": "LOCAL_FROZEN_BUILD",
-    "sourceInventory": "/home/frank/opencode/work/2026-12-26-core-ahead-302/build/release/core/stage-20261226T031944/source.json"
+    "sourceInventory": "/home/frank/opencode/work/2026-12-26-annotation-echo/build/release/core/stage-20261226T043052/source.json"
   },
   "plugins": [
     {
@@ -255,8 +255,8 @@
     }
   },
   "previousAssembly": {
-    "release": "/home/frank/.local/share/opencode-runtime/releases/remote-ssh-7bfa187a4d8792cf0589ed82a7aabb3f219bfa191174c8334f6f89c64c26c67a",
-    "sha256": "451b441a00da7d7416da7b307a89a42e1cb32f766dbc491796d58fddf075c13b"
+    "release": "/home/frank/.local/share/opencode-runtime/releases/remote-ssh-2dc00643318989d02ddb7427cf93a9fdd268adbd164493ad42973ebc5749d7b0",
+    "sha256": "00ceb1cfd218d2880e7b49deb271d8857d5482ecea2f574fc492bf95ade4dbc9"
   },
   "desktopAndBridge": "preserve independent currently configured and loaded authority; no Desktop overlay",
   "activation": "NOT_PERFORMED",
