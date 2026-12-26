@@ -1,7 +1,7 @@
 {
  "schema": "opencode-setup/snapshot-v1",
- "tag": "stack-20261225-4",
- "created_at": "2026-12-26T03:59:40+00:00",
+ "tag": "stack-20261225-5",
+ "created_at": "2026-12-26T05:56:27+00:00",
  "host": "reference-workstation",
  "repo": "wjxssb/opencode-stack",
  "home": "/home/frank",
@@ -11,9 +11,9 @@
  "group": "frank",
  "os": "Ubuntu 24.04.5 LTS",
  "core": {
-  "release": ".local/share/opencode-runtime/releases/remote-ssh-43e891f60d73a50ca0fd1866955e4114978c69ad3c2fabc3ed2e439a7d3a2ce5",
-  "version": "2.0.48+local.fusion.5.294",
-  "binary_sha256": "fbdb0e98c9318e0a35399c4009e66e58ce9618f8658af2154e21eaffb147a9f3"
+  "release": ".local/share/opencode-runtime/releases/remote-ssh-3dfd8799c3d9806b8028e417972e70f5c534045a9873a596df3ef2d19384d2c0",
+  "version": "2.0.48+local.fusion.5.295",
+  "binary_sha256": "1e081cba82d287a3999e09e41ef124c24ec6fbec122af324aca5666ac7b6e0b9"
  },
  "counts": {
   "browser": 449,
@@ -33,9 +33,9 @@
   "system": 24
  },
  "git_files": 27358,
- "git_bytes": 414448907,
+ "git_bytes": 414448911,
  "blobs": 84050,
- "blob_bytes": 12106356777,
+ "blob_bytes": 12106377257,
  "packs_needed": [
   "pack-00a612b08d366aa1.tar.zst",
   "pack-0824bb030793988e.tar.zst",
@@ -43,12 +43,12 @@
   "pack-11c27fad00af6c79.tar.zst",
   "pack-456d855b36f61181.tar.zst",
   "pack-4915b345c3bd9cb5.tar.zst",
+  "pack-582c32c356c1d1fe.tar.zst",
   "pack-63c10ac11dc8e710.tar.zst",
   "pack-7eb437f35ded48a7.tar.zst",
   "pack-8ef057b01f8d6079.tar.zst",
-  "pack-94c2e15e88d7f617.tar.zst",
   "pack-eaf05088a5bc28b7.tar.zst",
   "pack-fb722ec2d1ea31bf.tar.zst"
  ],
- "pack_bytes": 6284896760
+ "pack_bytes": 6284914602
 }
